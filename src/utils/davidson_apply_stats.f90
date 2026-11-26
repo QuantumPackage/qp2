@@ -194,8 +194,10 @@ contains
 
     slabs_exec_n = n_slabs
 
-    ! merge the per-thread census rows into the globals
-    do s = 1, n_slabs
+    ! merge the per-thread census rows into the globals; clamp to the
+    ! slab count the census matrix was allocated for, so a bad count
+    ! can only under-merge, never read past the matrix
+    do s = 1, min(n_slabs, n_slab_max_n)
       do t = 1, nrow+1
         if (rmax_i(t,s) > 0) then
           i_min_g = min(i_min_g, rmin_i(t,s))

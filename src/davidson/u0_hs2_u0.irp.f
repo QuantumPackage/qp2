@@ -909,6 +909,15 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   ! QP_DVDSN_STATS: open the apply line (no-op unless the env var is set)
   call davidson_apply_stats_begin(mo_num, cholesky_mo_num, sze, nthreads_davidson)
 
+  ! QP_DVDSN_STATS: executed-slab census counter.  It must stay SHARED and
+  ! be initialised here, before the region: thread 0 alone increments it
+  ! inside the region (single writer) and it is read after the region's
+  ! end barrier.  A PRIVATE copy would not survive the region (GOMP 7.5.0
+  ! leaves the outer variable uninitialised, which misreported slabs=16
+  ! for a 114-MO apply), and an in-region zero write would race with
+  ! thread 0's first increment and lose the count.
+  n_slabs_exec = 0
+
   !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads_davidson)        &
       !$OMP   SHARED(psi_bilinear_matrix_rows, N_det,                &
       !$OMP          psi_bilinear_matrix_columns,                    &
@@ -933,7 +942,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
       !$OMP          n_singles_b, k8, last_found,left,right,right_max, &
       !$OMP          hij_block, sij_block, exc, phase, phase2,       &
       !$OMP          i_, k_, j_, l_, m, iexc_loop, isl_end,   &
-      !$OMP          st0, st1, slab_idx, n_slabs_exec, nkk)
+      !$OMP          st0, st1, slab_idx, nkk)
 
   ! Alpha/Beta double excitations
   ! =============================
@@ -968,7 +977,6 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   ASSERT (istart > 0)
   ASSERT (istep  > 0)
 
-  n_slabs_exec = 0
   do iexc_loop = 1, mo_num, norb_block
     isl_end = min(iexc_loop+norb_block-1, mo_num)
 
