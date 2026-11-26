@@ -849,7 +849,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   integer                        :: exc(0:2,2,2), i_, j_, k_, l_, m, iexc_loop
   double precision               :: phase, phase2
   double precision, allocatable  :: integral(:,:,:,:)
-  integer :: norb_block, nlist, count_max
+  integer :: norb_block, nlist, count_max, isl_end
 
   integer,allocatable :: count(:)
   integer,allocatable :: list(:)
@@ -932,8 +932,8 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
       !$OMP          singles_a, n_singles_a, singles_b, ratio,       &
       !$OMP          n_singles_b, k8, last_found,left,right,right_max, &
       !$OMP          hij_block, sij_block, exc, phase, phase2,       &
-      !$OMP          i_, k_, j_, l_, m, iexc_loop,             &
-      !$OMP          st0, st1, slab_idx, nkk)
+      !$OMP          i_, k_, j_, l_, m, iexc_loop, isl_end,   &
+      !$OMP          st0, st1, slab_idx, n_slabs_exec, nkk)
 
   ! Alpha/Beta double excitations
   ! =============================
@@ -970,12 +970,13 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
   n_slabs_exec = 0
   do iexc_loop = 1, mo_num, norb_block
+    isl_end = min(iexc_loop+norb_block-1, mo_num)
 
     ! Skip MOs that are always unoccupied
-    if (maxval( count(iexc_loop:iexc_loop+norb_block-1) ) == 0) cycle
+    if (maxval( count(iexc_loop:isl_end) ) == 0) cycle
 
     ! Skip MOs that are always occupied
-    if (minval( count(iexc_loop:iexc_loop+norb_block-1) ) == count_max) cycle
+    if (minval( count(iexc_loop:isl_end) ) == count_max) cycle
 
     ! QP_DVDSN_STATS: executed-slab census.  All threads write the same
     ! slab_idx (no conflict); only thread 0 counts the slab, and the
@@ -986,7 +987,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
     call wall_time(st0)
     !$OMP DO SCHEDULE(static,1) COLLAPSE(2)
     do k=1,mo_num
-      do l=iexc_loop,iexc_loop+norb_block-1
+      do l=iexc_loop,isl_end
         if ( (count(l) == 0).or.(count(l) == count_max).or. &
              (count(k) == 0).or.(count(k) == count_max) ) cycle
         call get_mo_two_e_integrals_ij(k,l,mo_num,integral(1,1,k,l-iexc_loop+1),mo_integrals_map)
