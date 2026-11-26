@@ -216,14 +216,16 @@ BEGIN_PROVIDER[ double precision, pt2_u, (N_det_generators)]
   BEGIN_DOC
   ! Uniform random numbers in (0,1), one per Monte Carlo
   ! sample (comb) of the stochastic PT2. The random generator
-  ! is seeded with (1, 2, ..., m) before being filled.
+  ! is seeded with (1+off, 2+off, ..., m+off), off =
+  ! pt2_seed_offset (default 0 = the historical seed), before
+  ! being filled.
   END_DOC
   integer, allocatable :: seed(:)
   integer :: m,i
   call random_seed(size=m)
   allocate(seed(m))
   do i=1,m
-    seed(i) = i
+    seed(i) = i + pt2_seed_offset
   enddo
   call random_seed(put=seed)
   deallocate(seed)
