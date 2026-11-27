@@ -423,9 +423,26 @@ inert unless the keyword is on (one branch per fragment).
   feature effect — scale inertness was already proven by the G2
   arm-B runs (hooks compiled in, forced off, 1.5M dets, matched
   arm A within error bars).
-* **Step 2** (pending): flip the T2B-STEP1 switch, rebuild,
-  gate with `hits > 0` + the off/on comparison at the campaign
-  floor.
+* **Step 2** (T2B-STEP1 switch flipped, `nh_enabled = kw .and.
+  (nthreads <= NH_MAX_THREADS)`): build EXIT 0 (23:17).  Gate
+  367391 (cnxv5-1, 8 thr, 23:39): **PASS** — all 5 runs exit 0;
+  g0 anchor ΔE ≈ 0; n2det off/on (deterministic): ΔE = 2.4e-10
+  (< 1e-9), ΔN_det = 2 (threshold jitter; s1 measured 4 with the
+  cache forced off — no extra non-determinism from the live
+  cache); n2map off/on (stochastic PT2, same seed): **bit-
+  identical** — E, E+PT2, N_det (45 841) and the error bar match
+  to printed precision, and the -on values also equal s1's
+  forced-off run (triple identity).  Cache counters:
+  hits 4 → 39 → 183 against misses 44 928 → 66 344 → 88 248
+  (n2det-on, per selection phase); 0 → 0 → 7 (n2map-on);
+  `skipped_too_big = 0` everywhere; zero counter lines in both
+  -off logs.  The per-thread hit rate is still low at this
+  scale (0.2% of lookups): the (g, N_det) tag repeats mainly
+  when a generator's selection fragments are rebuilt within one
+  phase — the payoff, if any, shows at the 1e6-det scale where
+  the rebuild count per pass is 10–2 orders of magnitude larger.
+  The campaign-floor gate passes; a scale gate (benzene, on vs
+  off, 32 thr) is the open item before T2b can claim a win.
 
 ## What did not work / deviations
 

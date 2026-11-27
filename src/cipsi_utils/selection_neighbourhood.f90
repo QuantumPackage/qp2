@@ -98,9 +98,7 @@ contains
     integer, intent(in) :: nthreads
     logical, intent(in) :: kw
     integer :: t, s
-! T2B-STEP1: forced off (compile switch; flip in step 2).
-    nh_enabled = .false.
-!    nh_enabled = kw .and. (nthreads <= NH_MAX_THREADS)
+    nh_enabled = kw .and. (nthreads <= NH_MAX_THREADS)
     if (kw .and. nthreads > NH_MAX_THREADS) then
        write(6,'(A,I0,A)') &
             'neighbourhood_cache: disabled, nthreads = ', nthreads, &
