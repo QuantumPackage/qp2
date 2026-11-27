@@ -96,6 +96,7 @@ end
 subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   use bitmasks
   use davidson_apply_stats_mod
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_0 = H | u_0\rangle$ and $s_0 = S^2  | u_0\rangle$.
@@ -126,7 +127,10 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   call wall_time(st1)
   call davidson_apply_stats_add('transp_in', st1-st0)
 
+  if (h_store_maybe_begin(N_st, N_det)) then
+  endif
   call H_S2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,sze,1,N_det,0,1)
+  call h_store_apply_finish(N_st, N_det)
   deallocate(u_t)
 
   call wall_time(st0)

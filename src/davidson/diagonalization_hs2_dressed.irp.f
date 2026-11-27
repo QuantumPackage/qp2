@@ -98,6 +98,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
   use bitmasks
   use mmap_module
   use davidson_apply_stats_mod
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Davidson diagonalization with specific diagonal elements of the H matrix
@@ -206,6 +207,8 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
   endif
 
   PROVIDE nuclear_repulsion expected_s2 psi_bilinear_matrix_order psi_bilinear_matrix_order_reverse threshold_davidson_pt2 threshold_davidson_from_pt2 mo_num do_mo_cholesky mo_integrals_cache_shift
+
+  call h_store_davidson_enter(store_h)
 
   call write_time(6)
   write(6,'(A)') ''
@@ -794,6 +797,8 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
     call davidson_apply_stats_driver_exit()
 
   enddo
+
+  call h_store_davidson_exit()
 
   call nullify_small_elements(sze,N_st_diag,U,size(U,1),threshold_davidson_pt2)
   do k=1,N_st_diag

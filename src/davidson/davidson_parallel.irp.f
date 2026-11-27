@@ -4,6 +4,7 @@ use bitmasks
 subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
   use omp_lib
   use bitmasks
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_0 = H | u_0\rangle$ and $s_0 = S^2  | u_0\rangle$
@@ -60,6 +61,9 @@ subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
   v_0(1:sze,1:N_st) = 0.d0
   s_0(1:sze,1:N_st) = 0.d0
 
+  if (h_store_maybe_begin(N_st, N_det)) then
+  endif
+
   ! Work chunks (the task partition of the former dispatch)
   ! ========================================================
   integer :: istep, imin, imax, ishift
@@ -85,6 +89,7 @@ subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
       enddo
     enddo
   enddo
+  call h_store_apply_finish(N_st, N_det)
   deallocate(u_t, v_t, s_t)
 
   !$OMP PARALLEL
