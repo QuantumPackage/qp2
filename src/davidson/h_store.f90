@@ -111,6 +111,19 @@ module h_store_mod
   integer, save :: h_tag_ndet = -1
   integer, save :: h_tag_nst = -1
 
+  ! Rejection memo (per Davidson call): once the budget gate
+  ! rejects a (N_det, N_st) tag, the remaining applies of the
+  ! call must not re-run the estimate walk.  The tag is
+  ! constant within a call and the budget is re-read per call
+  ! (h_store_davidson_enter), so one gate evaluation per call
+  ! is exact.  Without the memo, every apply of a rejected
+  ! round pays a full stride-64 estimate walk: ~2% of one
+  ! apply at N2 scale, a full apply's cost at benzene scale
+  ! (would cost K walks per rejected 1e6-det round).
+  logical, save :: h_reject_live = .false.
+  integer, save :: h_reject_ndet = -1
+  integer, save :: h_reject_nst = -1
+
   ! Hook guards, read per element in the walk's inner loops (see the
   ! performance note in the header).
   logical, save, public :: h_hook_record = .false.
@@ -181,6 +194,7 @@ contains
     h_in_davidson = .true.
     h_hook_record = .false.
     h_hook_estimate = .false.
+    h_reject_live = .false.   ! new call: the gate re-evaluates
   end subroutine h_store_davidson_enter
 
   subroutine h_store_davidson_exit()
@@ -200,6 +214,7 @@ contains
     h_hook_estimate = .false.
     h_tag_ndet = -1
     h_tag_nst = -1
+    h_reject_live = .false.
   end subroutine h_store_davidson_exit
 
   logical function h_store_maybe_begin(N_st, N_det, u_t, cholesky, &
@@ -226,8 +241,10 @@ contains
     !                  buffers + 16 B/elt CSR + 8 row_start
     !                  + 16 diag + 8 slack per det)
     !         if bytes_peak > 0.5 * qp_mem_budget(int8(qp_max_mem)
-    !              * 1073741824_8): log, state stays 0, return
-    !              .false. (the estimate is re-run at the next call)
+    !              * 1073741824_8): log, memo the rejection for
+    !              the rest of this Davidson call, state stays 0,
+    !              return .false. (the gate re-evaluates at the
+    !              next call; see h_reject_live)
     !   (3) allocate the per-thread buffers (size
     !       omp_get_max_threads(), 4-tuples, x2 realloc growth, start
     !       65536), zero hrowcount + the diag arrays; h_state = 1
@@ -260,6 +277,11 @@ contains
     if (N_det <= n_det_max_full) return
     if (h_state_i == HS_STATE_READY .and. &
         h_tag_ndet == N_det .and. h_tag_nst == N_st) return
+    ! Rejection memo: this call's budget gate already rejected
+    ! this tag (deterministic for the tag + the per-call budget
+    ! snapshot) -- skip the estimate walk.
+    if (h_reject_live .and. h_reject_ndet == N_det .and. &
+        h_reject_nst == N_st) return
     ! A stale store from an earlier build in this call is replaced.
     call h_store_free_all()
 
@@ -294,6 +316,9 @@ contains
             ' GB > budget ', 0.5d0*dble(budget_bytes)/1.d9, &
             ' GB - not storing'
        call h_store_free_all()
+       h_reject_live = .true.
+       h_reject_ndet = N_det
+       h_reject_nst = N_st
        return
     endif
 
