@@ -2,15 +2,39 @@
 ! Task 1 (cipsi-brief): stored sparse H for the Cholesky Davidson.
 ! Spec: ~/OpenCode/tmp/qp3-cipsi-brief-TASK1-SPEC.md.
 !
-! STEP 2 state of this file: the estimate pass, the budget gate, the
-! per-thread record buffers, the CSR compaction, the revisit and
-! diagonal checks, and the end-of-call free + malloc_trim are LIVE.
-! The store is built on the first apply of each Davidson call and
-! freed at the end of the call; h_store_is_ready is the real check
-! (returns .true. for a matching tag) but NOTHING consumes it yet --
-! the stored-apply branch lands in step 3.  So a STEP 2 run with
-! store_h=T must be bit-identical to store_h=F while printing the
-! "store_h: built" line.
+! STEP 3 state of this file: everything from step 2 is live, plus
+! the stored apply: h_store_apply_work is a real row-parallel CSR
+! SpMV, consumed by branch (b) at the top of the per-N_int work
+! entry in u0_hs2_u0.irp.f (N_int >= 5; the work_1..work_4
+! subroutines have no branch -- the store gate N_det >
+! n_det_max_full rules them out in practice).  The first apply of
+! a Davidson call (N_det > n_det_max_full) is the BUILD apply (the
+! walk records); applies 2..K replay the store; the store is freed
+! + malloc_trim at the end of the call.
+!
+! NUMERICS (step 3; supersedes the spec's "bit-identical except
+! the umax skips" note, which is NOT airtight: the walk's
+! umax < 1.d-20 block skips depend on the CURRENT u_t, which
+! differs between the build apply and the stored applies -- a
+! block skipped at the build (sparse incoming vector) would be
+! missing from the store, and a later denser apply would then
+! miss O(1) contributions on it).  Fix, landed in the walk (five
+! Cholesky skip sites in u0_hs2_u0.irp.f): the skip is suppressed
+! while a store hook is active (h_hook_record or h_hook_estimate),
+! so the build apply and the estimate pass record the COMPLETE
+! connection set (the estimate must count the full degree, else
+! the build overflows the estimate and the store is discarded).
+! Consequences:
+!   - build apply: bit-identical to store_h=F when u_is_sparse is
+!     .false.; differs by <= degree x 1e-20 x max|H| ~ 1e-15 when
+!     u_is_sparse is .true. (the suppressed skips);
+!   - stored applies: the same bound vs the on-the-fly apply (the
+!     SpMV adds the blocks the walk would skip for a sparse u);
+!     bit-identical in the dense case, because the per-(l, row)
+!     addition order == walk order (the CSR row order) with the
+!     diagonal last;
+!   - the ~1e-15 bound is far below the 1e-9 gate and below the
+!     run-to-run jitter floor (~1e-13).
 !
 ! Plain module, not IRPF90 providers on purpose: the state is written
 ! from inside the parallel apply, so as providers it would join the
@@ -27,8 +51,8 @@
 ! implicit external; IRPF90 generates the provide call there).
 !
 ! Lifetime contract: the store is built on the FIRST apply of one
-! Davidson call (davidson_diag_hjj_sjj), kept (unused in step 2) for
-! the rest of the call, freed + malloc_trim at the end of the call;
+! Davidson call (davidson_diag_hjj_sjj), replayed by applies 2..K
+! of the same call, freed + malloc_trim at the end of the call;
 ! it is never alive during the PT2 phase.
 !
 ! Hook-guard performance note: the six recording hooks fire in the
@@ -43,9 +67,12 @@
 ! is processed by exactly one thread, so its entries live in exactly
 ! one buffer; the compaction (serial over buffers) therefore produces
 ! the same CSR regardless of the dynamic-scheduling thread assignment.
-! The stored apply (step 3) sums each row in that order = the
-! on-the-fly accumulation order, hence bit-identical except the
-! walk's umax < 1.d-20 skips (documented, ~1e-17 per block).
+! The stored apply sums each row in that order + the diagonal
+! last = the on-the-fly accumulation order, hence bit-identical
+! in the dense-u case; the walk's umax < 1.d-20 skips are
+! suppressed during the build (see the NUMERICS note above), so
+! the bound in the sparse-u case is ~1e-15, not ~1e-17 per
+! skipped block as the spec stated.
 
 module h_store_mod
   use omp_lib
@@ -390,14 +417,16 @@ contains
     write(6,'(2(A,F10.3))') 'store_h:   bytes  = ', &
          dble(bytes_peak)/1.d9, ' GB (peak est)'
     write(6,'(2(A,F8.3))') 'store_h:   time   = ', t, ' s'
-    ! STEP 2: the store is kept (unused) until h_store_davidson_exit
-    ! frees it; the stored-apply branch lands in step 3.
+    ! The store is now live: applies 2..K of this Davidson call
+    ! dispatch to it via branch (b); h_store_davidson_exit frees
+    ! it at the end of the call.
   end subroutine h_store_apply_finish
 
   logical function h_store_is_ready(N_st)
     ! .true. iff the store is built, inside a Davidson call, and the
-    ! (N_det, N_st) tag matches.  Not consumed until step 3 (the
-    ! stored-apply branch at the top of the per-N_int dispatcher).
+    ! (N_det, N_st) tag matches.  Consumed by branch (b) at the top
+    ! of the per-N_int work entry (u0_hs2_u0.irp.f) and by
+    ! h_store_maybe_begin (early return, no rebuild).
     integer, intent(in) :: N_st
     h_store_is_ready = (h_state_i == HS_STATE_READY .and. &
                         h_in_davidson .and. &
@@ -479,27 +508,50 @@ contains
   end subroutine h_store_diag
 
   subroutine h_store_apply_work(v_t, s_t, u_t, N_st, sze, istart, iend, ishift, istep)
-    ! The stored apply (applies 2..K, step 3): row-parallel SpMV over
-    ! the CSR, columns istart+ishift, iend, istep; sze == N_det
-    ! (callers pass N_det).
-    !   !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads_davidson)
-    !   !$OMP DO SCHEDULE(dynamic,64)
-    !   do k_a = istart+ishift, iend, istep
-    !     do l=1,N_st: v_t(l,k_a) = 0.d0; s_t(l,k_a) = 0.d0
-    !     do kk = row_start(k_a), row_start(k_a+1)-1
-    !       c = col(kk)
-    !       do l=1,N_st: v_t(l,k_a) = v_t(l,k_a) + val(kk)*u_t(l,c)
-    !                     s_t(l,k_a) = s_t(l,k_a) + sval(kk)*u_t(l,c)
-    !     do l=1,N_st: v_t(l,k_a) = v_t(l,k_a) + diag_h(k_a)*u_t(l,k_a)
-    !                     s_t(l,k_a) = s_t(l,k_a) + diag_s2(k_a)*u_t(l,k_a)
-    !   !$OMP END DO / PARALLEL
-    ! Deterministic per column (one thread per row, same as the walk).
-    ! Under QP_DVDSN_STATS print an SAPPLY line (n_rows, t_spmm).
-    ! STEP 2: dead stub (the branch that dispatches here is not
-    ! wired until step 3).
+    ! The stored apply (applies 2..K): row-parallel CSR SpMV over
+    ! the built store, columns istart+ishift, +istep ... iend.
+    !
+    ! Contract, exactly as the walk: the CALLER has zeroed the
+    ! v_t/s_t columns this call fills (both entries do, per chunk
+    ! for the chunked path); we accumulate in place and write each
+    ! column (k_a) from one thread only, so the result is
+    ! independent of the thread count and row-to-thread
+    ! assignment.
+    !
+    ! Per (l, k_a) the addition sequence = the CSR row order (==
+    ! the walk order, the build records with the skips suppressed)
+    ! + the diagonal last; see the NUMERICS note in the header.
     integer, intent(in) :: N_st, sze, istart, iend, ishift, istep
     double precision, intent(in) :: u_t(:,:)
     double precision, intent(out) :: v_t(:,:), s_t(:,:)
+    integer :: k_a, c, l, n_rows
+    integer*8 :: kk
+    double precision :: t0, t1
+
+    if (h_state_i /= HS_STATE_READY) stop 1
+
+    n_rows = (iend - (istart+ishift))/istep + 1
+    t0 = omp_get_wtime()
+    !$OMP PARALLEL DEFAULT(SHARED) PRIVATE(k_a, kk, c, l)
+    !$OMP DO SCHEDULE(dynamic,64)
+    do k_a = istart+ishift, iend, istep
+      do kk = hsr_row_start(k_a), hsr_row_start(k_a+1)-1
+        c = hsr_col(kk)
+        do l = 1, N_st
+          v_t(l,k_a) = v_t(l,k_a) + hsr_val(kk)*u_t(l,c)
+          s_t(l,k_a) = s_t(l,k_a) + hsr_sval(kk)*u_t(l,c)
+        enddo
+      enddo
+      do l = 1, N_st
+        v_t(l,k_a) = v_t(l,k_a) + hsr_diag_h(k_a)*u_t(l,k_a)
+        s_t(l,k_a) = s_t(l,k_a) + hsr_diag_s2(k_a)*u_t(l,k_a)
+      enddo
+    enddo
+    !$OMP END DO
+    !$OMP END PARALLEL
+    t1 = omp_get_wtime()
+    write(6,'(A,I0,A,F8.3,A)') 'store_h: apply rows = ', n_rows, &
+         '  t  = ', t1-t0, ' s'
   end subroutine h_store_apply_work
 
   subroutine h_store_discard()

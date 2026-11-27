@@ -193,6 +193,7 @@ BEGIN_TEMPLATE
 
 subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
   use bitmasks
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_t = H | u_t \\rangle$ and $s_t = S^2 | u_t\\rangle$
@@ -231,6 +232,15 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   logical                        :: u_is_sparse
   double precision, allocatable  :: hij_block(:), sij_block(:)
 
+  ! T1 step 3: stored apply (Cholesky only).  If the store for this
+  ! Davidson call was built by the first apply, replay the CSR
+  ! instead of the walk.  Contract as for the walk: the caller has
+  ! zeroed the v_t/s_t columns to be filled; the per-column addition
+  ! order matches the walk (see the h_store header for the numerics).
+  if (do_mo_cholesky .and. h_store_is_ready(N_st)) then
+    call h_store_apply_work(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
+    return
+  endif
   if (do_mo_cholesky) then
     call H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
     return
@@ -1177,7 +1187,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
             enddo
             umax = 1.d0
           endif
-          if (umax < 1.d-20) cycle
+          if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
           call davidson_apply_stats_conn('ab_k', min(block_size, n_singles_a-k+1))
 
           do kk=0,min(block_size-1, n_singles_a-k)
@@ -1302,7 +1312,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
           enddo
           umax = 1.d0
         endif
-        if (umax < 1.d-20) cycle
+        if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
 
         do kk=0,min(block_size-1,n_doubles-i)
           l_a = doubles(i+kk)
@@ -1393,7 +1403,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
           enddo
           umax = 1.d0
         endif
-        if (umax < 1.d-20) cycle
+        if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
 
         do kk=0,min(block_size-1,n_doubles-i)
           l_b = doubles(i+kk)
@@ -1515,7 +1525,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
         enddo
         umax = 1.d0
       endif
-      if (umax < 1.d-20) cycle
+      if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
       call davidson_apply_stats_conn('sd_k', min(block_size, n_singles_a-i+1))
 
       do kk=0,min(block_size-1,n_singles_a-i)
@@ -1601,7 +1611,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
         enddo
         umax = 1.d0
       endif
-      if (umax < 1.d-20) cycle
+      if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
       call davidson_apply_stats_conn('sd_k', min(block_size, n_singles_b-i+1))
 
       do kk=0,min(block_size-1,n_singles_b-i)
