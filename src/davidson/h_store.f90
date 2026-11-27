@@ -2,30 +2,56 @@
 ! Task 1 (cipsi-brief): stored sparse H for the Cholesky Davidson.
 ! Spec: ~/OpenCode/tmp/qp3-cipsi-brief-TASK1-SPEC.md.
 !
-! STEP 1 (current state of this file): the full module API and the
-! state variables exist, but the machine is inert — h_mode() is
-! always HS_OFF, every entry point is a no-op, and the keyword
-! value is only stored, never acted on.  The recording hooks
-! (step 2) and the stored apply (step 3) fill in the bodies; the
-! call sites in u0_hs2_u0.irp.f / davidson_parallel.irp.f /
-! diagonalization_hs2_dressed.irp.f are already wired and stay
-! unchanged across steps, so each later step is a body-only diff.
+! STEP 2 state of this file: the estimate pass, the budget gate, the
+! per-thread record buffers, the CSR compaction, the revisit and
+! diagonal checks, and the end-of-call free + malloc_trim are LIVE.
+! The store is built on the first apply of each Davidson call and
+! freed at the end of the call; h_store_is_ready is the real check
+! (returns .true. for a matching tag) but NOTHING consumes it yet --
+! the stored-apply branch lands in step 3.  So a STEP 2 run with
+! store_h=T must be bit-identical to store_h=F while printing the
+! "store_h: built" line.
 !
-! Plain module, not IRPF90 providers on purpose: the state is
-! written from inside the parallel apply, so as providers it would
-! join the provider graph and be lazily built inside a parallel
-! region (same decision as utils/davidson_apply_stats.f90 and
-! mo_two_e_ints/pair_block_stats.f90).  The store_h keyword value
-! is passed in from the driver (diagonalization_hs2_dressed.irp.f
-! references it as an implicit external; IRPF90 generates the
-! provide call there).
+! Plain module, not IRPF90 providers on purpose: the state is written
+! from inside the parallel apply, so as providers it would join the
+! provider graph and be lazily built inside a parallel region (same
+! decision as utils/davidson_apply_stats.f90 and
+! mo_two_e_ints/pair_block_stats.f90).  Provider values the module
+! needs are referenced by name the way the tree does from plain
+! units (link-time binding; the using units PROVIDE them): do_mo_cholesky,
+! n_det_max_full, qp_max_mem, qp_mem_budget, and the work entry
+! H_S2_u_0_nstates_openmp_work (needed for the stride-64 estimate
+! pass, which is run here because the entry's orchestration must stay
+! three lines).  The store_h keyword value is passed in from the
+! driver (diagonalization_hs2_dressed.irp.f references it as an
+! implicit external; IRPF90 generates the provide call there).
 !
-! Lifetime contract (later steps): the store is built on the FIRST
-! apply of one Davidson call (davidson_diag_hjj_sjj), replayed for
-! the remaining applies of the call, freed + malloc_trim at the
-! end of the call; it is never alive during the PT2 phase.
+! Lifetime contract: the store is built on the FIRST apply of one
+! Davidson call (davidson_diag_hjj_sjj), kept (unused in step 2) for
+! the rest of the call, freed + malloc_trim at the end of the call;
+! it is never alive during the PT2 phase.
+!
+! Hook-guard performance note: the six recording hooks fire in the
+! walk's innermost loops.  The guards read the two PUBLIC logicals
+! h_hook_record / h_hook_estimate (module data, one load each, no
+! function call) instead of calling h_mode() per element, so the
+! default-off cost is ~2 branch checks per element.  h_mode() is kept
+! for the step-3 dispatch.
+!
+! Determinism: the per-row CSR entry order == the walk's within-row
+! order (ab, ss-alpha, ss-beta, sd-alpha, sd-beta, diagonal); each row
+! is processed by exactly one thread, so its entries live in exactly
+! one buffer; the compaction (serial over buffers) therefore produces
+! the same CSR regardless of the dynamic-scheduling thread assignment.
+! The stored apply (step 3) sums each row in that order = the
+! on-the-fly accumulation order, hence bit-identical except the
+! walk's umax < 1.d-20 skips (documented, ~1e-17 per block).
 
 module h_store_mod
+  use omp_lib
+  use c_functions, only: qp_malloc_trim_c
+  use davidson_apply_stats_mod, only: &
+       davidson_apply_stats_on, davidson_apply_stats_conn_kept_total
   implicit none
   private
 
@@ -38,17 +64,66 @@ module h_store_mod
   integer, parameter :: HS_STATE_BUILDING = 1
   integer, parameter :: HS_STATE_READY = 2
 
-  integer, save :: h_state = HS_STATE_IDLE
+  integer, parameter :: BUF_INIT = 65536
+
+  ! Per-thread record buffer (grows x2 by realloc).  A row belongs to
+  ! exactly one buffer (one thread per row in the walk's OMP DO).
+  type :: h_store_buf
+     integer :: cap = BUF_INIT
+     integer :: count = 0
+     integer, allocatable :: row(:), col(:)
+     double precision, allocatable :: val(:), sval(:)
+  end type h_store_buf
+
+  ! --- state ---
+  integer, save :: h_state_i = HS_STATE_IDLE
+  integer, save :: h_mode_i = HS_OFF
   logical, save :: h_in_davidson = .false.
   logical, save :: h_kw_on = .false.
+  logical, save :: h_map_msg = .false.
   integer, save :: h_tag_ndet = -1
   integer, save :: h_tag_nst = -1
+
+  ! Hook guards, read per element in the walk's inner loops (see the
+  ! performance note in the header).
+  logical, save, public :: h_hook_record = .false.
+  logical, save, public :: h_hook_estimate = .false.
+
+  ! --- estimate / build bookkeeping ---
+  integer*8, save :: nnz_est = 0_8
+  integer*8, save :: bytes_peak = 0_8
+  integer*8, save :: h_total_appended = 0_8
+  integer*8, save :: h_conn_acc = 0_8
+  integer, save :: h_diag_count = 0
+  logical, save :: h_overflow = .false.
+  double precision, save :: h_t_build = 0.d0
+
+  ! --- storage (allocated when a build is armed) ---
+  integer, allocatable, save :: deg(:)           ! sampled-row degrees (estimate pass)
+  integer, allocatable, save :: hrowcount(:)     ! per-row add counts (record pass)
+  integer, allocatable, save :: hcursor(:)       ! compaction cursor (temporary)
+  type(h_store_buf), allocatable, save :: hbuf(:)
+  integer*8, allocatable, save :: hsr_row_start(:)  ! CSR row pointers (N_det+1)
+  integer, allocatable, save :: hsr_col(:)
+  double precision, allocatable, save :: hsr_val(:), hsr_sval(:)
+  double precision, allocatable, save :: hsr_diag_h(:), hsr_diag_s2(:)
+
+  ! Cross-directory references (link-time binding; the using units
+  ! PROVIDE/COMPILE these): qp_mem_budget (utils/memory.irp.f) and
+  ! the work entry H_S2_u_0_nstates_openmp_work (u0_hs2_u0.irp.f,
+  ! needed for the stride-64 estimate pass).  Provider VALUES
+  ! (do_mo_cholesky, n_det_max_full, qp_max_mem) are passed as
+  ! arguments by the apply entries (4a lesson: no hidden
+  ! same-unit/cross-unit symbol references from plain modules).
+  integer*8, external :: qp_mem_budget
+  external :: H_S2_u_0_nstates_openmp_work
 
   public :: HS_OFF, HS_ESTIMATE, HS_RECORD
   public :: h_mode
   public :: h_store_davidson_enter
   public :: h_store_davidson_exit
   public :: h_store_maybe_begin
+  public :: h_store_conn_acc_add
   public :: h_store_apply_finish
   public :: h_store_is_ready
   public :: h_store_add
@@ -59,83 +134,403 @@ module h_store_mod
 contains
 
   integer function h_mode()
-    ! Current hook mode of the store.  Step 1: always HS_OFF.
-    ! (Step 2: HS_ESTIMATE during the stride-64 estimate work call,
-    ! HS_RECORD during the build apply, HS_OFF otherwise.)
-    h_mode = HS_OFF
+    ! Current hook mode of the store.  HS_OFF outside estimate/build,
+    ! HS_ESTIMATE during the stride-64 estimate work call, HS_RECORD
+    ! during the build apply.  Kept for the step-3 dispatch; the hook
+    ! sites use the public logicals (see header).
+    h_mode = h_mode_i
   end function h_mode
 
   subroutine h_store_davidson_enter(store_h)
     ! Driver (davidson_diag_hjj_sjj): at the start of the Davidson
-    ! call, after its PROVIDE block.  Step 1: store the keyword and
-    ! open the window; the free/trim part lands with the storage.
+    ! call, after its PROVIDE block.
     logical, intent(in) :: store_h
+    if (h_state_i /= HS_STATE_IDLE) then
+       ! Defensive: the previous exit was missed (should not happen --
+       ! the driver has a single exit point).
+       call h_store_free_all()
+    endif
     h_kw_on = store_h
     h_in_davidson = .true.
+    h_hook_record = .false.
+    h_hook_estimate = .false.
   end subroutine h_store_davidson_enter
 
   subroutine h_store_davidson_exit()
     ! Driver: right after the outer iteration loop's enddo, the
-    ! single exit point of the call.  Step 1: reset the window and
-    ! the tag.  (Steps 2/3: free all store arrays + per-thread
-    ! buffers, qp_malloc_trim(0), then this reset.)
+    ! single exit point of the call: free all store arrays +
+    ! per-thread buffers, return the memory to the OS, reset.
+    if (allocated(hbuf) .or. allocated(deg) .or. &
+        allocated(hrowcount) .or. allocated(hsr_row_start) .or. &
+        allocated(hsr_col)) then
+       call h_store_free_all()
+       call qp_malloc_trim_c(0)
+    endif
     h_in_davidson = .false.
-    h_state = HS_STATE_IDLE
+    h_state_i = HS_STATE_IDLE
+    h_mode_i = HS_OFF
+    h_hook_record = .false.
+    h_hook_estimate = .false.
     h_tag_ndet = -1
     h_tag_nst = -1
   end subroutine h_store_davidson_exit
 
-  logical function h_store_maybe_begin(N_st, N_det)
-    ! Called by BOTH apply entries (H_S2_u_0_nstates_openmp and the
-    ! chunked H_S2_u_0_nstates), after the input transpose and
-    ! before the work call(s).  Returns .true. only if this apply is
-    ! the BUILD apply (state goes to HS_STATE_BUILDING).
-    ! Step 1: always .false. (keyword read but unused).
-    integer, intent(in) :: N_st, N_det
+  logical function h_store_maybe_begin(N_st, N_det, u_t, cholesky, &
+       n_det_max_full, qp_max_mem)
+    ! Called by BOTH apply entries, before the apply's work, with u_t
+    ! already transposed (u_t(N_st, N_det) in standard determinant
+    ! order).  Returns .true. only if this apply is the BUILD apply.
+    ! Conditions (all must hold):
+    !   store_h .and. inside a Davidson call .and. cholesky
+    !   .and. N_det > n_det_max_full          (walk regime)
+    !   .and. no ready store for this (N_det, N_st) tag
+    ! cholesky / n_det_max_full / qp_max_mem are the provider values
+    ! of the calling entry (passed in; see the module header).
+    ! On entry it performs, in order:
+    !   (1) estimate pass: work call with partition (1, N_det, 0, 64)
+    !       (rows 1, 65, 129, ...), hooks in ESTIMATE mode (degree
+    !       count only), v/s discarded (temp arrays).  Cost ~2% of
+    !       one apply (1/64 of the walk + one full integral fill).
+    !   (2) budget gate:
+    !         n_sampled  = (N_det+63)/64
+    !         mean_deg   = sum(deg(sampled)) / n_sampled
+    !         nnz_est    = int(N_det * mean_deg * 2, 8)   (2 = safety)
+    !         bytes_peak = nnz_est*40_8 + N_det*32_8      (24 B/elt
+    !                  buffers + 16 B/elt CSR + 8 row_start
+    !                  + 16 diag + 8 slack per det)
+    !         if bytes_peak > 0.5 * qp_mem_budget(int8(qp_max_mem)
+    !              * 1073741824_8): log, state stays 0, return
+    !              .false. (the estimate is re-run at the next call)
+    !   (3) allocate the per-thread buffers (size
+    !       omp_get_max_threads(), 4-tuples, x2 realloc growth, start
+    !       65536), zero hrowcount + the diag arrays; h_state = 1
+    !       (BUILDING); mode HS_RECORD; return .true.  The entry's
+    !       work call(s) that follow are the build apply.
+    !
+    ! Deviation from the spec signature (2 args): u_t is passed so
+    ! the estimate pass can be run here (the entry pads stay three
+    ! lines in both entries); the provider values are passed rather
+    ! than referenced (gfortran 7 rejects variable externals here).
+    integer, intent(in) :: N_st, N_det, n_det_max_full, qp_max_mem
+    logical, intent(in) :: cholesky
+    double precision, intent(in) :: u_t(N_st, N_det)
+    integer*8 :: cap_bytes, budget_bytes
+    integer :: n_sampled, r, i, n_threads
+    double precision :: mean_deg
+    double precision, allocatable :: v_e(:,:), s_e(:,:)
+
     h_store_maybe_begin = .false.
+    if (.not. h_kw_on) return
+    if (.not. h_in_davidson) return
+    if (h_state_i == HS_STATE_BUILDING) return
+    if (.not. cholesky) then
+       if (.not. h_map_msg) then
+          write(6,'(A)') 'store_h: not available in map mode, ignored'
+          h_map_msg = .true.
+       endif
+       return
+    endif
+    if (N_det <= n_det_max_full) return
+    if (h_state_i == HS_STATE_READY .and. &
+        h_tag_ndet == N_det .and. h_tag_nst == N_st) return
+    ! A stale store from an earlier build in this call is replaced.
+    call h_store_free_all()
+
+    ! (1) the estimate pass
+    allocate(deg(N_det))
+    deg = 0
+    h_mode_i = HS_ESTIMATE
+    h_hook_estimate = .true.
+    allocate(v_e(N_st, N_det), s_e(N_st, N_det))
+    v_e = 0.d0
+    s_e = 0.d0
+    call H_S2_u_0_nstates_openmp_work(v_e, s_e, u_t, N_st, N_det, &
+                                      1, N_det, 0, 64)
+    deallocate(v_e, s_e)
+    h_hook_estimate = .false.
+    h_mode_i = HS_OFF
+
+    ! (2) the budget gate
+    n_sampled = (N_det + 63) / 64
+    mean_deg = 0.d0
+    do r = 1, N_det, 64
+       mean_deg = mean_deg + dble(deg(r))
+    enddo
+    mean_deg = mean_deg / dble(n_sampled)
+    nnz_est = int(dble(N_det) * mean_deg * 2.d0, 8)
+    bytes_peak = nnz_est*40_8 + int(N_det, 8)*32_8
+    cap_bytes = int8(qp_max_mem) * 1073741824_8
+    budget_bytes = qp_mem_budget(cap_bytes)
+    if (dble(bytes_peak) > 0.5d0 * dble(budget_bytes)) then
+       write(6,'(A,F10.3,A,A,F10.3,A)') &
+            'store_h: estimated ', dble(bytes_peak)/1.d9, &
+            ' GB > budget ', 0.5d0*dble(budget_bytes)/1.d9, &
+            ' GB - not storing'
+       call h_store_free_all()
+       return
+    endif
+
+    ! (3) arm the record pass
+    n_threads = omp_get_max_threads()
+    allocate(hbuf(n_threads))
+    do i = 1, n_threads
+       allocate(hbuf(i)%row(BUF_INIT), hbuf(i)%col(BUF_INIT), &
+                hbuf(i)%val(BUF_INIT), hbuf(i)%sval(BUF_INIT))
+    enddo
+    allocate(hrowcount(N_det), hsr_diag_h(N_det), hsr_diag_s2(N_det))
+    hrowcount = 0
+    hsr_diag_h = 0.d0
+    hsr_diag_s2 = 0.d0
+    h_total_appended = 0_8
+    h_diag_count = 0
+    h_overflow = .false.
+    h_conn_acc = 0_8
+    h_t_build = omp_get_wtime()
+    h_state_i = HS_STATE_BUILDING
+    h_mode_i = HS_RECORD
+    h_hook_record = .true.
+    h_store_maybe_begin = .true.
   end function h_store_maybe_begin
+
+  subroutine h_store_conn_acc_add(conn_kept)
+    ! Entry points (serial, after each work call of the build apply):
+    ! accumulate the kept-connection total of the apply just run, for
+    ! the finish-time revisit check.  The stats counters are reset at
+    ! the START of each work call (davidson_apply_stats_begin), so the
+    ! entry adds them per work call; this is a no-op unless the build
+    ! apply is in progress.  0 unless the stats are on (then the
+    ! finish-time check is skipped too).
+    integer*8, intent(in) :: conn_kept
+    if (h_state_i /= HS_STATE_BUILDING) return
+    h_conn_acc = h_conn_acc + conn_kept
+  end subroutine h_store_conn_acc_add
 
   subroutine h_store_apply_finish(N_st, N_det)
     ! Called by both entries after the apply's work (chunk loop or
-    ! single work call).  Step 1: no-op (state is always IDLE).
+    ! single work call).  No-op unless the build apply just finished
+    ! (state BUILDING).  Then, in order:
+    !   overflow check: total appended > nnz_est -> discard (free
+    !       buffers + degree, state 0, log "store_h: overflow")
+    !   revisit check (stats on only): total appended vs the
+    !       conn-kept total accumulated over the build apply;
+    !       mismatch -> discard + log (catches a hook placed on the
+    !       wrong side of a skip, or a missing site)
+    !   diagonal check: h_diag_count == N_det (the diag site visits
+    !       each row exactly once)
+    !   compaction (deterministic, serial over the per-thread
+    !       buffers): per-row CSR in walk order (see header)
+    !   h_state = 2 (READY); tag = (N_det, N_st); mode back to OFF;
+    !   log "store_h: built nnz=<n> bytes=<GB> in <t> s"
     integer, intent(in) :: N_st, N_det
+    integer :: b, e, r, c
+    integer*8 :: nnz, pos
+    double precision :: t
+
+    if (h_state_i /= HS_STATE_BUILDING) return
+
+    if (h_overflow) then
+       write(6,'(A)') 'store_h: overflow (appended > nnz_est) - on-the-fly'
+       call h_store_discard()
+       return
+    endif
+
+    if (davidson_apply_stats_on()) then
+       if (h_total_appended /= h_conn_acc) then
+          write(6,'(A)') 'store_h: revisit mismatch (appended vs conn counter) - on-the-fly'
+          write(6,'(2(A,I0))') 'store_h:   appended = ', h_total_appended, &
+                                '   conn     = ', h_conn_acc
+          call h_store_discard()
+          return
+       endif
+    endif
+
+    if (h_diag_count /= N_det) then
+       write(6,'(A,I0,A,I0,A)') 'store_h: diagonal mismatch - on-the-fly (count = ', &
+                             h_diag_count, ', N_det = ', N_det, ')'
+       call h_store_discard()
+       return
+    endif
+
+    ! Compaction: row_start from the per-row counts, then one serial
+    ! pass over the per-thread buffers in buffer order (a row's
+    ! entries live in exactly one buffer, so the per-row order ==
+    ! walk order).
+    allocate(hsr_row_start(N_det+1))
+    hsr_row_start(1) = 1
+    do r = 1, N_det
+       hsr_row_start(r+1) = hsr_row_start(r) + int(hrowcount(r), 8)
+    enddo
+    nnz = hsr_row_start(N_det+1) - 1_8
+    allocate(hsr_col(nnz), hsr_val(nnz), hsr_sval(nnz))
+    allocate(hcursor(N_det))
+    hcursor = 0
+    do b = 1, size(hbuf)
+       if (hbuf(b)%count == 0) cycle
+       do e = 1, hbuf(b)%count
+          r = hbuf(b)%row(e)
+          c = hcursor(r) + 1
+          hcursor(r) = c
+          pos = hsr_row_start(r) + c - 1_8
+          hsr_col(pos) = hbuf(b)%col(e)
+          hsr_val(pos) = hbuf(b)%val(e)
+          hsr_sval(pos) = hbuf(b)%sval(e)
+       enddo
+    enddo
+    deallocate(hcursor)
+    deallocate(hrowcount)
+
+    h_state_i = HS_STATE_READY
+    h_tag_ndet = N_det
+    h_tag_nst = N_st
+    h_mode_i = HS_OFF
+    h_hook_record = .false.
+    t = omp_get_wtime() - h_t_build
+    write(6,'(A)') 'store_h: built'
+    write(6,'(2(A,I0))') 'store_h:   nnz    = ', nnz
+    write(6,'(2(A,F10.3))') 'store_h:   bytes  = ', &
+         dble(bytes_peak)/1.d9, ' GB (peak est)'
+    write(6,'(2(A,F8.3))') 'store_h:   time   = ', t, ' s'
+    ! STEP 2: the store is kept (unused) until h_store_davidson_exit
+    ! frees it; the stored-apply branch lands in step 3.
   end subroutine h_store_apply_finish
 
   logical function h_store_is_ready(N_st)
     ! .true. iff the store is built, inside a Davidson call, and the
-    ! (N_det, N_st) tag matches.  Step 1: always .false.
+    ! (N_det, N_st) tag matches.  Not consumed until step 3 (the
+    ! stored-apply branch at the top of the per-N_int dispatcher).
     integer, intent(in) :: N_st
-    h_store_is_ready = .false.
+    h_store_is_ready = (h_state_i == HS_STATE_READY .and. &
+                        h_in_davidson .and. &
+                        h_tag_nst == N_st)
   end function h_store_is_ready
 
   subroutine h_store_add(row, col, val, sval)
-    ! Recording hook (wired in step 2): one off-diagonal element
-    ! (row -> col) with its H and S^2 values, appended to the
-    ! calling thread's buffer in walk order.
+    ! Record-mode hook: one off-diagonal element (row -> col) with its
+    ! H and S^2 values, appended to the calling thread's buffer in
+    ! walk order.  row = the walked determinant, col = the connected
+    ! determinant (standard N_det order, NEVER == row -- ASSERT).
+    ! Stop appending (and flag) once the total passes nnz_est -- the
+    ! values still flow through the walk (recording is a pure side
+    ! effect).
     integer, intent(in) :: row, col
     double precision, intent(in) :: val, sval
+    integer :: t, e
+
+    if (h_overflow) return
+    if (row == col) then
+       write(6,'(A,I0)') 'store_h: ASSERT failed: row == col ', row
+       stop 1
+    endif
+    t = omp_get_thread_num() + 1
+    if (hbuf(t)%count >= hbuf(t)%cap) call h_store_buf_grow(t)
+    e = hbuf(t)%count + 1
+    hbuf(t)%count = e
+    hbuf(t)%row(e) = row
+    hbuf(t)%col(e) = col
+    hbuf(t)%val(e) = val
+    hbuf(t)%sval(e) = sval
+    !$OMP ATOMIC
+    hrowcount(row) = hrowcount(row) + 1
+    !$OMP ATOMIC
+    h_total_appended = h_total_appended + 1_8
+    if (h_total_appended > nnz_est) h_overflow = .true.
   end subroutine h_store_add
 
+  subroutine h_store_buf_grow(t)
+    ! x2 realloc of one per-thread buffer (copy, deallocate, swap).
+    integer, intent(in) :: t
+    integer :: ncap, c
+    integer, allocatable :: nrow(:), ncol(:)
+    double precision, allocatable :: nval(:), nsval(:)
+
+    c = hbuf(t)%count
+    ncap = 2*hbuf(t)%cap
+    allocate(nrow(ncap), ncol(ncap), nval(ncap), nsval(ncap))
+    nrow(1:c) = hbuf(t)%row(1:c)
+    ncol(1:c) = hbuf(t)%col(1:c)
+    nval(1:c) = hbuf(t)%val(1:c)
+    nsval(1:c) = hbuf(t)%sval(1:c)
+    deallocate(hbuf(t)%row, hbuf(t)%col, hbuf(t)%val, hbuf(t)%sval)
+    hbuf(t)%row = nrow
+    hbuf(t)%col = ncol
+    hbuf(t)%val = nval
+    hbuf(t)%sval = nsval
+    hbuf(t)%cap = ncap
+  end subroutine h_store_buf_grow
+
   subroutine h_store_deg(row)
-    ! Estimate-mode hook (wired in step 2): one connection found
-    ! for row; atomic degree counter.
+    ! Estimate-mode hook: one connection found for row (a sampled row
+    ! in the stride-64 pass); atomic degree counter.  The diagonal
+    ! site calls it too (the CSR row holds the diagonal element).
     integer, intent(in) :: row
+    !$OMP ATOMIC
+    deg(row) = deg(row) + 1
   end subroutine h_store_deg
 
   subroutine h_store_diag(row, h, s)
-    ! Diagonal hook (wired in step 2): the sd section visits each
-    ! row exactly once, so one writer per row.
+    ! Diagonal hook: the diag section visits each row exactly once
+    ! (one writer per row for the values; the count is atomic).
     integer, intent(in) :: row
     double precision, intent(in) :: h, s
+    hsr_diag_h(row) = h
+    hsr_diag_s2(row) = s
+    !$OMP ATOMIC
+    h_diag_count = h_diag_count + 1
   end subroutine h_store_diag
 
   subroutine h_store_apply_work(v_t, s_t, u_t, N_st, sze, istart, iend, ishift, istep)
-    ! The stored apply (wired in step 3): row-parallel SpMV over
-    ! the CSR, columns istart+ishift, iend, istep.  Signature
-    ! mirrors H_S2_u_0_nstates_openmp_work_$N_int.
+    ! The stored apply (applies 2..K, step 3): row-parallel SpMV over
+    ! the CSR, columns istart+ishift, iend, istep; sze == N_det
+    ! (callers pass N_det).
+    !   !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads_davidson)
+    !   !$OMP DO SCHEDULE(dynamic,64)
+    !   do k_a = istart+ishift, iend, istep
+    !     do l=1,N_st: v_t(l,k_a) = 0.d0; s_t(l,k_a) = 0.d0
+    !     do kk = row_start(k_a), row_start(k_a+1)-1
+    !       c = col(kk)
+    !       do l=1,N_st: v_t(l,k_a) = v_t(l,k_a) + val(kk)*u_t(l,c)
+    !                     s_t(l,k_a) = s_t(l,k_a) + sval(kk)*u_t(l,c)
+    !     do l=1,N_st: v_t(l,k_a) = v_t(l,k_a) + diag_h(k_a)*u_t(l,k_a)
+    !                     s_t(l,k_a) = s_t(l,k_a) + diag_s2(k_a)*u_t(l,k_a)
+    !   !$OMP END DO / PARALLEL
+    ! Deterministic per column (one thread per row, same as the walk).
+    ! Under QP_DVDSN_STATS print an SAPPLY line (n_rows, t_spmm).
+    ! STEP 2: dead stub (the branch that dispatches here is not
+    ! wired until step 3).
     integer, intent(in) :: N_st, sze, istart, iend, ishift, istep
     double precision, intent(in) :: u_t(:,:)
     double precision, intent(out) :: v_t(:,:), s_t(:,:)
   end subroutine h_store_apply_work
+
+  subroutine h_store_discard()
+    ! Free the build state back to IDLE (overflow / revisit /
+    ! diagonal mismatch): the current apply falls back to on-the-fly
+    ! and the next Davidson call retries the estimate.
+    h_state_i = HS_STATE_IDLE
+    h_mode_i = HS_OFF
+    h_hook_record = .false.
+    call h_store_free_all()
+  end subroutine h_store_discard
+
+  subroutine h_store_free_all()
+    ! Free every store array + the per-thread buffers (the type's
+    ! allocatable components go with the parent).  Idempotent.
+    if (allocated(hbuf)) deallocate(hbuf)
+    if (allocated(deg)) deallocate(deg)
+    if (allocated(hrowcount)) deallocate(hrowcount)
+    if (allocated(hcursor)) deallocate(hcursor)
+    if (allocated(hsr_row_start)) deallocate(hsr_row_start)
+    if (allocated(hsr_col)) deallocate(hsr_col)
+    if (allocated(hsr_val)) deallocate(hsr_val)
+    if (allocated(hsr_sval)) deallocate(hsr_sval)
+    if (allocated(hsr_diag_h)) deallocate(hsr_diag_h)
+    if (allocated(hsr_diag_s2)) deallocate(hsr_diag_s2)
+    nnz_est = 0_8
+    bytes_peak = 0_8
+    h_total_appended = 0_8
+    h_diag_count = 0
+    h_overflow = .false.
+    h_conn_acc = 0_8
+  end subroutine h_store_free_all
 
 end module h_store_mod

@@ -41,6 +41,7 @@ module davidson_apply_stats_mod
   public :: davidson_apply_stats_driver_enter
   public :: davidson_apply_stats_driver_exit
   public :: davidson_apply_stats_on
+  public :: davidson_apply_stats_conn_kept_total
 
   logical, save :: on = .false.
   logical, save :: armed = .false.
@@ -528,5 +529,19 @@ contains
 
     apply_open = .false.
   end subroutine dvdsn_flush
+
+!-------------------------------------------------------------------
+! Sum of the kept-connection counters of the currently open (or
+! most recently closed) apply.  The counters are reset at the start
+! of each work call, so read this after the work call returns (the
+! OMP region is over, the atomics are settled).  Used by the store_h
+! build's revisit check (davidson/h_store.f90).
+!-------------------------------------------------------------------
+function davidson_apply_stats_conn_kept_total()
+  implicit none
+  integer(c_int64_t) davidson_apply_stats_conn_kept_total
+  davidson_apply_stats_conn_kept_total = &
+      n_conn_ab_kept + n_conn_ss_kept + n_conn_sd_kept
+end function davidson_apply_stats_conn_kept_total
 
 end module davidson_apply_stats_mod

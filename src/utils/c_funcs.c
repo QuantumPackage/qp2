@@ -3,6 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Return large malloc chunks to the OS (glibc).  No-op elsewhere.
+ * Called by davidson/h_store.f90 after freeing the stored-H arrays
+ * (Task 1, cipsi-brief). */
+#ifdef __linux__
+#include <malloc.h>
+void qp_malloc_trim(int pad) { (void) malloc_trim(pad); }
+#else
+void qp_malloc_trim(int pad) { (void) pad; }
+#endif
+
 #ifdef __linux__
 /* Best-effort pin of the BLAS pool, called before the first BLAS
  * call.  Verified 2026-11-11 (Ampere Xeon 6730P): the rPT2 drift

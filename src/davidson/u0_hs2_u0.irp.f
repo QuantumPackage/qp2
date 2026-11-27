@@ -127,9 +127,11 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   call wall_time(st1)
   call davidson_apply_stats_add('transp_in', st1-st0)
 
-  if (h_store_maybe_begin(N_st, N_det)) then
+  if (h_store_maybe_begin(N_st, N_det, u_t, do_mo_cholesky, &
+       n_det_max_full, qp_max_mem)) then
   endif
   call H_S2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,sze,1,N_det,0,1)
+  call h_store_conn_acc_add(davidson_apply_stats_conn_kept_total())
   call h_store_apply_finish(N_st, N_det)
   deallocate(u_t)
 
@@ -807,6 +809,7 @@ end
 subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
   use bitmasks
   use davidson_apply_stats_mod
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_t = H | u_t \\rangle$ and $s_t = S^2 | u_t\\rangle$
@@ -1197,6 +1200,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
             call davidson_apply_stats_census(i_, j_, k_, slab_idx)
             call davidson_apply_stats_conn('ra', 1)
             hij_block(m) = phase*integral(i_,j_,k_,l_-iexc_loop+1)
+            if (h_hook_record) then
+              call h_store_add(k_a, singles_a(k+m-1), hij_block(m), sij_block(m))
+            else if (h_hook_estimate) then
+              call h_store_deg(k_a)
+            endif
           enddo
 
           do kk=1,min(block_size, n_singles_a-k+1)
@@ -1314,6 +1322,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
           hij = phase*(integral(k_, l_, i_, j_-iexc_loop+1) - &
                        integral(l_, k_, i_, j_-iexc_loop+1))
+          if (h_hook_record) then
+            call h_store_add(k_a, l_a, hij, 0.d0)
+          else if (h_hook_estimate) then
+            call h_store_deg(k_a)
+          endif
           do l=1,N_st
             v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
             ! same spin => sij = 0
@@ -1401,6 +1414,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
           hij = phase*(integral(k_, l_, i_, j_-iexc_loop+1) - &
                        integral(l_, k_, i_, j_-iexc_loop+1))
+          if (h_hook_record) then
+            call h_store_add(k_a, l_a, hij, 0.d0)
+          else if (h_hook_estimate) then
+            call h_store_deg(k_a)
+          endif
 
           do l=1,N_st
             v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
@@ -1507,6 +1525,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
         tmp_det2(1:$N_int,1) = psi_det_alpha_unique(1:$N_int, lrow)
         call i_h_j_single_spin( tmp_det, tmp_det2, $N_int, 1, hij)
+        if (h_hook_record) then
+          call h_store_add(k_a, l_a, hij, 0.d0)
+        else if (h_hook_estimate) then
+          call h_store_deg(k_a)
+        endif
 
         do l=1,N_st
           v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
@@ -1589,6 +1612,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
         tmp_det2(1:$N_int,2) = psi_det_beta_unique (1:$N_int, lcol)
         call i_h_j_single_spin( tmp_det, tmp_det2, $N_int, 2, hij)
+        if (h_hook_record) then
+          call h_store_add(k_a, l_a, hij, 0.d0)
+        else if (h_hook_estimate) then
+          call h_store_deg(k_a)
+        endif
         do l=1,N_st
           v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
           ! single => sij = 0
@@ -1617,6 +1645,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
     hij = diag_H_mat_elem(tmp_det,$N_int)
     sij = diag_S_mat_elem(tmp_det,$N_int)
+    if (h_hook_record) then
+      call h_store_diag(k_a, hij, sij)
+    else if (h_hook_estimate) then
+      call h_store_deg(k_a)
+    endif
     do l=1,N_st
       v_t(l,k_a) = v_t(l,k_a) + hij * u_t(l,k_a)
       s_t(l,k_a) = s_t(l,k_a) + sij * u_t(l,k_a)
