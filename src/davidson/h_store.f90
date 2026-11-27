@@ -289,7 +289,7 @@ contains
     cap_bytes = int8(qp_max_mem) * 1073741824_8
     budget_bytes = qp_mem_budget(cap_bytes)
     if (dble(bytes_peak) > 0.5d0 * dble(budget_bytes)) then
-       write(6,'(A,F10.3,A,A,F10.3,A)') &
+       write(6,'(A,F10.3,A,F10.3,A)') &
             'store_h: estimated ', dble(bytes_peak)/1.d9, &
             ' GB > budget ', 0.5d0*dble(budget_bytes)/1.d9, &
             ' GB - not storing'
