@@ -160,6 +160,7 @@ end
 subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, fock_diag_tmp, E0, pt2_data, buf, subset, csubset)
   use bitmasks
   use selection_types
+  use selection_neighbourhood_mod
   implicit none
   BEGIN_DOC
   !  WARNING /!\ : It is assumed that the generators and selectors are psi_det_sorted
@@ -179,6 +180,7 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   integer                               :: particle_list(N_int*bit_kind_size,2)
   integer                               :: l_a, nmax, idx
   integer                               :: nb_count, maskInd_save
+  integer :: nh_npre, nh_nprefull
   integer(bit_kind)                     :: hole(N_int,2), particle(N_int,2), mask(N_int, 2), pmask(N_int, 2)
   integer(bit_kind)                     :: mobMask(N_int, 2), negMask(N_int, 2)
   logical                               :: fullMatch, ok
@@ -222,6 +224,15 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   ! Removed to avoid introducing determinants already presents in the wf
   !double precision, parameter :: norm_thr = 1.d-16
 
+  ! Task 2b: the lines 225-335 pipeline is a pure function of
+  ! i_generator for a fixed WF; hit = cached lists, miss = the
+  ! build below (byte-for-byte unmodified) followed by a store.
+  if (nh_lookup(i_generator, N_det, nh_npre, nh_nprefull)) then
+    call nh_fill(i_generator, N_det, nh_npre, nh_nprefull, preinteresting, prefullinteresting)
+    allocate(interesting(0:32), fullinteresting(0:32))
+    interesting(0) = 0
+    fullinteresting(0) = 0
+  else
   allocate (indices(N_det), &
       exc_degree(max(N_det_alpha_unique,N_det_beta_unique)))
 
@@ -333,6 +344,8 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
     end if
   end do
   deallocate(indices)
+    call nh_store(i_generator, N_det, preinteresting, prefullinteresting)
+  endif
 
 
   allocate(banned(mo_num, mo_num,2), bannedOrb(mo_num, 2))

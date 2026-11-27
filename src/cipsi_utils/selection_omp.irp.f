@@ -73,6 +73,7 @@
 
 subroutine omp_selection(N_in, pt2_data)
   use selection_types
+  use selection_neighbourhood_mod
   implicit none
   BEGIN_DOC
   ! Performs the deterministic determinant selection.
@@ -182,6 +183,10 @@ subroutine omp_selection(N_in, pt2_data)
     call create_selection_buffer(N, N*2, b_workers(k))
   enddo
 
+  ! Task 2b: neighbourhood cache phase entry (serial, once per
+  ! call).  nproc_target (the team size) was computed above.
+  call nh_phase_begin(nproc_target, neighbourhood_cache)
+
   ! Windows over the generators; one parallel-do per window.
   do i = 1, N_det_generators, window
     gend = min(i+window-1, N_det_generators)
@@ -283,6 +288,7 @@ subroutine omp_selection(N_in, pt2_data)
   print *, '-------'
   SOFT_TOUCH pt2_overlap
   call update_pt2_and_variance_weights(pt2_data, N_states)
+  call nh_phase_end()
 
 end subroutine
 

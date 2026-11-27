@@ -224,6 +224,7 @@ END_PROVIDER
 
 subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   use selection_types
+  use selection_neighbourhood_mod
   implicit none
   BEGIN_DOC
 ! Stochastic |PT2| on OpenMP tasks: the only implementation (see the
@@ -301,6 +302,12 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
 
   ! Storage of the per-task local buffers, as in the legacy slave.
   bsize = min(N, (elec_alpha_num*(mo_num-elec_alpha_num))**2)
+
+  ! Task 2b: neighbourhood cache phase entry (serial, once per
+  ! call; the PROVIDE block is inside the state loop and must stay
+  ! there).  nthreads_pt2 bounds the team size; nproc_target is
+  ! computed from it per state below.
+  call nh_phase_begin(nthreads_pt2, neighbourhood_cache)
 
   do pt2_stoch_istate=1,N_states
     state_average_weight(:) = 0.d0
@@ -523,6 +530,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   state_average_weight(:) = state_average_weight_save(:)
   TOUCH state_average_weight
   call update_pt2_and_variance_weights(pt2_data, N_states)
+  call nh_phase_end()
 
   ! Future hook (not implemented here): selection_census_raw(istate,b)
   ! goes at the end of this routine, where the legacy collector ended.

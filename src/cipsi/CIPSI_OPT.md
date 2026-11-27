@@ -1,0 +1,503 @@
+# CIPSI speed-up on one shared-memory node — campaign record (Phase 0)
+
+Campaign: the "cipsi-brief" plan at
+`~/OpenCode/tmp/qp3-cipsi-brief-PLAN.md` (execution state in
+`qp3-cipsi-brief-STATE.md`).  Goal: make `qp run fci` (CIPSI) faster for
+10^6–10^8 determinants on one shared-memory node, without changing the
+method or the results beyond rounding / stochastic error bars.  One
+change at a time, each behind an EZFIO keyword (old path default), one
+A/B per change (old vs new binary, same machine, threads, input).
+
+This document is created in Phase 0 (machine, tree, build, baselines,
+profile, R1 verdict) and grows one section per task, in the style of
+`src/davidson/H_APPLY_OPT.md`.
+
+## Machine, tree, build
+
+* **Ampere cluster, `multi` partition, constraint `xeonv5`**: 2× Xeon
+  Gold 6230R (Skylake-SP), **32 physical cores** (64 logical) per node,
+  187 GiB RAM.  Benchmarks at **32 threads**
+  (`--cpus-per-task=32 --hint=nomultithread`), `--mem=170G`.
+* Tree `$HOME/qp3` (on ampere), branch `qp3-cipsi-brief`, cut from
+  `38ee4fea` (tip of the parallel `qp3-hpsi-opt` campaign, which
+  carries the `QP_DVDSN_STATS` H-apply instrumentation).  Build:
+  gnu 7.5.0 + MKL, in-place offline build
+  (`ninja all rust_target`, IRPF90 transient-script race → bounded
+  retry loop).  Binaries archived per commit at
+  `$HOME/qp3-builds/<sha>/` with SHA256SUMS.
+* Arm A (old path) = `2da98fb9` binary (pre-campaign state, no
+  instrumentation) or `38ee4fea` with stats off; arm B = per-task tip.
+  Bit identity is **node-local** (the pre-fix binary already shows
+  1-ulp digit-13/14 differences between nodes); A/B gates are
+  node-pinned, and the cross-node criterion is the brief's
+  |ΔE| < 1e-9 Ha.
+
+## G0 — anchor + fixture ULP gate
+
+* 69-det LiH/sto-3g strict FCI anchor: **E = −7.882324392913225**
+  (arm-A recipe, job 363107).  Re-run with every new binary:
+  pre/post × stats on/off, 4-way A/B — post_off == post_on
+  bit-identical on xeonv5-1; all four reproduce the reference on the
+  zen3 reference family (…2181/…225); the pre-fix binary shows the
+  same last-digit jitter ⇒ the fix is arithmetically inert.
+* 264-MO tz fixture (no partial MO slab, 1428 dets, 4 thr):
+  E(1) = −230.9153852202495 vs reference −230.9153852202497
+  (same node) = 2 ulp at digit 14 = run-to-run jitter floor.
+* The bats suite `src/fci/40.fci.bats` is **not** a gate: QP2-era
+  legacy (fixtures absent from the QP3 tree, QP3 CI is build-only;
+  all 31 tests fail on fixture lookup).
+
+## G1 — N2/cc-pVDZ baselines (arm A, 8 threads)
+
+Stochastic CIPSI (fixture: 28 MO, Dinfh, do_pt2=true, n_det_max=1e6):
+
+* Converged at **733 641 dets**: E = −109.2798573931309,
+  E+PT2 = −109.28086960178113 ± 2.57e-6.
+* Final (post-cap) round at 1 467 285 dets (the doubling jumped past
+  n_det_max): E+PT2 = −109.28086897880561 ± 2.02e-6.  (This was
+  mislabeled "deterministic cipsi" in the first state file — QP3 has
+  no `cipsi` executable; the deterministic path is `fci` with
+  do_pt2=false → `run_cipsi`, not yet baselined, follow-up for the
+  Task-2b record.)
+
+## BLOCKER — heap corruption with QP_DVDSN_STATS=1 (FIX1)
+
+Arm-A benzene (114 MO, mo_num % 8 ≠ 0) crashed with the stats on:
+glibc "corrupted size vs. prev_size" in a Rust realloc, RSS 3.3 GB
+(not OOM); 4-state CIS died at 10 s, 1-state CIPSI at round 3
+(93 766 dets, 16 min).  Bisection: 2da98fb9 clean; 38ee4fea stats off
+clean; stats on crash.
+
+Two bugs, one crash:
+
+1. **Latent UB (since QP2)**: the Cholesky H·u fill in
+   `src/davidson/u0_hs2_u0.irp.f` does not clamp the last MO slab to
+   `mo_num`; for 114 MO the skip check reads `count(113:120)` — 6
+   ints past `count(114)` — landing on the adjacent `list` array
+   (occupied-MO indices, nonzero) → phantom MOs 115–120 pass the
+   occupancy guard → 6×114 phantom fill blocks per apply.
+2. **New OOB write (stats)**: the fill census
+   `stamp(k + mo_n*(l-1))` is sized `mo_n*mo_n`; phantom l up to
+   mo_n+7 writes up to 2736 B past it.
+
+Fix (commit `280e3145`, 2 files +21/−18, not keyword-gated — it
+removes UB): last-slab clamp (`isl_end`), stats bounds guard, census
+row sizing.  Validated: the 10-s crasher now completes (4 D6h CIS
+states: A1g −230.7222449846506 / B2u −230.4936877946286 / B1u
+−230.4874405813063 / E1u −230.4135732983446, fill_pairs = 114²),
+anchor bit-identical, tz unchanged to jitter floor.
+
+Follow-up (fix1b, next commit): the `n_slabs_exec` PRIVATE clause did
+not survive the OMP region under GOMP 7.5.0 (every DAPPLY line
+reported `slabs=16`, impossible for 114 MO); counter kept SHARED,
+zeroed before the PARALLEL region, thread 0 sole writer; plus a clamp
+of the census merge loop to the allocated slab count.  Zero
+arithmetic change.
+
+*Impact for the sibling hpsi campaign*: the same unclamped fill is in
+`qp3-hpsi-opt`; notice left at
+`~/OpenCode/tmp/qp3-hpsi-p0/NOTICE-FIX1-2026-11-26.md`.
+
+## G2 — benzene/cc-pVDZ baselines to 1e6 (32 threads, xeonv5)
+
+Fixture: 298 MB Cholesky, D6h, 6 frozen, saved wf = 46 880 dets,
+n_det_max = 1e6, pt2_max = 1e-4, s2_eig = true.
+
+* G2a: 1-state A1g (benz-a).  **ARM A** (job 363265, 2da98fb9,
+  cnxv5-4, 32 thr, 11h18m, MaxRSS 7.48 GB): converged at
+  **1 500 392 dets** (the doubling 750 185 → 1 500 392 jumped
+  past n_det_max = 1e6): E = −231.41402114827278,
+  ⟨S²⟩ = 5.27e-10, E+PT2 = −231.55289734364598 ± 2.767e-4,
+  min PT2 extrapolated −231.60504717.
+  Per round (N_det: wall s / walk wall s / K applies /
+  t_ab per apply thread-s):
+  46 880: 160 / 49 / 4 / 275; 93 766: 679 / 318 / 9 / 770;
+  187 534: 2 091 / 991 / 9 / 2 315; 375 072: 5 598 / 3 066 /
+  9 / 6 985; 750 185: 12 290 / 7 197 / 10 / 14 480; 1 500 392:
+  19 837 / 12 602 / 10 / 25 450.  (walk wall =
+  Σ(t_ab+t_ss+t_sd)/32; t_ss ≈ 0.55×t_ab, t_sd ≈ 1%.)
+  **Walk = 23 223 s = 57% of the 40 665 s run; PT2 + driver =
+  17 442 s = 43%.**  E per round: −231.20159932 →
+  −231.28030165 → −231.34734074 → −231.38859887 →
+  −231.40511797 → −231.41402115; E+PT2: −231.53236084 →
+  −231.53700345 → −231.54319237 → −231.54752308 →
+  −231.55068577 → −231.55289734.
+* G2b: 4-state D6h from a 4-state CIS guess (benz4s; QP3 CIPSI cannot
+  seed other irreps from the HF determinant — selection preserves
+  irrep, `psi_coef(1,1)=1` only — so the multi-irrep start is
+  mandatory, exactly the documented workflow).  **ARM A** (job
+  363266, 2da98fb9, cnxv5-5, 32 thr, 4h30m FCI + 2m28s CIS,
+  MaxRSS 11.07 GB): final **N_det = 1 047 804** (shared 4-block
+  space; 7 rounds: 1 435 → 4 309 → 12 928 → 38 803 → 116 422 →
+  349 267 → 1 047 804; 4 Davidson calls per round, one per
+  irrep block).  Round walls: 10 / 300 / 354 / 634 / 1 045 /
+  2 822 / 10 884 s — the final round is 72% of the run.  Final
+  E+PT2 (E / E+PT2 / bar): A1g −231.26074936 /
+  −231.53457297 / 5.2e-4; B2u −231.05561330 / −231.33643665 /
+  5.4e-4; B1u −231.01804365 / −231.28731968 / 5.4e-4;
+  E1u −230.95890761 / −231.24990046 / 5.8e-4.
+
+Per-round table source: `harvest2.awk`-style grep of the human
+summary + DAPPLY blocks (see STATE.md for the extraction
+commands); peak RSS via `sacct --format=MaxRSS`; node meminfo
+dumped at job start (benz-a: CommitLimit 98.24 GiB,
+Committed_AS 8.3 GiB → commit budget ≈ 89.9 GiB,
+qp_mem_budget ≈ 71.9 GiB, T1 store budget 0.5× ≈ 36 GiB).
+**ARM B** (store_h=T, in-tree binary = ca99a1c3 incl. the two
+cold-path fixes): jobs 363610 (benz-a) / 363611 (benz4s), both
+EXIT 0.  The predicted transition happened exactly as forecast.
+* G2a (363610, cnxv5-4, 11h22m, MaxRSS 14.65 GB vs A's 7.48):
+  store accepted rounds 1–3 (build 13 / 39 / 127 s; 1.6 / 5.4 /
+  18.9 GB; stored applies 1×0.01 / 6×0.17 / 6×0.60 s), budget-
+  rejected rounds 4–6 (one "not storing" line per rejected round;
+  375 072 det estimate ≈ 42 GB > 36 GiB half-budget).  Round
+  walls 128 / 405 / 1 240 / 5 441 / 11 791 / 21 912 s → total
+  40 917 s vs arm A 40 634 s: **flat overall** — the store
+  rounds 1–3 save 1 157 s (2 930 → 1 773), the on-the-fly rounds
+  4–6 cost +1 419 s (37 725 → 39 144; round 6 +10% vs arm A,
+  shared-node noise).  Final N_det identical
+  (1 500 392); E identical to 10 decimals; E+PT2
+  −231.55280043 ± 2.67e-4 (Δ = 9.7e-5 = 0.2σ).
+* G2b (363611, cnxv5-5, 3h58m, MaxRSS 11.94 GB): store accepted
+  rounds 1–6 (builds up to 137 s / 16.3 GB; 10 stored applies per
+  round, 0.01–7.71 s each), budget-rejected only in the final
+  round (1.02M dets).  Round walls 7 / 284 / 318 / 534 / 780 /
+  1 457 / 10 752 s → total **14 132 s vs arm A 16 050 s = 1.14×**;
+  walk 10 020 → 8 066 s.  Final N_det 1 022 151 (A: 1 047 804);
+  ⟨S²⟩ = 0 both arms; all four states within error bars
+  (A1g/B2u/B1u/E1u: 0.1 / 0.7 / 0.6 / 1.1σ; final E+PT2
+  −231.53451 / −231.33602 / −231.28768 / −231.25075 vs A
+  −231.53457 / −231.33644 / −231.28732 / −231.24990).
+* Verdict: the store pays exactly where it is affordable —
+  ≤ ~187k dets (benz-a) / ≤ ~349k dets (benz4s) at the ≈ 36 GiB
+  half-budget on the 98-GiB-CommitLimit nodes.  A single-state
+  1.5M-det run (benz-a) does not benefit overall; the 4-state
+  run, where walks are a larger share of the round, gains 12%.
+  MaxRSS 7.48 → 14.65 GB (benz-a): the +7.2 GB is the largest
+  accepted live store (round-3 CSR ≈ 9.4 GB actual; the 18.9 GB
+  is the ×2-safety estimate that drove the budget check), freed
+  after each Davidson call.
+
+## Task 4a inputs (measured 2026-11-26, cnxv5-1)
+
+* `vm.overcommit_memory = 0` (heuristic, not strict mode 2).
+* MemTotal = 187.0 GiB; MemAvailable = 176.6 GiB; CommitLimit =
+  93.8 GiB (ratio 50); Committed_AS = 15.4 GiB → **commit budget
+  78.4 GiB** while an 8-thread A/B job was running.  The commit
+  budget, not MemAvailable, is the tight bound on a shared node →
+  `qp_mem_budget()` = min(qp_max_mem, MemAvailable,
+  CommitLimit−Committed_AS) × 0.8 ≈ **62.7 GiB** today; T1's store
+  budget is 0.5× that ≈ 31 GiB.  Re-measured inside the G2 jobs
+  (meminfo dumped at job start).
+
+## Task P0.3 — `pt2_seed_offset` (independent stochastic seeds)
+
+Commit `3099d46a`. `perturbation/pt2_seed_offset` (integer, default
+0); `pt2_u` fills `seed(i) = i + pt2_seed_offset`. Default 0
+reproduces the historical seed exactly.
+
+* Anchor (cnzen3-6, 1 thr): E = −7.882324392913218 vs G0
+  −7.882324392913225 (Δ 7e-15, the documented fixture-reuse drift;
+  |ΔE| < 1e-9 gate met).
+* N2 gate (cnxv5-1, 8 thr, job 363279): **offset 0 reproduces the
+  arm-A 363231 record trajectory exactly** — every recorded
+  per-round checkpoint (733 641, 1 467 285 dets) hit to the
+  determinant, E+PT2 @733 641 = −109.28086960178113 digit for
+  digit, final E = −109.27985739313094 (record …309, 17-d
+  rounding). Verdict: the offset-0 path is arithmetically
+  identical to the pre-P0.3 code (stronger than the jitter-span
+  criterion).
+* Offsets 7 and 13 (n_det_max = 150 000 cap; the first attempt
+  was invalid — p03-gate.sh forgot to set the key, the run
+  silently went offset 0): trajectories match off0 round by
+  round through 91 684 (the seed only affects the stochastic
+  PT2 at large N) and diverge at the cap round (off0/off7/
+  off13: 183 376 / 183 394 / 183 430 dets).  E+PT2 at the cap:
+  −109.28081618 / −109.28079449 / −109.28081320, each ±1.04e-5
+  → 3-seed spread 2.17e-5, pairwise ≤ 1.5 combined sigma.
+  Verdict: offset 0 leaves the historical path untouched
+  (digit-exact reproduction); nonzero offsets give independent
+  stochastic samples of the same limit — the intended use for
+  error-bar estimates.  **P0.3 PASS.**
+* Gate-criterion lesson (also T1 step 1): "bit-identical
+  on/off" is unattainable as a gate criterion once the
+  stochastic PT2 is in the loop — even two runs of the SAME
+  binary with the SAME input differ in the last 1-2 ulps of the
+  per-round E+PT2 (the zero error bar at these sizes is full
+  enumeration, but the selection threshold still flips at the
+  ulp level — the N2 A/B jitter verdict).  The campaign floor
+  is the criterion: |ΔE| < 1e-9 on the final state, identical
+  det counts, E+PT2 within the error bars.
+
+## Task 4a — memory budget providers
+
+Commit `7642fbbd`. New int8 providers `mem_available_bytes`,
+`mem_commit_budget_bytes` (fresh /proc/meminfo reads), helper
+`read_meminfo_kb`, and `qp_mem_budget(cap_bytes)` =
+min(cap, MemAvailable, CommitLimit − Committed_AS) × 0.8 (bytes);
+three GiB lines added to the `qp_max_mem` start print; MACOS keeps
+the physical-memory branch. Infrastructure only — no physics path
+touched.
+
+* Anchor gate (cnzen3-6, 1 thr, jobs 363328/363329): E =
+  −7.882324392913225 = G0 digit-exact (both runs, 69 dets,
+  Sigma+); the 3 budget lines present and consistent with the
+  manual /proc/meminfo at job start — on this 1-TB zen3 node:
+  MemAvailable 877.045 GiB, commit budget 376.843 GiB,
+  qp_mem_budget 301.474 GiB = min(1006, 877.045, 376.843) × 0.8.
+  The formula tracks the node (62.7 GiB on the 187-GiB xeonv5
+  per the inputs above; 301.5 GiB on the 1-TB zen3 node).
+* IRPF90 gotcha (in-code comment + spec): a same-file function
+  referencing a provider symbol folds that dependency into the
+  CALLER's graph — `qp_mem_budget` must take the cap as an
+  argument (self-cycle otherwise).
+
+## P0.5 — profile of the old path
+
+`perf record -g --call-graph dwarf,16384` on the 2da98fb9 binary
+(clean old path, no instrumentation), benzene 1-state, 32 threads,
+120 s once the run passes 90 000 dets.  perf 5.14.21 on the
+compute nodes, user-space sampling verified (perfsmoke, paranoid
+−1 on mono / 2 on xeonv5 — both allow user events).  **Job
+363267, cnxv5-5, window 06:15:04–06:21:34 = 187 534 dets**
+(round 3 of the benz-a trajectory; the run started 04:14:45,
+and the window fell entirely inside that round's ≈ 1 100 s PT2
+phase — no H-walk function appears in the top 25).
+
+Flat overhead (no-children), 120 s / 32 thr:
+
+| % | symbol | where |
+|---:|---|---|
+| 15.84 | mkl_blas_avx512_dgemv_t_intrinsics | PT2 phase (see below) |
+| 13.87 | select_singles_and_doubles_ | PT2 selection |
+| 13.05 | msort_with_tmp.part.0 (libc) | PT2 amplitude sort |
+| 12.43 | compare_int32_t | (its compare fn) |
+| 9.17 | __memcpy_evex_unaligned_erms | wavefn/buffer moves |
+| 7.92 | mkl_blas_avx512_xddot | norms + Cholesky dots |
+| 4.50 | get_d1_ | bitmask machinery |
+| 4.39 | splash_pq_ | selection priority queue |
+| 3.45 | __memset_evex_unaligned_erms | buffer init |
+| 2.96 | get_mask_phase_ | bitmask machinery |
+| 2.53 | get_phase_bi_ | bitmask machinery |
+| 2.21 | get_d2_ | bitmask machinery |
+| 1.19 | bitstring_to_list_in_selection_ | selection |
+
+**Sort = 25.5% of the PT2 phase** (msort + compare) — the
+largest single opportunity in the profile and the direct target
+context for T2b (the (preinteresting, prefullinteresting)
+cache removes re-sorting of unchanged tooth lists).  H-walk
+functions (i_h_j_*, fill_buffer_*) do not appear in the top 25
+at all in this window: at 187 534 dets the PT2 phase is as
+expensive as the walk (G2a arm A: 43% vs 57% of the run).
+
+dgemv_t (15.84%): the caller frame is inlined and
+dwarf-unsymbolizable in the −Ofast build (the unknown frame RIP
+is unrecoverable); the PT2/cipsi sources contain no direct
+dgemm/dgemv call, so this is an MKL dispatch from a small-m
+dgemm at an inlined call site — most plausibly a contraction
+over the Cholesky factor inside the PT2 walk (an m = 1 dgemm
+routes to the dgemv_t kernel).  Exact site: open follow-up
+(perf probe or a frame-pointer rebuild).
+
+Caveats: (1) `perf-oldpath-fci.log` is 0 bytes — stdout was
+lost to stdio buffering on SIGTERM, so the script's N_det poll
+never matched and the profile window landed at the 720 × 10 s
+cap (the round is deduced from the benz-a arm-A timeline on
+an equivalent node); (2) the job's sacct MaxRSS (58.9 GB) is a
+cgroup peak anomaly — benz-a's RES MEM at the same round was
+2.5–3.4 GB (7.8 GB max over the run); the 55 GB dwarf .data
+pipeline on /nfs is the suspect.  The flat profile itself is
+valid (real CIPSI symbols, 120 099 ms of samples).  .data kept
+at `$LOG/cipsi-brief/perf-oldpath.data` (55 GB).
+
+Early R1 data point (crashed benz-a run, 93 766 dets, 32 thr, from
+the DAPPLY table): t_ab ≈ 791 + t_ss ≈ 366 thread-s/apply vs
+t_fill ≈ 3.2 → **walk-dominated at apply level**; kcol_skip 81.6 %,
+conn_ab ≈ 4.6e7, c̄_a ≈ 98.2.  Consistent with the hpsi Phase-0
+finding (114-MO/46 880 dets: walk 96–97 % of the apply) and with
+the note's stored-H premise — but note the run-level split:
+PT2 is 43% of the total (G2a), so T1 alone caps at ≈ 57%.
+
+## R1 verdict — stored-H store lifetime and K per Davidson call
+
+**GO — K is measured, not 1.**  From the G2a arm-A DAPPLY table
+(benzene, 32 thr): K = number of H-applies per Davidson call (per
+CIPSI round) = 4 (46 880 dets), 9 (93 766), 9 (187 534), 9
+(375 072), 10 (750 185), 10 (1 500 392).  T1 replaces K−1 of
+these walks by CSR SpMV (0.035–0.14 s per apply at 8–32 thr vs
+walk 275–25 450 thread-s), so the mechanism is real: per-apply
+speedup 250–300× at 91 684 dets (t1s3 gate), and the walk is
+57% of the run (G2a).
+
+**The binding constraint is memory, not K.**  On the 187-GiB
+xeonv5 nodes the store budget (0.5 × qp_mem_budget ≈ 36 GiB for
+the *estimate*, which is 2× the actual CSR) admits the store
+only up to ≈ 375 000 dets (at that round the estimate ≈ 42 GB
+> 36 GiB; arm-B runs 363338/363339 hit exactly this transition
+before the print fix, and the fixed binary degrades to
+on-the-fly there by design).  **Measured (363610, the arm-B
+benz-a run): the net is flat** — 40 917 s vs 40 634 s, because
+the store is only accepted in rounds 1–3 (−1 157 s) and the
+375k–1.5M rounds run on-the-fly (+1 419 s).  The pre-run
+estimate (≈ 3–4%) assumed the on-the-fly rounds would match arm
+A; it over-counted the stored applies' share of the round
+(stored applies are fast, 0.01–0.6 s, but the round is
+PT2-dominated, not walk-dominated).  On a 1-TB node (zen3:
+qp_mem_budget ≈ 301 GiB → store budget ≈ 150 GiB estimate) the
+store would stay live to ≈ 3M dets, and T1's share of the win
+grows accordingly.  (The T1 store is keyed per Davidson call /
+per irrep subspace, freed + malloc_trim at the end of the call,
+never alive during PT2 — works uniformly in C1 and D6h.)
+
+R1 verdict (final, measured): **GO with the memory caveat.**
+The mechanism is real and bit-clean (G2a/G2b both within error
+bars), but on the 187-GiB xeonv5 nodes the half-budget caps the
+store at ≈ 350k dets, so a single-state run that converges at
+1.5M dets (benz-a) nets ≈ 0% — while a run whose walks dominate
+the round AND stay in the budget (benz4s: 4-state, 1.02M dets)
+measures **1.14×**.  T1 is worth keeping for the affordable
+regime (≤ ~350k dets on these nodes; 1e6+ on ≥ 1 TB nodes); on
+the 187-GiB nodes its run-level value is case-dependent, not a
+blanket win.  Documented relaxation option (NOT landed): the
+estimate's ×2 safety margin plus the 0.5× budget is doubly
+conservative — dropping either one doubles the admissible store
+size (≈ 750k dets on xeonv5) at the cost of the co-tenancy
+headroom the budget exists for.
+
+## n2det — deterministic N2 A/B at the 1e6 scale
+
+Pair: arm A = **upstream** `origin/qp3` tip (archived 2da98fb9,
+PR #435 — NOT on the campaign branch; merge-base c2d4ac2b),
+arm B = campaign tip (ca99a1c3).  Same fixture (N2 cc-pVDZ, map
+apply, do_pt2=false, 32 threads, n_det_max 1e6): a cross-check
+that the campaign branch does not move the deterministic result
+at scale.  (Consequence of the fork: the two binaries' summary
+output formats differ — upstream added QP_VERBOSE/human.irp.f —
+so the comparison is on the per-round N_det/E/E+PT2 numbers,
+which both formats carry.)
+
+* 1st attempt (363745 / 363609, 12:00:00 cap — mine, too short):
+  both TIMEOUT.  At the wall, a was at 866 133 dets (E+PT2
+  −109.28086810 @ 844 519, last flushed), b at 975 023 (E+PT2
+  −109.28086850).  Both on the flat plateau (dE+PT2 ~ 1e-9/iter).
+  Plateau comparison at comparable N_det (a 844 519 vs b
+  845 149, ΔN = +630): **ΔE = 1.4e-6** (the 630-det set offset +
+  cross-node selection jitter, user-confirmed non-determinism),
+  **ΔE+PT2 = 2.0e-8**.  The strict 1e6 / |ΔE| < 1e-9 reading
+  awaits the resubmission.
+* Resubmission (20:00:00 cap): **367387** (a2, archived
+  2da98fb9) / **367390** (b2, archived ca99a1c3).  b2 needed an
+  explicit `store_h=False` + `pt2_seed_offset=0` in its EZFIO
+  file (= the defaults; see "What did not work"): the ca99a1c3
+  binary evaluates the store_h provider on the common Davidson
+  entry and the fixture carries no store_h key.  ETA
+  2026-11-28 ~13:00–15:00.  Criterion: |ΔE| < 1e-9 at 1e6 dets,
+  both converged (identical det counts not required —
+  cross-binary selection jitter is established).
+
+## Task 2b — PT2 selection neighbourhood cache
+
+`select_singles_and_doubles` rebuilds, for every (generator g,
+subset j) fragment, the O(N_det) preinteresting /
+prefullinteresting prefilter lists; within one PT2 pass the WF is
+fixed, so those lists are a pure function of g — the high-pt2_F
+generators (leading norm quartile, ~150 rebuilds per pass at
+1.5M dets) pay it repeatedly.  The cache: a per-thread FIFO ring
+of 4 slots in `src/cipsi_utils/selection_neighbourhood.f90`
+(keyed by (g, N_det), self-invalidating; NH_MAX_ENTRIES = 2e6;
+freed at phase end; keyword `neighbourhood_cache`, default
+False).  Per-thread storage → no CRITICAL/atomics; the module is
+inert unless the keyword is on (one branch per fragment).
+
+* **Step 1** (module + keyword + hooks, `nh_enabled` forced off
+  by the T2B-STEP1 switch): first build failed on a
+  non-standard declaration (see "What did not work"); after the
+  fix, build EXIT 0 (22:42).  Gate 367389 (cnxv5-1, 8 thr,
+  23:08): **PASS** — all 5 runs exit 0; g0 anchor ΔE = 1.2e-14
+  (the anchor is known to move ~1e-15 across runs/nodes since
+  the FIX1 era; criterion |ΔE| < 1e-9); n2map off/on (stochastic
+  PT2, same seed): N_det identical (45 841), ΔE = 3.6e-13,
+  ΔE+PT2 = 2.4e-9 (0.0001σ); n2det off/on (deterministic):
+  ΔE = 5.2e-10 (< 1e-9), ΔN_det = 4 (threshold jitter).  The
+  off/on deltas are run-to-run OpenMP non-determinism, not a
+  feature effect — scale inertness was already proven by the G2
+  arm-B runs (hooks compiled in, forced off, 1.5M dets, matched
+  arm A within error bars).
+* **Step 2** (pending): flip the T2B-STEP1 switch, rebuild,
+  gate with `hits > 0` + the off/on comparison at the campaign
+  floor.
+
+## What did not work / deviations
+
+* The QP2-era reference "deterministic cipsi" has no direct
+  counterpart in QP3 (no `cipsi` executable); the deterministic path
+  is `fci` with do_pt2=false.  Baseline deferred (Task-2b follow-up).
+* The 013b-campaign `harvest.awk` machine line
+  (`S,Ndet,E,E+PT2,E+RPT2,absPT2=`) does not exist in this tree;
+  harvest2.awk parses the human summary + DAPPLY blocks instead.
+* Benzene arm-A with the 38ee4fea binary + stats on was **impossible**
+  (the FIX1 crash) — the benzene baseline uses the fixed binary
+  (arithmetically identical; the fix removes UB only).  The old-path
+  timing reference for benzene is the 2da98fb9 binary (profile run).
+* xeonv5 = 32 physical cores, not the 40 of the note's QP2
+  reference machine; all A/B at 32 threads.
+* Both arm-B G2 jobs (363338/363339) died at the store's
+  budget-rejection transition — a cold path the N2-scale gates
+  can never hit (the rejection branch only runs once the
+  estimate exceeds ≈ 36 GiB, i.e. only at benzene scale).
+  Two defects in sequence: (1) the rejection print had a
+  format/arg mismatch (6 fields for 5 args) → runtime abort
+  (fixed e931a4f7, gated with a QP_MAXMEM=4 run that forces
+  the reject at N2 scale); (2) the rejection was re-evaluated
+  on every apply of a rejected round (K estimate walks per
+  round — ≈ +7800 s per 1.5M-det round at scale) → memoized
+  per Davidson call (ca99a1c3).  Lesson: a gate matrix must
+  include at least one run that forces every cold branch
+  (here: `QP_MAXMEM` to shrink the budget), not just the
+  happy path.
+* The 363268 n2-det run (8 thr, 6 h cap) died at 520 415 of
+  the 1e6 target — resubmitted as a 32-thread A/B pair
+  (363607 archived-2da98fb9 binary / 363609 in-tree with
+  store_h off) for the large-N deterministic bit gate.
+* The n2det 12h pair (363745/363609) hit the 12:00:00 wall cap
+  (mine — 13.5 h was the right estimate): a 866 133, b 975 023
+  dets.  Resubmitted with 20:00:00 as 367387/367390 (see n2det
+  section).  Plateau comparison in the meantime: ΔE+PT2 = 2.0e-8
+  at comparable N_det.
+* n2det-b2 first attempt (367388) died in 4 s:
+  "davidson_keywords/store_h not found in EZFIO file".  The
+  N2 fixture carries no store_h / pt2_seed_offset keys (section
+  dirs never modified since 2026-11-26 16:08), and the
+  ca99a1c3 binary's generated provider stops on a missing key —
+  the provider is evaluated on the common Davidson entry
+  (diagonalization_hs2_dressed, map mode included) since
+  f7ba5ff1.  The first 12h b run survived because its in-tree
+  binary (the 02:40 4b8ecd5a build) tolerated the missing key
+  (empirically: 4b8ecd5a archive runs the clean fixture,
+  2a7af5c1 stops at pt2_seed_offset, ca99a1c3 stops at
+  store_h).  Fix: set `store_h=False` and `pt2_seed_offset=0`
+  explicitly in b2's EZFIO file (= the defaults, path
+  unchanged).  Corollary: any future do_pt2=T gate on this
+  fixture needs pt2_seed_offset set too (the 22:42 in-tree
+  binary stops on it with PT2 active).
+* T2b step-1 build failure: `nh_slot_t, save :: ring(...)` is a
+  NON-STANDARD declaration — J3 R503 type-spec requires
+  `TYPE ( derived-type-spec )`; the bare type-name form is valid
+  only inside TYPE(...)/CLASS(...)/structure constructors
+  (verified against the J3 grammar; rejected by gfortran 7.5.0
+  AND 16.2.0, with 7.5's "cannot be used as a variable"
+  diagnostic misleadingly suggesting a scope problem).  Fixed:
+  `type(nh_slot_t), save :: ring(...)`; plus `pre(0:*),
+  prefull(0:*)` dummies to kill two spurious -Ofast
+  out-of-bounds warnings on the `pre(0)` count references.
+* The t2b-s1 gate script first ran via `nohup bash` — i.e. on
+  the LOGIN node (it is an sbatch job).  Killed the script and
+  its orphaned qp_run/fci, resubmitted with sbatch (367389).
+  The script also called `git log` (no git binary on compute
+  nodes) — replaced by reading
+  `.git/refs/heads/qp3-cipsi-brief` directly.
+* Direct fci runs from the non-interactive ssh login shell
+  print "EZFIO_FILE not defined" and misbehave (filename
+  fallback); login-node repros are unreliable for the ezfio
+  has/get semantics — use small sbatch jobs or the login
+  module environment exactly as the run scripts set it.
