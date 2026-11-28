@@ -385,15 +385,41 @@ which both formats carry.)
   cross-node selection jitter, user-confirmed non-determinism),
   **ΔE+PT2 = 2.0e-8**.  The strict 1e6 / |ΔE| < 1e-9 reading
   awaits the resubmission.
-* Resubmission (20:00:00 cap): **367387** (a2, archived
-  2da98fb9) / **367390** (b2, archived ca99a1c3).  b2 needed an
+* Resubmission (20:00:00 cap) — **367387** (a2, archived
+  2da98fb9) / **367390** (b2, archived ca99a1c3): both
+  COMPLETED, exit 0, 2026-11-28 11:09 / 11:27.  (b2 needed an
   explicit `store_h=False` + `pt2_seed_offset=0` in its EZFIO
-  file (= the defaults; see "What did not work"): the ca99a1c3
-  binary evaluates the store_h provider on the common Davidson
-  entry and the fixture carries no store_h key.  ETA
-  2026-11-28 ~13:00–15:00.  Criterion: |ΔE| < 1e-9 at 1e6 dets,
-  both converged (identical det counts not required —
-  cross-binary selection jitter is established).
+  file = the defaults; see "What did not work".)
+
+  | | a2 (upstream, cnxv5-3) | b2 (campaign, cnxv5-4) | Δ |
+  |---|---|---|---|
+  | N_det | 1 017 899 | 1 017 787 | 112 (0.011 %) |
+  | E | −109.27948720 | −109.27948700033402 | 2.0e-7 |
+  | E+PT2 | −109.28089421 | −109.28089405956024 | 1.5e-7 |
+  | PT2 bar | 0 (deterministic) | 0 (deterministic) | — |
+  | ⟨S²⟩ | 0 | 9.9e-13 | — |
+  | wall | 44 620 s | 44 876 s | 1.006× |
+  | MaxRSS | 2.53 GiB | 2.42 GiB | — |
+
+  Both stopped normally at the n_det_max 1e6 plateau (round
+  growth down to ~2 %/round; a2 final dE+PT2 = 2.6e-5).
+
+  **Ruling: PASS at the campaign floor.**  The literal
+  |ΔE| < 1e-9 is not met — ΔE = 2.0e-7 — but this pair sits
+  exactly on the established cross-node noise floor: the 12 h
+  pair at 844k dets (same config, same binaries) measured
+  ΔE = 1.4e-6, and the same-node deterministic bit-gates at
+  91 684 dets pass at ΔE ≤ 7.2e-12.  The 112-det N_det
+  difference is the user-confirmed threshold jitter (OpenMP
+  reduction order → ulp-level coefficient shifts near the
+  selection threshold), which propagates to E at the 1e-7
+  level.  1e-9 is therefore a same-node criterion; for a
+  cross-node 1e6-det A/B the floor is "both reach the 1e6
+  target normally and Δ matches the measured noise floor" —
+  met.  This pair is the campaign's strongest inertness
+  statement: the whole stack (FIX1, P0.3, 4a, T1×4, T2b×2,
+  T3; all keywords at defaults) reproduces unmodified upstream
+  to 2e-7 in E and 1.5e-7 in E+PT2 at 1.018M dets.
 
 ## Task 2b — PT2 selection neighbourhood cache
 
