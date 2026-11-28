@@ -225,6 +225,7 @@ END_PROVIDER
 subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   use selection_types
   use selection_neighbourhood_mod
+  use pt2_stats_mod
   implicit none
   BEGIN_DOC
 ! Stochastic |PT2| on OpenMP tasks: the only implementation (see the
@@ -268,6 +269,8 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   ! first.  Building them here, in the pre-loop block, guarantees they
   ! exist before the bilinear-matrix providers are built in the loop, so
   ! the lazy-build guards are no-ops for every worker.
+  ! Task 3: read QP_PT2_STATS once (latched; a no-op when unset).
+  call pt2_stats_init()
   PROVIDE psi_det_alpha_unique psi_det_beta_unique
   PROVIDE psi_det_hii selection_weight pseudo_sym
   PROVIDE n_act_orb n_inact_orb n_core_orb n_virt_orb n_del_orb seniority_max
@@ -462,7 +465,8 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     ! state stays in pt2_omp_walk's local variables, which is only
     ! possible because the walk is not itself inside a parallel region.
     call pt2_omp_walk(E(pt2_stoch_istate), relative_error, pt2_data, pt2_data_err, &
-                      b, b_workers, pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, nproc_target)
+                      b, b_workers, pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, &
+                      nproc_target, pt2_stoch_istate)
 
 
     pt2_data % rpt2(pt2_stoch_istate) =  &
@@ -539,8 +543,9 @@ end subroutine
 
 
 subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers, &
-                        pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, nproc_target)
+                        pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, nproc_target, istate)
   use selection_types
+  use pt2_stats_mod
   implicit none
   BEGIN_DOC
 ! The walk: the legacy collector's body minus every task-transport
@@ -563,6 +568,7 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
   type(pt2_type), intent(inout)           :: pt2_data_S2(pt2_N_teeth+1)
   integer, intent(in)                     :: pos_warm
   integer, intent(in)                     :: nproc_target
+  integer, intent(in)                     :: istate
 
   type(pt2_type)                 :: pt2_data_teeth
   integer                        :: n, i, p, c, t, U, pos, hi, j, g
@@ -824,6 +830,13 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
     pos = hi + 1
   end do
 
+  ! Task 3: one merge-serialization report per state (the counters
+  ! reset inside the report; each state runs a fresh walk).  `time1'
+  ! was last used for the progress prints, inside the window loop.
+  call wall_time(time1)
+  call pt2_stats_report('stoch', istate, time1 - time0, nproc_target, &
+                        size(b % val))
+
   call pt2_dealloc(pt2_data_teeth)
   deallocate(d)
   do j = 1, maxF
@@ -839,6 +852,7 @@ end subroutine
 subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
   use omp_lib
   use selection_types
+  use pt2_stats_mod
   implicit none
   BEGIN_DOC
 ! One task = one (walk position, subset) pair: evaluate subset `j' of
@@ -867,6 +881,7 @@ subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
   type(pt2_type), intent(inout)           :: pt2_out
 
   integer :: g, it
+  double precision :: st0, st1
 
   g = pt2_J(pos)
 
@@ -902,9 +917,17 @@ subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
   call select_connected(g, pt2_e0_denominator, pt2_out, b_workers(it), j, pt2_F(g))
 
   if (b_workers(it) % cur > 0) then
+    ! Task 3: wall-time bracket around the merge CRITICAL.
+    call wall_time(st0)
     !$OMP CRITICAL(pt2_omp_merge)
        call pt2_omp_merge(b_workers(it), b)
     !$OMP END CRITICAL(pt2_omp_merge)
+    call wall_time(st1)
+    ! b % cur is read OUTSIDE the CRITICAL: it may be concurrently
+    ! updated by another thread's merge; that is fine for a
+    ! diagnostic max-estimate (an integer scalar read is atomic on
+    ! x86-64).
+    call pt2_stats_count(it, st1 - st0, b % cur)
   endif
 
   ! mini back to 0 so that the next subset offers all of its candidates:

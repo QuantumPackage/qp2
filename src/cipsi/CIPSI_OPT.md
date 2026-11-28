@@ -444,6 +444,56 @@ inert unless the keyword is on (one branch per fragment).
   The campaign-floor gate passes; a scale gate (benzene, on vs
   off, 32 thr) is the open item before T2b can claim a win.
 
+## Task 3 — merge serialization (measured: not a bottleneck)
+
+The only synchronization in the in-process OpenMP PT2/selection
+pass is the per-task merge of each worker's local selection buffer
+into the shared heap, under a named CRITICAL
+(`pt2_omp_merge` / `omp_selection_merge`).  Part 1 (landed):
+env-gated counters (`QP_PT2_STATS=1`), module
+`src/cipsi_utils/pt2_stats.f90` + wall-time brackets around both
+CRITICAL sites; one `PT2STATS[...]` line per walk (per state on
+the stochastic path, per selection on the deterministic one),
+per-thread arrays folded serially, counters reset in the report.
+Part 2 (per-thread buffers, one serial merge at the end, no
+CRITICAL) is implemented **only if t_critical > 10% of the PT2
+phase** — it is not; see below.
+
+Gate (371276, cnxv5-1): **PASS**.  (1) G0 anchor env-unset,
+1 thr: E = −7.8823243929132092 (Δ = 1.6e-14 vs the reference,
+< 1e-9).  (2) Same run with QP_PT2_STATS=1: **bit-identical**
+E, E+PT2 and N_det — the counters are pure side effects (the
+ULP rule in its strictest form: same node, 1 thread).  (3) The
+anchor's comb has 0 teeth, so the run takes the deterministic
+fallback — the `PT2STATS[det …]` lines double as the format
+check for the `omp_selection` path (n_merge 1–9, t_critical
+0.000 s at 1 thread).
+
+**Measured (benz-a cut, 32 thr, QP_PT2_STATS=1, 25-min cap;
+rounds 1–2, the batch killed mid-round-3 by design):**
+
+| round (N_det) | t_critical | % of phase | n_merge | max_b_cur (cap) |
+|---|---|---|---|---|
+| 46 880 | 0.737 s | 0.9 % | 2 579 | 46 880 (93 760) |
+| 93 766 | 3.041 s | **1.1 %** | 9 294 | 93 766 (187 532) |
+
+(t_critical = the SUM over threads of the wall time spent inside
+the CRITICAL bracket, including lock-wait — so it is, if
+anything, an over-estimate of the serialized wall time, and even
+that is 1.1 % of the phase wall at 32 threads / 94k dets.)
+
+**Part-2 verdict: NOT triggered (1.1 % << 10 %).**  No code
+change; the measurement is the deliverable (the plan's own
+words).  The merge is ~0.33 µs of work per merge at this scale
+(3.0 s / 9 294 merges / 32 threads) and the P0.5 profile showed
+no lock-related symbol anywhere in the top list.  Extrapolating
+to the 1e6-det scale (10× the merges, larger sift-up
+constants, more contention) still lands well under 10 %; the
+part-2 design (per-thread buffers + one serial final merge,
+total-order lemma) stays documented in
+`~/OpenCode/tmp/qp3-cipsi-brief-TASK3-SPEC.md` in case a future
+configuration (much larger teams, much larger N) ever needs it.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
@@ -518,3 +568,14 @@ inert unless the keyword is on (one branch per fragment).
   fallback); login-node repros are unreliable for the ezfio
   has/get semantics — use small sbatch jobs or the login
   module environment exactly as the run scripts set it.
+* **Bare `fci` stops on fixtures that `qp_run fci` runs fine
+  (T3 gate 367394, died in 2 s).**  `qp_run` runs
+  `qp_edit -c` on the ezfio file first, which persists defaults
+  for config keys missing from the file (verified: after one
+  `qp_run` g0 run the fixture copy carries `pt2_seed_offset`
+  and `store_h`, both absent from the master fixture).  The
+  strict generated providers (`has() == false -> stop 1`) then
+  see a complete file.  Every gate script must therefore
+  launch through `qp_run` (the s1/s2 idiom), not the bare
+  binary — or set the campaign keywords explicitly (the
+  n2det-b2 way).
