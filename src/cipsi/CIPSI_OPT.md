@@ -547,10 +547,34 @@ a number, only the committed bytes.
   109 422, ΔE = 7.2e-12.  (Attempt 1, 371539, died in 3 s on
   the missing `neighbourhood_cache` key — see "What did not
   work".)
-* **Memory arms (PENDING at commit time):** 371540 (arm A) /
-  371541 (arm B), benz-a (G2a setup, 32 thr, 20 h cap), with a
-  10-s CommitLimit/Committed_AS/MemAvailable sampler.  Expected:
-  lower peak commit and MaxRSS in the doubling round.
+* **Memory arms (371540 / 371541, benz-a, 32 thr, ~11.2 h each)
+  — PASS, small measured effect.**  Final states: N_det
+  1 500 389 = 1 500 389 (identical), ΔE = 1.0e-13,
+  ΔE+PT2 = 1.5e-5 (0.006 σ of the ~2.7e-4 bar).  Per-round
+  peak Committed_AS (GiB, 10-s sampler):
+
+  | round (N_det) | A (2×) | B (exact) | Δ |
+  |---|---|---|---|
+  | 46 880 | 10.30 | 10.26 | 0.04 |
+  | 93 766 | 10.49 | 10.44 | 0.05 |
+  | 187 534 | 10.84 | 10.78 | 0.06 |
+  | 375 072 | 11.46 | 11.40 | 0.06 |
+  | 750 185 | **13.43** | **13.32** | **0.11** |
+  | 1 500 389 | 13.14 | 13.10 | 0.04 |
+
+  MaxRSS (sacct): 7.06 vs 7.02 GiB (Δ 0.04).  The largest
+  saving is at the 750k-det round (the 2×-growth overshoot
+  signature), but the total effect is ≤ 0.11 GiB: the per-
+  thread H-apply buffers are a small fraction of the 13 GiB
+  footprint (wf + PT2 + Cholesky dominate).  Walls: A 39 910 s
+  vs B 40 933 s — B uniformly 2–4 % slower per round; that is
+  above the campaign's measured cross-node band (0.6–0.7 %,
+  n2det and G2a pairs) so it is not cleanly attributable to
+  the node, but the change has no plausible mechanism at that
+  size (all resize copies ≈ 1.5 s total per run) and a same-
+  node repeat is not warranted for a ≤ 0.11 GiB effect.
+  Keep: bit-clean and strictly less committed capacity; do not
+  claim a meaningful memory win.
 
 ## What did not work / deviations
 
