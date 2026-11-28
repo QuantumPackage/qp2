@@ -327,7 +327,13 @@ subroutine fill_H_apply_buffer_no_selection(n_selected,det_buffer,Nint,iproc)
   call omp_set_lock(H_apply_buffer_lock(1,iproc))
   new_size = H_apply_buffer(iproc)%N_det + n_selected
   if (new_size > H_apply_buffer(iproc)%sze) then
-    call resize_h_apply_buffer(max(2*H_apply_buffer(iproc)%sze,new_size),iproc)
+    ! Task 4b: grow to the exact need + 25% headroom (min 10000
+    ! dets) instead of 2x: under strict overcommit the whole
+    ! capacity is committed, and a doubling round (benzene
+    ! 795k -> 1.59M) spiked the per-thread buffers at 2x the
+    ! need.  Pure storage: contents are copied verbatim, the
+    ! capacity is only used for this growth test.
+    call resize_h_apply_buffer(new_size + max(10000, (new_size+3)/4), iproc)
   endif
   do i=1,H_apply_buffer(iproc)%N_det
     ASSERT (sum(popcnt(H_apply_buffer(iproc)%det(:,1,i)) )== elec_alpha_num)

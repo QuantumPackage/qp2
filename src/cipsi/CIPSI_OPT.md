@@ -520,6 +520,38 @@ total-order lemma) stays documented in
 `~/OpenCode/tmp/qp3-cipsi-brief-TASK3-SPEC.md` in case a future
 configuration (much larger teams, much larger N) ever needs it.
 
+## Task 4b — exact growth of the H-apply buffer
+
+The per-process H-apply buffer grew 2× at every resize.  Under
+strict overcommit (`vm.overcommit_memory=0`, measured) the whole
+capacity is committed, so a doubling round (benzene 795k →
+1.59M) spiked the per-thread buffers at 2× the need.  Change:
+grow to the exact need + 25 % headroom (min 10 000 dets),
+
+    call resize_h_apply_buffer(new_size + max(10000, (new_size+3)/4), iproc)
+
+The spec named one call site; the tree has **two** (Fortran is
+case-insensitive, same symbol): `fill_H_apply_buffer_CISD`
+(determinants/h_apply.irp.f) and `fill_H_apply_buffer_selection`
+(perturbation/selection.irp.f) — the latter is the CIPSI
+selection fill, the dominant path.  Both changed.
+`resize_H_apply_buffer` is pure storage (alloc + verbatim copy,
+`%sze` = capacity, no other consumers) — the change cannot move
+a number, only the committed bytes.
+
+* **Bit-gate (371542, cnxv5-4, 8 thr): PASS.**  Arm A = archived
+  92621475 (2× growth; fci copied 03:35:03, build started
+  03:35:17 — archive integrity by mtime + SHA), arm B = in-tree.
+  g0 anchor, 1 thread: E **bit-identical** (…32181 both).
+  n2det 8 thr (do_pt2=F, 91 684 target): N_det 109 422 =
+  109 422, ΔE = 7.2e-12.  (Attempt 1, 371539, died in 3 s on
+  the missing `neighbourhood_cache` key — see "What did not
+  work".)
+* **Memory arms (PENDING at commit time):** 371540 (arm A) /
+  371541 (arm B), benz-a (G2a setup, 32 thr, 20 h cap), with a
+  10-s CommitLimit/Committed_AS/MemAvailable sampler.  Expected:
+  lower peak commit and MaxRSS in the doubling round.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct

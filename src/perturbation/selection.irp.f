@@ -22,7 +22,10 @@ subroutine fill_H_apply_buffer_selection(n_selected,det_buffer,e_2_pert_buffer,c
   new_size = H_apply_buffer(iproc)%N_det + n_selected
 
   if (new_size > h_apply_buffer(iproc)%sze) then
-    call resize_h_apply_buffer(max(h_apply_buffer(iproc)%sze*2,new_size),iproc)
+    ! Task 4b: exact growth + 25% headroom (min 10000 dets), as in
+    ! fill_H_apply_buffer_CISD (determinants/h_apply.irp.f); this is
+    ! the CIPSI-selection fill, the dominant path for the buffer.
+    call resize_h_apply_buffer(new_size + max(10000, (new_size+3)/4), iproc)
   endif
   do i=1,H_apply_buffer(iproc)%N_det
     ASSERT (sum(popcnt(h_apply_buffer(iproc)%det(:,1,i)) )== elec_alpha_num)
