@@ -68,10 +68,24 @@ subroutine run_stochastic_cipsi(Ev,PT2)
 
   correlation_energy_ratio = 0.d0
 
+  ! Task 5a: number of consecutive rounds that ended "below
+  ! target", before the loop stops.  The counter replaces the two
+  ! threshold terms of the loop condition, counted at the end of
+  ! each round from the same pt2_data the condition used to read.
+  ! "Below target" here is the OR of the two threshold tests,
+  ! exactly mirroring the historical stop: the old loop CONTINUED
+  ! only while pt2 > pt2_max AND variance > variance_max, i.e. it
+  ! STOPPED when either term fell below its target.  n_target = 1
+  ! (the default) therefore reproduces the historical exit exactly:
+  ! n_below becomes 1 after the very round the old condition would
+  ! have failed, and the loop stops before the next round.
+  integer :: n_below, n_target
+  n_target = max(consecutive_target_rounds, 1)
+  n_below  = 0
+
   do while (                                                         &
         (N_det < N_det_max) .and.                                    &
-        (maxval(abs(pt2_data % pt2(1:N_states))) > pt2_max) .and.               &
-        (maxval(abs(pt2_data % variance(1:N_states))) > variance_max) .and.     &
+        (n_below < n_target) .and.                                   &
         (correlation_energy_ratio <= correlation_energy_ratio_max)   &
         )
       write(*,'(A)')  '--------------------------------------------------------------------------------'
@@ -120,6 +134,19 @@ subroutine run_stochastic_cipsi(Ev,PT2)
     call diagonalize_CI
     call save_wavefunction
     call save_energy(psi_energy_with_nucl_rep, zeros)
+    ! Task 5a: count this round's estimate against the targets.
+    ! pt2_data here is the same estimate the next condition
+    ! evaluation would have read.  The .or. mirrors the historical
+    ! stop disjunction (the old loop stopped when pt2 fell below
+    ! pt2_max OR the variance fell below variance_max), so at
+    ! n_target = 1 the stop round is unchanged.  The counter
+    ! resets when neither term is below target.
+    if ( (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+         (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) ) then
+      n_below = n_below + 1
+    else
+      n_below = 0
+    endif
     if (qp_stop()) exit
   enddo
 

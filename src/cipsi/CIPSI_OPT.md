@@ -627,6 +627,90 @@ a number, only the committed bytes.
   Keep: bit-clean and strictly less committed capacity; do not
   claim a meaningful memory win.
 
+## Task 5a — consecutive below-target rounds before the CIPSI stop
+
+Stopping at the first round below the PT2/variance targets
+biases the error bar when the residual distribution is
+long-tailed (cipsi-rs note §2.5).  New keyword
+`perturbation/consecutive_target_rounds` (integer, default 1 =
+current behaviour): the stochastic CIPSI loop (`run_stochastic_
+cipsi`, the do_pt2=T driver) now requires N consecutive rounds
+whose estimate is below target before exiting.
+
+**Semantics — the counter mirrors the historical stop exactly.**
+The old loop CONTINUED only while `|PT2| > pt2_max` AND
+`variance > variance_max`, i.e. it STOPPED when EITHER term fell
+below its target (a disjunction).  The counter therefore
+increments on `(|PT2| <= pt2_max) OR (variance <= variance_max)`
+and resets when neither term is below target; at N = 1 the loop
+stops after exactly the round the old condition would have
+failed.  (A first draft used AND — caught in review before any
+gate: the campaign fixtures carry `variance_max = 0`, so an AND
+counter would never fire and the default would silently run to
+the N_det_max cap.)  The keyword is read only in
+`run_stochastic_cipsi`; the deterministic `run_cipsi` driver
+(do_pt2=F) is untouched.  The post-loop N_det_max extra-PT2
+block is untouched.
+
+**Gate (387041, cnxv5-1, 32+8 thr, 36 min 41 s, all 8 runs
+exit 0).**  Cross-binary bit-gates: arm A = archived
+ca99a1c3 (T1 tip, original loop — no counter; its only diff vs
+the immediate pre-5a tip is the 4b buffer growth, already
+bit-proven inert by 371542), arm B = in-tree (5a).  Every arm
+sets all campaign keys explicitly (the new binary's strict
+providers stop on a missing key of its own — see "What did not
+work").
+
+* g0 anchor, 1 thr, do_pt2=T (69 dets, 6 rounds, det fallback):
+  E **bit-identical** (−7.8823243929132092 both), 6 = 6 rounds,
+  **WF md5 identical** (081d098a…).  Single-threaded, so no
+  OpenMP noise: the strongest default-equivalence statement.
+* n2det, 8 thr, do_pt2=F, 91,684 cap (keyword inert —
+  run_cipsi): N_det 109,422 = 109,422, ΔE = 3.2e-11
+  (−109.27365571533197 vs …30014).  WF md5 differs — the
+  established cross-binary OpenMP ulp noise (same class: T4b
+  n2det ΔE = 7.2e-12 at the same 109,422; T2b same-binary
+  off/on ΔE = 2.4e-10).  Below the 1e-9 floor.
+* n2map, 8 thr, do_pt2=T, seed 0, 91,684 cap (counter provably
+  inert: |PT2| = 1.111e-2 > pt2_max 1e-4 at the cap): N_det
+  91,684 = 91,684, 14 = 14 rounds, ΔE = 7.8e-11,
+  ΔE+PT2 = 1.91e-6 = **0.06 σ** of the combined 3.03e-5 bar
+  (E+PT2 −109.28074092 vs −109.28074283, bars 2.13e-5 /
+  2.15e-5).
+
+**Target-limited A/B (in-tree binary only, same seed 0, 8 thr,
+pt2_max = 1e-2, n_det_max = 2M — the campaign 1e6 fixtures are
+N_det_max-limited, so the counter cannot move their stop):**
+
+| | A (cTR = 1, the default) | B (cTR = 3) |
+|---|---|---|
+| rounds | 15 | **17 = A + 2** |
+| N_det | 183 370 | 733 641 |
+| final E (variational) | −109.2756137039369 | −109.2790324119980 |
+| final \|PT2\| | 7.860e-3 (≤ 1e-2) | 3.196e-3 (≤ 1e-2) |
+| E+PT2 bar | 1.569e-5 | **5.851e-6 (2.7× tighter)** |
+| wall | 138 s | 652 s |
+
+A stopped at **round 15 = the first below-target round**
+(round 14: \|PT2\| = 1.111e-2 > 1e-2; round 15: 7.860e-3) —
+the historical stop, reproduced by the counter at N = 1.  B
+needed three consecutive below-target rounds (15, 16, 17:
+7.86e-3, 5.20e-3, 3.20e-3) and stopped exactly two rounds
+later, still target-limited (both arms ≪ 2M cap).  The
+cross-run wobble of the 8-thread stochastic estimator
+(~1e-6 in per-round \|PT2\|, same binary/seed/node) is the
+established OpenMP non-determinism, not a code effect.  The
+tighter bar of B is the §2.5 motivation in numbers: stopping
+at the first below-target round overestimates the residual
+error, and N = 3 gives a properly calibrated one.
+
+**Verdict: PASS.**  Default (1) reproduces the historical exit
+(bit-identical single-threaded, campaign-floor multi-threaded,
+and the N = 1 arm of the A/B stops at exactly the historical
+stop round); N = 3 stops later, target-limited, with a smaller
+residual \|PT2\| and a 2.7× tighter error bar.  Keyword stays
+default 1 (opt-in smoothing).
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
@@ -727,3 +811,29 @@ a number, only the committed bytes.
   +13.2 % at 61.3 %.  Left as-is (documented, not tuned):
   the cache only costs a copy when it hits, and the default is
   False, so nothing runs with the cache on unless asked.
+* **T5a gate v1 (387036) and the "keyword absent" bit-gate
+  design, twice (387036/387037), both died in ≤ 6 s.**  (a)
+  `[ cond ] && cmd` guard lines under `set -eu`: the false
+  branch returns 1 and kills the script silently (use
+  if/then/fi — every earlier campaign gate did).  (b) A
+  "keyword absent" arm is impossible on the new binary: its
+  strict generated providers stop at startup on a missing key
+  of its own ("perturbation/consecutive_target_rounds not
+  found in EZFIO file" on the anchor, do_pt2=T; 4th
+  occurrence of this class after the store_h and
+  neighbourhood_cache ones).  The gate became the T4b
+  cross-binary pattern (archived pre-change binary vs in-tree,
+  all keys set identically in both arms, the old binary
+  ignoring the keys it does not know).  (c) 387038 then died
+  on a setkeys argument bug (the bit-gate loops passed the arm
+  tag A/B where the function expected new/old), so arm B
+  never got the new keys set.  All three fixed; 387041 is
+  the PASS run.
+* **T5a counter, first draft, used AND instead of OR.**  With
+  the campaign's `variance_max = 0` an AND counter never
+  increments (the variance is always > 0), so the default
+  would have run every do_pt2=T CIPSI to the N_det_max cap —
+  a silent behaviour change the planned gates would not have
+  caught (the planned bit-gates are cap-limited).  Caught in
+  the spec-vs-tree review before any submission; the counter
+  fires on the OR, mirroring the historical stop disjunction.
