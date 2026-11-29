@@ -467,8 +467,59 @@ inert unless the keyword is on (one branch per fragment).
   when a generator's selection fragments are rebuilt within one
   phase — the payoff, if any, shows at the 1e6-det scale where
   the rebuild count per pass is 10–2 orders of magnitude larger.
-  The campaign-floor gate passes; a scale gate (benzene, on vs
-  off, 32 thr) is the open item before T2b can claim a win.
+
+* **Step 3 — scale gate (372579, cnxv5-4, 32 thr, benz-a, the
+  same in-tree binary for both arms, only the keyword differs,
+  off run by day / on run by night, same node): PASS — T2b
+  claims the win.**
+
+  (a) Correctness, campaign floor: off N_det 1 500 363,
+  E = −231.41402798418520; on N_det 1 500 389, E =
+  −231.41402803467147.  ΔN_det = 26 (cross-run threshold
+  jitter — the s1/s2 gates measured the same jitter with the
+  cache forced off), ΔE = 5.05e-8, i.e. 1.9e-9 per det, the
+  same per-det rate as the n2det 1e6 pair (112 dets → 2.0e-7);
+  ΔE+PT2 = 4.25e-4 = 1.08 σ of the combined 3.93e-4 bar;
+  ⟨S²⟩ ≈ 0 both.  The bit-identity proof remains the step-2
+  same-seed triple identity (the cache copies the build output
+  verbatim).
+
+  (b) Counters, -on log per selection phase (hits/misses):
+  1/2 578 → 62/9 232 → 1 082/27 163 → 11 360/59 036 →
+  52 930/68 342 → 169 214/107 270, i.e. the hit rate climbs
+  0.04 % → 0.67 % → 3.8 % → 16.2 % → 43.6 % → 61.3 % with
+  scale; `skipped_too_big = 0`; zero counter lines in the
+  -off log.
+
+  (c) Per-round walls (s):
+
+  | N_det | hit % | off | on | speedup |
+  |---|---|---|---|---|
+  | 46 880 | 0.0 | 142.6 | 144.8 | 0.98× |
+  | 93 766 | 0.7 | 621.3 | 608.1 | 1.02× |
+  | 187 534 | 3.8 | 1 892.8 | 1 887.0 | 1.00× |
+  | 375 072 | 16.1 | 5 241.0 | 5 177.3 | 1.01× |
+  | 750 179 | 43.6 | 10 055.7 | 10 471.3 | 0.96× |
+  | 1 500 3xx | 61.2 | 22 124.1 | 19 206.8 | **1.15×** |
+  | **total** | | **40 077** | **37 495** | **1.069×** |
+
+  **Net: 6.4 % faster on the 1.5M-det benz-a run (2 582 s
+  saved), the gain concentrated in the largest round (13.2 %,
+  2 917 s at the 61 % hit rate)**; rounds 1–4 neutral (hit
+  rate < 16 %); round 5 (43.6 % hit) is 0.96× — copying the
+  cached lists stops paying before the rebuild saving dominates
+  (see "What did not work / deviations").  Phase level in round 6: the
+  WF-growth-selection phase (running with 10 H-applies, which
+  are cache-blind) is −1 205 s (10.6 %) and the final
+  PT2-estimate walk (1.41M generators) −1 747 s (21.4 %),
+  against a neutral WF save (+7 s) — the two saved phases are
+  exactly the ones that run `select_singles_and_doubles`.
+
+**T2b closed**: bit-identical when the seed is fixed (step 2)
+and a measured 6.4 % win at the 1.5M-det scale, 13.2 % in the
+dominant round.  Keep the keyword default False (the win is
+scale-dependent; < 100k dets the hit rate is ≈ 0 and the
+cache is pure bookkeeping).
 
 ## Task 3 — merge serialization (measured: not a bottleneck)
 
@@ -661,3 +712,18 @@ a number, only the committed bytes.
   launch through `qp_run` (the s1/s2 idiom), not the bare
   binary — or set the campaign keywords explicitly (the
   n2det-b2 way).
+* **T4b bit-gate attempt 1 (371539) died in 3 s**: the gate
+  set `store_h` and `pt2_seed_offset` but not
+  `neighbourhood_cache` — the third campaign keyword; the
+  92621475 binary's T2b provider stops on the missing key
+  (same strict-provider trap, third occurrence).  Every run
+  script now sets all three campaign keys explicitly.
+* **T2b scale gate, round 5 (750k dets, 43.6 % hit rate): the
+  cache is a 0.96× — a small loss, not a win.**  Below ≈ 60 %
+  hit rate the cost of copying the cached (preinteresting,
+  prefullinteresting) lists is not amortized by the skipped
+  rebuilds, and the ring's eviction work adds on top.  The
+  net effect is a step: ≈ 0 at < 16 % hit, −4 % at 43.6 %,
+  +13.2 % at 61.3 %.  Left as-is (documented, not tuned):
+  the cache only costs a copy when it hits, and the default is
+  False, so nothing runs with the cache on unless asked.
