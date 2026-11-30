@@ -167,11 +167,9 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`attachment_orbitals`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`mo_coef_in_ao_ortho_basis`
        * :c:data:`mo_coef_transp`
-       * :c:data:`mo_deriv_1_x`
        * :c:data:`mo_dipole_x`
        * :c:data:`mo_integrals_n_e`
        * :c:data:`mo_integrals_n_e_per_atom`
@@ -186,16 +184,6 @@ Providers
        * :c:data:`mo_two_e_int_erf_jj_from_ao`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`one_e_dm_alpha_ao_for_dft`
-       * :c:data:`one_e_dm_alpha_ao_for_dft_no_core`
-       * :c:data:`one_e_dm_ao_alpha`
-       * :c:data:`one_e_dm_ao_alpha_nstates`
-       * :c:data:`one_e_dm_mo_alpha_for_dft`
-       * :c:data:`one_e_dm_mo_beta_for_dft`
-       * :c:data:`one_e_spin_density_ao`
-       * :c:data:`pg_col_diag`
-       * :c:data:`pg_xg`
-       * :c:data:`psi_det`
        * :c:data:`s_mo_coef`
        * :c:data:`s_mo_sphe_coef`
 
@@ -316,11 +304,6 @@ Providers
        * :c:data:`mo_two_e_int_erf_jj_from_ao`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`mos_grad_in_r_array`
-       * :c:data:`mos_in_r_array`
-       * :c:data:`mos_in_r_array_extra_omp`
-       * :c:data:`mos_in_r_array_omp`
-       * :c:data:`mos_lapl_in_r_array`
 
  
 .. c:var:: char mo_label
@@ -346,14 +329,6 @@ Providers
        * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`n_det`
-       * :c:data:`psi_coef`
-       * :c:data:`psi_det`
 
  
 .. c:var:: int mo_num
@@ -385,8 +360,6 @@ Providers
 
        * :c:data:`ao_one_e_integrals_from_mo`
        * :c:data:`ao_sphe_one_e_integrals_from_mo`
-       * :c:data:`attachment_numbers_sorted`
-       * :c:data:`attachment_orbitals`
        * :c:data:`banned_excitation`
        * :c:data:`big_array_coulomb_integrals`
        * :c:data:`cholesky_mo`
@@ -397,17 +370,10 @@ Providers
        * :c:data:`cholesky_semi_mo_transp_simple`
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
-       * :c:data:`data_one_e_dm_alpha_mo`
-       * :c:data:`data_one_e_dm_beta_mo`
-       * :c:data:`difference_dm`
-       * :c:data:`difference_dm_eigvect`
-       * :c:data:`fock_operator_closed_shell_ref_bitmask`
-       * :c:data:`fock_wee_closed_shell`
        * :c:data:`full_ijkl_bitmask`
        * :c:data:`gpu_integral_buffer1`
        * :c:data:`h_core_ri`
        * :c:data:`int_erf_3_index`
-       * :c:data:`kinetic_density_generalized`
        * :c:data:`list_act`
        * :c:data:`list_all_but_del_orb`
        * :c:data:`list_core`
@@ -424,11 +390,7 @@ Providers
        * :c:data:`mo_coef_imag`
        * :c:data:`mo_coef_in_ao_ortho_basis`
        * :c:data:`mo_coef_transp`
-       * :c:data:`mo_deriv_1_x`
        * :c:data:`mo_dipole_x`
-       * :c:data:`mo_dipole_x_becke`
-       * :c:data:`mo_grad_ints`
-       * :c:data:`mo_grad_ints_transp`
        * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_erf_cache_min`
        * :c:data:`mo_integrals_erf_map`
@@ -439,7 +401,6 @@ Providers
        * :c:data:`mo_occ`
        * :c:data:`mo_one_e_integrals`
        * :c:data:`mo_overlap`
-       * :c:data:`mo_prop_dipole_x`
        * :c:data:`mo_pseudo_integrals`
        * :c:data:`mo_pseudo_integrals_local`
        * :c:data:`mo_pseudo_integrals_non_local`
@@ -452,67 +413,20 @@ Providers
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
-       * :c:data:`mos_grad_in_r_array`
-       * :c:data:`mos_grad_in_r_array_tranp`
-       * :c:data:`mos_grad_in_r_array_transp_3`
-       * :c:data:`mos_grad_in_r_array_transp_bis`
-       * :c:data:`mos_in_r_array`
-       * :c:data:`mos_in_r_array_extra_omp`
-       * :c:data:`mos_in_r_array_extra_transp`
-       * :c:data:`mos_in_r_array_omp`
-       * :c:data:`mos_in_r_array_transp`
-       * :c:data:`mos_lapl_in_r_array`
-       * :c:data:`mos_lapl_in_r_array_tranp`
-       * :c:data:`multi_s_deriv_1`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`n_act_orb`
        * :c:data:`n_all_but_del_orb`
-       * :c:data:`n_attachment`
        * :c:data:`n_core_orb`
        * :c:data:`n_del_orb`
        * :c:data:`n_inact_orb`
        * :c:data:`n_int`
        * :c:data:`n_pair_cache`
        * :c:data:`n_virt_orb`
-       * :c:data:`one_body_dm_mo_alpha_one_det`
-       * :c:data:`one_e_dm_alpha_ao_for_dft`
-       * :c:data:`one_e_dm_alpha_ao_for_dft_no_core`
-       * :c:data:`one_e_dm_ao_alpha`
-       * :c:data:`one_e_dm_ao_alpha_nstates`
-       * :c:data:`one_e_dm_average_alpha_mo_for_dft`
-       * :c:data:`one_e_dm_average_beta_mo_for_dft`
-       * :c:data:`one_e_dm_average_mo_for_dft`
-       * :c:data:`one_e_dm_dagger_mo_spin_index`
-       * :c:data:`one_e_dm_mo`
-       * :c:data:`one_e_dm_mo_alpha`
-       * :c:data:`one_e_dm_mo_alpha_average`
-       * :c:data:`one_e_dm_mo_alpha_for_dft`
-       * :c:data:`one_e_dm_mo_alpha_for_dft_no_core`
-       * :c:data:`one_e_dm_mo_beta_for_dft`
-       * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
-       * :c:data:`one_e_dm_mo_diff`
-       * :c:data:`one_e_dm_mo_for_dft`
-       * :c:data:`one_e_dm_mo_spin_index`
-       * :c:data:`one_e_spin_density_ao`
-       * :c:data:`one_e_spin_density_mo`
-       * :c:data:`one_e_tr_dm_mo`
-       * :c:data:`one_e_tr_dm_mo_alpha`
        * :c:data:`ormas_n_orb`
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_mb`
        * :c:data:`partial_occupation`
-       * :c:data:`pg_block_start`
-       * :c:data:`pg_col_diag`
-       * :c:data:`pg_det_irrep`
-       * :c:data:`pg_mo_weight`
-       * :c:data:`pg_n_mo_mixed`
-       * :c:data:`pg_state_irrep_weight`
-       * :c:data:`pg_xg`
-       * :c:data:`psi_energy_h_core`
        * :c:data:`s_mo_coef`
        * :c:data:`s_mo_sphe_coef`
-       * :c:data:`v_ne_psi_energy`
-       * :c:data:`z_dipole_moment`
 
  
 .. c:var:: double mo_occ
@@ -681,7 +595,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`mo_deriv_1_x`
        * :c:data:`mo_dipole_x`
        * :c:data:`mo_integrals_n_e`
        * :c:data:`mo_integrals_n_e_per_atom`
@@ -691,8 +604,6 @@ Subroutines / functions
        * :c:data:`mo_pseudo_integrals_local`
        * :c:data:`mo_pseudo_integrals_non_local`
        * :c:data:`mo_spread_x`
-       * :c:data:`one_e_dm_mo_alpha_for_dft`
-       * :c:data:`one_e_dm_mo_beta_for_dft`
 
     Calls:
 
@@ -786,15 +697,6 @@ Subroutines / functions
        * :c:data:`ao_num`
        * :c:data:`mo_coef_transp`
        * :c:data:`mo_num`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mos_in_r_array`
-       * :c:data:`mos_in_r_array_extra_omp`
-       * :c:data:`mos_in_r_array_omp`
 
     Calls:
 
@@ -935,15 +837,6 @@ Subroutines / functions
        * :c:data:`mo_label`
        * :c:data:`mo_num`
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`set_natorb_no_ov_rot`
-       * :c:func:`set_natural_mos`
-       * :c:func:`set_natural_mos_canon_label`
-
     Calls:
 
     .. hlist::
@@ -1017,9 +910,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`save_natural_mos`
-       * :c:func:`save_natural_mos_canon_label`
-       * :c:func:`save_natural_mos_no_ov_rot`
+       * :c:func:`run`
 
     Calls:
 

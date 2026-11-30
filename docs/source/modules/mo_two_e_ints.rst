@@ -195,16 +195,6 @@ Providers
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_mb`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`h_matrix_all_dets`
-       * :c:data:`h_matrix_cas`
-       * :c:data:`h_matrix_diag_all_dets`
-       * :c:data:`psi_energy_two_e_trans`
 
  
 .. c:var:: bool banned_excitation
@@ -271,14 +261,8 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`core_fock_operator`
-       * :c:data:`fock_operator_closed_shell_ref_bitmask`
-       * :c:data:`fock_wee_closed_shell`
        * :c:data:`h_core_ri`
-       * :c:data:`h_matrix_all_dets`
-       * :c:data:`h_matrix_cas`
-       * :c:data:`h_matrix_diag_all_dets`
        * :c:data:`mo_two_e_integrals_jj`
-       * :c:data:`psi_energy_two_e_trans`
 
  
 .. c:var:: double big_array_exchange_integrals
@@ -316,14 +300,8 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`core_fock_operator`
-       * :c:data:`fock_operator_closed_shell_ref_bitmask`
-       * :c:data:`fock_wee_closed_shell`
        * :c:data:`h_core_ri`
-       * :c:data:`h_matrix_all_dets`
-       * :c:data:`h_matrix_cas`
-       * :c:data:`h_matrix_diag_all_dets`
        * :c:data:`mo_two_e_integrals_jj`
-       * :c:data:`psi_energy_two_e_trans`
 
  
 .. c:var:: double cholesky_mo
@@ -1286,13 +1264,9 @@ Providers
 
        * :c:data:`big_array_coulomb_integrals`
        * :c:data:`core_fock_operator`
-       * :c:data:`h_matrix_all_dets`
-       * :c:data:`h_matrix_cas`
-       * :c:data:`h_matrix_diag_all_dets`
        * :c:data:`mo_integrals_cache`
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
-       * :c:data:`psi_energy_two_e_trans`
 
  
 .. c:var:: double mo_two_e_int_erf_jj
@@ -1640,8 +1614,6 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`core_energy`
-       * :c:data:`ref_bitmask_energy_ab`
-       * :c:data:`ref_bitmask_two_e_energy`
 
  
 .. c:var:: double mo_two_e_integrals_jj_anti
@@ -1688,8 +1660,6 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`core_energy`
-       * :c:data:`ref_bitmask_energy_ab`
-       * :c:data:`ref_bitmask_two_e_energy`
 
  
 .. c:var:: double mo_two_e_integrals_jj_exchange
@@ -1736,8 +1706,6 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`core_energy`
-       * :c:data:`ref_bitmask_energy_ab`
-       * :c:data:`ref_bitmask_two_e_energy`
 
  
 .. c:var:: int n_pair_cache
@@ -2660,7 +2628,6 @@ Subroutines / functions
 
        * :c:func:`get_mo_two_e_integrals_i1j1`
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
-       * :c:func:`i_h_j_double_alpha_beta_s2_sorted`
 
     Calls:
 
@@ -2893,13 +2860,6 @@ Subroutines / functions
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`nproc_max`
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`i_h_j_double_alpha_beta_s2`
-
     Calls:
 
     .. hlist::
@@ -2943,17 +2903,6 @@ Subroutines / functions
        * :c:data:`n_pair_cache`
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_key`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
 
     Calls:
 

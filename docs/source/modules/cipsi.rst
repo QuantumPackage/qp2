@@ -812,6 +812,13 @@ Subroutines / functions
        * :c:data:`threshold_generators`
        * :c:data:`variance_max`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`fci`
+
     Calls:
 
     .. hlist::
@@ -913,7 +920,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_optimization_mos_cipsi`
+       * :c:func:`fci`
 
     Calls:
 

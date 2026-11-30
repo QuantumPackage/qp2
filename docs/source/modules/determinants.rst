@@ -1153,6 +1153,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
        * :c:data:`barycentric_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
@@ -1168,7 +1173,6 @@ Providers
        * :c:data:`h_matrix_all_dets`
        * :c:data:`h_matrix_diag_all_dets`
        * :c:data:`max_degree_exc`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`n_csf`
        * :c:data:`n_det_qp_edit`
        * :c:data:`one_e_dm_mo_alpha`
@@ -1206,6 +1210,9 @@ Providers
        * :c:data:`psi_non_cas`
        * :c:data:`s2_matrix_all_dets`
        * :c:data:`s2_values`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
@@ -1241,7 +1248,6 @@ Providers
        :columns: 3
 
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -1284,7 +1290,6 @@ Providers
        :columns: 3
 
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -1700,6 +1705,10 @@ Providers
        :columns: 3
 
        * :c:data:`difference_dm`
+       * :c:data:`full_occ_2_rdm_aa_mo`
+       * :c:data:`full_occ_2_rdm_ab_mo`
+       * :c:data:`full_occ_2_rdm_bb_mo`
+       * :c:data:`full_occ_2_rdm_spin_trace_mo`
        * :c:data:`one_e_dm_ao_alpha_nstates`
        * :c:data:`one_e_dm_dagger_mo_spin_index`
        * :c:data:`one_e_dm_mo_alpha_average`
@@ -1745,6 +1754,10 @@ Providers
        * :c:data:`one_e_dm_mo_alpha_for_dft`
        * :c:data:`one_e_dm_mo_beta_for_dft`
        * :c:data:`one_e_spin_density_mo`
+       * :c:data:`state_av_full_occ_2_rdm_aa_mo`
+       * :c:data:`state_av_full_occ_2_rdm_ab_mo`
+       * :c:data:`state_av_full_occ_2_rdm_bb_mo`
+       * :c:data:`state_av_occ_2_rdm_spin_trace_mo`
 
  
 .. c:var:: double one_e_dm_mo_beta
@@ -1783,6 +1796,10 @@ Providers
        :columns: 3
 
        * :c:data:`difference_dm`
+       * :c:data:`full_occ_2_rdm_aa_mo`
+       * :c:data:`full_occ_2_rdm_ab_mo`
+       * :c:data:`full_occ_2_rdm_bb_mo`
+       * :c:data:`full_occ_2_rdm_spin_trace_mo`
        * :c:data:`one_e_dm_ao_alpha_nstates`
        * :c:data:`one_e_dm_dagger_mo_spin_index`
        * :c:data:`one_e_dm_mo_alpha_average`
@@ -1828,6 +1845,10 @@ Providers
        * :c:data:`one_e_dm_mo_alpha_for_dft`
        * :c:data:`one_e_dm_mo_beta_for_dft`
        * :c:data:`one_e_spin_density_mo`
+       * :c:data:`state_av_full_occ_2_rdm_aa_mo`
+       * :c:data:`state_av_full_occ_2_rdm_ab_mo`
+       * :c:data:`state_av_full_occ_2_rdm_bb_mo`
+       * :c:data:`state_av_occ_2_rdm_spin_trace_mo`
 
  
 .. c:var:: double one_e_dm_mo_diff
@@ -1959,13 +1980,6 @@ Providers
        * :c:data:`psi_det_beta_unique`
        * :c:data:`qp_max_mem`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`multi_s_deriv_1`
-       * :c:data:`multi_s_dipole_moment`
 
  
 .. c:var:: double one_e_tr_dm_mo_alpha
@@ -2190,8 +2204,12 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2199,6 +2217,9 @@ Providers
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_order_reverse`
        * :c:data:`psi_bilinear_matrix_transp_values`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
 
  
 .. c:var:: int psi_bilinear_matrix_columns_loc
@@ -2269,8 +2290,12 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2278,6 +2303,9 @@ Providers
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_order_reverse`
        * :c:data:`psi_bilinear_matrix_transp_values`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
 
  
 .. c:var:: int psi_bilinear_matrix_order_reverse
@@ -2300,6 +2328,19 @@ Providers
        * :c:data:`n_det`
        * :c:data:`psi_bilinear_matrix_values`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
 
  
 .. c:var:: int psi_bilinear_matrix_order_transp_reverse
@@ -2364,8 +2405,12 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2373,6 +2418,9 @@ Providers
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_order_reverse`
        * :c:data:`psi_bilinear_matrix_transp_values`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
 
  
 .. c:var:: int psi_bilinear_matrix_transp_columns
@@ -2411,7 +2459,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2455,7 +2502,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2499,7 +2545,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2566,7 +2611,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2613,8 +2657,12 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -2622,6 +2670,9 @@ Providers
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_order_reverse`
        * :c:data:`psi_bilinear_matrix_transp_values`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
 
  
 .. c:var:: int psi_cas
@@ -2850,6 +2901,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_2_rdm_aa_mo`
+       * :c:data:`act_2_rdm_ab_mo`
+       * :c:data:`act_2_rdm_bb_mo`
+       * :c:data:`act_2_rdm_spin_trace_mo`
+       * :c:data:`act_2_rdm_trans_spin_trace_mo`
        * :c:data:`barycentric_electronic_energy`
        * :c:data:`c0_weight`
        * :c:data:`ci_electronic_energy`
@@ -2869,6 +2925,9 @@ Providers
        * :c:data:`psi_energy_two_e_trans`
        * :c:data:`psi_non_cas`
        * :c:data:`s2_values`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
@@ -3107,6 +3166,16 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_occ`
+       * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_no_m`
+       * :c:data:`cc_space_f_oo`
+       * :c:data:`cc_space_f_ov`
+       * :c:data:`cc_space_f_vo`
+       * :c:data:`cc_space_f_vv`
+       * :c:data:`cc_spin_f_oo`
+       * :c:data:`cc_spin_f_ov`
+       * :c:data:`cc_spin_f_vv`
        * :c:data:`ci_electronic_energy`
        * :c:data:`det_to_configuration`
        * :c:data:`diagonal_h_matrix_on_psi_det`
@@ -3197,7 +3266,6 @@ Providers
        :columns: 3
 
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -3270,7 +3338,6 @@ Providers
        :columns: 3
 
        * :c:data:`det_alpha_norm`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -4302,6 +4369,10 @@ Providers
        * :c:data:`one_e_dm_average_beta_mo_for_dft`
        * :c:data:`one_e_dm_mo_alpha_average`
        * :c:data:`psi_average_norm_contrib`
+       * :c:data:`state_av_act_2_rdm_aa_mo`
+       * :c:data:`state_av_act_2_rdm_ab_mo`
+       * :c:data:`state_av_act_2_rdm_bb_mo`
+       * :c:data:`state_av_act_2_rdm_spin_trace_mo`
        * :c:data:`weight_configuration_average`
 
  
@@ -4596,6 +4667,16 @@ Subroutines / functions
     writes the result in res. ok is .true. only if h1 was occupied.
     res is not meaningful when ok is .false.
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`extract_list_orb_space`
+       * :c:func:`extract_list_orb_spin`
+       * :c:func:`extract_n_spin`
+       * :c:func:`get_fock_matrix_spin`
+
  
 .. c:function:: void apply_holes(void)
 
@@ -4673,16 +4754,28 @@ Subroutines / functions
        * :c:func:`example_determinants`
        * :c:data:`fock_operator_closed_shell_ref_bitmask`
        * :c:data:`fock_wee_closed_shell`
+       * :c:func:`get_excitation_general`
        * :c:func:`get_occupation_from_dets`
        * :c:func:`get_single_excitation_from_fock`
        * :c:func:`i_h_j`
        * :c:func:`i_h_j_s2`
        * :c:func:`i_h_j_two_e`
        * :c:func:`i_h_j_verbose`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
+       * :c:func:`orb_range_diag_to_all_2_rdm_dm_buffer`
+       * :c:func:`orb_range_diag_to_all_states_2_rdm_dm_buffer`
+       * :c:func:`orb_range_diag_to_all_states_2_rdm_trans_buffer`
+       * :c:func:`orb_range_off_diag_single_to_2_rdm_aa_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_2_rdm_ab_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_aa_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_aa_trans_rdm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_ab_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_ab_trans_rdm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_bb_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
        * :c:func:`pg_det_counts`
        * :c:func:`pg_det_report`
        * :c:data:`ref_closed_shell_bitmask`
@@ -5099,7 +5192,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -5357,8 +5449,6 @@ Subroutines / functions
 
        * :c:func:`build_singly_excited_wavefunction`
        * :c:func:`example_determinants`
-       * :c:func:`get_excitation_general`
-       * :c:func:`get_phase_general`
 
  
 .. c:function:: void example_determinants(void)
@@ -5685,6 +5775,9 @@ Subroutines / functions
        * :c:func:`i_h_j_s2`
        * :c:func:`i_h_j_two_e`
        * :c:func:`i_h_j_verbose`
+       * :c:func:`orb_range_off_diag_double_to_2_rdm_ab_dm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_all_states_ab_dm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_all_states_ab_trans_rdm_buffer`
 
  
 .. c:function:: void get_double_excitation_spin(void)
@@ -5712,6 +5805,12 @@ Subroutines / functions
        * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
        * :c:func:`i_h_j_double_spin`
+       * :c:func:`orb_range_off_diag_double_to_2_rdm_aa_dm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_2_rdm_bb_dm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_all_states_aa_dm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_all_states_aa_trans_rdm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_all_states_bb_dm_buffer`
+       * :c:func:`orb_range_off_diag_double_to_all_states_trans_rdm_bb_buffer`
 
  
 .. c:function:: void get_excitation(void)
@@ -5814,7 +5913,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`get_excitation_spin`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
@@ -5908,36 +6006,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`debug_det`
-
- 
-.. c:function:: void get_excitation_general(void)
-
-
-    File : :file:`determinants/slater_rules_general.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_excitation_general(key_i,key_j, Nint,degree_array,holes_array, particles_array,phase)
-
-
-    returns the array, for each spin, of holes/particles between key_i and key_j
-    
-    with the following convention: a^+_{particle} a_{hole}\|key_i> = \|key_j>
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`n_int`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`do_single_excitation`
-       * :c:func:`get_single_excitation`
 
  
 .. c:function:: void get_excitation_spin(void)
@@ -6147,40 +6215,6 @@ Subroutines / functions
        * :c:func:`get_excitation`
 
  
-.. c:function:: void get_phase_general(void)
-
-
-    File : :file:`determinants/slater_rules_general.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_phase_general(key_i,Nint,degree, holes_array, particles_array,phase)
-
-
-    Computes the phase of the excitation obtained by applying,
-    successively to the determinant key_i, the single
-    excitations holes_array(i,ispin) ->
-    particles_array(i,ispin) (i = 1..degree(ispin), ispin =
-    1,2), with the convention a^{dagger}_{particle}
-    a_{hole} | key_i > = | key_j > of get_excitation_general.
-    phase is the resulting fermionic phase.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`n_int`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`do_single_excitation`
-       * :c:func:`get_single_excitation`
-
- 
 .. c:function:: void get_phasemask_bit(void)
 
 
@@ -6261,13 +6295,20 @@ Subroutines / functions
        * :c:func:`connected_to_hf`
        * :c:func:`diag_h_mat_elem_fock`
        * :c:func:`get_excitation`
-       * :c:func:`get_excitation_general`
-       * :c:func:`get_phase_general`
        * :c:func:`i_h_j`
        * :c:func:`i_h_j_one_e`
        * :c:func:`i_h_j_s2`
        * :c:func:`i_h_j_two_e`
        * :c:func:`i_h_j_verbose`
+       * :c:func:`orb_range_off_diag_single_to_2_rdm_aa_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_2_rdm_ab_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_aa_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_aa_trans_rdm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_ab_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_ab_trans_rdm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_bb_dm_buffer`
+       * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
 
  
 .. c:function:: void get_single_excitation_from_fock(void)
@@ -6356,7 +6397,6 @@ Subroutines / functions
        * :c:func:`i_h_j_mono_spin_one_e`
        * :c:func:`i_h_j_single_spin`
        * :c:func:`i_wee_j_single`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_dm_mo_alpha`
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`

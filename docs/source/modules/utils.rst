@@ -114,14 +114,6 @@ Providers
 
        * :c:data:`binom`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`dominant_dets_of_cfgs`
-       * :c:data:`n_dominant_dets_of_cfgs`
-       * :c:data:`psi_configuration_to_psi_det`
 
  
 .. c:var:: long binom_int_transp
@@ -144,14 +136,6 @@ Providers
 
        * :c:data:`binom`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`dominant_dets_of_cfgs`
-       * :c:data:`n_dominant_dets_of_cfgs`
-       * :c:data:`psi_configuration_to_psi_det`
 
  
 .. c:var:: double binom_transp
@@ -215,11 +199,6 @@ Providers
        :columns: 3
 
        * :c:func:`dtranspose`
-       * :c:func:`h_s2_u_0_nstates`
-       * :c:func:`h_s2_u_0_nstates_openmp`
-       * :c:func:`h_s2_u_0_two_e_nstates_openmp`
-       * :c:func:`h_u_0_nstates`
-       * :c:func:`h_u_0_nstates_openmp`
 
     Calls:
 
@@ -332,11 +311,6 @@ Providers
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_mo_transp`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
-       * :c:data:`h_matrix_all_dets`
        * :c:data:`list_act`
        * :c:data:`list_core_inact`
        * :c:data:`list_core_inact_act`
@@ -356,7 +330,6 @@ Providers
        * :c:data:`n_act_orb`
        * :c:data:`n_core_orb`
        * :c:data:`n_del_orb`
-       * :c:data:`n_det`
        * :c:data:`n_inact_orb`
        * :c:data:`n_int`
        * :c:data:`n_pts_charge`
@@ -366,11 +339,6 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`nuclear_repulsion`
        * :c:data:`prim_normalization_factor`
-       * :c:data:`psi_cas`
-       * :c:data:`psi_coef_max`
-       * :c:data:`psi_det_alpha_unique`
-       * :c:data:`psi_det_beta_unique`
-       * :c:data:`psi_det_size`
        * :c:data:`qp_max_mem`
 
  
@@ -406,11 +374,6 @@ Providers
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_mo_transp`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
-       * :c:data:`h_matrix_all_dets`
        * :c:data:`list_act`
        * :c:data:`list_core_inact`
        * :c:data:`list_core_inact_act`
@@ -430,7 +393,6 @@ Providers
        * :c:data:`n_act_orb`
        * :c:data:`n_core_orb`
        * :c:data:`n_del_orb`
-       * :c:data:`n_det`
        * :c:data:`n_inact_orb`
        * :c:data:`n_int`
        * :c:data:`n_pts_charge`
@@ -440,11 +402,6 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`nuclear_repulsion`
        * :c:data:`prim_normalization_factor`
-       * :c:data:`psi_cas`
-       * :c:data:`psi_coef_max`
-       * :c:data:`psi_det_alpha_unique`
-       * :c:data:`psi_det_beta_unique`
-       * :c:data:`psi_det_size`
        * :c:data:`qp_max_mem`
 
  
@@ -582,10 +539,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`multi_s_dipole_moment`
-       * :c:data:`one_e_tr_dm_mo`
        * :c:data:`pair_cache_mb`
-       * :c:data:`psi_configuration_to_psi_det`
 
  
 .. c:var:: double shiftfact_op5_inv
@@ -861,16 +815,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`qp_max_mem`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
-       * :c:data:`psi_configuration_to_psi_det`
 
     Calls:
 
@@ -1371,13 +1315,6 @@ Subroutines / functions
     pair (|Im| > 1.d-7) is stored as two columns: (Re, Im) of the
     eigenvalue and of the eigenvalue times the eigenvector.
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`davidson_diag_nonsym_hjj`
-
     Calls:
 
     .. hlist::
@@ -1451,13 +1388,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`h_s2_u_0_nstates`
-       * :c:func:`h_s2_u_0_nstates_openmp`
-       * :c:func:`h_s2_u_0_two_e_nstates_openmp`
-       * :c:func:`h_u_0_nstates`
-       * :c:func:`h_u_0_nstates_openmp`
-       * :c:data:`psi_bilinear_matrix_transp_values`
-       * :c:data:`psi_bilinear_matrix_values`
        * :c:func:`restore_symmetry`
 
  
@@ -1834,7 +1764,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`ao_ortho_canonical_coef_inv`
-       * :c:data:`overlap_states`
 
     Calls:
 
@@ -2327,8 +2256,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`psi_bilinear_matrix_transp_values`
-       * :c:data:`psi_bilinear_matrix_values`
        * :c:func:`restore_symmetry`
 
  
@@ -2427,11 +2354,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`difference_dm_eigvect`
        * :c:func:`mo_as_eigvectors_of_mo_matrix`
-       * :c:data:`multi_s_x_dipole_moment_eigenvec`
-       * :c:data:`psi_coef_cas_diagonalized`
 
     Calls:
 
@@ -2611,13 +2534,6 @@ Subroutines / functions
 
 
     Transform to lower case
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`pg_irrep_allowed`
 
  
 .. c:function:: void map_load_from_disk(void)
@@ -2997,17 +2913,6 @@ Subroutines / functions
 
     Normalizes vector u
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`copy_h_apply_buffer_to_wf`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
-       * :c:func:`save_wavefunction_general`
-
     Calls:
 
     .. hlist::
@@ -3036,15 +2941,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
        * :c:data:`mo_one_e_integrals`
-       * :c:func:`save_natural_mos`
-       * :c:func:`save_natural_mos_canon_label`
-       * :c:func:`save_natural_mos_no_ov_rot`
-       * :c:func:`save_wavefunction_truncated`
 
  
 .. c:function:: void ortho_canonical(void)
@@ -3228,7 +3125,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`davidson_diag_nonsym_hjj`
        * :c:func:`ortho_svd`
 
     Calls:
@@ -3668,8 +3564,6 @@ Subroutines / functions
 
        * :c:func:`check_mem`
        * :c:data:`cholesky_ao_num`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
        * :c:func:`write_time`
 
     Calls:
@@ -3700,20 +3594,13 @@ Subroutines / functions
 
        * :c:data:`ao_cart_to_sphe_coef`
        * :c:data:`cholesky_mo_transp`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`get_det_csf_transformation`
-       * :c:func:`get_index_in_psi_det_alpha_unique`
-       * :c:func:`get_index_in_psi_det_beta_unique`
        * :c:func:`get_mo_two_e_integrals_i1j1`
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`get_mo_two_e_integrals_uncached`
        * :c:data:`gpu_num`
-       * :c:data:`n_csf`
        * :c:data:`pair_cache`
        * :c:func:`pair_cache_verify_block`
        * :c:func:`pair_cache_verify_column`
-       * :c:data:`psi_configuration_to_psi_det`
 
  
 .. c:function:: void randomized_svd(void)
@@ -3893,9 +3780,6 @@ Subroutines / functions
 
        * :c:func:`check_mem`
        * :c:data:`cholesky_ao_num`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
        * :c:func:`print_memory_usage`
 
     Calls:
@@ -4417,17 +4301,8 @@ Subroutines / functions
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`cholesky_semi_mo_transp_simple`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`get_mo_two_e_integrals_uncached`
-       * :c:func:`h_s2_u_0_nstates_openmp`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
        * :c:data:`human_quiet`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`

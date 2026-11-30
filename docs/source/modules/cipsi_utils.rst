@@ -66,7 +66,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -204,7 +204,7 @@ Providers
        * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_stoch_istate`
 
     Needed by:
@@ -244,7 +244,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -351,7 +351,7 @@ Providers
        * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_stoch_istate`
 
     Needed by:
@@ -511,7 +511,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -552,7 +552,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -593,7 +593,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -1699,7 +1699,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_stoch_istate`
 
     Calls:

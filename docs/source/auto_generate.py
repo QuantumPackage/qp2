@@ -64,7 +64,12 @@ def generate_modules(abs_module, entities, local_entities=None):
             elif e["type"] == 'p':
                 providers.append(e)
 
-  progs = get_binaries(abs_module)
+  # Sorted: get_binaries greps the module directory, so its order is the
+  # filesystem's (APFS and ext4 differ), and the Programs list is emitted
+  # in this order -- an unsorted list makes the generated pages depend on
+  # the machine that ran the generator.
+  progs = sorted(get_binaries(abs_module),
+                 key=lambda p: os.path.basename(p[0]))
   binaries = [os.path.basename(p[0]) for p in progs]
   prog_names = set(p[1].lower() for p in progs)
 
@@ -130,7 +135,7 @@ def generate_providers(abs_module):
   if not os.path.exists(mandir):
     return {}
 
-  for f in os.listdir(mandir):
+  for f in sorted(os.listdir(mandir)):
         if f.endswith('.rst'):
           continue
         filename = os.path.join(mandir, f)
@@ -253,7 +258,7 @@ def main():
 
   entities = {}
   local_entities = {}
-  for abs_module in os.listdir(SRC):
+  for abs_module in sorted(os.listdir(SRC)):
     if os.path.islink(os.path.join(SRC,abs_module)):
       continue
     abs_module = os.path.join(SRC,abs_module)
@@ -272,7 +277,7 @@ def main():
               if isinstance(e.get("module"), str))
 
   generated_modules = set()
-  for abs_module in os.listdir(SRC):
+  for abs_module in sorted(os.listdir(SRC)):
     abs_module = os.path.join(SRC,abs_module)
     if os.path.islink(abs_module):
       continue
@@ -288,7 +293,7 @@ def main():
   # emitting its stale C-domain declarations.
   moddir = os.path.join('modules')
   if os.path.isdir(moddir):
-    for page in os.listdir(moddir):
+    for page in sorted(os.listdir(moddir)):
       if page.endswith('.rst') and page[:-4] not in generated_modules:
         os.remove(os.path.join(moddir, page))
 

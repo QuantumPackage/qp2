@@ -372,7 +372,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_energy_no_diag`
        * :c:data:`psi_energy_with_nucl_rep`
 
  
@@ -491,7 +490,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_energy_no_diag`
        * :c:data:`psi_energy_with_nucl_rep`
 
  

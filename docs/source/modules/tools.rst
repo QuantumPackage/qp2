@@ -48,8 +48,8 @@ Programs
  * :ref:`cas_complete` 
  * :ref:`check_orthonormality` 
  * :ref:`diagonalize_h` 
- * :ref:`fcidump_pyscf` 
  * :ref:`fcidump` 
+ * :ref:`fcidump_pyscf` 
  * :ref:`four_idx_transform` 
  * :ref:`molden` 
  * :ref:`print_ci_vectors` 
@@ -61,9 +61,9 @@ Programs
  * :ref:`print_var_energy` 
  * :ref:`print_wf` 
  * :ref:`rotate_mos` 
+ * :ref:`save_natorb` 
  * :ref:`save_natorb_no_ov_rot` 
  * :ref:`save_natorb_no_ref` 
- * :ref:`save_natorb` 
  * :ref:`save_one_e_dm` 
  * :ref:`save_ortho_mos` 
  * :ref:`sort_by_fock_energies` 

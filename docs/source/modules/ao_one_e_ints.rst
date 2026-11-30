@@ -532,12 +532,6 @@ Providers
        * :c:data:`ao_prim_num`
        * :c:data:`nucl_coord`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_deriv_1_x`
 
  
 .. c:var:: double ao_deriv_1_y
@@ -571,12 +565,6 @@ Providers
        * :c:data:`ao_prim_num`
        * :c:data:`nucl_coord`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_deriv_1_x`
 
  
 .. c:var:: double ao_deriv_1_z
@@ -610,12 +598,6 @@ Providers
        * :c:data:`ao_prim_num`
        * :c:data:`nucl_coord`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_deriv_1_x`
 
  
 .. c:var:: double ao_dipole_x
@@ -1276,8 +1258,6 @@ Providers
        * :c:data:`ao_overlap_complex`
        * :c:data:`ao_sphe_overlap`
        * :c:data:`mo_overlap`
-       * :c:data:`pg_col_diag`
-       * :c:data:`pg_xg`
        * :c:data:`s_half`
        * :c:data:`s_half_inv`
        * :c:data:`s_inv`

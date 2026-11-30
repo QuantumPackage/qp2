@@ -101,7 +101,6 @@ Providers
        :columns: 3
 
        * :c:data:`closed_shell_ref_bitmask`
-       * :c:data:`psi_cas`
        * :c:data:`reunion_of_act_virt_bitmask`
        * :c:data:`reunion_of_bitmask`
        * :c:data:`reunion_of_core_inact_act_bitmask`
@@ -434,8 +433,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`fock_operator_closed_shell_ref_bitmask`
-       * :c:data:`fock_wee_closed_shell`
        * :c:data:`full_ijkl_bitmask_4`
        * :c:data:`generators_bitmask`
 
@@ -539,12 +536,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`double_exc_bitmask`
-       * :c:data:`max_degree_exc`
-       * :c:data:`psi_cas`
-       * :c:data:`psi_det`
        * :c:data:`ref_bitmask`
-       * :c:data:`single_exc_bitmask`
        * :c:data:`unpaired_alpha_electrons`
 
  
@@ -758,10 +750,6 @@ Providers
        * :c:data:`core_energy_erf`
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
-       * :c:data:`one_e_dm_mo_alpha_for_dft`
-       * :c:data:`one_e_dm_mo_alpha_for_dft_no_core`
-       * :c:data:`one_e_dm_mo_beta_for_dft`
-       * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
 
  
 .. c:var:: int list_core_inact
@@ -903,10 +891,6 @@ Providers
        * :c:data:`core_energy_erf`
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
-       * :c:data:`one_e_dm_mo_alpha_for_dft`
-       * :c:data:`one_e_dm_mo_alpha_for_dft_no_core`
-       * :c:data:`one_e_dm_mo_beta_for_dft`
-       * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
 
  
 .. c:var:: int list_del
@@ -1329,10 +1313,6 @@ Providers
        * :c:data:`dim_list_core_orb`
        * :c:data:`list_core`
        * :c:data:`n_core_inact_act_orb`
-       * :c:data:`one_e_dm_mo_alpha_for_dft`
-       * :c:data:`one_e_dm_mo_alpha_for_dft_no_core`
-       * :c:data:`one_e_dm_mo_beta_for_dft`
-       * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
 
  
 .. c:var:: int n_del_orb
@@ -1456,85 +1436,29 @@ Providers
        :columns: 3
 
        * :c:data:`act_bitmask`
-       * :c:data:`cfg_seniority_index`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`closed_shell_ref_bitmask`
        * :c:data:`core_bitmask`
        * :c:data:`core_inact_act_bitmask_4`
        * :c:data:`del_bitmask`
-       * :c:data:`det_to_configuration`
-       * :c:data:`diagonal_h_matrix_on_psi_det`
-       * :c:data:`dominant_dets_of_cfgs`
-       * :c:data:`double_exc_bitmask`
-       * :c:data:`fock_operator_closed_shell_ref_bitmask`
-       * :c:data:`fock_wee_closed_shell`
        * :c:data:`full_ijkl_bitmask`
        * :c:data:`full_ijkl_bitmask_4`
        * :c:data:`generators_bitmask`
-       * :c:data:`h_apply_buffer_allocated`
-       * :c:data:`h_matrix_all_dets`
-       * :c:data:`h_matrix_cas`
-       * :c:data:`h_matrix_diag_all_dets`
        * :c:data:`hf_bitmask`
        * :c:data:`inact_bitmask`
        * :c:data:`inact_virt_bitmask`
        * :c:data:`list_core_inact`
        * :c:data:`list_core_inact_act`
        * :c:data:`list_inact_act`
-       * :c:data:`max_degree_exc`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`n_core_inact_orb`
-       * :c:data:`n_csf`
-       * :c:data:`n_dominant_dets_of_cfgs`
-       * :c:data:`n_elec_alpha_for_psi_configuration`
-       * :c:data:`one_e_dm_mo_alpha`
-       * :c:data:`one_e_tr_dm_mo`
-       * :c:data:`one_e_tr_dm_mo_alpha`
        * :c:data:`ormas_bitmask`
-       * :c:data:`pg_det_irrep`
-       * :c:data:`pg_state_irrep_weight`
-       * :c:data:`psi_bilinear_matrix_values`
-       * :c:data:`psi_cas`
-       * :c:data:`psi_cas_sorted_bit`
-       * :c:data:`psi_configuration`
-       * :c:data:`psi_configuration_sorted`
-       * :c:data:`psi_configuration_to_psi_det`
-       * :c:data:`psi_det`
-       * :c:data:`psi_det_alpha`
-       * :c:data:`psi_det_alpha_unique`
-       * :c:data:`psi_det_beta`
-       * :c:data:`psi_det_beta_unique`
-       * :c:data:`psi_det_hii`
-       * :c:data:`psi_det_sorted`
-       * :c:data:`psi_det_sorted_bit`
-       * :c:data:`psi_energy`
-       * :c:data:`psi_energy_two_e`
-       * :c:data:`psi_energy_two_e_trans`
-       * :c:data:`psi_non_cas`
-       * :c:data:`psi_non_cas_sorted_bit`
        * :c:data:`ref_bitmask`
-       * :c:data:`ref_bitmask_energy_ab`
-       * :c:data:`ref_bitmask_kinetic_energy`
-       * :c:data:`ref_bitmask_n_e_energy`
-       * :c:data:`ref_bitmask_one_e_energy`
-       * :c:data:`ref_bitmask_two_e_energy`
-       * :c:data:`ref_closed_shell_bitmask`
        * :c:data:`reunion_of_act_virt_bitmask`
        * :c:data:`reunion_of_bitmask`
        * :c:data:`reunion_of_core_inact_act_bitmask`
        * :c:data:`reunion_of_core_inact_bitmask`
        * :c:data:`reunion_of_inact_act_bitmask`
-       * :c:data:`s2_matrix_all_dets`
-       * :c:data:`s2_values`
-       * :c:data:`single_exc_bitmask`
-       * :c:data:`singles_alpha_csc`
-       * :c:data:`singles_alpha_csc_idx`
-       * :c:data:`singles_alpha_csc_map`
-       * :c:data:`singles_beta_csc`
-       * :c:data:`singles_beta_csc_idx`
-       * :c:data:`singles_beta_csc_map`
        * :c:data:`unpaired_alpha_electrons`
        * :c:data:`virt_bitmask`
        * :c:data:`virt_bitmask_4`
@@ -1788,14 +1712,6 @@ Providers
        :columns: 3
 
        * :c:data:`closed_shell_ref_bitmask`
-       * :c:data:`diagonal_h_matrix_on_psi_det`
-       * :c:data:`psi_det_hii`
-       * :c:data:`ref_bitmask_energy_ab`
-       * :c:data:`ref_bitmask_kinetic_energy`
-       * :c:data:`ref_bitmask_n_e_energy`
-       * :c:data:`ref_bitmask_one_e_energy`
-       * :c:data:`ref_bitmask_two_e_energy`
-       * :c:data:`ref_closed_shell_bitmask`
 
  
 .. c:var:: int reunion_of_act_virt_bitmask
@@ -2067,23 +1983,10 @@ Subroutines / functions
 
        * :c:func:`add_integrals_to_map`
        * :c:func:`add_integrals_to_map_erf`
-       * :c:func:`create_microlist`
        * :c:func:`example_bitmask`
-       * :c:func:`generate_cas_space`
-       * :c:func:`getmobiles`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
        * :c:data:`list_core_inact`
        * :c:data:`list_core_inact_act`
        * :c:data:`list_inact_act`
-       * :c:data:`ref_bitmask_energy_ab`
-       * :c:data:`ref_bitmask_kinetic_energy`
-       * :c:data:`ref_bitmask_n_e_energy`
-       * :c:data:`ref_bitmask_one_e_energy`
-       * :c:data:`ref_bitmask_two_e_energy`
 
  
 .. c:function:: void bitstring_to_str(void)
@@ -2128,7 +2031,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`example_bitmask`
-       * :c:data:`ref_closed_shell_bitmask`
 
  
 .. c:function:: void configuration_to_str(void)
@@ -2191,13 +2093,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`build_fock_tmp`
-       * :c:func:`example_determinants`
-       * :c:func:`get_excitation_degree_vector_single_or_exchange_verbose`
-       * :c:func:`get_particles_general`
        * :c:func:`number_of_holes_verbose`
        * :c:func:`number_of_particles_verbose`
-       * :c:func:`routine_example_psi_det`
 
     Calls:
 
@@ -2614,11 +2511,9 @@ Subroutines / functions
        * :c:data:`act_bitmask`
        * :c:data:`core_bitmask`
        * :c:data:`del_bitmask`
-       * :c:func:`generate_cas_space`
        * :c:data:`hf_bitmask`
        * :c:data:`inact_bitmask`
        * :c:data:`ormas_bitmask`
-       * :c:func:`pg_family_index`
        * :c:data:`virt_bitmask`
 
  
@@ -2860,7 +2755,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`debug_det`
-       * :c:func:`example_determinants`
        * :c:func:`print_generators_bitmasks_particles`
 
     Calls:
