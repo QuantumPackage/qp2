@@ -5,10 +5,14 @@ on:
     branches:
     - master
     - dev-stable
+    # qp3 is the active development branch and is pushed to directly (no
+    # PR), so without this line its builds get no CI coverage at all.
+    - qp3
   pull_request:
     branches:
     - dev-stable
     - master
+    - qp3
 
 
 jobs:
