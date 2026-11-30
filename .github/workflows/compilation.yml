@@ -99,6 +99,15 @@ jobs:
            test -z "$out" || {
              echo "docs/source is out of sync with the Fortran sources:"
              echo "$out"
+             # Show what changed, not just which files: a bare file list
+             # forces a local rebuild to see the delta. Capped so a large
+             # rewrite cannot flood the log.
+             echo
+             echo "diffstat:"
+             git diff --stat -- docs/source/ | tail -5
+             echo
+             echo "diff (first 400 lines):"
+             git diff -- docs/source/ | head -400
              exit 1
            }
 
