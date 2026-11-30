@@ -711,6 +711,130 @@ stop round); N = 3 stops later, target-limited, with a smaller
 residual \|PT2\| and a 2.7× tighter error bar.  Keyword stays
 default 1 (opt-in smoothing).
 
+## Task 5b — thread-count independence (validation; plan expectation not met)
+
+Plan: "validation only, no code unless it fails" — the pt2_omp
+contract (window 256, per-(g, j) purity, fixed-order fold,
+order-independent heap) should make the stochastic PT2/rPT2
+estimator thread-count independent at fixed seed.  Test: N2 map,
+do_pt2=T, seed offset 0, n_det_max 91,684 (14 rounds,
+cap-limited, |PT2| = 1.111e-2 > pt2_max 1e-4 at the cap),
+xeonv5, arms 1 thr / 4 thr / 4-thr replicate (4r2, to separate
+thread-count dependence from run-to-run non-determinism).
+
+**Verdict: the plan expectation (bit-identical per-round rPT2 +
+identical selection for 1 vs 4 threads) is NOT met.  Per plan:
+stop and report; no code change — redesigning the walk's
+determinism contract is out of scope for this brief.**  And the
+divergence is not (only) a thread-count effect:
+
+*Structure of the spread (in-tree a1f1738b, 387126, 11 min, all
+runs exit 0):*
+
+* rounds 1–2 (tiny WF): bit-identical across all arms.
+* rounds 3–7 (zero-bar deterministic phase): ulp-level
+  divergence (Δ ~ 1e-14 relative) from round 3 on, all three
+  arms pairwise distinct by round 5 — i.e. not even run-to-run
+  reproducible at fixed 1 or 4 threads.
+* stochastic phase (r8–14): Δ|PT2| up to 2.7e-5 (0.43 σ of the
+  6.3e-5 bar) at the 5,718-det round, ≤ 0.17 σ in the final
+  round.
+* final variational E: Δ = 7.8e-12 (1v4), 7.5e-12 (1v4r2),
+  1.5e-11 (4v4r2); ΔE+PT2 = 1.9e-6 / 1.8e-6 / 3.7e-6
+  (0.08–0.17 σ).  N_det trajectory identical in all arms
+  (1 9 20 41 86 173 351 707 1,418 2,839 5,718 11,456 22,913
+  45,841 91,684); WF md5s differ across all three arms
+  (threshold-set membership flips).  Wall: 411 s (1 thr) vs
+  113/109 s (4 thr) — 3.7× on the walk.
+
+*Confirmation on unmodified upstream* (archive 38ee4fea,
+pre-FIX1 / pre-campaign; same 3-arm test, 387166, 11 min):
+identical structure — 1thr vs 4thr diverge (ΔE = 3.5e-11;
+per-round series diverge from r8; WF md5 differs), 4thr vs 4r2
+diverge at fixed 4 threads (ΔE = 1.5e-11, same per-round band).
+The run-to-run non-determinism **predates the campaign**.
+
+*Positive control — the 4-thread outcome set is bit-invariant
+across the campaign.*  The two 4-thread runs of each binary
+realized exactly the same two WF files — md5 d126b6e8… (E
+−109.2729008815803) and db776841… (E −109.2729008815956) — with
+bit-identical 16-digit per-round PT2/rPT2 series, the run
+labels swapped between binaries (a1f1738b vs 38ee4fea).
+E(WF) is bit-reproducible across binaries; the whole campaign
+stack (FIX1, P0.3, 4a, T1, T2b, T4b, 5a) leaves the 4-thread
+stochastic trajectory bit-invariant at every observable digit.
+
+*1-thread attribution (18 one-thread runs: the 387126/387166
+1thr arms + the 387172 replica + 390199 bisection × 7 + 390207
+ratio × 8; same fixture/seed, all on cnxv5-1).*  The initial
+cross-binary 1-thread difference (t5b-1thr vs t5b0-1thr,
+11/29: r2 PT2 differing at the 14th significant digit,
+different WF files, ΔE = 2.8e-11) first read as a binary
+effect.  Two follow-up jobs closed it:
+
+* the bisection (390199, 7 archived binaries, 1 thr) refuted
+  "deterministic per run": the same 38ee4fea binary produced
+  r2 = …27398 (11/29) and …26432 (11/30) — the t5b-1r2
+  "1-thread is bit-reproducible" match (387172, byte-identical
+  to t5b-1thr) was a draw;
+* the ratio (390207, 4× 38ee4fea + 4× a1f1738b interleaved in
+  one job, 57 min, all exit 0) settled the final state: all 8
+  runs landed on the SAME outcome — E −109.2729008815601, WF
+  md5 63e3533b…, **byte-identical across the two binaries**.
+
+The final WF is a per-run draw from a small shared attractor
+set: exactly 2 distinct WF files across all 18 one-thread runs
+(Y = E −109.2729008815601 / md5 63e3533b…, 14 of 18; X =
+−109.2729008815881 / 0a76a8cd…, 4 of 18 — the four X runs: tip
+2× on 11/29, 4a, and T1; ΔE = 2.8e-11), and the 4-thread runs
+add 2 more (d126b6e8…, db776841…; positive control) — all four
+within ΔE ≤ 3.6e-11, ≈ 30× inside the 1e-9 floor.  The campaign
+tip realizes both attractors (X 2× on 11/29; Y 4/4 on 11/30);
+the baseline realizes only Y in this sample (6/6); and the
+outcome pattern along the bisection commit chain is Y Y Y Y X
+X Y — non-monotonic, so **no introducing commit exists** (a
+code change flips and stays flipped).  No observable campaign
+effect on the selected state beyond the shared attractor set.
+
+*The zero-bar deterministic phase wobbles at the printed 14th
+significant digit — per run, in the unmodified upstream — with
+a per-binary bias at this sample.*  The same 38ee4fea binary
+wobbled …27398 (11/29, t5b0) → …26432 (11/30, bisection) →
+…27398 (11/30, ratio, 4/4).  Per binary: baseline 5/6 runs at
+…27398, tip 6/6 at …26432 (both days, both jobs).  Within the
+bisection job the mode flips once, monotonically, at 4a
+(…26432 for 38ee4fea / FIX1 / fix1b / P0.3, …27398 for 4a / T1
+/ T3); the tip (post-4b/5a) is back at …26432.  The campaign's
+fill/allocation commits (FIX1 slab clamp, 4a budget sizing, 4b
+buffer growth) are the only ones touching the fill arithmetic,
+and the flip at 4a coincides with its memory-budget sizing
+change.  Magnitude: 9.7e-15 absolute on the 0.33 Ha round-2 PT2
+(~3e-14 relative).  FIX1's "results stay bit-identical" claim
+does not hold at this digit; but the unmodified baseline
+wobbles at this digit too (its own flip across days), so the
+per-run component is pre-existing in the strongest sense.
+Mode and attractor are correlated per run but neither
+determines the other: all four mode × attractor combinations
+occur in the 18-run table.
+
+*Implication / noise-floor ruling.*  For stochastic CIPSI
+(do_pt2=T, ≳ 10 k dets), "same seed, same binary" does NOT
+guarantee bit-reproducibility across runs; across binaries,
+identity holds only well below the 14th significant digit.
+Reproducibility at this scale is a noise-floor statement
+(|ΔE| ≤ 3.6e-11, ≈ 30× inside the 1e-9 floor; ≤ 0.17 σ in
+E+PT2; identical N_det trajectory), not a bit-identity one —
+the zero-bar wobble (from round 2 on) is amplified over the
+following 13 rounds of selection into the choice of final
+attractor.  Bit-identity holds only for the tiny-WF rounds
+(1–2), for the deterministic (do_pt2=F) path at small scale,
+and for the small deterministic fixtures (the 69-det anchor was
+bit-identical in every campaign run, including across
+binaries).  Gates for stochastic CIPSI must use the noise
+floor (|ΔE| < 1e-9 + identical N_det + E+PT2 within the
+printed bars) or multiple seeds.  No code change; the walk's
+determinism contract is a redesign, out of scope per the plan.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
@@ -837,3 +961,23 @@ default 1 (opt-in smoothing).
   caught (the planned bit-gates are cap-limited).  Caught in
   the spec-vs-tree review before any submission; the counter
   fires on the OR, mirroring the historical stop disjunction.
+* **T5b thread-count independence: plan expectation not met
+  (no code).**  The pt2_omp contract does not make the
+  stochastic estimator bit-identical for 1 vs 4 threads at
+  91,684 dets: per-round series diverge from round 3 (zero-bar
+  phase) on, and even run-to-run at fixed 1 or 4 threads —
+  identical structure on the unmodified baseline (387166).
+  The final WF is a per-run draw from a small shared attractor
+  set (2 files at 1 thr, 4 incl. the 4-thr arms, all within
+  ΔE ≤ 3.6e-11 ≈ 30× inside the 1e-9 floor); the campaign tip
+  realizes the baseline's outcome byte-identically (ratio
+  390207, 8/8, same node/seed); no introducing commit.  The
+  zero-bar PT2 wobbles at the printed 14th significant digit —
+  per run in the baseline, per-binary bias baseline 5/6 at
+  …27398 vs tip 6/6 at …26432, bisection flip at 4a — so
+  FIX1's "bit-identical" claim does not hold at that digit.
+  Ruling: stochastic CIPSI (≳ 10 k dets) is not run-to-run
+  bit-reproducible even at 1 thread; gates use the noise floor
+  (|ΔE| < 1e-9 + identical N_det + E+PT2 within printed bars)
+  or multiple seeds.  No code change; the walk's determinism
+  contract is a redesign, out of scope per the plan.
