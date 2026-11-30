@@ -114,7 +114,6 @@ The following packages are supported by the :command:`configure` installer:
 * resultsFile
 * bats
 * trexio
-* armadillo
 * openorb
 * simple_gpu
 * libcint

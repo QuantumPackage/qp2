@@ -246,7 +246,7 @@ if [[ "${PACKAGES}.x" != ".x" ]] ; then
 fi
 
 if [[ ${PACKAGES} = all ]] ; then
-        PACKAGES="cmake zlib ninja docopt resultsFile bats trexio armadillo openorb simple_gpu libcint"
+        PACKAGES="cmake zlib ninja docopt resultsFile bats trexio openorb simple_gpu libcint"
 fi
 
 
@@ -365,14 +365,6 @@ EOF
               cd "\${QP_ROOT}"/external
               tar -zxf qp2-dependencies/bats-v1.7.0.tar.gz
               ( cd bats-core-1.7.0/ ; ./install.sh \${QP_ROOT})
-EOF
-
-    elif [[ ${PACKAGE} = armadillo ]] ; then
-
-            execute << EOF
-              cd "\${QP_ROOT}"/external
-              cd armadillo-code
-              #TODO
 EOF
 
     elif [[ ${PACKAGE} = openorb ]] ; then

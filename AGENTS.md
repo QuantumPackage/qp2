@@ -69,7 +69,6 @@ tests/                 bats suite (`tests/bats/`, inputs in `tests/input/`)
 docs/, man/            Sphinx sources, man pages
 lib/, include/, share/ tracked but empty placeholders that the build fills
 external/              git submodules: ezfio, irpf90, qp2-dependencies
-                       (dev-stable also carries armadillo-code, OpenOrbitalOptimizer)
 ```
 
 ## 3. Build and run
@@ -107,7 +106,7 @@ lines instead, as ninja does by default.
   packages `docopt` and `resultsFile`, SimpleGPU (`-lsimple_gpu-cpu`), and
   BLAS/LAPACK through the compilation config. Missing dependencies are
   installed with `./configure -i <pkg>` (or `-i all`), where `<pkg>` is one of:
-  armadillo, bats, bse, cmake, docopt, libcint, ninja, openorb,
+  bats, bse, cmake, docopt, libcint, ninja, openorb,
   qmckl, simple_gpu, trexio, zlib (plus the variants `trexio-nohdf5`
   and `qmckl-intel`). `irpf90` and `ezfio` are *submodules*, not `-i` targets —
   the tab-completion in `etc/configure.rc` misleadingly lists them.

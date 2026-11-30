@@ -12,6 +12,14 @@
   - ~make~ now prints ninja-style ~[k/N]~ progress by default (one
     short line per build step, no compiler flags); export ~V=1~ for
     the full command lines, as ~ninja~ does by default.
+  - The unused ~armadillo-code~ submodule has been removed.  It was
+    never built (its ~configure~ stanza was an empty TODO and no
+    source refers to it), and the commit it pinned no longer exists
+    upstream, so every fresh ~git submodule update~ aborted there and
+    left the submodules sorted after it (~ezfio~, ~irpf90~,
+    ~libcint~) unchecked out --- which broke new clones and CI.
+    Existing checkouts can drop the stale directory with
+    ~rm -rf external/armadillo-code~.
   - The command-line tools are now written in Rust: ~qp_create_ezfio~,
     ~qp_edit~, ~qp_run~, ~qp_set_mo_class~, ~qp_print_basis~ and
     ~element_create_db~.  OCaml and OPAM are no longer needed to build
