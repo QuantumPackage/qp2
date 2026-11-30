@@ -130,6 +130,7 @@ Providers
        * :c:data:`extra_nucl_label`
        * :c:data:`extra_nucl_num`
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 

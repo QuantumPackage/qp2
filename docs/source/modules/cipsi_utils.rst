@@ -105,6 +105,7 @@ Providers
 
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_core_orb`
        * :c:data:`n_det_generators`
@@ -200,6 +201,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
        * :c:data:`psi_det_generators`
@@ -308,6 +310,7 @@ Providers
 
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_core_orb`
        * :c:data:`n_det_generators`
@@ -345,6 +348,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
        * :c:data:`psi_det_generators`
@@ -621,6 +625,7 @@ Providers
        :columns: 3
 
        * :c:data:`c0_weight`
+       * :c:data:`human_quiet`
        * :c:data:`n_states`
        * :c:data:`pt2_match_weight`
        * :c:data:`state_average_weight`
@@ -885,6 +890,7 @@ Subroutines / functions
        * :c:data:`excitation_beta_max`
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1419,6 +1425,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`n_det_generators`
        * :c:data:`n_states`
        * :c:data:`nthreads_pt2`
@@ -1500,6 +1507,7 @@ Subroutines / functions
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
        * :c:data:`h0_type`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1515,6 +1523,8 @@ Subroutines / functions
        * :c:data:`n_virt_orb`
        * :c:data:`nproc`
        * :c:data:`nthreads_pt2`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_mb`
        * :c:data:`pseudo_sym`
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_values`

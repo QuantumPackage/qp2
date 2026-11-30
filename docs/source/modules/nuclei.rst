@@ -287,6 +287,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 
@@ -320,6 +321,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`nucl_charge`
        * :c:data:`nucl_label`
@@ -331,7 +333,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_coef_norm_cgtos`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_deriv2_x`
@@ -348,6 +349,7 @@ Providers
        * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`ao_spread_x`
        * :c:data:`ao_two_e_integral_erf_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_erf_in_map`
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`aos_grad_in_r_array_extra`
@@ -622,6 +624,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`io_nuclear_repulsion`
        * :c:data:`mpi_master`
        * :c:data:`nucl_charge`

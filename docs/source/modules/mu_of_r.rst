@@ -457,24 +457,16 @@ Providers
        :columns: 3
 
        * :c:data:`basis_mos_in_r_array`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_basis`
        * :c:data:`list_core_inact_act`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_basis_orb`
        * :c:data:`n_core_inact_act_orb`
+       * :c:data:`n_pair_cache`
        * :c:data:`n_points_final_grid`
-       * :c:data:`nproc_max`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 
@@ -1454,11 +1446,7 @@ Providers
        * :c:data:`cholesky_mo_num`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
        * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_act`
        * :c:data:`list_basis`
        * :c:data:`mo_cholesky_double`
@@ -1470,7 +1458,9 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`n_act_orb`
        * :c:data:`n_basis_orb`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 
@@ -1550,25 +1540,17 @@ Providers
        :columns: 3
 
        * :c:data:`all_mo_integrals`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_act`
        * :c:data:`list_basis`
        * :c:data:`list_inact`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_act_orb`
        * :c:data:`n_basis_orb`
        * :c:data:`n_inact_orb`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 
@@ -1600,23 +1582,15 @@ Providers
        :columns: 3
 
        * :c:data:`all_mo_integrals`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_basis`
        * :c:data:`list_inact`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_basis_orb`
        * :c:data:`n_inact_orb`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 

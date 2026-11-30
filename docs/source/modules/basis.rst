@@ -129,6 +129,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
        * :c:data:`prim_expo`

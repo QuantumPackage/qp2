@@ -102,15 +102,8 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_coef_cgtos_norm_ord_transp`
-       * :c:data:`ao_expo_cgtos_ord_transp`
-       * :c:data:`ao_nucl`
        * :c:data:`ao_num`
-       * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
-       * :c:data:`n_pt_max_integrals`
-       * :c:data:`nucl_coord`
-       * :c:data:`use_pw`
 
 
  
@@ -435,6 +428,46 @@ Providers
        * :c:data:`cholesky_ao_num`
 
  
+.. c:var:: double ao_two_e_integral_schwartz_cgtos
+
+
+    File : :file:`two_e_integrals.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: ao_two_e_integral_schwartz_cgtos	(ao_num,ao_num)
+
+
+    sqrt( (ik|ik) ): Cauchy-Schwarz factors |(ik|jl)| <= sqrt( (ik|ik) (jl|jl) ),
+    used for the screening of the cGTO integrals.
+    The diagonal integrals are summed over all primitive quartets: the
+    primitive Schwarz skip of ao_2e_cgtos_schwartz_accel uses an absolute
+    threshold and would set the small (ik|ik) to zero.
+    dabs: a vanishing diagonal integral can be negative by rounding.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_cgtos_norm_ord_transp`
+       * :c:data:`ao_expo_cgtos_ord_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`n_pt_max_integrals`
+       * :c:data:`nucl_coord`
+       * :c:data:`use_pw`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cholesky_ao_num`
+
+ 
 .. c:var:: bool ao_two_e_integrals_erf_in_map
 
 
@@ -551,7 +584,9 @@ Providers
        :columns: 3
 
        * :c:data:`ao_cholesky_threshold`
+       * :c:data:`ao_coef_cgtos_norm_ord_transp`
        * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_cgtos_ord_transp`
        * :c:data:`ao_expo_ordered_transp`
        * :c:data:`ao_integrals_cache`
        * :c:data:`ao_integrals_cache_min`
@@ -563,13 +598,16 @@ Providers
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`blas_handle`
        * :c:data:`do_direct_integrals`
        * :c:data:`elec_num`
        * :c:data:`ezfio_work_dir`
+       * :c:data:`human_quiet`
        * :c:data:`is_periodic`
        * :c:data:`mpi_master`
+       * :c:data:`n_pt_max_integrals`
        * :c:data:`nproc`
        * :c:data:`nucl_coord`
        * :c:data:`qp_max_mem`
@@ -578,6 +616,7 @@ Providers
        * :c:data:`use_cgtos`
        * :c:data:`use_libcint_effective`
        * :c:data:`use_only_lr`
+       * :c:data:`use_pw`
 
     Needed by:
 
@@ -615,7 +654,9 @@ Providers
        :columns: 3
 
        * :c:data:`ao_cholesky_threshold`
+       * :c:data:`ao_coef_cgtos_norm_ord_transp`
        * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_cgtos_ord_transp`
        * :c:data:`ao_expo_ordered_transp`
        * :c:data:`ao_integrals_cache`
        * :c:data:`ao_integrals_cache_min`
@@ -627,13 +668,16 @@ Providers
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`blas_handle`
        * :c:data:`do_direct_integrals`
        * :c:data:`elec_num`
        * :c:data:`ezfio_work_dir`
+       * :c:data:`human_quiet`
        * :c:data:`is_periodic`
        * :c:data:`mpi_master`
+       * :c:data:`n_pt_max_integrals`
        * :c:data:`nproc`
        * :c:data:`nucl_coord`
        * :c:data:`qp_max_mem`
@@ -642,6 +686,7 @@ Providers
        * :c:data:`use_cgtos`
        * :c:data:`use_libcint_effective`
        * :c:data:`use_only_lr`
+       * :c:data:`use_pw`
 
     Needed by:
 
@@ -1323,6 +1368,31 @@ Subroutines / functions
 
     integral of the AO basis <ik|jl> or (ij|kl)
        i(r1) j(r1) 1/r12 k(r2) l(r2)
+    Above 1024 primitive quartets, the primitive Schwarz skip of
+    ao_2e_cgtos_schwartz_accel is used.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_prim_num`
+
+ 
+.. c:function:: void ao_two_e_integral_cgtos_prim(void)
+
+
+    File : :file:`two_e_coul_integrals_cgtos.irp.f`
+
+    .. code:: fortran
+
+        double precision function ao_two_e_integral_cgtos_prim(i, j, k, l)
+
+
+    integral of the AO basis <ik|jl> or (ij|kl)
+       i(r1) j(r1) 1/r12 k(r2) l(r2)
+    Sum over all primitive quartets, without the primitive Schwarz skip of
+    ao_2e_cgtos_schwartz_accel: used for the AO Schwarz factors (ik|ik).
 
     Needs:
 
@@ -1500,10 +1570,14 @@ Subroutines / functions
 
     Returns .True. if the AO integral $(ij|kl)$ can be taken as
     zero. No screening when the integrals are read from the EZFIO
-    file, when $is\_periodic$, or for complex AOs ($use\_cgtos$).
+    file or when $is\_periodic$.
     Otherwise, zero if $ao\_overlap\_abs(i,k)\,ao\_overlap\_abs(j,l)$
     or the Schwartz bound $\sqrt{(ii|kk)\,(jj|ll)}$ is below
     $ao\_integrals\_threshold$.
+    For cGTOs ($use\_cgtos$) the overlap test is not used (the overlap of
+    two oscillating functions can vanish while their integrals do not);
+    the test is the Cauchy-Schwarz bound $\sqrt{(ik|ik)\,(jl|jl)}$,
+    rigorous for the real cGTO AOs ($ao\_two\_e\_integral\_schwartz\_cgtos$).
 
     Needs:
 
@@ -1513,6 +1587,7 @@ Subroutines / functions
        * :c:data:`ao_integrals_threshold`
        * :c:data:`ao_overlap_abs`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`is_periodic`
        * :c:data:`read_ao_two_e_integrals`
        * :c:data:`use_cgtos`

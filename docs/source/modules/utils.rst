@@ -300,6 +300,154 @@ Providers
 
 
  
+.. c:var:: bool human_quiet
+
+
+    File : :file:`utils/human.irp.f`
+
+    .. code:: fortran
+
+        logical	:: human_quiet	
+        double precision	:: human_t0	
+
+
+    Human-facing output.
+    
+    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
+    The summary stream (SCF table, CIPSI table, extrapolation, final box)
+    is always printed; the legacy dump (startup provenance, per-iteration
+    separators, MO and symmetry reports, time stamps) is printed only when
+    human_quiet is false.
+    
+    `human_t0` is the wall-clock origin of the summary. It is built with
+    human_quiet, i.e. the first time a silenced writer runs, which is the
+    beginning of the program's output. Elapsed times are
+    `wall_time() - human_t0`.
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_ortho_canonical_coef`
+       * :c:data:`cholesky_ao_num`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`final_grid_points`
+       * :c:data:`final_grid_points_extra`
+       * :c:data:`h_matrix_all_dets`
+       * :c:data:`list_act`
+       * :c:data:`list_core_inact`
+       * :c:data:`list_core_inact_act`
+       * :c:data:`list_inact_act`
+       * :c:data:`mo_class`
+       * :c:data:`mo_coef`
+       * :c:data:`mo_coef_aux`
+       * :c:data:`mo_coef_imag`
+       * :c:data:`mo_integrals_cache_min`
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_label`
+       * :c:data:`mo_num`
+       * :c:data:`mo_occ`
+       * :c:data:`mo_one_e_integrals`
+       * :c:data:`mo_two_e_integrals_erf_in_map`
+       * :c:data:`mo_two_e_integrals_in_map`
+       * :c:data:`n_act_orb`
+       * :c:data:`n_core_orb`
+       * :c:data:`n_del_orb`
+       * :c:data:`n_det`
+       * :c:data:`n_inact_orb`
+       * :c:data:`n_int`
+       * :c:data:`n_pts_charge`
+       * :c:data:`n_virt_orb`
+       * :c:data:`nthreads_davidson`
+       * :c:data:`nthreads_pt2`
+       * :c:data:`nucl_coord`
+       * :c:data:`nuclear_repulsion`
+       * :c:data:`prim_normalization_factor`
+       * :c:data:`psi_cas`
+       * :c:data:`psi_coef_max`
+       * :c:data:`psi_det_alpha_unique`
+       * :c:data:`psi_det_beta_unique`
+       * :c:data:`psi_det_size`
+       * :c:data:`qp_max_mem`
+
+ 
+.. c:var:: double human_t0
+
+
+    File : :file:`utils/human.irp.f`
+
+    .. code:: fortran
+
+        logical	:: human_quiet	
+        double precision	:: human_t0	
+
+
+    Human-facing output.
+    
+    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
+    The summary stream (SCF table, CIPSI table, extrapolation, final box)
+    is always printed; the legacy dump (startup provenance, per-iteration
+    separators, MO and symmetry reports, time stamps) is printed only when
+    human_quiet is false.
+    
+    `human_t0` is the wall-clock origin of the summary. It is built with
+    human_quiet, i.e. the first time a silenced writer runs, which is the
+    beginning of the program's output. Elapsed times are
+    `wall_time() - human_t0`.
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_ortho_canonical_coef`
+       * :c:data:`cholesky_ao_num`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`final_grid_points`
+       * :c:data:`final_grid_points_extra`
+       * :c:data:`h_matrix_all_dets`
+       * :c:data:`list_act`
+       * :c:data:`list_core_inact`
+       * :c:data:`list_core_inact_act`
+       * :c:data:`list_inact_act`
+       * :c:data:`mo_class`
+       * :c:data:`mo_coef`
+       * :c:data:`mo_coef_aux`
+       * :c:data:`mo_coef_imag`
+       * :c:data:`mo_integrals_cache_min`
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_label`
+       * :c:data:`mo_num`
+       * :c:data:`mo_occ`
+       * :c:data:`mo_one_e_integrals`
+       * :c:data:`mo_two_e_integrals_erf_in_map`
+       * :c:data:`mo_two_e_integrals_in_map`
+       * :c:data:`n_act_orb`
+       * :c:data:`n_core_orb`
+       * :c:data:`n_del_orb`
+       * :c:data:`n_det`
+       * :c:data:`n_inact_orb`
+       * :c:data:`n_int`
+       * :c:data:`n_pts_charge`
+       * :c:data:`n_virt_orb`
+       * :c:data:`nthreads_davidson`
+       * :c:data:`nthreads_pt2`
+       * :c:data:`nucl_coord`
+       * :c:data:`nuclear_repulsion`
+       * :c:data:`prim_normalization_factor`
+       * :c:data:`psi_cas`
+       * :c:data:`psi_coef_max`
+       * :c:data:`psi_det_alpha_unique`
+       * :c:data:`psi_det_beta_unique`
+       * :c:data:`psi_det_size`
+       * :c:data:`qp_max_mem`
+
+ 
 .. c:var:: double inv_int
 
 
@@ -423,6 +571,7 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Needed by:
@@ -435,6 +584,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`multi_s_dipole_moment`
        * :c:data:`one_e_tr_dm_mo`
+       * :c:data:`pair_cache_mb`
        * :c:data:`psi_configuration_to_psi_det`
 
  
@@ -691,20 +841,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-
- 
-.. c:function:: void cgaussian_product_x(void)
-
-
-    File : :file:`utils/cgtos_utils.irp.f`
-
-    .. code:: fortran
-
-        subroutine cgaussian_product_x(a, xa, b, xb, k, p, xp)
-
-
-    complex Gaussian product in 1D.
-    e^{-a (x-x_A)^2} e^{-b (x-x_B)^2} = K e^{-p (x-x_P)^2}
 
  
 .. c:function:: void check_mem(void)
@@ -1945,7 +2081,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ao_2e_cgtos_schwartz_accel`
-       * :c:func:`ao_two_e_integral_cgtos`
+       * :c:func:`ao_two_e_integral_cgtos_prim`
 
     Calls:
 
@@ -1953,43 +2089,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-
- 
-.. c:function:: void give_explicit_cpoly_and_cgaussian_x(void)
-
-
-    File : :file:`utils/cgtos_utils.irp.f`
-
-    .. code:: fortran
-
-        subroutine give_explicit_cpoly_and_cgaussian_x(P_new, P_center, p, fact_k, iorder, &
-                                                       alpha, beta, a, b, Ae_center, Be_center, Ap_center, Bp_center, dim)
-
-
-    
-    Transform the product of
-    
-        (x - x_Ap)^a (x - x_Bp)^b exp(-alpha (r - Ae)^2) exp(-beta (r - Be)^2)
-    
-    into
-    
-        fact_k \sum_{i=0}^{iorder} (x - x_P)^i exp(-p (r - P)^2)
-    
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`overlap_cgaussian_x`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`multiply_cpoly`
-       * :c:func:`recentered_cpoly2`
 
  
 .. c:function:: void give_explicit_poly_and_gaussian(void)
@@ -2685,7 +2784,6 @@ Subroutines / functions
        * :c:func:`general_primitive_integral_cgtos`
        * :c:func:`give_cpolynomial_mult_center_one_e`
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-       * :c:func:`give_explicit_cpoly_and_cgaussian_x`
        * :c:func:`i_x1_pol_mult_a1_cgtos`
        * :c:func:`i_x1_pol_mult_a2_cgtos`
        * :c:func:`i_x1_pol_mult_one_e_cgtos`
@@ -3255,30 +3353,6 @@ Subroutines / functions
        * :c:func:`svd`
 
  
-.. c:function:: void overlap_cgaussian_x(void)
-
-
-    File : :file:`utils/cgtos_one_e.irp.f`
-
-    .. code:: fortran
-
-        complex*16 function overlap_cgaussian_x(Ae_center, Be_center, alpha, beta, power_A, power_B, Ap_center, Bp_center, dim)
-
-
-    
-    \int_{-infty}^{+infty} (x - Ap_x)^ax (x - Bp_x)^bx exp(-alpha (x - Ae_x)^2) exp(-beta (x - Be_X)^2) dx
-    
-    with complex arguments
-    
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`give_explicit_cpoly_and_cgaussian_x`
-
- 
 .. c:function:: void overlap_cgaussian_xyz(void)
 
 
@@ -3569,6 +3643,17 @@ Subroutines / functions
 
 
     Prints the memory usage in the output
+    
+    Silenced while the summary stream is on: the memory figures are legacy
+    provenance noise. Callers keep calling it (the OOM path still prints its
+    own message and stops).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`human_quiet`
 
     Called by:
 
@@ -3614,11 +3699,14 @@ Subroutines / functions
        * :c:func:`get_det_csf_transformation`
        * :c:func:`get_index_in_psi_det_alpha_unique`
        * :c:func:`get_index_in_psi_det_beta_unique`
-       * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_i1j1`
-       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
        * :c:data:`gpu_num`
        * :c:data:`n_csf`
+       * :c:data:`pair_cache`
+       * :c:func:`pair_cache_verify_block`
+       * :c:func:`pair_cache_verify_column`
        * :c:data:`psi_configuration_to_psi_det`
 
  
@@ -3683,7 +3771,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-       * :c:func:`give_explicit_cpoly_and_cgaussian_x`
 
  
 .. c:function:: void recentered_poly2(void)
@@ -4324,8 +4411,18 @@ Subroutines / functions
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`cholesky_semi_mo_transp_simple`
+       * :c:func:`davidson_diag_hjj_sjj`
        * :c:data:`final_grid_points`
        * :c:data:`final_grid_points_extra`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
+       * :c:func:`h_s2_u_0_nstates_openmp`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
+       * :c:data:`human_quiet`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`output_wall_time_0`

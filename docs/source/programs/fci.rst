@@ -50,8 +50,6 @@ fci
  
     * :c:data:`all_mo_integrals` 
     * :c:data:`do_pt2` 
-    * :c:data:`json_int_fmt` 
-    * :c:data:`json_unit` 
     * :c:data:`n_states` 
     * :c:data:`psi_coef` 
     * :c:data:`psi_det` 
@@ -63,7 +61,7 @@ fci
  .. hlist:: 
     :columns: 3 
  
-    * :c:func:`json_close` 
+    * :c:func:`json_init` 
     * :c:func:`pg_print_state_irreps` 
     * :c:func:`pg_zero_state_irreps` 
     * :c:func:`run_cipsi` 

@@ -84,6 +84,7 @@ Providers
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_alpha_chol`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`do_ao_cholesky`
        * :c:data:`do_direct_integrals`
@@ -168,6 +169,7 @@ Providers
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_alpha_chol`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`do_ao_cholesky`
        * :c:data:`do_direct_integrals`
@@ -525,8 +527,6 @@ Subroutines / functions
 
        * :c:data:`all_shells_closed`
        * :c:data:`fock_matrix_diag_mo`
-       * :c:data:`json_int_fmt`
-       * :c:data:`json_unit`
        * :c:data:`mo_label`
        * :c:data:`mo_num`
        * :c:data:`scf_energy`
@@ -545,7 +545,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ezfio_set_hartree_fock_energy`
-       * :c:func:`json_close`
+       * :c:func:`json_init`
        * :c:func:`pg_print_mo_energies`
        * :c:func:`pg_report_mo_symmetry`
        * :c:func:`roothaan_hall_scf`

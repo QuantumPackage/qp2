@@ -2771,6 +2771,13 @@ Subroutines / functions
 
        * :c:func:`pg_state_irreps_label`
 
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`json_add`
+
  
 .. c:function:: void pg_small_det(void)
 
@@ -3221,6 +3228,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`pg_n_col`
 

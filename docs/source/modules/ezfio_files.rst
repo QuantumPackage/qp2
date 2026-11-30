@@ -147,6 +147,7 @@ Providers
        * :c:data:`io_nuclear_repulsion`
        * :c:data:`irrep_states`
        * :c:data:`is_periodic`
+       * :c:data:`json_filename`
        * :c:data:`lin_dep_cutoff`
        * :c:data:`mo_cholesky_double`
        * :c:data:`mo_class`
@@ -313,6 +314,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`json_filename`
        * :c:data:`nthreads_davidson`
        * :c:data:`nthreads_pt2`
        * :c:data:`qp_max_mem`
@@ -391,6 +393,7 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`nproc`
 
@@ -421,6 +424,7 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`nproc`
 
@@ -614,6 +618,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`format_w_error`
+       * :c:data:`json_filename`
        * :c:func:`load_mo_integrals`
        * :c:data:`nthreads_davidson`
        * :c:data:`nthreads_pt2`
@@ -675,6 +680,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`format_w_error`
+       * :c:data:`json_filename`
        * :c:func:`load_mo_integrals`
        * :c:data:`nthreads_davidson`
        * :c:data:`nthreads_pt2`
@@ -707,6 +713,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
  
@@ -727,6 +734,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Called by:
@@ -760,6 +768,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Called by:
@@ -802,12 +811,18 @@ Subroutines / functions
 
 
     Write a time stamp in the output for chronological reconstruction
+    
+    In the human summary the timestamp stream is suppressed (human_quiet);
+    the summary carries its own timing (the `t(s)` column and the `wall
+    time` row of the final box). Under QP_VERBOSE the legacy behaviour is
+    restored, including the print_memory_usage call.
 
     Needs:
 
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 

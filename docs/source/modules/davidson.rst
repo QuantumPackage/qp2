@@ -57,6 +57,7 @@ Providers
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`h_matrix_all_dets`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_csf`
        * :c:data:`n_det`
@@ -112,6 +113,7 @@ Providers
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`h_matrix_all_dets`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_csf`
        * :c:data:`n_det`
@@ -160,6 +162,7 @@ Providers
 
        * :c:data:`ci_electronic_energy`
        * :c:data:`distributed_davidson`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_states`
@@ -196,6 +199,7 @@ Providers
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`h_matrix_all_dets`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_csf`
        * :c:data:`n_det`
@@ -535,6 +539,7 @@ Subroutines / functions
        * :c:data:`dressed_column_idx`
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
+       * :c:data:`human_quiet`
        * :c:data:`n_csf`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -567,6 +572,9 @@ Subroutines / functions
        * :c:func:`check_mem`
        * :c:func:`convertwffromcsftodet`
        * :c:func:`convertwffromdettocsf`
+       * :c:func:`davidson_json_begin`
+       * :c:func:`davidson_json_end`
+       * :c:func:`davidson_json_step`
        * :c:func:`dgemm`
        * :c:func:`dswap`
        * :c:func:`dsygv`
@@ -685,9 +693,13 @@ Subroutines / functions
        * :c:data:`davidson_sze_max`
        * :c:data:`disk_based_davidson`
        * :c:data:`distributed_davidson`
+       * :c:data:`do_mo_cholesky`
        * :c:data:`dressed_column_idx`
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
+       * :c:data:`human_quiet`
+       * :c:data:`mo_integrals_cache_shift`
+       * :c:data:`mo_num`
        * :c:data:`n_det`
        * :c:data:`n_int`
        * :c:data:`nproc`
@@ -718,6 +730,12 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
+       * :c:func:`davidson_apply_stats_add`
+       * :c:func:`davidson_apply_stats_driver_enter`
+       * :c:func:`davidson_apply_stats_driver_exit`
+       * :c:func:`davidson_json_begin`
+       * :c:func:`davidson_json_end`
+       * :c:func:`davidson_json_step`
        * :c:func:`dgemm`
        * :c:func:`dswap`
        * :c:func:`dsygv`
@@ -733,6 +751,7 @@ Subroutines / functions
        * :c:func:`random_number`
        * :c:func:`resident_memory`
        * :c:func:`sgemm`
+       * :c:func:`wall_time`
        * :c:func:`write_double`
        * :c:func:`write_int`
        * :c:func:`write_time`
@@ -891,6 +910,7 @@ Subroutines / functions
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`ezfio_work_dir`
+       * :c:data:`human_quiet`
        * :c:data:`n_det`
        * :c:data:`n_int`
        * :c:data:`nproc`
@@ -922,6 +942,9 @@ Subroutines / functions
 
        * :c:func:`c_f_pointer`
        * :c:func:`check_mem`
+       * :c:func:`davidson_json_begin`
+       * :c:func:`davidson_json_end`
+       * :c:func:`davidson_json_step`
        * :c:func:`dgemm`
        * :c:func:`diag_nonsym_right`
        * :c:func:`h_u_0_nstates`
@@ -943,6 +966,47 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`nthreads_davidson`
+
+ 
+.. c:function:: void davidson_json_end(void)
+
+
+    File : :file:`davidson/davidson_json_end.irp.f`
+
+    .. code:: fortran
+
+        subroutine davidson_json_end(itertot, converged)
+
+
+    Writes the JSON block of the Davidson solve opened by
+    :c:func:`davidson_json_begin` and filled by :c:func:`davidson_json_step`.
+    
+    `itertot` is the final value of the routine's outer-loop counter and
+    `converged` its exit status.  The step arrays are written only when at least
+    one step was recorded; the header keys (`algorithm`, `n_state`, `epoch`) and
+    `itertot`, `converged`, `wall_time` always are.
+    
+    This is a plain procedure of an `.irp.f` file so that it may use `qp_json`
+    and `c_functions`: its state module `davidson_json` is a plain `.f90` module,
+    and a plain module may not use another project module because the build does
+    not order plain objects against each other.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`davidson_diag_csf_hjj`
+       * :c:func:`davidson_diag_hjj_sjj`
+       * :c:func:`davidson_diag_nonsym_hjj`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`davidson_json_base`
+       * :c:func:`json_add`
 
  
 .. c:function:: void diagonalize_ci(void)
@@ -1094,9 +1158,11 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`davidson_apply_stats_add`
        * :c:func:`dset_order`
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_nstates_openmp_work`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp_work(void)
@@ -1146,7 +1212,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1201,7 +1267,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1217,6 +1283,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`cholesky_mo_num`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_det`
@@ -1247,18 +1314,27 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`bitstring_to_list`
+       * :c:func:`davidson_apply_stats_add`
+       * :c:func:`davidson_apply_stats_begin`
+       * :c:func:`davidson_apply_stats_bytes`
+       * :c:func:`davidson_apply_stats_census`
+       * :c:func:`davidson_apply_stats_col_occ`
+       * :c:func:`davidson_apply_stats_conn`
+       * :c:func:`davidson_apply_stats_end_work`
+       * :c:func:`davidson_apply_stats_kcol`
        * :c:func:`get_all_spin_doubles`
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
        * :c:func:`i_h_j_single_spin`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1313,7 +1389,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1329,6 +1405,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`cholesky_mo_num`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_det`
@@ -1359,18 +1436,27 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`bitstring_to_list`
+       * :c:func:`davidson_apply_stats_add`
+       * :c:func:`davidson_apply_stats_begin`
+       * :c:func:`davidson_apply_stats_bytes`
+       * :c:func:`davidson_apply_stats_census`
+       * :c:func:`davidson_apply_stats_col_occ`
+       * :c:func:`davidson_apply_stats_conn`
+       * :c:func:`davidson_apply_stats_end_work`
+       * :c:func:`davidson_apply_stats_kcol`
        * :c:func:`get_all_spin_doubles`
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
        * :c:func:`i_h_j_single_spin`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1425,7 +1511,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1441,6 +1527,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`cholesky_mo_num`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_det`
@@ -1471,18 +1558,27 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`bitstring_to_list`
+       * :c:func:`davidson_apply_stats_add`
+       * :c:func:`davidson_apply_stats_begin`
+       * :c:func:`davidson_apply_stats_bytes`
+       * :c:func:`davidson_apply_stats_census`
+       * :c:func:`davidson_apply_stats_col_occ`
+       * :c:func:`davidson_apply_stats_conn`
+       * :c:func:`davidson_apply_stats_end_work`
+       * :c:func:`davidson_apply_stats_kcol`
        * :c:func:`get_all_spin_doubles`
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
        * :c:func:`i_h_j_single_spin`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1537,7 +1633,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1553,6 +1649,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`cholesky_mo_num`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_det`
@@ -1583,18 +1680,27 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`bitstring_to_list`
+       * :c:func:`davidson_apply_stats_add`
+       * :c:func:`davidson_apply_stats_begin`
+       * :c:func:`davidson_apply_stats_bytes`
+       * :c:func:`davidson_apply_stats_census`
+       * :c:func:`davidson_apply_stats_col_occ`
+       * :c:func:`davidson_apply_stats_conn`
+       * :c:func:`davidson_apply_stats_end_work`
+       * :c:func:`davidson_apply_stats_kcol`
        * :c:func:`get_all_spin_doubles`
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
        * :c:func:`i_h_j_single_spin`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1649,7 +1755,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1554`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
 
     .. code:: fortran
 
@@ -1665,6 +1771,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`cholesky_mo_num`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_det`
@@ -1695,12 +1802,21 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`bitstring_to_list`
+       * :c:func:`davidson_apply_stats_add`
+       * :c:func:`davidson_apply_stats_begin`
+       * :c:func:`davidson_apply_stats_bytes`
+       * :c:func:`davidson_apply_stats_census`
+       * :c:func:`davidson_apply_stats_col_occ`
+       * :c:func:`davidson_apply_stats_conn`
+       * :c:func:`davidson_apply_stats_end_work`
+       * :c:func:`davidson_apply_stats_kcol`
        * :c:func:`get_all_spin_doubles`
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
        * :c:func:`i_h_j_single_spin`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp(void)

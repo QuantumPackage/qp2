@@ -1127,6 +1127,7 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_overlap`
        * :c:data:`ao_sphe_num`
+       * :c:data:`human_quiet`
        * :c:data:`lin_dep_cutoff`
        * :c:data:`mpi_master`
 
@@ -1196,6 +1197,7 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_overlap`
        * :c:data:`ao_sphe_num`
+       * :c:data:`human_quiet`
        * :c:data:`lin_dep_cutoff`
        * :c:data:`mpi_master`
 

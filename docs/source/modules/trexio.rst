@@ -213,7 +213,6 @@ Subroutines / functions
        * :c:data:`export_mo_two_e_ints_cholesky`
        * :c:data:`export_mos`
        * :c:data:`export_rdm`
-       * :c:data:`ezfio_convention`
        * :c:data:`fock_matrix_diag_mo`
        * :c:data:`mo_class`
        * :c:data:`mo_coef`

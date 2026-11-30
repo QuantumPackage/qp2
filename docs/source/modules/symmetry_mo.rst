@@ -1245,6 +1245,13 @@ Subroutines / functions
     Printed by the master rank only: the table is a report, and every
     rank runs the same SCF.
 
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`human_quiet`
+
     Calls:
 
     .. hlist::
@@ -1717,6 +1724,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`json_add`
        * :c:func:`pg_write_mo_symmetry`
 
     Touches:

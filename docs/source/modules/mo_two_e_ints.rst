@@ -192,6 +192,8 @@ Providers
        * :c:data:`mo_two_e_integrals_jj`
        * :c:data:`mo_two_e_integrals_jj`
        * :c:data:`mo_two_e_integrals_jj`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_mb`
 
     Needed by:
 
@@ -478,6 +480,7 @@ Providers
        * :c:data:`cholesky_mo_num`
        * :c:data:`ezfio_work_dir`
        * :c:data:`gpu_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
        * :c:data:`read_mo_cholesky`
@@ -525,6 +528,7 @@ Providers
        * :c:data:`cholesky_mo_num`
        * :c:data:`ezfio_work_dir`
        * :c:data:`gpu_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
        * :c:data:`read_mo_cholesky`
@@ -1010,6 +1014,7 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1044,6 +1049,7 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1078,6 +1084,7 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1112,6 +1119,7 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1268,6 +1276,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mo_num`
 
     Needed by:
@@ -1512,6 +1521,7 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`ezfio_filename`
        * :c:data:`full_ijkl_bitmask_4`
+       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_coef`
        * :c:data:`mo_coef_transp`
@@ -1562,6 +1572,7 @@ Providers
        * :c:data:`ezfio_filename`
        * :c:data:`full_ijkl_bitmask_4`
        * :c:data:`gpu_num`
+       * :c:data:`human_quiet`
        * :c:data:`mo_cholesky_double`
        * :c:data:`mo_class`
        * :c:data:`mo_coef`
@@ -1727,6 +1738,413 @@ Providers
        * :c:data:`core_energy`
        * :c:data:`ref_bitmask_energy_ab`
        * :c:data:`ref_bitmask_two_e_energy`
+
+ 
+.. c:var:: int n_pair_cache
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer	:: n_pair_cache	
+        integer	:: n_pair_cache_padded	
+        integer	:: pair_cache_nhash	
+        integer	:: pair_cache_used	
+        integer, allocatable	:: pair_cache_check	(2)
+
+
+    n_pair_cache is the number of blocks the cap buys, computed from the cap
+    arithmetically and before any array dimension is evaluated: IRPF90 emits
+    allocate(...,stat=) and carries on after a failure, so an over-large cap
+    has to be impossible rather than caught.
+    
+    This block must stay separate from the arrays below.  IRPF90 emits the
+    allocations of a provider block before its body, so a dimension written
+    here would be read while it is still 0.
+    
+    pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
+    the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
+    n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
+    life of the process, so a probe always ends at one, and it is the slot
+    pool, not the bucket table, that runs out.
+    
+    pair_cache_check(i) is 1 once class i has run its once-per-process
+    comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
+    an environment variable: one branch on a zero flag per hit is free, and
+    the comparison is the per-value guarantee at production shape.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_num`
+       * :c:data:`pair_cache_mb`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
+
+ 
+.. c:var:: int n_pair_cache_padded
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer	:: n_pair_cache	
+        integer	:: n_pair_cache_padded	
+        integer	:: pair_cache_nhash	
+        integer	:: pair_cache_used	
+        integer, allocatable	:: pair_cache_check	(2)
+
+
+    n_pair_cache is the number of blocks the cap buys, computed from the cap
+    arithmetically and before any array dimension is evaluated: IRPF90 emits
+    allocate(...,stat=) and carries on after a failure, so an over-large cap
+    has to be impossible rather than caught.
+    
+    This block must stay separate from the arrays below.  IRPF90 emits the
+    allocations of a provider block before its body, so a dimension written
+    here would be read while it is still 0.
+    
+    pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
+    the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
+    n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
+    life of the process, so a probe always ends at one, and it is the slot
+    pool, not the bucket table, that runs out.
+    
+    pair_cache_check(i) is 1 once class i has run its once-per-process
+    comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
+    an environment variable: one branch on a zero flag per hit is free, and
+    the comparison is the per-value guarantee at production shape.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_num`
+       * :c:data:`pair_cache_mb`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
+
+ 
+.. c:var:: double pair_cache
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: pair_cache	(mo_num,mo_num,n_pair_cache_padded)
+
+
+    pair_cache(i,j,slot) is <ij|kl> for the pair (k,l) whose key sits in the
+    bucket that points at slot.  Column j of the block is column j of this
+    array, so a column request is pair_cache(1:sze,j,slot).
+    
+    The allocate does not zero the array: its pages are touched only by the
+    fills, so the RSS of a run follows the blocks it cached, not the cap.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache_mb`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`all_mo_integrals`
+
+ 
+.. c:var:: int pair_cache_check
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer	:: n_pair_cache	
+        integer	:: n_pair_cache_padded	
+        integer	:: pair_cache_nhash	
+        integer	:: pair_cache_used	
+        integer, allocatable	:: pair_cache_check	(2)
+
+
+    n_pair_cache is the number of blocks the cap buys, computed from the cap
+    arithmetically and before any array dimension is evaluated: IRPF90 emits
+    allocate(...,stat=) and carries on after a failure, so an over-large cap
+    has to be impossible rather than caught.
+    
+    This block must stay separate from the arrays below.  IRPF90 emits the
+    allocations of a provider block before its body, so a dimension written
+    here would be read while it is still 0.
+    
+    pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
+    the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
+    n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
+    life of the process, so a probe always ends at one, and it is the slot
+    pool, not the bucket table, that runs out.
+    
+    pair_cache_check(i) is 1 once class i has run its once-per-process
+    comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
+    an environment variable: one branch on a zero flag per hit is free, and
+    the comparison is the per-value guarantee at production shape.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_num`
+       * :c:data:`pair_cache_mb`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
+
+ 
+.. c:var:: int pair_cache_key
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer, allocatable	:: pair_cache_key	(pair_cache_nhash)
+        integer, allocatable	:: pair_cache_slot	(pair_cache_nhash)
+
+
+    Open addressing over pair_cache_nhash buckets, linear probing from
+    mod(key,pair_cache_nhash)+1.  pair_cache_key(bucket) is 0 (empty), -1 (a
+    thread is filling the block) or the key k + mo_num*(l-1) of the block in
+    slot pair_cache_slot(bucket).  Only an empty bucket ends a probe; -1 is a
+    key that is not there yet, and the thread that meets it computes uncached
+    instead of waiting.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_pair_cache`
+
+
+ 
+.. c:var:: int pair_cache_mb
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer	:: pair_cache_mb	
+
+
+    Memory cap in MB for the pair-block cache.
+    
+    The cap is half of qp_max_mem, the target memory the rest of
+    QP already sizes itself against (physical RAM minus 1 GB, or QP_MAXMEM
+    when set).  Half is the share cholesky.irp.f gives its temporary AO
+    buffer, and the two do not overlap in time; the cache's array is not
+    zeroed by the allocate, so the cap is a ceiling on the fills and not a
+    reservation of that many pages.
+    
+    The cap comes from qp_max_mem and not from the memory free at this
+    instant, deliberately.  Once the pool is smaller than the demand, which
+    pairs are admitted depends on the slot count; if the slot count depended
+    on what else the machine was doing when the provider was built, two runs
+    of the same input would differ in the last ulp of the PT2 row.  A stable
+    budget is worth more than a precise one.  QP_MAXMEM is the way to shrink
+    it on a shared machine.
+    
+    There is no per-run override.  The switch existed for the A/B that
+    validated the cache, and it was removed once those arms were read: the cap
+    is a deduction from the machine's budget, not a policy knob, and a knob
+    only buys runs whose numbers cannot be compared with anything.  To measure
+    a smaller arm, set QP_MAXMEM - which also shrinks every other QP buffer
+    sized from it - or edit the line above in a scratch tree.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_num`
+       * :c:data:`qp_max_mem`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`all_mo_integrals`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+
+ 
+.. c:var:: int pair_cache_nhash
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer	:: n_pair_cache	
+        integer	:: n_pair_cache_padded	
+        integer	:: pair_cache_nhash	
+        integer	:: pair_cache_used	
+        integer, allocatable	:: pair_cache_check	(2)
+
+
+    n_pair_cache is the number of blocks the cap buys, computed from the cap
+    arithmetically and before any array dimension is evaluated: IRPF90 emits
+    allocate(...,stat=) and carries on after a failure, so an over-large cap
+    has to be impossible rather than caught.
+    
+    This block must stay separate from the arrays below.  IRPF90 emits the
+    allocations of a provider block before its body, so a dimension written
+    here would be read while it is still 0.
+    
+    pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
+    the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
+    n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
+    life of the process, so a probe always ends at one, and it is the slot
+    pool, not the bucket table, that runs out.
+    
+    pair_cache_check(i) is 1 once class i has run its once-per-process
+    comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
+    an environment variable: one branch on a zero flag per hit is free, and
+    the comparison is the per-value guarantee at production shape.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_num`
+       * :c:data:`pair_cache_mb`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
+
+ 
+.. c:var:: int pair_cache_slot
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer, allocatable	:: pair_cache_key	(pair_cache_nhash)
+        integer, allocatable	:: pair_cache_slot	(pair_cache_nhash)
+
+
+    Open addressing over pair_cache_nhash buckets, linear probing from
+    mod(key,pair_cache_nhash)+1.  pair_cache_key(bucket) is 0 (empty), -1 (a
+    thread is filling the block) or the key k + mo_num*(l-1) of the block in
+    slot pair_cache_slot(bucket).  Only an empty bucket ends a probe; -1 is a
+    key that is not there yet, and the thread that meets it computes uncached
+    instead of waiting.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_pair_cache`
+
+
+ 
+.. c:var:: int pair_cache_used
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        integer	:: n_pair_cache	
+        integer	:: n_pair_cache_padded	
+        integer	:: pair_cache_nhash	
+        integer	:: pair_cache_used	
+        integer, allocatable	:: pair_cache_check	(2)
+
+
+    n_pair_cache is the number of blocks the cap buys, computed from the cap
+    arithmetically and before any array dimension is evaluated: IRPF90 emits
+    allocate(...,stat=) and carries on after a failure, so an over-large cap
+    has to be impossible rather than caught.
+    
+    This block must stay separate from the arrays below.  IRPF90 emits the
+    allocations of a provider block before its body, so a dimension written
+    here would be read while it is still 0.
+    
+    pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
+    the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
+    n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
+    life of the process, so a probe always ends at one, and it is the slot
+    pool, not the bucket table, that runs out.
+    
+    pair_cache_check(i) is 1 once class i has run its once-per-process
+    comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
+    an environment variable: one branch on a zero flag per hit is free, and
+    the comparison is the per-value guarantee at production shape.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_num`
+       * :c:data:`pair_cache_mb`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
  
 .. c:var:: bool use_banned_excitation
@@ -1929,6 +2347,7 @@ Subroutines / functions
 
        * :c:data:`ao_num`
        * :c:data:`ao_two_e_integrals_in_map`
+       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_coef_transp`
        * :c:data:`mo_integrals_erf_map`
@@ -2219,6 +2638,10 @@ Subroutines / functions
 
     Returns multiple integrals <ij|kl> in the MO basis, all
     i for j,k,l fixed.
+    
+    Served from the pair-block cache when the block (k,l) is cached: this is
+    then column j of that block.  Otherwise, and always when the cache is
+    disabled, the call is get_mo_two_e_integrals_uncached, unchanged.
 
     Needs:
 
@@ -2226,20 +2649,9 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`banned_excitation`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_num`
-       * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
 
     Called by:
 
@@ -2247,7 +2659,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`get_mo_two_e_integrals_i1j1`
-       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`i_h_j_double_alpha_beta_s2_sorted`
 
     Calls:
@@ -2255,17 +2667,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dgemv`
-       * :c:func:`get_mo_two_e_integrals_cache`
-       * :c:func:`gpu_dgemv`
-       * :c:func:`gpu_download`
-       * :c:func:`gpu_set_busy`
-       * :c:func:`gpu_set_device`
-       * :c:func:`gpu_sgemv`
-       * :c:func:`gpu_unset_busy`
-       * :c:func:`map_get`
-       * :c:func:`qp_bug`
-       * :c:func:`sgemv`
+       * :c:func:`get_mo_two_e_integrals_uncached`
+       * :c:func:`pair_cache_probe`
+       * :c:func:`pair_cache_verify_column`
 
  
 .. c:function:: void get_mo_two_e_integrals_cache(void)
@@ -2295,9 +2699,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_i1j1`
-       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
 
  
 .. c:function:: void get_mo_two_e_integrals_erf(void)
@@ -2525,6 +2929,56 @@ Subroutines / functions
     Returns multiple integrals <ij|kl> in the MO basis, all
     i(1)j(2) 1/r12 k(1)l(2)
     i, j for k,l fixed.
+    
+    Served from the pair-block cache when the block (k,l) is cached.
+    Otherwise, and always when the cache is disabled, the call is
+    get_mo_two_e_integrals_ij_uncached, unchanged.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`pair_cache_claim`
+       * :c:func:`pair_cache_probe`
+       * :c:func:`pair_cache_verify_block`
+
+ 
+.. c:function:: void get_mo_two_e_integrals_ij_uncached(void)
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_mo_two_e_integrals_ij_uncached(k,l,sze,out_array,map)
+
+
+    Returns multiple integrals <ij|kl> in the MO basis, all
+    i(1)j(2) 1/r12 k(1)l(2)
+    i, j for k,l fixed.
 
     Needs:
 
@@ -2549,17 +3003,15 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
-       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
+       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`pair_cache_verify_block`
 
     Calls:
 
     .. hlist::
        :columns: 3
 
+       * :c:func:`davidson_apply_stats_fill`
        * :c:func:`dgemm`
        * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_cache`
@@ -2569,8 +3021,72 @@ Subroutines / functions
        * :c:func:`gpu_set_device`
        * :c:func:`gpu_sgemm`
        * :c:func:`gpu_unset_busy`
+       * :c:func:`pair_block_stats_add`
        * :c:func:`qp_bug`
        * :c:func:`sgemm`
+       * :c:func:`wall_time`
+
+ 
+.. c:function:: void get_mo_two_e_integrals_uncached(void)
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_mo_two_e_integrals_uncached(j,k,l,sze,out_val,map)
+
+
+    Returns multiple integrals <ij|kl> in the MO basis, all
+    i for j,k,l fixed.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`banned_excitation`
+       * :c:data:`cholesky_mo_num`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`cholesky_mo_transp_sp`
+       * :c:data:`cholesky_mo_transp_sp_d`
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`gpu_busy`
+       * :c:data:`gpu_integral_buffer1`
+       * :c:data:`gpu_num`
+       * :c:data:`mo_cholesky_double`
+       * :c:data:`mo_integrals_cache`
+       * :c:data:`mo_integrals_cache_min`
+       * :c:data:`mo_num`
+       * :c:data:`mo_two_e_integrals_in_map`
+       * :c:data:`nproc_max`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals`
+       * :c:func:`pair_cache_verify_column`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dgemv`
+       * :c:func:`get_mo_two_e_integrals_cache`
+       * :c:func:`gpu_dgemv`
+       * :c:func:`gpu_download`
+       * :c:func:`gpu_set_busy`
+       * :c:func:`gpu_set_device`
+       * :c:func:`gpu_sgemv`
+       * :c:func:`gpu_unset_busy`
+       * :c:func:`map_get`
+       * :c:func:`pair_block_stats_add_col`
+       * :c:func:`qp_bug`
+       * :c:func:`sgemv`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void get_two_e_integral(void)
@@ -2833,6 +3349,158 @@ Subroutines / functions
        * :c:func:`add_integrals_to_map_erf`
        * :c:func:`four_idx_dgemm`
        * :c:func:`four_idx_dgemm_erf`
+
+ 
+.. c:function:: void pair_cache_claim(void)
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        subroutine pair_cache_claim(k,l,slot,bucket)
+
+
+    Must be called under CRITICAL(pair_cache_probe).  Re-walks the chain,
+    because the state may have changed since the lock-free probe, and claims
+    the first empty bucket if the slot pool still has room.
+    
+    slot =  0: the pool is exhausted and the table is frozen; the caller
+                computes uncached and stores nothing.
+    slot = -1: the block is there, or another thread is filling it; either way
+                the caller computes its own copy and stores nothing.
+    slot >  0: the caller owns the fill of this slot, and bucket is where the
+                key must be published once the block is written.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache_key`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals_ij`
+
+ 
+.. c:function:: void pair_cache_probe(void)
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        subroutine pair_cache_probe(k,l,slot)
+
+
+    slot = the cache slot holding the block (k,l), or 0 if it is not ready.
+    Never waits: a block being filled by another thread reports 0.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache_key`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals`
+       * :c:func:`get_mo_two_e_integrals_ij`
+
+ 
+.. c:function:: void pair_cache_verify_block(void)
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        subroutine pair_cache_verify_block(k,l,sze,cached)
+
+
+    Once per process: is the block the walk is about to use bit-identical to
+    what the uncached routine returns?  dgemm against dgemm, so the tolerance
+    is zero - this is the check that sees a transposed, shifted or
+    mis-strided block, and it runs at the production shape on the production
+    BLAS.  The reference goes to a local dummy map: naming mo_integrals_map
+    would ask IRPF90 to build the sparse MO map, which Cholesky mode never
+    builds.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals_ij`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`qp_bug`
+
+ 
+.. c:function:: void pair_cache_verify_column(void)
+
+
+    File : :file:`mo_two_e_ints/map_integrals.irp.f`
+
+    .. code:: fortran
+
+        subroutine pair_cache_verify_column(j,k,l,sze,cached)
+
+
+    Once per process: does the column the walk reads from a cached block
+    carry the right values?  Not the same bits, and it cannot be: the block
+    was produced by a dgemm, today's column by a dgemv, and the two differ at
+    ~1e-11 relative on this BLAS (see PAIR_BLOCK_CACHE.md).  The test is on
+    the 2-norm of the difference against the 2-norm of the column, so a
+    near-zero element with a large relative error cannot fail it while a
+    transposed or shifted column - which scores O(1) - cannot pass it.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_pair_cache`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_mo_two_e_integrals_uncached`
+       * :c:func:`qp_bug`
 
  
 .. c:function:: void provide_all_mo_integrals_erf(void)

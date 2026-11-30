@@ -222,6 +222,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
@@ -248,6 +249,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
@@ -828,6 +830,7 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`big_array_coulomb_integrals`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -925,6 +928,7 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -1138,6 +1142,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mo_label`
        * :c:data:`mpi_master`
        * :c:data:`nproc`
@@ -1223,6 +1228,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -1265,6 +1271,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -1313,6 +1320,7 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -2639,6 +2647,7 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -2683,6 +2692,7 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -2912,6 +2922,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
@@ -2938,6 +2949,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
@@ -3172,6 +3184,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -3244,6 +3257,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -3319,6 +3333,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`read_wf`
 
@@ -5216,6 +5231,30 @@ Subroutines / functions
        * :c:func:`get_single_excitation`
 
  
+.. c:function:: void diag_h_mat_elem_fock_exc(void)
+
+
+    File : :file:`determinants/slater_rules.irp.f`
+
+    .. code:: fortran
+
+        double precision function diag_H_mat_elem_fock_exc(h1,p1,h2,p2,s1,s2,fock_diag_tmp)
+
+
+    Computes $\langle i|H|i \rangle$ for the double excitation (h1,p1) of spin s1
+    and (h2,p2) of spin s2, given the indices instead of the two determinants.
+    The caller guarantees degree 2: h1,h2 occupied in the reference, p1,p2
+    virtual in the hole-applied determinant, and p1,p2 not equal to h1 or h2.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`mo_two_e_integrals_jj`
+
+ 
 .. c:function:: void diag_h_mat_elem_one_e(void)
 
 
@@ -6285,6 +6324,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`bitstring_to_list_ab`
+       * :c:func:`davidson_apply_stats_single`
 
  
 .. c:function:: void get_single_excitation_spin(void)

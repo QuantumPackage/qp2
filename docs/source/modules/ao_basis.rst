@@ -260,10 +260,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
 
  
 .. c:var:: double ao_coef_norm_cgtos
@@ -641,10 +642,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
  
@@ -908,10 +910,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
  
@@ -1022,10 +1025,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
  
@@ -1883,13 +1887,14 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_integrals_n_e`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_integrals_n_e_per_atom`
        * :c:data:`ao_integrals_pt_chrg`
        * :c:data:`ao_two_e_integral_erf_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_erf_in_map`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`gauleg_t2`
 
  
@@ -1918,13 +1923,14 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_integrals_n_e`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_integrals_n_e_per_atom`
        * :c:data:`ao_integrals_pt_chrg`
        * :c:data:`ao_two_e_integral_erf_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_erf_in_map`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`gauleg_t2`
 
  
@@ -2199,8 +2205,9 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_integrals_n_e_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
 
  
  

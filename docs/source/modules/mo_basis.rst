@@ -111,6 +111,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -157,6 +158,7 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -225,6 +227,7 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -251,6 +254,7 @@ Providers
 
        * :c:data:`ao_num`
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -339,6 +343,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Needed by:
@@ -370,6 +375,7 @@ Providers
 
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Needed by:
@@ -466,6 +472,7 @@ Providers
        * :c:data:`n_del_orb`
        * :c:data:`n_inact_orb`
        * :c:data:`n_int`
+       * :c:data:`n_pair_cache`
        * :c:data:`n_virt_orb`
        * :c:data:`one_body_dm_mo_alpha_one_det`
        * :c:data:`one_e_dm_alpha_ao_for_dft`
@@ -491,6 +498,8 @@ Providers
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
        * :c:data:`ormas_n_orb`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_mb`
        * :c:data:`partial_occupation`
        * :c:data:`pg_block_start`
        * :c:data:`pg_col_diag`
@@ -526,6 +535,7 @@ Providers
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 

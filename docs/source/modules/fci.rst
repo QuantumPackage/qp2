@@ -166,6 +166,7 @@ Subroutines / functions
        * :c:data:`do_pt2`
        * :c:data:`n_det`
        * :c:data:`n_states`
+       * :c:data:`nthreads_pt2`
        * :c:data:`nuclear_repulsion`
        * :c:data:`psi_configuration`
        * :c:data:`psi_energy`
@@ -185,12 +186,16 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`json_init`
        * :c:func:`omp_selection`
+       * :c:func:`pair_block_stats_report`
        * :c:func:`print_summary`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
+       * :c:func:`wall_time`
+       * :c:func:`write_cipsi_json`
 
     Touches:
 

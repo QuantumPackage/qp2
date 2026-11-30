@@ -223,6 +223,7 @@ Providers
 
        * :c:data:`barycentric_electronic_energy`
        * :c:data:`h0_type`
+       * :c:data:`human_quiet`
        * :c:data:`initialize_pt2_e0_denominator`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
@@ -261,7 +262,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_946`
+    File : :file:`cipsi/selection.irp.f_template_967`
 
     .. code:: fortran
 
@@ -333,7 +334,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_946`
+    File : :file:`cipsi/selection.irp.f_template_967`
 
     .. code:: fortran
 
@@ -409,7 +410,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
+        subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, coefs)
 
 
     Case of splash_pq where the internal determinant has
@@ -822,6 +823,7 @@ Subroutines / functions
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
+       * :c:func:`json_add`
        * :c:func:`make_s2_eigenfunction`
        * :c:func:`omp_selection`
        * :c:func:`print_extrapolated_energy`
@@ -924,6 +926,7 @@ Subroutines / functions
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
+       * :c:func:`json_add`
        * :c:func:`make_s2_eigenfunction`
        * :c:func:`print_extrapolated_energy`
        * :c:func:`print_mol_properties`
@@ -1171,7 +1174,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, interesting)
+        subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting)
 
 
     Computes the contributions A(r,s) by
@@ -1298,7 +1301,7 @@ Subroutines / functions
         subroutine write_cipsi_json(pt2_data, pt2_data_err)
 
 
-    Writes JSON data for CIPSI runs
+    Logs the CIPSI results of the current iteration.
 
     Needs:
 
@@ -1306,13 +1309,11 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`energy_iterations`
-       * :c:data:`json_int_fmt`
-       * :c:data:`json_unit`
-       * :c:data:`n_csf`
+       * :c:data:`human_quiet`
        * :c:data:`n_det`
        * :c:data:`n_iter`
+       * :c:data:`n_iter_max`
        * :c:data:`n_states`
-       * :c:data:`only_expected_s2`
        * :c:data:`psi_configuration`
        * :c:data:`psi_energy`
        * :c:data:`psi_energy_with_nucl_rep`
@@ -1331,6 +1332,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`lock_io`
-       * :c:func:`unlock_io`
+       * :c:func:`json_add`
+       * :c:func:`resident_memory`
+       * :c:func:`wall_time`
 

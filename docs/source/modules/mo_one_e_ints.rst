@@ -362,6 +362,7 @@ Providers
 
        * :c:data:`ao_num`
        * :c:data:`ao_one_e_integrals`
+       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_integrals_n_e`
        * :c:data:`mo_kinetic_integrals`

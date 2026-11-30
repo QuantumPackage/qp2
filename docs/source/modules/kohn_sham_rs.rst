@@ -735,7 +735,6 @@ Subroutines / functions
        * :c:data:`e_correlation_dft`
        * :c:data:`e_exchange_dft`
        * :c:data:`fock_matrix_diag_mo`
-       * :c:data:`json_unit`
        * :c:data:`level_shift`
        * :c:data:`mo_label`
        * :c:data:`mo_num`
@@ -755,7 +754,8 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ezfio_set_kohn_sham_rs_energy`
-       * :c:func:`json_close`
+       * :c:func:`json_add`
+       * :c:func:`json_init`
        * :c:func:`pg_print_mo_energies`
        * :c:func:`pg_report_mo_symmetry`
        * :c:func:`roothaan_hall_scf`

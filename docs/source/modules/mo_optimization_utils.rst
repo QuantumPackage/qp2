@@ -568,9 +568,9 @@ Subroutines / functions
     Orbital optimization with a wave function that grows as the
     optimization proceeds: each cycle runs a stochastic CIPSI step
     (run_stochastic_cipsi) then an orbital optimization
-    (run_orb_opt_trust_v2), and doubles N_det_max. n_det, the
-    energy before and after each optimization and their difference
-    are appended to mo_optimization/result_opt in the EZFIO file.
+    (run_orb_opt_trust_v2), and doubles N_det_max. Each cycle writes
+    n_det, the energy before and after the optimization and their
+    difference to /results/mo_opt of the JSON result document.
 
     Needs:
 
@@ -579,7 +579,6 @@ Subroutines / functions
 
        * :c:data:`all_mo_integrals`
        * :c:data:`ao_pseudo_integrals`
-       * :c:data:`ezfio_filename`
        * :c:data:`n_det`
        * :c:data:`n_det_max`
        * :c:data:`n_det_max_opt`
@@ -592,6 +591,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`json_add`
+       * :c:func:`json_init`
        * :c:func:`run_orb_opt_trust_v2`
        * :c:func:`run_stochastic_cipsi`
        * :c:func:`state_average_energy`
