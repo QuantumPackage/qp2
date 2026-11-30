@@ -356,8 +356,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cholesky_mo_num	
-        integer, allocatable	:: cholesky_mo_num_split	(1:5)
+        integer(size_t)	:: cholesky_mo_num	
+        integer(size_t), allocatable	:: cholesky_mo_num_split	(1:5)
 
 
     Number of Cholesky vectors in MO basis
@@ -396,8 +396,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cholesky_mo_num	
-        integer, allocatable	:: cholesky_mo_num_split	(1:5)
+        integer(size_t)	:: cholesky_mo_num	
+        integer(size_t), allocatable	:: cholesky_mo_num_split	(1:5)
 
 
     Number of Cholesky vectors in MO basis
@@ -1000,8 +1000,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_integrals_cache_min	
-        integer	:: mo_integrals_cache_max	
+        integer(size_t)	:: mo_integrals_cache_min	
+        integer(size_t)	:: mo_integrals_cache_max	
         integer	:: mo_integrals_cache_size	
         integer*8	:: mo_integrals_cache_size_8	
 
@@ -1035,8 +1035,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_integrals_cache_min	
-        integer	:: mo_integrals_cache_max	
+        integer(size_t)	:: mo_integrals_cache_min	
+        integer(size_t)	:: mo_integrals_cache_max	
         integer	:: mo_integrals_cache_size	
         integer*8	:: mo_integrals_cache_size_8	
 
@@ -1070,8 +1070,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_integrals_cache_min	
-        integer	:: mo_integrals_cache_max	
+        integer(size_t)	:: mo_integrals_cache_min	
+        integer(size_t)	:: mo_integrals_cache_max	
         integer	:: mo_integrals_cache_size	
         integer*8	:: mo_integrals_cache_size_8	
 
@@ -1105,8 +1105,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_integrals_cache_min	
-        integer	:: mo_integrals_cache_max	
+        integer(size_t)	:: mo_integrals_cache_min	
+        integer(size_t)	:: mo_integrals_cache_max	
         integer	:: mo_integrals_cache_size	
         integer*8	:: mo_integrals_cache_size_8	
 
@@ -1171,8 +1171,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_integrals_erf_cache_min	
-        integer	:: mo_integrals_erf_cache_max	
+        integer(size_t)	:: mo_integrals_erf_cache_min	
+        integer(size_t)	:: mo_integrals_erf_cache_max	
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1203,8 +1203,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_integrals_erf_cache_min	
-        integer	:: mo_integrals_erf_cache_max	
+        integer(size_t)	:: mo_integrals_erf_cache_min	
+        integer(size_t)	:: mo_integrals_erf_cache_max	
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1940,7 +1940,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pair_cache_key	(pair_cache_nhash)
+        integer(size_t), allocatable	:: pair_cache_key	(pair_cache_nhash)
         integer, allocatable	:: pair_cache_slot	(pair_cache_nhash)
 
 
@@ -2074,7 +2074,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pair_cache_key	(pair_cache_nhash)
+        integer(size_t), allocatable	:: pair_cache_key	(pair_cache_nhash)
         integer, allocatable	:: pair_cache_slot	(pair_cache_nhash)
 
 

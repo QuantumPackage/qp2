@@ -1311,9 +1311,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
        * :c:func:`give_degen_full_list`
-       * :c:func:`isort`
+       * :c:func:`isort_big`
        * :c:func:`non_hrmt_bieig`
 
  
@@ -1348,9 +1348,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
        * :c:func:`give_degen_full_listcore`
-       * :c:func:`isort`
+       * :c:func:`isort_big`
        * :c:func:`non_hrmt_bieig`
 
  
@@ -1384,7 +1384,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`dgeevx`
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
 
  
 .. c:function:: void diagonalize_sym_matrix(void)
@@ -1429,14 +1429,6 @@ Subroutines / functions
 
        * :c:data:`ao_coef_norm_cgtos_ord`
        * :c:data:`ao_coef_normalized_ordered`
-       * :c:func:`h_s2_u_0_nstates`
-       * :c:func:`h_s2_u_0_nstates_openmp`
-       * :c:func:`h_s2_u_0_two_e_nstates_openmp`
-       * :c:func:`h_u_0_nstates`
-       * :c:func:`h_u_0_nstates_openmp`
-       * :c:data:`psi_bilinear_matrix_transp_values`
-       * :c:data:`psi_bilinear_matrix_values`
-       * :c:func:`restore_symmetry`
 
  
 .. c:function:: void dset_order_big(void)
@@ -1453,6 +1445,20 @@ Subroutines / functions
     elements of A. This subroutine changes the order of x to match the new order of A.
     This is a version for very large arrays where the indices need
     to be in integer*8 format
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`h_s2_u_0_nstates`
+       * :c:func:`h_s2_u_0_nstates_openmp`
+       * :c:func:`h_s2_u_0_two_e_nstates_openmp`
+       * :c:func:`h_u_0_nstates`
+       * :c:func:`h_u_0_nstates_openmp`
+       * :c:data:`psi_bilinear_matrix_transp_values`
+       * :c:data:`psi_bilinear_matrix_values`
+       * :c:func:`restore_symmetry`
 
  
 .. c:function:: void eigsvd(void)
@@ -2316,6 +2322,15 @@ Subroutines / functions
     This is a version for very large arrays where the indices need
     to be in integer*8 format
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_bilinear_matrix_transp_values`
+       * :c:data:`psi_bilinear_matrix_values`
+       * :c:func:`restore_symmetry`
+
  
 .. c:function:: void is_same_spin(void)
 
@@ -2344,15 +2359,6 @@ Subroutines / functions
 
     array A has already been sorted, and iorder has contains the new order of
     elements of A. This subroutine changes the order of x to match the new order of A.
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`psi_bilinear_matrix_transp_values`
-       * :c:data:`psi_bilinear_matrix_values`
-       * :c:func:`restore_symmetry`
 
  
 .. c:function:: void iset_order_big(void)
@@ -3929,9 +3935,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
-       * :c:func:`dsort`
-       * :c:func:`iset_order`
+       * :c:func:`dset_order_big`
+       * :c:func:`dsort_big`
+       * :c:func:`i8set_order_big`
 
  
 .. c:function:: void rint(void)

@@ -262,7 +262,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_967`
+    File : :file:`cipsi/selection.irp.f_template_982`
 
     .. code:: fortran
 
@@ -334,7 +334,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_967`
+    File : :file:`cipsi/selection.irp.f_template_982`
 
     .. code:: fortran
 
@@ -1116,7 +1116,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`fill_buffer_double`
        * :c:func:`get_excitation_degree_spin`
-       * :c:func:`isort_noidx`
+       * :c:func:`i8sort_noidx_big`
        * :c:func:`splash_pq`
        * :c:func:`spot_isinwf`
 

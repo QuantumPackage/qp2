@@ -75,7 +75,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`orb_range_2_rdm_openmp_work`
 
@@ -124,7 +124,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_openmp_work_1(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_586`
+    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_594`
 
     .. code:: fortran
 
@@ -189,7 +189,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_openmp_work_2(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_586`
+    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_594`
 
     .. code:: fortran
 
@@ -254,7 +254,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_openmp_work_3(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_586`
+    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_594`
 
     .. code:: fortran
 
@@ -319,7 +319,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_openmp_work_4(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_586`
+    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_594`
 
     .. code:: fortran
 
@@ -384,7 +384,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_openmp_work_n_int(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_586`
+    File : :file:`two_rdm_routines/davidson_like_2rdm.irp.f_template_594`
 
     .. code:: fortran
 
@@ -488,7 +488,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`orb_range_2_rdm_state_av_openmp_work`
 
@@ -537,7 +537,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_1(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_557`
+    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_567`
 
     .. code:: fortran
 
@@ -601,7 +601,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_2(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_557`
+    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_567`
 
     .. code:: fortran
 
@@ -665,7 +665,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_3(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_557`
+    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_567`
 
     .. code:: fortran
 
@@ -729,7 +729,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_4(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_557`
+    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_567`
 
     .. code:: fortran
 
@@ -793,7 +793,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_n_int(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_557`
+    File : :file:`two_rdm_routines/davidson_like_state_av_2rdm.irp.f_template_567`
 
     .. code:: fortran
 
@@ -898,7 +898,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`orb_range_2_trans_rdm_openmp_work`
 
@@ -947,7 +947,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_1(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_552`
+    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_561`
 
     .. code:: fortran
 
@@ -1010,7 +1010,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_2(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_552`
+    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_561`
 
     .. code:: fortran
 
@@ -1073,7 +1073,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_3(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_552`
+    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_561`
 
     .. code:: fortran
 
@@ -1136,7 +1136,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_4(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_552`
+    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_561`
 
     .. code:: fortran
 
@@ -1199,7 +1199,7 @@ Subroutines / functions
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_n_int(void)
 
 
-    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_552`
+    File : :file:`two_rdm_routines/davidson_like_trans_2rdm.irp.f_template_561`
 
     .. code:: fortran
 

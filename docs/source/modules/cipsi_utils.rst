@@ -50,7 +50,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -122,8 +122,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pt2_j	(N_det_generators)
-        integer, allocatable	:: pt2_r	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_j	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_r	(N_det_generators)
 
 
     pt2_J contains the list of generators after ordering them according to the
@@ -228,7 +228,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -265,7 +265,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pt2_n_tasks	
+        integer(size_t)	:: pt2_n_tasks	
 
 
     Number of parallel tasks for the Monte Carlo
@@ -411,8 +411,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pt2_j	(N_det_generators)
-        integer, allocatable	:: pt2_r	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_j	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_r	(N_det_generators)
 
 
     pt2_J contains the list of generators after ordering them according to the
@@ -495,7 +495,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -536,7 +536,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -577,7 +577,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -770,7 +770,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function dress_find_sample(v, w)
+        function dress_find_sample(v, w)
 
 
     Binary search on the cumulative weight array
@@ -838,8 +838,8 @@ Subroutines / functions
        * :c:func:`check_mem`
        * :c:func:`configuration_to_dets`
        * :c:func:`configuration_to_dets_size`
-       * :c:func:`dsort`
-       * :c:func:`i8sort`
+       * :c:func:`dsort_big`
+       * :c:func:`i8sort_big`
 
  
 .. c:function:: void merge_selection_buffers(void)
@@ -1127,7 +1127,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function pt2_find_sample(v, w)
+        function pt2_find_sample(v, w)
 
 
     Returns the index where the cumulative weight w crosses v,
@@ -1149,7 +1149,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function pt2_find_sample_lr(v, w, l_in, r_in)
+        function pt2_find_sample_lr(v, w, l_in, r_in)
 
 
     Binary search on the cumulative weight array w for the
@@ -1636,7 +1636,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
-       * :c:func:`i8sort`
+       * :c:func:`i8sort_big`
 
  
 .. c:function:: void sort_selection_buffer(void)
@@ -1673,7 +1673,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
 
  
 .. c:function:: void testteethbuilding(void)

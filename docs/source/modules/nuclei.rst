@@ -276,7 +276,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pts_charge	
+        integer(size_t)	:: n_pts_charge	
 
 
     Number of point charges to be added to the potential

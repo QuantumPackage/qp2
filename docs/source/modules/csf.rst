@@ -21,7 +21,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: cfg_seniority_index	(0:elec_num)
+        integer(size_t), allocatable	:: cfg_seniority_index	(0:elec_num)
         integer	:: cfg_nsomo_max	
 
 
@@ -48,7 +48,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: cfg_seniority_index	(0:elec_num)
+        integer(size_t), allocatable	:: cfg_seniority_index	(0:elec_num)
         integer	:: cfg_nsomo_max	
 
 
@@ -75,10 +75,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_csf	
-        integer, allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
+        integer(size_t)	:: n_csf	
+        integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
-        integer, allocatable	:: csf_unique_vector_index	(N_det)
+        integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
 
@@ -113,10 +113,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_csf	
-        integer, allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
+        integer(size_t)	:: n_csf	
+        integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
-        integer, allocatable	:: csf_unique_vector_index	(N_det)
+        integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
 
@@ -151,7 +151,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: csf_unique_vector_value_size	
+        integer(size_t)	:: csf_unique_vector_value_size	
 
 
     Is reset in the provider of csf_unique_vector_value
@@ -171,7 +171,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: det_to_configuration	(N_det)
+        integer(size_t), allocatable	:: det_to_configuration	(N_det)
 
 
     Returns the index of the configuration for each determinant
@@ -206,7 +206,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: dominant_cfg	(N_states)
+        integer(size_t), allocatable	:: dominant_cfg	(N_states)
 
 
     Configuration of the determinants with the largest weight, for each state
@@ -265,7 +265,7 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_configuration	(N_int,2,psi_det_size)
-        integer	:: n_configuration	
+        integer(size_t)	:: n_configuration	
 
 
     Array of the configurations present in the wave function.
@@ -313,10 +313,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_csf	
-        integer, allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
+        integer(size_t)	:: n_csf	
+        integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
-        integer, allocatable	:: csf_unique_vector_index	(N_det)
+        integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
 
@@ -460,7 +460,7 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_configuration	(N_int,2,psi_det_size)
-        integer	:: n_configuration	
+        integer(size_t)	:: n_configuration	
 
 
     Array of the configurations present in the wave function.
@@ -534,10 +534,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_csf	
-        integer, allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
+        integer(size_t)	:: n_csf	
+        integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
-        integer, allocatable	:: csf_unique_vector_index	(N_det)
+        integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
 
@@ -619,8 +619,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_configuration_sorted	(N_int,2,N_configuration)
         double precision, allocatable	:: weight_configuration_average_sorted	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
 
 
     Configurations sorted by weight
@@ -645,8 +645,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_configuration_sorted	(N_int,2,N_configuration)
         double precision, allocatable	:: weight_configuration_average_sorted	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
 
 
     Configurations sorted by weight
@@ -671,8 +671,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_configuration_sorted	(N_int,2,N_configuration)
         double precision, allocatable	:: weight_configuration_average_sorted	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
 
 
     Configurations sorted by weight
@@ -695,10 +695,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_csf	
-        integer, allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
+        integer(size_t)	:: n_csf	
+        integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
-        integer, allocatable	:: csf_unique_vector_index	(N_det)
+        integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
 
@@ -930,8 +930,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_configuration_sorted	(N_int,2,N_configuration)
         double precision, allocatable	:: weight_configuration_average_sorted	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order	(N_configuration)
-        integer, allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_sorted_order_reverse	(N_configuration)
 
 
     Configurations sorted by weight

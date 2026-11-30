@@ -248,7 +248,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: dim_list_act_orb	
+        integer(size_t)	:: dim_list_act_orb	
 
 
     dimensions for the allocation of list_act.
@@ -276,7 +276,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: dim_list_core_inact_orb	
+        integer(size_t)	:: dim_list_core_inact_orb	
 
 
     dimensions for the allocation of list_core.
@@ -304,7 +304,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: dim_list_core_orb	
+        integer(size_t)	:: dim_list_core_orb	
 
 
     dimensions for the allocation of list_core.
@@ -332,7 +332,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: dim_list_del_orb	
+        integer(size_t)	:: dim_list_del_orb	
 
 
     dimensions for the allocation of list_del.
@@ -360,7 +360,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: dim_list_inact_orb	
+        integer(size_t)	:: dim_list_inact_orb	
 
 
     dimensions for the allocation of list_inact.
@@ -388,7 +388,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: dim_list_virt_orb	
+        integer(size_t)	:: dim_list_virt_orb	
 
 
     dimensions for the allocation of list_virt.
@@ -640,8 +640,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_act	(dim_list_act_orb)
-        integer, allocatable	:: list_act_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_act	(dim_list_act_orb)
+        integer(size_t), allocatable	:: list_act_reverse	(mo_num)
 
 
     List of MO indices which are in the active.
@@ -674,8 +674,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_act	(dim_list_act_orb)
-        integer, allocatable	:: list_act_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_act	(dim_list_act_orb)
+        integer(size_t), allocatable	:: list_act_reverse	(mo_num)
 
 
     List of MO indices which are in the active.
@@ -708,7 +708,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_all_but_del_orb	(n_all_but_del_orb)
+        integer(size_t), allocatable	:: list_all_but_del_orb	(n_all_but_del_orb)
 
 
     List of the indices of the MOs whose mo_class is Core,
@@ -732,8 +732,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_core	(dim_list_core_orb)
-        integer, allocatable	:: list_core_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_core	(dim_list_core_orb)
+        integer(size_t), allocatable	:: list_core_reverse	(mo_num)
 
 
     List of MO indices which are in the core.
@@ -771,8 +771,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_core_inact	(dim_list_core_inact_orb)
-        integer, allocatable	:: list_core_inact_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_core_inact	(dim_list_core_inact_orb)
+        integer(size_t), allocatable	:: list_core_inact_reverse	(mo_num)
 
 
     List of indices of the core and inactive MOs
@@ -798,8 +798,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_core_inact_act	(n_core_inact_act_orb)
-        integer, allocatable	:: list_core_inact_act_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_core_inact_act	(n_core_inact_act_orb)
+        integer(size_t), allocatable	:: list_core_inact_act_reverse	(mo_num)
 
 
     List of indices of the core inactive and active MOs
@@ -824,8 +824,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_core_inact_act	(n_core_inact_act_orb)
-        integer, allocatable	:: list_core_inact_act_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_core_inact_act	(n_core_inact_act_orb)
+        integer(size_t), allocatable	:: list_core_inact_act_reverse	(mo_num)
 
 
     List of indices of the core inactive and active MOs
@@ -850,8 +850,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_core_inact	(dim_list_core_inact_orb)
-        integer, allocatable	:: list_core_inact_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_core_inact	(dim_list_core_inact_orb)
+        integer(size_t), allocatable	:: list_core_inact_reverse	(mo_num)
 
 
     List of indices of the core and inactive MOs
@@ -877,8 +877,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_core	(dim_list_core_orb)
-        integer, allocatable	:: list_core_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_core	(dim_list_core_orb)
+        integer(size_t), allocatable	:: list_core_reverse	(mo_num)
 
 
     List of MO indices which are in the core.
@@ -916,8 +916,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_del	(dim_list_del_orb)
-        integer, allocatable	:: list_del_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_del	(dim_list_del_orb)
+        integer(size_t), allocatable	:: list_del_reverse	(mo_num)
 
 
     List of MO indices which are deleted.
@@ -947,8 +947,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_del	(dim_list_del_orb)
-        integer, allocatable	:: list_del_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_del	(dim_list_del_orb)
+        integer(size_t), allocatable	:: list_del_reverse	(mo_num)
 
 
     List of MO indices which are deleted.
@@ -978,8 +978,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_inact	(dim_list_inact_orb)
-        integer, allocatable	:: list_inact_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_inact	(dim_list_inact_orb)
+        integer(size_t), allocatable	:: list_inact_reverse	(mo_num)
 
 
     List of MO indices which are inactive.
@@ -1009,8 +1009,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_inact_act	(n_inact_act_orb)
-        integer, allocatable	:: list_inact_act_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_inact_act	(n_inact_act_orb)
+        integer(size_t), allocatable	:: list_inact_act_reverse	(mo_num)
 
 
     List of indices of the inactive and active MOs
@@ -1035,8 +1035,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_inact_act	(n_inact_act_orb)
-        integer, allocatable	:: list_inact_act_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_inact_act	(n_inact_act_orb)
+        integer(size_t), allocatable	:: list_inact_act_reverse	(mo_num)
 
 
     List of indices of the inactive and active MOs
@@ -1061,8 +1061,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_inact	(dim_list_inact_orb)
-        integer, allocatable	:: list_inact_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_inact	(dim_list_inact_orb)
+        integer(size_t), allocatable	:: list_inact_reverse	(mo_num)
 
 
     List of MO indices which are inactive.
@@ -1092,8 +1092,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_virt	(dim_list_virt_orb)
-        integer, allocatable	:: list_virt_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_virt	(dim_list_virt_orb)
+        integer(size_t), allocatable	:: list_virt_reverse	(mo_num)
 
 
     List of MO indices which are virtual
@@ -1123,8 +1123,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_virt	(dim_list_virt_orb)
-        integer, allocatable	:: list_virt_reverse	(mo_num)
+        integer(size_t), allocatable	:: list_virt	(dim_list_virt_orb)
+        integer(size_t), allocatable	:: list_virt_reverse	(mo_num)
 
 
     List of MO indices which are virtual
@@ -1178,7 +1178,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_act_orb	
+        integer(size_t)	:: n_act_orb	
 
 
     Number of active MOs
@@ -1214,7 +1214,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_all_but_del_orb	
+        integer(size_t)	:: n_all_but_del_orb	
 
 
     Number of MOs whose mo_class is Core, Inactive, Active or
@@ -1243,7 +1243,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_core_inact_act_orb	
+        integer(size_t)	:: n_core_inact_act_orb	
 
 
     Number of core inactive and active MOs
@@ -1272,7 +1272,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_core_inact_orb	
+        integer(size_t)	:: n_core_inact_orb	
 
 
     n_core + n_inact
@@ -1301,7 +1301,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_core_orb	
+        integer(size_t)	:: n_core_orb	
 
 
     Number of core MOs
@@ -1342,7 +1342,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_del_orb	
+        integer(size_t)	:: n_del_orb	
 
 
     Number of deleted MOs
@@ -1374,7 +1374,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_inact_act_orb	
+        integer(size_t)	:: n_inact_act_orb	
 
 
     n_inact + n_act
@@ -1402,7 +1402,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_inact_orb	
+        integer(size_t)	:: n_inact_orb	
 
 
     Number of inactive MOs
@@ -1436,7 +1436,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_int	
+        integer(size_t)	:: n_int	
 
 
     Number of 64-bit integers needed to represent determinants as binary strings
@@ -1547,7 +1547,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_virt_orb	
+        integer(size_t)	:: n_virt_orb	
 
 
     Number of virtual MOs
@@ -1603,7 +1603,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: ormas_list_orb	(ormas_max_n_orb,ormas_n_space)
+        integer(size_t), allocatable	:: ormas_list_orb	(ormas_max_n_orb,ormas_n_space)
 
 
     list of orbitals in each ormas space

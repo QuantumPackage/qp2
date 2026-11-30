@@ -614,7 +614,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: dominant_det	(N_states)
+        integer(size_t), allocatable	:: dominant_det	(N_states)
 
 
     Determinant with the largest weight, for each state
@@ -914,8 +914,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_cas	(psi_det_size)
-        integer	:: n_det_cas	
+        integer(size_t), allocatable	:: idx_cas	(psi_det_size)
+        integer(size_t)	:: n_det_cas	
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -959,8 +959,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_non_cas	(psi_det_size)
-        integer	:: n_det_non_cas	
+        integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
+        integer(size_t)	:: n_det_non_cas	
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -995,10 +995,10 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_attachment	(N_states)
-        integer, allocatable	:: n_dettachment	(N_states)
-        integer, allocatable	:: list_attachment	(mo_num,N_states)
-        integer, allocatable	:: list_dettachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: n_attachment	(N_states)
+        integer(size_t), allocatable	:: n_dettachment	(N_states)
+        integer(size_t), allocatable	:: list_attachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: list_dettachment	(mo_num,N_states)
 
 
     For each state (2..N_states), number and list of the MOs whose
@@ -1032,10 +1032,10 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_attachment	(N_states)
-        integer, allocatable	:: n_dettachment	(N_states)
-        integer, allocatable	:: list_attachment	(mo_num,N_states)
-        integer, allocatable	:: list_dettachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: n_attachment	(N_states)
+        integer(size_t), allocatable	:: n_dettachment	(N_states)
+        integer(size_t), allocatable	:: list_attachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: list_dettachment	(mo_num,N_states)
 
 
     For each state (2..N_states), number and list of the MOs whose
@@ -1094,10 +1094,10 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_attachment	(N_states)
-        integer, allocatable	:: n_dettachment	(N_states)
-        integer, allocatable	:: list_attachment	(mo_num,N_states)
-        integer, allocatable	:: list_dettachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: n_attachment	(N_states)
+        integer(size_t), allocatable	:: n_dettachment	(N_states)
+        integer(size_t), allocatable	:: list_attachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: list_dettachment	(mo_num,N_states)
 
 
     For each state (2..N_states), number and list of the MOs whose
@@ -1131,7 +1131,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_det	
+        integer(size_t)	:: n_det	
 
 
     Number of determinants in the wave function
@@ -1213,12 +1213,12 @@ Providers
 .. c:var:: int n_det_alpha_unique
 
 
-    File : :file:`determinants/spindeterminants.irp.f_template_144`
+    File : :file:`determinants/spindeterminants.irp.f_template_147`
 
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_alpha_unique	(N_int,psi_det_size)
-        integer	:: n_det_alpha_unique	
+        integer(size_t)	:: n_det_alpha_unique	
 
 
     Unique :math:`\alpha`  determinants
@@ -1256,12 +1256,12 @@ Providers
 .. c:var:: int n_det_beta_unique
 
 
-    File : :file:`determinants/spindeterminants.irp.f_template_144`
+    File : :file:`determinants/spindeterminants.irp.f_template_147`
 
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_beta_unique	(N_int,psi_det_size)
-        integer	:: n_det_beta_unique	
+        integer(size_t)	:: n_det_beta_unique	
 
 
     Unique :math:`\beta`  determinants
@@ -1306,8 +1306,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_cas	(psi_det_size)
-        integer	:: n_det_cas	
+        integer(size_t), allocatable	:: idx_cas	(psi_det_size)
+        integer(size_t)	:: n_det_cas	
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -1351,8 +1351,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_non_cas	(psi_det_size)
-        integer	:: n_det_non_cas	
+        integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
+        integer(size_t)	:: n_det_non_cas	
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -1408,10 +1408,10 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_attachment	(N_states)
-        integer, allocatable	:: n_dettachment	(N_states)
-        integer, allocatable	:: list_attachment	(mo_num,N_states)
-        integer, allocatable	:: list_dettachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: n_attachment	(N_states)
+        integer(size_t), allocatable	:: n_dettachment	(N_states)
+        integer(size_t), allocatable	:: list_attachment	(mo_num,N_states)
+        integer(size_t), allocatable	:: list_dettachment	(mo_num,N_states)
 
 
     For each state (2..N_states), number and list of the MOs whose
@@ -2096,7 +2096,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_det_sorted	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted	(psi_det_size,N_states)
         double precision, allocatable	:: psi_average_norm_contrib_sorted	(psi_det_size)
-        integer, allocatable	:: psi_det_sorted_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_order	(psi_det_size)
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
@@ -2159,9 +2159,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_order	(N_det)
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
@@ -2208,7 +2208,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_bilinear_matrix_columns_loc	(N_det_beta_unique+1)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_columns_loc	(N_det_beta_unique+1)
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
@@ -2238,9 +2238,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_order	(N_det)
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
@@ -2287,7 +2287,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_bilinear_matrix_order_reverse	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_order_reverse	(N_det)
 
 
     Order which allows to go from :c:data:`psi_bilinear_matrix` to :c:data:`psi_det`
@@ -2309,7 +2309,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_bilinear_matrix_order_transp_reverse	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_order_transp_reverse	(N_det)
 
 
     Order which allows to go from :c:data:`psi_bilinear_matrix_order_transp` to
@@ -2333,9 +2333,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_order	(N_det)
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
@@ -2383,9 +2383,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_transp_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
@@ -2427,9 +2427,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_transp_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
@@ -2471,9 +2471,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_transp_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
@@ -2514,7 +2514,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_bilinear_matrix_transp_rows_loc	(N_det_alpha_unique+1)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_rows_loc	(N_det_alpha_unique+1)
 
 
     Location of the columns in the :c:data:`psi_bilinear_matrix`
@@ -2538,9 +2538,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_transp_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_transp_order	(N_det)
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
@@ -2582,9 +2582,9 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: psi_bilinear_matrix_values	(N_det,N_states)
-        integer, allocatable	:: psi_bilinear_matrix_rows	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_columns	(N_det)
-        integer, allocatable	:: psi_bilinear_matrix_order	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_rows	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_columns	(N_det)
+        integer(size_t), allocatable	:: psi_bilinear_matrix_order	(N_det)
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
@@ -2633,8 +2633,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_cas	(psi_det_size)
-        integer	:: n_det_cas	
+        integer(size_t), allocatable	:: idx_cas	(psi_det_size)
+        integer(size_t)	:: n_det_cas	
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -2678,8 +2678,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_cas	(psi_det_size)
-        integer	:: n_det_cas	
+        integer(size_t), allocatable	:: idx_cas	(psi_det_size)
+        integer(size_t)	:: n_det_cas	
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -2966,7 +2966,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_det_sorted	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted	(psi_det_size,N_states)
         double precision, allocatable	:: psi_average_norm_contrib_sorted	(psi_det_size)
-        integer, allocatable	:: psi_det_sorted_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_order	(psi_det_size)
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
@@ -3003,7 +3003,7 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_det_sorted_bit	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted_bit	(psi_det_size,N_states)
-        integer, allocatable	:: psi_coef_sorted_bit_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_coef_sorted_bit_order	(psi_det_size)
 
 
     Determinants on which we apply :math:`\langle i|H|psi \rangle`  for perturbation.
@@ -3043,7 +3043,7 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_det_sorted_bit	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted_bit	(psi_det_size,N_states)
-        integer, allocatable	:: psi_coef_sorted_bit_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_coef_sorted_bit_order	(psi_det_size)
 
 
     Determinants on which we apply :math:`\langle i|H|psi \rangle`  for perturbation.
@@ -3169,12 +3169,12 @@ Providers
 .. c:var:: int psi_det_alpha_unique
 
 
-    File : :file:`determinants/spindeterminants.irp.f_template_144`
+    File : :file:`determinants/spindeterminants.irp.f_template_147`
 
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_alpha_unique	(N_int,psi_det_size)
-        integer	:: n_det_alpha_unique	
+        integer(size_t)	:: n_det_alpha_unique	
 
 
     Unique :math:`\alpha`  determinants
@@ -3242,12 +3242,12 @@ Providers
 .. c:var:: int psi_det_beta_unique
 
 
-    File : :file:`determinants/spindeterminants.irp.f_template_144`
+    File : :file:`determinants/spindeterminants.irp.f_template_147`
 
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_beta_unique	(N_int,psi_det_size)
-        integer	:: n_det_beta_unique	
+        integer(size_t)	:: n_det_beta_unique	
 
 
     Unique :math:`\beta`  determinants
@@ -3322,7 +3322,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: psi_det_size	
+        integer(size_t)	:: psi_det_size	
 
 
     Size of the psi_det and psi_coef arrays
@@ -3371,7 +3371,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_det_sorted	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted	(psi_det_size,N_states)
         double precision, allocatable	:: psi_average_norm_contrib_sorted	(psi_det_size)
-        integer, allocatable	:: psi_det_sorted_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_order	(psi_det_size)
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
@@ -3408,7 +3408,7 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_det_sorted_bit	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted_bit	(psi_det_size,N_states)
-        integer, allocatable	:: psi_coef_sorted_bit_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_coef_sorted_bit_order	(psi_det_size)
 
 
     Determinants on which we apply :math:`\langle i|H|psi \rangle`  for perturbation.
@@ -3449,7 +3449,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_det_sorted	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted	(psi_det_size,N_states)
         double precision, allocatable	:: psi_average_norm_contrib_sorted	(psi_det_size)
-        integer, allocatable	:: psi_det_sorted_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_order	(psi_det_size)
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
@@ -3515,8 +3515,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_non_cas	(psi_det_size)
-        integer	:: n_det_non_cas	
+        integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
+        integer(size_t)	:: n_det_non_cas	
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -3553,8 +3553,8 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
-        integer, allocatable	:: idx_non_cas	(psi_det_size)
-        integer	:: n_det_non_cas	
+        integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
+        integer(size_t)	:: n_det_non_cas	
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -4058,7 +4058,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: singles_alpha_csc	(singles_alpha_csc_size)
+        integer(size_t), allocatable	:: singles_alpha_csc	(singles_alpha_csc_size)
 
 
     Indices of all single excitations
@@ -4168,7 +4168,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: singles_beta_csc	(singles_beta_csc_size)
+        integer(size_t), allocatable	:: singles_beta_csc	(singles_beta_csc_size)
 
 
     Indices of all single excitations
@@ -4804,7 +4804,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function connected_to_ref(key,keys,Nint,N_past_in,Ndet)
+        function connected_to_ref(key,keys,Nint,N_past_in,Ndet)
 
 
     input  : key : a given Slater determinant
@@ -4829,7 +4829,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function connected_to_ref_by_single(key,keys,Nint,N_past_in,Ndet)
+        function connected_to_ref_by_single(key,keys,Nint,N_past_in,Ndet)
 
 
     Returns |true| is ``key`` is connected to the reference by a single excitation.
@@ -5991,7 +5991,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function get_index_in_psi_det_alpha_unique(key,Nint)
+        function get_index_in_psi_det_alpha_unique(key,Nint)
 
 
     Returns the index of the determinant in the :c:data:`psi_det_alpha_unique` array
@@ -6018,7 +6018,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function get_index_in_psi_det_beta_unique(key,Nint)
+        function get_index_in_psi_det_beta_unique(key,Nint)
 
 
     Returns the index of the determinant in the :c:data:`psi_det_beta_unique` array
@@ -6045,7 +6045,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function get_index_in_psi_det_sorted_bit(key,Nint)
+        function get_index_in_psi_det_sorted_bit(key,Nint)
 
 
     Returns the index of the determinant in the ``psi_det_sorted_bit`` array
@@ -8086,7 +8086,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`i8sort`
+       * :c:func:`i8sort_big`
 
  
 .. c:function:: void spin_det_search_key(void)

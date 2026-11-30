@@ -338,7 +338,7 @@ Providers
         double precision, allocatable	:: final_grid_points	(3,n_points_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector	(n_points_final_grid)
         integer, allocatable	:: index_final_points	(3,n_points_final_grid)
-        integer, allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -394,7 +394,7 @@ Providers
         double precision, allocatable	:: final_grid_points_extra	(3,n_points_extra_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector_extra	(n_points_extra_final_grid)
         integer, allocatable	:: index_final_points_extra	(3,n_points_extra_final_grid)
-        integer, allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -627,7 +627,7 @@ Providers
         double precision, allocatable	:: final_grid_points	(3,n_points_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector	(n_points_final_grid)
         integer, allocatable	:: index_final_points	(3,n_points_final_grid)
-        integer, allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -683,7 +683,7 @@ Providers
         double precision, allocatable	:: final_grid_points_extra	(3,n_points_extra_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector_extra	(n_points_extra_final_grid)
         integer, allocatable	:: index_final_points_extra	(3,n_points_extra_final_grid)
-        integer, allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -892,7 +892,7 @@ Providers
         double precision, allocatable	:: final_grid_points	(3,n_points_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector	(n_points_final_grid)
         integer, allocatable	:: index_final_points	(3,n_points_final_grid)
-        integer, allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -948,7 +948,7 @@ Providers
         double precision, allocatable	:: final_grid_points_extra	(3,n_points_extra_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector_extra	(n_points_extra_final_grid)
         integer, allocatable	:: index_final_points_extra	(3,n_points_extra_final_grid)
-        integer, allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -993,7 +993,7 @@ Providers
         double precision, allocatable	:: final_grid_points_extra	(3,n_points_extra_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector_extra	(n_points_extra_final_grid)
         integer, allocatable	:: index_final_points_extra	(3,n_points_extra_final_grid)
-        integer, allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_extra_reverse	(n_points_extra_integration_angular,n_points_extra_radial_grid,nucl_num)
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -1083,7 +1083,7 @@ Providers
         double precision, allocatable	:: final_grid_points	(3,n_points_final_grid)
         double precision, allocatable	:: final_weight_at_r_vector	(n_points_final_grid)
         integer, allocatable	:: index_final_points	(3,n_points_final_grid)
-        integer, allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
+        integer(size_t), allocatable	:: index_final_points_reverse	(n_points_integration_angular,n_points_radial_grid,nucl_num)
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
@@ -1204,7 +1204,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_extra_final_grid	
+        integer(size_t)	:: n_points_extra_final_grid	
 
 
     Number of points_extra which are non zero
@@ -1345,7 +1345,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_final_grid	
+        integer(size_t)	:: n_points_final_grid	
 
 
     Number of points which are non zero

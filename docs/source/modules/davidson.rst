@@ -265,7 +265,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: dressed_column_idx	(N_states)
+        integer(size_t), allocatable	:: dressed_column_idx	(N_states)
 
 
     Index of the dressed columns
@@ -1115,7 +1115,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_nstates_openmp_work`
 
@@ -1159,7 +1159,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`davidson_apply_stats_add`
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_nstates_openmp_work`
        * :c:func:`wall_time`
@@ -1212,7 +1212,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1267,7 +1267,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1334,7 +1334,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1389,7 +1389,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1456,7 +1456,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1511,7 +1511,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1578,7 +1578,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1633,7 +1633,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1700,7 +1700,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1755,7 +1755,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1638`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
 
     .. code:: fortran
 
@@ -1856,7 +1856,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work`
 
@@ -1906,7 +1906,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_1(void)
 
 
-    File : :file:`davidson/u0_wee_u0.irp.f_template_457`
+    File : :file:`davidson/u0_wee_u0.irp.f_template_471`
 
     .. code:: fortran
 
@@ -1956,7 +1956,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_2(void)
 
 
-    File : :file:`davidson/u0_wee_u0.irp.f_template_457`
+    File : :file:`davidson/u0_wee_u0.irp.f_template_471`
 
     .. code:: fortran
 
@@ -2006,7 +2006,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_3(void)
 
 
-    File : :file:`davidson/u0_wee_u0.irp.f_template_457`
+    File : :file:`davidson/u0_wee_u0.irp.f_template_471`
 
     .. code:: fortran
 
@@ -2056,7 +2056,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_4(void)
 
 
-    File : :file:`davidson/u0_wee_u0.irp.f_template_457`
+    File : :file:`davidson/u0_wee_u0.irp.f_template_471`
 
     .. code:: fortran
 
@@ -2106,7 +2106,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`davidson/u0_wee_u0.irp.f_template_457`
+    File : :file:`davidson/u0_wee_u0.irp.f_template_471`
 
     .. code:: fortran
 
@@ -2214,7 +2214,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_u_0_nstates_openmp_work`
 
@@ -2258,7 +2258,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_u_0_nstates_openmp_work`
 
@@ -2309,7 +2309,7 @@ Subroutines / functions
 .. c:function:: void h_u_0_nstates_openmp_work_1(void)
 
 
-    File : :file:`davidson/u0_h_u0.irp.f_template_762`
+    File : :file:`davidson/u0_h_u0.irp.f_template_779`
 
     .. code:: fortran
 
@@ -2362,7 +2362,7 @@ Subroutines / functions
 .. c:function:: void h_u_0_nstates_openmp_work_2(void)
 
 
-    File : :file:`davidson/u0_h_u0.irp.f_template_762`
+    File : :file:`davidson/u0_h_u0.irp.f_template_779`
 
     .. code:: fortran
 
@@ -2415,7 +2415,7 @@ Subroutines / functions
 .. c:function:: void h_u_0_nstates_openmp_work_3(void)
 
 
-    File : :file:`davidson/u0_h_u0.irp.f_template_762`
+    File : :file:`davidson/u0_h_u0.irp.f_template_779`
 
     .. code:: fortran
 
@@ -2468,7 +2468,7 @@ Subroutines / functions
 .. c:function:: void h_u_0_nstates_openmp_work_4(void)
 
 
-    File : :file:`davidson/u0_h_u0.irp.f_template_762`
+    File : :file:`davidson/u0_h_u0.irp.f_template_779`
 
     .. code:: fortran
 
@@ -2521,7 +2521,7 @@ Subroutines / functions
 .. c:function:: void h_u_0_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`davidson/u0_h_u0.irp.f_template_762`
+    File : :file:`davidson/u0_h_u0.irp.f_template_779`
 
     .. code:: fortran
 

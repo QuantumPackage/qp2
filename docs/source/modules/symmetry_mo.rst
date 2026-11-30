@@ -283,7 +283,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
+        integer(size_t), allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
         integer	:: pg_basis_ierr	
         character*(512)	:: pg_basis_msg	
 
@@ -329,7 +329,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
+        integer(size_t), allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
         integer	:: pg_basis_ierr	
         character*(512)	:: pg_basis_msg	
 
@@ -378,7 +378,7 @@ Providers
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
         integer	:: pg_n_mo_block	
-        integer, allocatable	:: pg_mo_block_dim	(mo_num)
+        integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
@@ -430,7 +430,7 @@ Providers
         double precision, allocatable	:: pg_mo_weight	(mo_num,pg_n_irrep)
         integer, allocatable	:: pg_mo_irrep	(mo_num)
         double precision, allocatable	:: pg_mo_purity	(mo_num)
-        integer, allocatable	:: pg_irrep_weight	(pg_n_irrep)
+        integer(size_t), allocatable	:: pg_irrep_weight	(pg_n_irrep)
 
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
@@ -476,7 +476,7 @@ Providers
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
         integer	:: pg_n_mo_block	
-        integer, allocatable	:: pg_mo_block_dim	(mo_num)
+        integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
@@ -528,7 +528,7 @@ Providers
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
         integer	:: pg_n_mo_block	
-        integer, allocatable	:: pg_mo_block_dim	(mo_num)
+        integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
@@ -580,7 +580,7 @@ Providers
         double precision, allocatable	:: pg_mo_weight	(mo_num,pg_n_irrep)
         integer, allocatable	:: pg_mo_irrep	(mo_num)
         double precision, allocatable	:: pg_mo_purity	(mo_num)
-        integer, allocatable	:: pg_irrep_weight	(pg_n_irrep)
+        integer(size_t), allocatable	:: pg_irrep_weight	(pg_n_irrep)
 
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
@@ -626,7 +626,7 @@ Providers
         double precision, allocatable	:: pg_mo_weight	(mo_num,pg_n_irrep)
         integer, allocatable	:: pg_mo_irrep	(mo_num)
         double precision, allocatable	:: pg_mo_purity	(mo_num)
-        integer, allocatable	:: pg_irrep_weight	(pg_n_irrep)
+        integer(size_t), allocatable	:: pg_irrep_weight	(pg_n_irrep)
 
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
@@ -672,7 +672,7 @@ Providers
         double precision, allocatable	:: pg_mo_weight	(mo_num,pg_n_irrep)
         integer, allocatable	:: pg_mo_irrep	(mo_num)
         double precision, allocatable	:: pg_mo_purity	(mo_num)
-        integer, allocatable	:: pg_irrep_weight	(pg_n_irrep)
+        integer(size_t), allocatable	:: pg_irrep_weight	(pg_n_irrep)
 
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
@@ -718,7 +718,7 @@ Providers
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
         integer	:: pg_n_mo_block	
-        integer, allocatable	:: pg_mo_block_dim	(mo_num)
+        integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
@@ -767,7 +767,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_mo_mixed	
+        integer(size_t)	:: pg_n_mo_mixed	
 
 
     Number of MOs with :c:data:`pg_mo_irrep` = 0, i.e. ``max_a p_a < 1 - pg_thresh``.
@@ -831,7 +831,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
+        integer(size_t), allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
         integer	:: pg_basis_ierr	
         character*(512)	:: pg_basis_msg	
 

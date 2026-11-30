@@ -143,8 +143,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_integrals_cache_min	
-        integer	:: ao_integrals_cache_max	
+        integer(size_t)	:: ao_integrals_cache_min	
+        integer(size_t)	:: ao_integrals_cache_max	
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -173,8 +173,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_integrals_cache_min	
-        integer	:: ao_integrals_cache_max	
+        integer(size_t)	:: ao_integrals_cache_min	
+        integer(size_t)	:: ao_integrals_cache_max	
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -249,8 +249,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_integrals_erf_cache_min	
-        integer	:: ao_integrals_erf_cache_max	
+        integer(size_t)	:: ao_integrals_erf_cache_min	
+        integer(size_t)	:: ao_integrals_erf_cache_max	
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -277,8 +277,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_integrals_erf_cache_min	
-        integer	:: ao_integrals_erf_cache_max	
+        integer(size_t)	:: ao_integrals_erf_cache_min	
+        integer(size_t)	:: ao_integrals_erf_cache_max	
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -563,7 +563,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cholesky_ao_num	
+        integer(size_t)	:: cholesky_ao_num	
         double precision, allocatable	:: cholesky_ao	(ao_num,ao_num,1)
 
 
@@ -633,7 +633,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cholesky_ao_num	
+        integer(size_t)	:: cholesky_ao_num	
         double precision, allocatable	:: cholesky_ao	(ao_num,ao_num,1)
 
 

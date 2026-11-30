@@ -483,7 +483,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_basis	(n_basis_orb)
+        integer(size_t), allocatable	:: list_basis	(n_basis_orb)
 
 
     Defines the set of orbitals you will use to explore the basis set
@@ -532,7 +532,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_couple_hf_orb_r1	(2,n_couple_orb_r1)
+        integer(size_t), allocatable	:: list_couple_hf_orb_r1	(2,n_couple_orb_r1)
 
 
     Couples (i,m): i an occupied alpha valence orbital of
@@ -560,7 +560,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_couple_hf_orb_r2	(2,n_couple_orb_r2)
+        integer(size_t), allocatable	:: list_couple_hf_orb_r2	(2,n_couple_orb_r2)
 
 
     Couples (i,m): i an occupied beta valence orbital of
@@ -588,7 +588,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_valence_orb_for_hf	(n_max_occ_val_orb_for_hf,2)
+        integer(size_t), allocatable	:: list_valence_orb_for_hf	(n_max_occ_val_orb_for_hf,2)
 
 
     List of OCCUPIED valence orbitals for each spin to build the f_{HF}(r_1,r_2) function
@@ -1109,7 +1109,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_basis_orb	
+        integer(size_t)	:: n_basis_orb	
 
 
     Defines the number of orbitals you will use to explore the basis set
@@ -1158,7 +1158,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_couple_orb_r1	
+        integer(size_t)	:: n_couple_orb_r1	
 
 
     number of couples of alpha occupied times any basis orbital
@@ -1187,7 +1187,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_couple_orb_r2	
+        integer(size_t)	:: n_couple_orb_r2	
 
 
     number of couples of beta occupied times any basis orbital
@@ -1216,8 +1216,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_occ_val_orb_for_hf	(2)
-        integer	:: n_max_occ_val_orb_for_hf	
+        integer(size_t), allocatable	:: n_occ_val_orb_for_hf	(2)
+        integer(size_t)	:: n_max_occ_val_orb_for_hf	
 
 
     Number of OCCUPIED VALENCE ORBITALS for each spin to build the f_{HF}(r_1,r_2) function
@@ -1261,8 +1261,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_occ_val_orb_for_hf	(2)
-        integer	:: n_max_occ_val_orb_for_hf	
+        integer(size_t), allocatable	:: n_occ_val_orb_for_hf	(2)
+        integer(size_t)	:: n_max_occ_val_orb_for_hf	
 
 
     Number of OCCUPIED VALENCE ORBITALS for each spin to build the f_{HF}(r_1,r_2) function

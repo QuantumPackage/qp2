@@ -455,9 +455,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pg_block_start	(pg_n_mo_block)
-        integer, allocatable	:: pg_block_mo	(mo_num)
-        integer, allocatable	:: pg_block_dim	(pg_n_mo_block)
+        integer(size_t), allocatable	:: pg_block_start	(pg_n_mo_block)
+        integer(size_t), allocatable	:: pg_block_mo	(mo_num)
+        integer(size_t), allocatable	:: pg_block_dim	(pg_n_mo_block)
 
 
     ``pg_block_mo(pg_block_start(b) : pg_block_start(b)+pg_block_dim(b)-1)``
@@ -494,9 +494,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pg_block_start	(pg_n_mo_block)
-        integer, allocatable	:: pg_block_mo	(mo_num)
-        integer, allocatable	:: pg_block_dim	(pg_n_mo_block)
+        integer(size_t), allocatable	:: pg_block_start	(pg_n_mo_block)
+        integer(size_t), allocatable	:: pg_block_mo	(mo_num)
+        integer(size_t), allocatable	:: pg_block_dim	(pg_n_mo_block)
 
 
     ``pg_block_mo(pg_block_start(b) : pg_block_start(b)+pg_block_dim(b)-1)``
@@ -533,9 +533,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pg_block_start	(pg_n_mo_block)
-        integer, allocatable	:: pg_block_mo	(mo_num)
-        integer, allocatable	:: pg_block_dim	(pg_n_mo_block)
+        integer(size_t), allocatable	:: pg_block_start	(pg_n_mo_block)
+        integer(size_t), allocatable	:: pg_block_mo	(mo_num)
+        integer(size_t), allocatable	:: pg_block_dim	(pg_n_mo_block)
 
 
     ``pg_block_mo(pg_block_start(b) : pg_block_start(b)+pg_block_dim(b)-1)``
@@ -575,9 +575,9 @@ Providers
         integer, allocatable	:: pg_det_irrep	(N_det)
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
-        integer, allocatable	:: pg_det_family	(N_det)
-        integer	:: pg_n_family	
-        integer, allocatable	:: pg_family_first	(N_det)
+        integer(size_t), allocatable	:: pg_det_family	(N_det)
+        integer(size_t)	:: pg_n_family	
+        integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
     ``pg_det_irrep(D)`` = argmax_a T^a_{DD}, or 0 when max_a T^a_{DD} <
@@ -647,9 +647,9 @@ Providers
         integer, allocatable	:: pg_det_irrep	(N_det)
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
-        integer, allocatable	:: pg_det_family	(N_det)
-        integer	:: pg_n_family	
-        integer, allocatable	:: pg_family_first	(N_det)
+        integer(size_t), allocatable	:: pg_det_family	(N_det)
+        integer(size_t)	:: pg_n_family	
+        integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
     ``pg_det_irrep(D)`` = argmax_a T^a_{DD}, or 0 when max_a T^a_{DD} <
@@ -719,9 +719,9 @@ Providers
         integer, allocatable	:: pg_det_irrep	(N_det)
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
-        integer, allocatable	:: pg_det_family	(N_det)
-        integer	:: pg_n_family	
-        integer, allocatable	:: pg_family_first	(N_det)
+        integer(size_t), allocatable	:: pg_det_family	(N_det)
+        integer(size_t)	:: pg_n_family	
+        integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
     ``pg_det_irrep(D)`` = argmax_a T^a_{DD}, or 0 when max_a T^a_{DD} <
@@ -860,9 +860,9 @@ Providers
         integer, allocatable	:: pg_det_irrep	(N_det)
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
-        integer, allocatable	:: pg_det_family	(N_det)
-        integer	:: pg_n_family	
-        integer, allocatable	:: pg_family_first	(N_det)
+        integer(size_t), allocatable	:: pg_det_family	(N_det)
+        integer(size_t)	:: pg_n_family	
+        integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
     ``pg_det_irrep(D)`` = argmax_a T^a_{DD}, or 0 when max_a T^a_{DD} <
@@ -1033,9 +1033,9 @@ Providers
         integer, allocatable	:: pg_det_irrep	(N_det)
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
-        integer, allocatable	:: pg_det_family	(N_det)
-        integer	:: pg_n_family	
-        integer, allocatable	:: pg_family_first	(N_det)
+        integer(size_t), allocatable	:: pg_det_family	(N_det)
+        integer(size_t)	:: pg_n_family	
+        integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
     ``pg_det_irrep(D)`` = argmax_a T^a_{DD}, or 0 when max_a T^a_{DD} <
@@ -1201,9 +1201,9 @@ Providers
         integer, allocatable	:: pg_det_irrep	(N_det)
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
-        integer, allocatable	:: pg_det_family	(N_det)
-        integer	:: pg_n_family	
-        integer, allocatable	:: pg_family_first	(N_det)
+        integer(size_t), allocatable	:: pg_det_family	(N_det)
+        integer(size_t)	:: pg_n_family	
+        integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
     ``pg_det_irrep(D)`` = argmax_a T^a_{DD}, or 0 when max_a T^a_{DD} <

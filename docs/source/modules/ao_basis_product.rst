@@ -95,7 +95,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: basis_prod_num	
+        integer(size_t)	:: basis_prod_num	
 
 
     Maximum number of basis functions for the projector
