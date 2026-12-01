@@ -1,3 +1,5 @@
+use sizet
+
 BEGIN_PROVIDER [ integer, qp_max_mem ]
  implicit none
  BEGIN_DOC
@@ -143,21 +145,23 @@ double precision function memory_of_int8(n)
 end function
 
 double precision function memory_of_double(n)
+ use sizet
   implicit none
   BEGIN_DOC
 ! Computes the memory required for n double precision elements in gigabytes.
   END_DOC
-  integer, intent(in) :: n
+  integer(size_t), intent(in) :: n
   double precision, parameter :: f = 8.d0 / (1024.d0*1024.d0*1024.d0)
   memory_of_double = dble(n) * f
 end function
 
 double precision function memory_of_int(n)
+ use sizet
   implicit none
   BEGIN_DOC
 ! Computes the memory required for n double precision elements in gigabytes.
   END_DOC
-  integer, intent(in) :: n
+  integer(size_t), intent(in) :: n
   double precision, parameter :: f = 4.d0 / (1024.d0*1024.d0*1024.d0)
   memory_of_int = dble(n) * f
 end function
@@ -184,8 +188,13 @@ subroutine print_memory_usage()
   implicit none
   BEGIN_DOC
 ! Prints the memory usage in the output
+  !
+! Silenced while the summary stream is on: the memory figures are legacy
+! provenance noise. Callers keep calling it (the OOM path still prints its
+! own message and stops).
   END_DOC
   double precision :: rss, mem
+  if (human_quiet) return
   call resident_memory(rss)
   call total_memory(mem)
 

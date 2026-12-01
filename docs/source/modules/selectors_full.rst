@@ -45,6 +45,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_det_generators`

@@ -50,7 +50,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -66,7 +66,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -105,6 +105,7 @@ Providers
 
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_core_orb`
        * :c:data:`n_det_generators`
@@ -121,8 +122,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pt2_j	(N_det_generators)
-        integer, allocatable	:: pt2_r	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_j	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_r	(N_det_generators)
 
 
     pt2_J contains the list of generators after ordering them according to the
@@ -200,9 +201,10 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_stoch_istate`
 
     Needed by:
@@ -226,7 +228,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -242,7 +244,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -263,7 +265,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pt2_n_tasks	
+        integer(size_t)	:: pt2_n_tasks	
 
 
     Number of parallel tasks for the Monte Carlo
@@ -308,6 +310,7 @@ Providers
 
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_core_orb`
        * :c:data:`n_det_generators`
@@ -345,9 +348,10 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_stoch_istate`
 
     Needed by:
@@ -407,8 +411,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: pt2_j	(N_det_generators)
-        integer, allocatable	:: pt2_r	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_j	(N_det_generators)
+        integer(size_t), allocatable	:: pt2_r	(N_det_generators)
 
 
     pt2_J contains the list of generators after ordering them according to the
@@ -491,7 +495,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -507,7 +511,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -532,7 +536,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -548,7 +552,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -573,7 +577,7 @@ Providers
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
         double precision	:: pt2_w_t	
         double precision	:: pt2_u_0	
-        integer, allocatable	:: pt2_n_0	(pt2_N_teeth+1)
+        integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
     Weights of the Monte Carlo comb of the stochastic PT2.
@@ -589,7 +593,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_stoch_istate`
        * :c:data:`qp_max_mem`
@@ -621,6 +625,7 @@ Providers
        :columns: 3
 
        * :c:data:`c0_weight`
+       * :c:data:`human_quiet`
        * :c:data:`n_states`
        * :c:data:`pt2_match_weight`
        * :c:data:`state_average_weight`
@@ -765,7 +770,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function dress_find_sample(v, w)
+        function dress_find_sample(v, w)
 
 
     Binary search on the cumulative weight array
@@ -833,8 +838,8 @@ Subroutines / functions
        * :c:func:`check_mem`
        * :c:func:`configuration_to_dets`
        * :c:func:`configuration_to_dets_size`
-       * :c:func:`dsort`
-       * :c:func:`i8sort`
+       * :c:func:`dsort_big`
+       * :c:func:`i8sort_big`
 
  
 .. c:function:: void merge_selection_buffers(void)
@@ -885,6 +890,7 @@ Subroutines / functions
        * :c:data:`excitation_beta_max`
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1121,7 +1127,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function pt2_find_sample(v, w)
+        function pt2_find_sample(v, w)
 
 
     Returns the index where the cumulative weight w crosses v,
@@ -1143,7 +1149,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        integer function pt2_find_sample_lr(v, w, l_in, r_in)
+        function pt2_find_sample_lr(v, w, l_in, r_in)
 
 
     Binary search on the cumulative weight array w for the
@@ -1419,6 +1425,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`n_det_generators`
        * :c:data:`n_states`
        * :c:data:`nthreads_pt2`
@@ -1500,6 +1507,7 @@ Subroutines / functions
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
        * :c:data:`h0_type`
+       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1515,6 +1523,8 @@ Subroutines / functions
        * :c:data:`n_virt_orb`
        * :c:data:`nproc`
        * :c:data:`nthreads_pt2`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_mb`
        * :c:data:`pseudo_sym`
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_values`
@@ -1626,7 +1636,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
-       * :c:func:`i8sort`
+       * :c:func:`i8sort_big`
 
  
 .. c:function:: void sort_selection_buffer(void)
@@ -1663,7 +1673,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
 
  
 .. c:function:: void testteethbuilding(void)
@@ -1689,7 +1699,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`n_det_generators`
-       * :c:data:`psi_det_generators`
+       * :c:data:`psi_det_sorted_gen`
        * :c:data:`pt2_stoch_istate`
 
     Calls:

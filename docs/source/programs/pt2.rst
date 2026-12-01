@@ -28,7 +28,10 @@ pt2
     :columns: 3 
  
     * :c:data:`all_mo_integrals` 
+    * :c:data:`ezfio_filename` 
+    * :c:data:`mo_num` 
     * :c:data:`mo_two_e_integrals_jj` 
+    * :c:data:`pair_cache` 
     * :c:data:`psi_energy` 
     * :c:data:`read_wf` 
     * :c:data:`threshold_generators` 
@@ -38,6 +41,7 @@ pt2
  .. hlist:: 
     :columns: 3 
  
+    * :c:func:`pair_block_stats_init` 
     * :c:func:`run` 
  
  Touches: 

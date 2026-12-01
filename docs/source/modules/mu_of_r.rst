@@ -457,24 +457,16 @@ Providers
        :columns: 3
 
        * :c:data:`basis_mos_in_r_array`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_basis`
        * :c:data:`list_core_inact_act`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_basis_orb`
        * :c:data:`n_core_inact_act_orb`
+       * :c:data:`n_pair_cache`
        * :c:data:`n_points_final_grid`
-       * :c:data:`nproc_max`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 
@@ -491,7 +483,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_basis	(n_basis_orb)
+        integer(size_t), allocatable	:: list_basis	(n_basis_orb)
 
 
     Defines the set of orbitals you will use to explore the basis set
@@ -540,7 +532,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_couple_hf_orb_r1	(2,n_couple_orb_r1)
+        integer(size_t), allocatable	:: list_couple_hf_orb_r1	(2,n_couple_orb_r1)
 
 
     Couples (i,m): i an occupied alpha valence orbital of
@@ -568,7 +560,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_couple_hf_orb_r2	(2,n_couple_orb_r2)
+        integer(size_t), allocatable	:: list_couple_hf_orb_r2	(2,n_couple_orb_r2)
 
 
     Couples (i,m): i an occupied beta valence orbital of
@@ -596,7 +588,7 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: list_valence_orb_for_hf	(n_max_occ_val_orb_for_hf,2)
+        integer(size_t), allocatable	:: list_valence_orb_for_hf	(n_max_occ_val_orb_for_hf,2)
 
 
     List of OCCUPIED valence orbitals for each spin to build the f_{HF}(r_1,r_2) function
@@ -1117,7 +1109,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_basis_orb	
+        integer(size_t)	:: n_basis_orb	
 
 
     Defines the number of orbitals you will use to explore the basis set
@@ -1166,7 +1158,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_couple_orb_r1	
+        integer(size_t)	:: n_couple_orb_r1	
 
 
     number of couples of alpha occupied times any basis orbital
@@ -1195,7 +1187,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_couple_orb_r2	
+        integer(size_t)	:: n_couple_orb_r2	
 
 
     number of couples of beta occupied times any basis orbital
@@ -1224,8 +1216,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_occ_val_orb_for_hf	(2)
-        integer	:: n_max_occ_val_orb_for_hf	
+        integer(size_t), allocatable	:: n_occ_val_orb_for_hf	(2)
+        integer(size_t)	:: n_max_occ_val_orb_for_hf	
 
 
     Number of OCCUPIED VALENCE ORBITALS for each spin to build the f_{HF}(r_1,r_2) function
@@ -1269,8 +1261,8 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: n_occ_val_orb_for_hf	(2)
-        integer	:: n_max_occ_val_orb_for_hf	
+        integer(size_t), allocatable	:: n_occ_val_orb_for_hf	(2)
+        integer(size_t)	:: n_max_occ_val_orb_for_hf	
 
 
     Number of OCCUPIED VALENCE ORBITALS for each spin to build the f_{HF}(r_1,r_2) function
@@ -1454,11 +1446,7 @@ Providers
        * :c:data:`cholesky_mo_num`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
        * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_act`
        * :c:data:`list_basis`
        * :c:data:`mo_cholesky_double`
@@ -1470,7 +1458,9 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`n_act_orb`
        * :c:data:`n_basis_orb`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 
@@ -1550,25 +1540,17 @@ Providers
        :columns: 3
 
        * :c:data:`all_mo_integrals`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_act`
        * :c:data:`list_basis`
        * :c:data:`list_inact`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_act_orb`
        * :c:data:`n_basis_orb`
        * :c:data:`n_inact_orb`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 
@@ -1600,23 +1582,15 @@ Providers
        :columns: 3
 
        * :c:data:`all_mo_integrals`
-       * :c:data:`cholesky_mo_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`cholesky_mo_transp_sp`
-       * :c:data:`cholesky_mo_transp_sp_d`
-       * :c:data:`do_mo_cholesky`
-       * :c:data:`gpu_busy`
-       * :c:data:`gpu_integral_buffer1`
-       * :c:data:`gpu_num`
        * :c:data:`list_basis`
        * :c:data:`list_inact`
-       * :c:data:`mo_cholesky_double`
-       * :c:data:`mo_integrals_cache_min`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_num`
        * :c:data:`n_basis_orb`
        * :c:data:`n_inact_orb`
-       * :c:data:`nproc_max`
+       * :c:data:`n_pair_cache`
+       * :c:data:`pair_cache`
+       * :c:data:`pair_cache_key`
 
     Needed by:
 

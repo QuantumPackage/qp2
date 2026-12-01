@@ -1,3 +1,5 @@
+use sizet
+
 ! -*- mode: f90 -*-
 !=======================================================================
 ! Window size of the OpenMP PT2 walk
@@ -223,9 +225,11 @@ END_PROVIDER
 
 
 subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
+ use sizet
   use selection_types
   use selection_neighbourhood_mod
   use pt2_stats_mod
+  use c_functions, only: qp_epoch_c
   implicit none
   BEGIN_DOC
 ! Stochastic |PT2| on OpenMP tasks: the only implementation (see the
@@ -239,7 +243,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
 ! `N_in' is the number of determinants to select (0 for qp_run pt2).
   END_DOC
 
-  integer, intent(in)            :: N_in
+  integer(size_t), intent(in)       :: N_in
   double precision, intent(in)   :: relative_error, E(N_states)
   type(pt2_type), intent(inout)  :: pt2_data, pt2_data_err
 
@@ -247,10 +251,14 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   type(selection_buffer), allocatable :: b_workers(:)
   type(pt2_type), allocatable         :: pt2_data_I(:), pt2_data_S(:), pt2_data_S2(:)
 
-  integer                         :: i, j, k, N, bsize, nproc_target, pos_warm, ii
-  integer                         :: g_warm, maxF
+  integer(size_t)                   :: i, N, bsize, pos_warm, ii
+  integer                           :: j, k, nproc_target
+  integer(size_t)                   :: g_warm
+  integer                           :: maxF
   double precision                :: state_average_weight_save(N_states), mem, rss, &
                                      mem_shared, mem_worker
+
+  pt2_data % epoch_start = qp_epoch_c()
 
   ! The unique spin determinants (psi_det_{alpha,beta}_unique) MUST be
   ! built in this pre-loop block, and the psi_bilinear_matrix_* providers
@@ -271,7 +279,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   ! the lazy-build guards are no-ops for every worker.
   ! Task 3: read QP_PT2_STATS once (latched; a no-op when unset).
   call pt2_stats_init()
-  PROVIDE psi_det_alpha_unique psi_det_beta_unique
+  PROVIDE psi_det_alpha_unique psi_det_beta_unique pair_cache_mb
   PROVIDE psi_det_hii selection_weight pseudo_sym
   PROVIDE n_act_orb n_inact_orb n_core_orb n_virt_orb n_del_orb seniority_max
   PROVIDE excitation_beta_max  excitation_alpha_max excitation_max
@@ -287,7 +295,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     return
   endif
 
-  N = max(N_in,1) * N_states
+  N = max(N_in, int(1, size_t)) * N_states
   state_average_weight_save(:) = state_average_weight(:)
   if (int(N,8)*2_8 > huge(1)) then
     print *,  irp_here, ': integer too large'
@@ -304,7 +312,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   ASSERT (associated(b%val))
 
   ! Storage of the per-task local buffers, as in the legacy slave.
-  bsize = min(N, (elec_alpha_num*(mo_num-elec_alpha_num))**2)
+  bsize = min(N, int((elec_alpha_num*(mo_num-elec_alpha_num))**2, size_t))
 
   ! Task 2b: neighbourhood cache phase entry (serial, once per
   ! call; the PROVIDE block is inside the state loop and must stay
@@ -431,9 +439,9 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     call write_double(6,mem,'Memory (Gb)')
 
     PROVIDE pt2_e0_denominator
-    print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
-    print '(A)', ' Samples           Energy             PT2            Variance          Norm^2       Convergence    Seconds'
-    print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
+    if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
+    if (.not.human_quiet) print '(A)', ' Samples           Energy             PT2            Variance          Norm^2       Convergence    Seconds'
+    if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
 
     ! One worker buffer per member of the team.  Member t (OpenMP thread
     ! number t-1) owns slot t; slot 1 is also the serial warm-up slot:
@@ -476,7 +484,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     pt2_data_err % rpt2(pt2_stoch_istate) =  &
       pt2_data_err % pt2(pt2_stoch_istate)/(1.d0 + pt2_data % overlap(pt2_stoch_istate,pt2_stoch_istate))
 
-    print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
+    if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
 
     do k=1,N_states
       pt2_overlap(pt2_stoch_istate,k) = pt2_data % overlap(k,pt2_stoch_istate)
@@ -514,11 +522,13 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
    enddo
   enddo
 
+  if (.not.human_quiet) then
   print *, 'Overlap of perturbed states:'
   do k=1,N_states
     print *, pt2_overlap(k,:)
   enddo
   print *, '-------'
+  endif
 
   if (N_in > 0) then
     b%cur = min(N_in,b%cur)
@@ -536,6 +546,9 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   call update_pt2_and_variance_weights(pt2_data, N_states)
   call nh_phase_end()
 
+  pt2_data % epoch_end = qp_epoch_c()
+  pt2_data % time = pt2_data % epoch_end - pt2_data % epoch_start
+
   ! Future hook (not implemented here): selection_census_raw(istate,b)
   ! goes at the end of this routine, where the legacy collector ended.
 
@@ -544,6 +557,7 @@ end subroutine
 
 subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers, &
                         pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, nproc_target, istate)
+ use sizet
   use selection_types
   use pt2_stats_mod
   implicit none
@@ -566,22 +580,24 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
   type(pt2_type), intent(inout)           :: pt2_data_I(N_det_generators)
   type(pt2_type), intent(inout)           :: pt2_data_S(pt2_N_teeth+1)
   type(pt2_type), intent(inout)           :: pt2_data_S2(pt2_N_teeth+1)
-  integer, intent(in)                     :: pos_warm
+  integer(size_t), intent(in)             :: pos_warm
   integer, intent(in)                     :: nproc_target
   integer, intent(in)                     :: istate
 
   type(pt2_type)                 :: pt2_data_teeth
-  integer                        :: n, i, p, c, t, U, pos, hi, j, g
+  integer(size_t)                :: n, i, p, c, t, U, pos, hi, g
+  integer                        :: j
   integer                        :: maxF, ntask, k, ioff, itask
   double precision               :: v, avg, avg2, avg3(N_states), eqt, E0, v0, n0(N_states)
   double precision               :: eqta(N_states)
   double precision               :: time, time1, time0
   logical, allocatable           :: d(:)
-  integer, allocatable           :: tpos(:), tsub(:)
+  integer(size_t), allocatable   :: tpos(:)
+  integer, allocatable           :: tsub(:)
   type(pt2_type), allocatable    :: pt2_sub(:,:)
   logical                        :: do_exit, stop_now, walk_stop
   logical, external              :: qp_stop
-  integer, external              :: pt2_find_sample_lr
+  integer(size_t), external      :: pt2_find_sample_lr
 
   character(len=20) :: str_error1, str_error2, str_error3, str_error4
   character(len=20) :: format_value1, format_value2, format_value3, format_value4
@@ -645,6 +661,10 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
         tsub(ntask) = j
       enddo
     enddo
+    ! JSON history counters: one window walked, ntask (generator, subset)
+    ! tasks in it.
+    pt2_data % windows = pt2_data % windows + 1
+    pt2_data % tasks = pt2_data % tasks + ntask
 
     ! Zero the accumulators of this window: each one is written by
     ! exactly one task and folded in the consume phase.
@@ -771,7 +791,7 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
 
           ! Only the printing is throttled to one second; the stopping
           ! criterion must not depend on the machine.
-          if ((time - time1 > 1.d0) .or. (n==N_det_generators)) then
+          if (.not.human_quiet .and. ((time - time1 > 1.d0) .or. (n==N_det_generators))) then
             time1 = time
 
             value1 =  pt2_data     % pt2(pt2_stoch_istate) + E
@@ -837,6 +857,12 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
   call pt2_stats_report('stoch', istate, time1 - time0, nproc_target, &
                         size(b % val))
 
+  ! Per-state epilogue: c holds the index of the last comb drawn, i.e. the
+  ! number of estimator draws consumed by this state's walk.  The walk is
+  ! run once per state, so accumulate: the counter is the total number of
+  ! draws of the whole PT2 call, not the value of its last state.
+  pt2_data % samples = pt2_data % samples + dble(c)
+
   call pt2_dealloc(pt2_data_teeth)
   deallocate(d)
   do j = 1, maxF
@@ -850,6 +876,7 @@ end subroutine
 
 
 subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
+ use sizet
   use omp_lib
   use selection_types
   use pt2_stats_mod
@@ -875,12 +902,14 @@ subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
 ! have kept).
   END_DOC
 
-  integer, intent(in)                     :: pos, j
+  integer(size_t), intent(in)              :: pos
+  integer, intent(in)                      :: j
   type(selection_buffer), intent(inout)   :: b_workers(nthreads_pt2+1)
   type(selection_buffer), intent(inout)   :: b
   type(pt2_type), intent(inout)           :: pt2_out
 
-  integer :: g, it
+  integer(size_t) :: g
+  integer         :: it
   double precision :: st0, st1
 
   g = pt2_J(pos)
@@ -939,6 +968,7 @@ end subroutine
 
 
 subroutine pt2_omp_merge(src, dst)
+ use sizet
   use selection_types
   implicit none
   BEGIN_DOC
@@ -957,7 +987,7 @@ subroutine pt2_omp_merge(src, dst)
 
   type(selection_buffer), intent(in)    :: src
   type(selection_buffer), intent(inout) :: dst
-  integer :: i
+  integer(size_t) :: i
   logical, external :: pt2_omp_lt
 
   if (src%cur == 0) return
@@ -966,10 +996,10 @@ subroutine pt2_omp_merge(src, dst)
     if (dst%cur == dst%N) then
       ! Cheap reject on the value only, then the exact tie-break.
       if (src%val(i) > dst%mini) cycle
-      if (.not. pt2_omp_lt(src, i, dst, 1)) cycle
+      if (.not. pt2_omp_lt(src, i, dst, 1_size_t)) cycle
       dst%val(1) = src%val(i)
       dst%det(1:N_int,1:2,1) = src%det(1:N_int,1:2,i)
-      call pt2_omp_sift_down(dst, 1)
+      call pt2_omp_sift_down(dst, 1_size_t)
     else
       dst%cur = dst%cur + 1
       dst%val(dst%cur) = src%val(i)
@@ -984,6 +1014,7 @@ end subroutine
 
 
 logical function pt2_omp_lt(b1, i1, b2, i2)
+ use sizet
   use selection_types
   implicit none
   BEGIN_DOC
@@ -1002,8 +1033,9 @@ logical function pt2_omp_lt(b1, i1, b2, i2)
   END_DOC
 
   type(selection_buffer), intent(in) :: b1, b2
-  integer, intent(in)                :: i1, i2
-  integer                            :: k, s
+  integer(size_t), intent(in)        :: i1, i2
+  integer(size_t)                    :: k
+  integer                            :: s
 
   pt2_omp_lt = .false.
 
@@ -1028,6 +1060,7 @@ end function
 
 
 subroutine pt2_omp_sift_up(b, i)
+ use sizet
   use selection_types
   implicit none
   BEGIN_DOC
@@ -1036,9 +1069,9 @@ subroutine pt2_omp_sift_up(b, i)
   END_DOC
 
   type(selection_buffer), intent(inout) :: b
-  integer, intent(in)                   :: i
+  integer(size_t), intent(in)           :: i
 
-  integer          :: k, p
+  integer(size_t)  :: k, p
   double precision :: val_tmp
   integer(8)       :: det_tmp(N_int,2)
   logical, external :: pt2_omp_lt
@@ -1060,6 +1093,7 @@ end subroutine
 
 
 subroutine pt2_omp_sift_down(b, i)
+ use sizet
   use selection_types
   implicit none
   BEGIN_DOC
@@ -1070,9 +1104,9 @@ subroutine pt2_omp_sift_down(b, i)
   END_DOC
 
   type(selection_buffer), intent(inout) :: b
-  integer, intent(in)                   :: i
+  integer(size_t), intent(in)           :: i
 
-  integer          :: k, l, largest
+  integer(size_t)  :: k, l, largest
   double precision :: val_tmp
   integer(8)       :: det_tmp(N_int,2)
   logical, external :: pt2_omp_lt
@@ -1099,6 +1133,7 @@ end subroutine
 
 
 subroutine pt2_omp_sort(b)
+ use sizet
   use selection_types
   implicit none
   BEGIN_DOC
@@ -1113,7 +1148,7 @@ subroutine pt2_omp_sort(b)
 
   type(selection_buffer), intent(inout) :: b
 
-  integer          :: n, nmwen
+  integer(size_t)  :: n, nmwen
   double precision :: val_tmp
   integer(8)       :: det_tmp(N_int,2)
 
@@ -1129,7 +1164,7 @@ subroutine pt2_omp_sort(b)
     b%det(1:N_int,1:2,1) = det_tmp(1:N_int,1:2)
     n = n - 1
     b%cur = n
-    call pt2_omp_sift_down(b, 1)
+    call pt2_omp_sift_down(b, 1_size_t)
   enddo
   b%cur = nmwen
 

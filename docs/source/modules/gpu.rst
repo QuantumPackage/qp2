@@ -380,9 +380,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_i1j1`
-       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
 
  
 .. c:function:: void gpu_unset_busy(void)
@@ -409,7 +409,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_i1j1`
-       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
 

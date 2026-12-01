@@ -28,7 +28,7 @@ sort_by_fock_energies
  .. hlist:: 
     :columns: 3 
  
-    * :c:func:`dsort` 
+    * :c:func:`dsort_big` 
     * :c:func:`save_mos` 
  
  Touches: 

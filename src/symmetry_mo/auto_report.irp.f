@@ -1,3 +1,4 @@
+use sizet
 !-----------------------------------------------------------------------
 ! Automatic point-group report at the end of SCF/DFT.
 !
@@ -150,6 +151,7 @@ end function pg_mo_labels_ok
 ! MO energies with their irrep.
 !-----------------------------------------------------------------------
 subroutine pg_print_mo_energies(e, n)
+  use sizet
   implicit none
   BEGIN_DOC
   ! Prints the MO energies, with the irrep label of each MO next to the
@@ -168,10 +170,11 @@ subroutine pg_print_mo_energies(e, n)
   ! Printed by the master rank only: the table is a report, and every
   ! rank runs the same SCF.
   END_DOC
-  integer, intent(in) :: n
+  integer(size_t), intent(in) :: n
   double precision, intent(in) :: e(n)
   logical, external :: pg_symmetry_ready
 
+  if (human_quiet) return
   if (n < 1) return
   if (.not. pg_symmetry_ready()) then
     call pg_print_mo_energies_plain(e, n)
@@ -182,14 +185,15 @@ end subroutine pg_print_mo_energies
 
 !-----------------------------------------------------------------------
 subroutine pg_print_mo_energies_plain(e, n)
+  use sizet
   implicit none
   BEGIN_DOC
   ! The historical ``Eigenvalues`` table, without any irrep. Used when
   ! the symmetry machinery is off or gave up.
   END_DOC
-  integer, intent(in) :: n
+  integer(size_t), intent(in) :: n
   double precision, intent(in) :: e(n)
-  integer :: i
+  integer(size_t) :: i
 
   if (.not. mpi_master) return
   print *, ''
@@ -205,6 +209,7 @@ end subroutine pg_print_mo_energies_plain
 
 !-----------------------------------------------------------------------
 subroutine pg_print_mo_energies_labelled(e, n)
+  use sizet
   implicit none
   BEGIN_DOC
   ! ``Eigenvalues`` plus one irrep label per MO.
@@ -219,9 +224,9 @@ subroutine pg_print_mo_energies_labelled(e, n)
   ! falls back when ``n`` does not describe the MO set of the EZFIO, since
   ! the labels are indexed by MO number.
   END_DOC
-  integer, intent(in) :: n
+  integer(size_t), intent(in) :: n
   double precision, intent(in) :: e(n)
-  integer :: i
+  integer(size_t) :: i
   character*(32) :: lab
   ! The irrep column is a fixed 12-character field filled by an internal
   ! write: this pads and truncates deterministically, whatever the storage
@@ -292,6 +297,8 @@ subroutine pg_report_mo_symmetry()
 end subroutine pg_report_mo_symmetry
 
 subroutine pg_report_mo_symmetry_work()
+  use sizet
+  use qp_json, only: json_add
   implicit none
   BEGIN_DOC
   ! Worker of :c:func:`pg_report_mo_symmetry`: names the chain, so it may only be
@@ -316,7 +323,8 @@ subroutine pg_report_mo_symmetry_work()
   ! included): there a row is a standard chemical label and the zero is
   ! information.
   END_DOC
-  integer :: a, n_mixed, n_shown
+  integer(size_t) :: n_mixed
+  integer :: a, n_shown
   character*(8) :: lab
   logical :: linear
   logical, external :: pg_mo_labels_ok
@@ -339,6 +347,8 @@ subroutine pg_report_mo_symmetry_work()
     write(6,'(A,A,A,I0,A,ES8.1,A)') 'Point group ', &
          trim(pg_group_name), ', |G| = ', pg_n_elem, &
          ', geometry residual', pg_geom_residual, ' bohr'
+    call json_add('/results/symmetry/group', trim(pg_group_name))
+    call json_add('/results/symmetry/n_irrep', pg_n_irrep)
     n_shown = 0
     do a = 1, pg_n_irrep
       if (linear .and. pg_irrep_weight(a) == 0) cycle

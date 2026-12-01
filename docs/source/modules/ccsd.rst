@@ -28,9 +28,9 @@ EZFIO parameters
 Programs 
 -------- 
  
+ * :ref:`ccsd` 
  * :ref:`ccsd_space_orb` 
  * :ref:`ccsd_spin_orb` 
- * :ref:`ccsd` 
  
 Subroutines / functions 
 ----------------------- 

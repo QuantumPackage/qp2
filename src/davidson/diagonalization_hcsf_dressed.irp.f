@@ -1,4 +1,7 @@
+use sizet
+
 subroutine davidson_diag_h_csf(dets_in,u_in,dim_in,energies,sze,sze_csf,N_st,N_st_diag,Nint,dressing_state,converged)
+ use sizet
   use bitmasks
   implicit none
   BEGIN_DOC
@@ -17,7 +20,8 @@ subroutine davidson_diag_h_csf(dets_in,u_in,dim_in,energies,sze,sze_csf,N_st,N_s
   !
   ! Initial guess vectors are not necessarily orthonormal
   END_DOC
-  integer, intent(in)            :: dim_in, sze, sze_csf, N_st, N_st_diag, Nint
+  integer, intent(in)            :: N_st, N_st_diag
+  integer(size_t), intent(in)    :: dim_in, sze, sze_csf, Nint
   integer(bit_kind), intent(in)  :: dets_in(Nint,2,sze)
   double precision, intent(inout) :: u_in(dim_in,N_st_diag)
   double precision, intent(out)  :: energies(N_st_diag)
@@ -26,7 +30,8 @@ subroutine davidson_diag_h_csf(dets_in,u_in,dim_in,energies,sze,sze_csf,N_st,N_s
   double precision, allocatable  :: H_jj(:)
 
   double precision, external     :: diag_H_mat_elem, diag_S_mat_elem
-  integer                        :: i,k
+  integer                        :: k
+  integer(size_t)                :: i
   ASSERT (N_st > 0)
   ASSERT (sze > 0)
   ASSERT (Nint > 0)
@@ -64,8 +69,11 @@ end
 
 
 subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N_st,N_st_diag_in,Nint,dressing_state,converged)
+ use sizet
   use bitmasks
   use mmap_module
+  use davidson_json, only: davidson_json_begin, davidson_json_step
+  use c_functions, only: qp_epoch_c
   implicit none
   BEGIN_DOC
   ! Davidson diagonalization with specific diagonal elements of the H matrix
@@ -87,7 +95,8 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   !
   ! Initial guess vectors are not necessarily orthonormal
   END_DOC
-  integer, intent(in)            :: dim_in, sze, sze_csf, N_st, N_st_diag_in, Nint
+  integer, intent(in)            :: N_st, N_st_diag_in
+  integer(size_t), intent(in)    :: dim_in, sze, sze_csf, Nint
   integer(bit_kind), intent(in)  :: dets_in(Nint,2,sze)
   double precision,  intent(in)  :: H_jj(sze)
   integer, intent(in)            :: dressing_state
@@ -95,7 +104,8 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   double precision, intent(out)  :: energies(N_st_diag_in)
 
   integer                        :: iter, N_st_diag
-  integer                        :: i,j,k,l,m
+  integer                        :: j,k,m
+  integer(size_t)                :: i,l
   logical, intent(inout)         :: converged
 
   double precision, external     :: u_dot_v, u_dot_u
@@ -141,6 +151,7 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
 
   itermax = max(2,min(davidson_sze_max, sze/N_st_diag))+1
   itertot = 0
+  call davidson_json_begin('davidson_diag_csf_hjj', N_st, qp_epoch_c())
 
   if (state_following) then
     allocate(overlap(N_st_diag*itermax, N_st_diag*itermax))
@@ -152,17 +163,19 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   PROVIDE nuclear_repulsion expected_s2 psi_bilinear_matrix_order psi_bilinear_matrix_order_reverse threshold_davidson_pt2 threshold_davidson_from_pt2
 
   call write_time(6)
-  write(6,'(A)') ''
-  write(6,'(A)') 'Davidson Diagonalization'
-  write(6,'(A)') '------------------------'
-  write(6,'(A)') ''
+  if (.not.human_quiet) then
+    write(6,'(A)') ''
+    write(6,'(A)') 'Davidson Diagonalization'
+    write(6,'(A)') '------------------------'
+    write(6,'(A)') ''
+  endif
 
   ! Find max number of cores to fit in memory
   ! -----------------------------------------
 
   nproc_target = nproc
   double precision :: rss
-  integer :: maxab
+  integer(size_t) :: maxab
   maxab = max(N_det_alpha_unique, N_det_beta_unique)+1
 
   m=1
@@ -209,8 +222,8 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   TOUCH nthreads_davidson
   call write_int(6,N_st,'Number of states')
   call write_int(6,N_st_diag,'Number of states in diagonalization')
-  call write_int(6,sze,'Number of determinants')
-  call write_int(6,sze_csf,'Number of CSFs')
+  call write_int(6,int(sze,4),'Number of determinants')
+  call write_int(6,int(sze_csf,4),'Number of CSFs')
   call write_int(6,nproc_target,'Number of threads for diagonalization')
   call write_double(6, r1, 'Memory(Gb)')
   if (disk_based) then
@@ -219,22 +232,24 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
 
   !---------------
 
-  write(6,'(A)') ''
-  write_buffer = '====='
-  do i=1,N_st
-    write_buffer = trim(write_buffer)//' ================ ==========='
-  enddo
-  write(6,'(A)') write_buffer(1:6+41*N_st)
-  write_buffer = 'Iter'
-  do i=1,N_st
-    write_buffer = trim(write_buffer)//'       Energy        Residual '
-  enddo
-  write(6,'(A)') write_buffer(1:6+41*N_st)
-  write_buffer = '====='
-  do i=1,N_st
-    write_buffer = trim(write_buffer)//' ================ ==========='
-  enddo
-  write(6,'(A)') write_buffer(1:6+41*N_st)
+  if (.not.human_quiet) then
+    write(6,'(A)') ''
+    write_buffer = '====='
+    do i=1,N_st
+      write_buffer = trim(write_buffer)//' ================ ==========='
+    enddo
+    write(6,'(A)') write_buffer(1:6+41*N_st)
+    write_buffer = 'Iter'
+    do i=1,N_st
+      write_buffer = trim(write_buffer)//'       Energy        Residual '
+    enddo
+    write(6,'(A)') write_buffer(1:6+41*N_st)
+    write_buffer = '====='
+    do i=1,N_st
+      write_buffer = trim(write_buffer)//' ================ ==========='
+    enddo
+    write(6,'(A)') write_buffer(1:6+41*N_st)
+  endif
 
 
   if (disk_based) then
@@ -360,20 +375,20 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
 
         else
 
-          call dgemm('T','N', N_st, N_st_diag, sze, 1.d0, &
+          call dgemm('T','N', N_st, N_st_diag, int(sze,4), 1.d0, &
             psi_coef, size(psi_coef,1), &
             U, size(U,1), 0.d0, s_tmp, size(s_tmp,1))
 
-          call dgemm('N','N', sze, N_st_diag, N_st, 1.0d0, &
-            dressing_column_h, size(dressing_column_h,1), s_tmp, size(s_tmp,1), &
-            1.d0, W, size(W,1))
+          call dgemm('N', 'N', int(sze,4), N_st_diag, N_st, 1.0d0, &
+                     dressing_column_h, size(dressing_column_h,1), s_tmp, &
+                     size(s_tmp,1), 1.d0, W, size(W,1))
 
 
-          call dgemm('T','N', N_st, N_st_diag, sze, 1.d0, &
+          call dgemm('T','N', N_st, N_st_diag, int(sze,4), 1.d0, &
             dressing_column_h, size(dressing_column_h,1), &
             U, size(U,1), 0.d0, s_tmp, size(s_tmp,1))
 
-          call dgemm('N','N', sze, N_st_diag, N_st, 1.0d0, &
+          call dgemm('N','N', int(sze,4), N_st_diag, N_st, 1.0d0, &
             psi_coef, size(psi_coef,1), s_tmp, size(s_tmp,1), &
             1.d0, W, size(W,1))
 
@@ -385,12 +400,11 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
       ! Compute h_kl = <u_k | W_l> = <u_k| H |u_l>
       ! -------------------------------------------
 
-      call dgemm('T','N', shift2, shift2, sze_csf,                       &
-          1.d0, U_csf, size(U_csf,1), W_csf, size(W_csf,1),                          &
-          0.d0, h, size(h,1))
-      call dgemm('T','N', shift2, shift2, sze_csf,                       &
-          1.d0, U_csf, size(U_csf,1), U_csf, size(U_csf,1),              &
-          0.d0, s_tmp, size(s_tmp,1))
+            call dgemm('T', 'N', shift2, shift2, int(sze_csf,4), 1.d0, U_csf, &
+                 size(U_csf,1), W_csf, size(W_csf,1), 0.d0, h, size(h,1))
+            call dgemm('T', 'N', shift2, shift2, int(sze_csf,4), 1.d0, U_csf, &
+                 size(U_csf,1), U_csf, size(U_csf,1), 0.d0, s_tmp, &
+                 size(s_tmp,1))
 
       ! Diagonalize h
       ! -------------
@@ -450,9 +464,9 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
           ! Computes some states from the guess vectors
           ! Psi(:,j:j+N_st_diag) = U_csf y(:,j:j+N_st_diag) and put them
           ! in U(1,shift2+1:shift2+1+N_st_diag) as temporary array
-          call dgemm('N','N', sze_csf, N_st_diag, shift2,                    &
-          1.d0, U_csf, size(U_csf,1), y(1,j), size(y,1), 0.d0, &
-          U_csf(1,shift2+1), size(U_csf,1))
+          call dgemm('N', 'N', int(sze_csf,4), N_st_diag, shift2, 1.d0, U_csf, &
+                     size(U_csf,1), y(1,j), size(y,1), 0.d0, &
+                     U_csf(1,shift2+1), size(U_csf,1))
 
           ! Overlap
           do l = 1, N_st
@@ -490,9 +504,13 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
           state(l) = idx
         enddo
 
-        ! Check if all states are attributed. If not, exit and N_st_diag will be increased.
+        ! Check if all states are attributed. If not, exit and N_st_diag will be
+        ! increased. The aborted attempt is still a block of its own: the caller
+        ! retries with a larger N_st_diag, and a hole in the solve counter would
+        ! read as a lost call.
         do l=1,N_st
           if (state(l) == 0) then
+            call davidson_json_end(itertot, converged)
             return
           endif
         enddo
@@ -533,12 +551,12 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
       ! Express eigenvectors of h in the csf basis
       ! ------------------------------------------
 
-      call dgemm('N','N', sze_csf, N_st_diag, shift2,                    &
-          1.d0, U_csf, size(U_csf,1), y, size(y,1), 0.d0, &
-          U_csf(:,shift2+1:shift2+N_st_diag), size(U_csf,1))
-      call dgemm('N','N', sze_csf, N_st_diag, shift2,                    &
-          1.d0, W_csf, size(W_csf,1), y, size(y,1), 0.d0, &
-          W_csf(:,shift2+1:shift2+N_st_diag), size(W_csf,1))
+      call dgemm('N', 'N', int(sze_csf,4), N_st_diag, shift2, 1.d0, U_csf, &
+                 size(U_csf,1), y, size(y,1), 0.d0, &
+                 U_csf(:,shift2+1:shift2+N_st_diag), size(U_csf,1))
+      call dgemm('N', 'N', int(sze_csf,4), N_st_diag, shift2, 1.d0, W_csf, &
+                 size(W_csf,1), y, size(y,1), 0.d0, &
+                 W_csf(:,shift2+1:shift2+N_st_diag), size(W_csf,1))
 
       ! Express eigenvectors of h in the determinant basis
       ! --------------------------------------------------
@@ -571,7 +589,11 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
         ! Don't print
         continue
       else
-        write(*,'(1X,I3,1X,100(1X,F16.10,1X,ES11.3))') iter-1, to_print(1:2,1:N_st)
+        call davidson_json_step(iter-1, to_print(1,1:N_st), &
+            to_print(2,1:N_st), N_st)
+        if (.not.human_quiet) then
+          write(*,'(1X,I3,1X,100(1X,F16.10,1X,ES11.3))') iter-1, to_print(1:2,1:N_st)
+        endif
       endif
 
       ! Check convergence
@@ -605,7 +627,7 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
     ! Re-contract U and update W
     ! --------------------------
 
-    call dgemm('N','N', sze_csf, N_st_diag, shift2, 1.d0,      &
+    call dgemm('N','N', int(sze_csf,4), N_st_diag, shift2, 1.d0,      &
         W_csf, size(W_csf,1), y, size(y,1), 0.d0, u_csf_in, size(u_csf_in,1))
     do k=1,N_st_diag
       do i=1,sze_csf
@@ -613,7 +635,7 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
       enddo
     enddo
 
-    call dgemm('N','N', sze_csf, N_st_diag, shift2, 1.d0,      &
+    call dgemm('N','N', int(sze_csf,4), N_st_diag, shift2, 1.d0,      &
         U_csf, size(U_csf,1), y, size(y,1), 0.d0, u_csf_in, size(u_csf_in,1))
     do k=1,N_st_diag
       do i=1,sze_csf
@@ -624,8 +646,11 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
 
   enddo
 
+  call davidson_json_end(itertot, converged)
 
-  call nullify_small_elements(sze,N_st_diag,U,size(U,1),threshold_davidson_pt2)
+
+  call nullify_small_elements(sze,int(N_st_diag, size_t),U, &
+      int(size(U,1), size_t),threshold_davidson_pt2)
   do k=1,N_st_diag
     do i=1,sze
       u_in(i,k) = U(i,k)
@@ -639,8 +664,10 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   do i=1,N_st
     write_buffer = trim(write_buffer)//' ================ ==========='
   enddo
-  write(6,'(A)') trim(write_buffer)
-  write(6,'(A)') ''
+  if (.not.human_quiet) then
+    write(6,'(A)') trim(write_buffer)
+    write(6,'(A)') ''
+  endif
   call write_time(6)
 
   if (disk_based)then

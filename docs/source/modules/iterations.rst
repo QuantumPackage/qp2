@@ -186,10 +186,20 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine print_extrapolated_energy
+        subroutine print_extrapolated_energy(e_,pt2_data,pt2_data_err,n_det_)
 
 
-    Print the extrapolated energy in the output
+    Extrapolation tables and final boxes of the summary stream.
+    
+    Called once, at the very end of the run, after the last iteration has
+    been added to the rolling window. One table per state: two columns for
+    the ground state, four (with the excitation energies) for the excited
+    states; then one box per state with the final numbers.
+    
+    The first printed row is the fit on the two points with the smallest
+    |PT2|; it is the value repeated in the `extrapolated` row of the box.
+    Like the historical routine, the newest point (slot N_iter_p) is not a
+    table row.
 
     Needs:
 
@@ -197,9 +207,11 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`energy_iterations`
-       * :c:data:`n_det`
+       * :c:data:`ha_to_ev`
+       * :c:data:`human_quiet`
        * :c:data:`n_iter`
        * :c:data:`n_states`
+       * :c:data:`pg_n_col`
 
     Called by:
 
@@ -214,7 +226,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`pg_state_irrep_head`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void print_summary(void)
@@ -227,18 +239,27 @@ Subroutines / functions
         subroutine print_summary(e_,pt2_data,pt2_data_err,n_det_,n_configuration_,n_st,s2_)
 
 
-    Print the extrapolated energy in the output
+    One row per state of the CIPSI table of the summary stream.
+    
+    The header and the rule are printed on the first call; each call then
+    prints one row per state. The per-iteration record (Ndet, E, E+PT2,
+    E+RPT2, |PT2|) is written to the JSON document by
+    :c:func:`write_cipsi_json`; this table is for the human reader.
+    
+    `it` counts the calls, so the iteration number stays right in the
+    extra-iteration block, which runs after the rolling window `N_iter` is
+    full (N_iter stops at N_iter_max = 8).
+    
+    dE+PT2 is the difference with the same state at the previous call, `--`
+    when there is none. t(s) is the elapsed wall time of the run, printed on
+    the state-1 row only.
 
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`csf_based`
-       * :c:data:`do_pt2`
-       * :c:data:`n_csf`
-       * :c:data:`pg_n_col`
-       * :c:data:`s2_eig`
+       * :c:data:`human_quiet`
 
     Called by:
 
@@ -247,6 +268,13 @@ Subroutines / functions
 
        * :c:func:`run_cipsi`
        * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`wall_time`
 
  
 .. c:function:: void print_summary_tc(void)

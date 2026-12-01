@@ -76,11 +76,8 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`cfg_seniority_index`
        * :c:data:`cholesky_ao_num`
-       * :c:data:`diagonal_h_matrix_on_psi_det`
        * :c:data:`ormas_max_e`
-       * :c:data:`psi_det_hii`
 
  
 .. c:var:: int elec_num_tab
@@ -110,9 +107,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`cfg_seniority_index`
        * :c:data:`cholesky_ao_num`
-       * :c:data:`diagonal_h_matrix_on_psi_det`
        * :c:data:`ormas_max_e`
-       * :c:data:`psi_det_hii`
 

@@ -130,8 +130,6 @@ Providers
        :columns: 3
 
        * :c:data:`inertia_tensor`
-       * :c:data:`pg_center`
-       * :c:data:`pg_inertia_eval`
 
  
 .. c:var:: double element_mass
@@ -161,7 +159,6 @@ Providers
 
        * :c:data:`center_of_mass`
        * :c:data:`inertia_tensor`
-       * :c:data:`pg_inertia_eval`
 
  
 .. c:var:: char element_name
@@ -191,7 +188,6 @@ Providers
 
        * :c:data:`center_of_mass`
        * :c:data:`inertia_tensor`
-       * :c:data:`pg_inertia_eval`
 
  
 .. c:var:: double inertia_tensor
@@ -276,7 +272,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pts_charge	
+        integer(size_t)	:: n_pts_charge	
 
 
     Number of point charges to be added to the potential
@@ -287,6 +283,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 
@@ -320,6 +317,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`nucl_charge`
        * :c:data:`nucl_label`
@@ -331,7 +329,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_coef_norm_cgtos`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_deriv2_x`
@@ -348,33 +345,16 @@ Providers
        * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`ao_spread_x`
        * :c:data:`ao_two_e_integral_erf_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_erf_in_map`
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
        * :c:data:`center_of_mass`
        * :c:data:`cholesky_ao_num`
-       * :c:data:`grid_points_extra_per_atom`
-       * :c:data:`grid_points_per_atom`
        * :c:data:`inertia_tensor`
        * :c:data:`libcint_atm`
-       * :c:data:`multi_s_deriv_1`
-       * :c:data:`multi_s_dipole_moment`
        * :c:data:`nucl_coord_transp`
        * :c:data:`nucl_dist_2`
        * :c:data:`nuclear_repulsion`
-       * :c:data:`pg_geom_residual`
-       * :c:data:`pg_inertia_eval`
-       * :c:data:`pg_is_linear`
-       * :c:data:`pg_is_planar`
-       * :c:data:`pg_n_elem`
-       * :c:data:`pg_n_max`
-       * :c:data:`pg_rot`
-       * :c:data:`pg_rot_mat`
        * :c:data:`pt_chrg_nuclei_interaction`
-       * :c:data:`z_dipole_moment`
 
  
 .. c:var:: double nucl_coord_transp
@@ -397,13 +377,6 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`weight_at_r`
-       * :c:data:`weight_at_r_extra`
 
  
 .. c:var:: double nucl_dist
@@ -494,13 +467,6 @@ Providers
        * :c:data:`nucl_dist_2`
        * :c:data:`nucl_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`weight_at_r`
-       * :c:data:`weight_at_r_extra`
 
  
 .. c:var:: double nucl_dist_vec_x
@@ -622,6 +588,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`human_quiet`
        * :c:data:`io_nuclear_repulsion`
        * :c:data:`mpi_master`
        * :c:data:`nucl_charge`
@@ -636,11 +603,8 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_energy`
-       * :c:data:`ci_energy_no_diag`
        * :c:data:`core_energy`
        * :c:data:`core_energy_erf`
-       * :c:data:`psi_energy_with_nucl_rep`
 
  
 .. c:var:: double pt_chrg_interaction
@@ -942,11 +906,4 @@ Providers
        * :c:data:`nucl_num`
        * :c:data:`slater_bragg_radii_per_atom_ua`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`weight_at_r`
-       * :c:data:`weight_at_r_extra`
 

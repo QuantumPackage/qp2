@@ -73,6 +73,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`debug_hessian_list_opt`
        * :c:func:`run_orb_opt_trust_v2`
 
     Calls:
@@ -111,6 +112,13 @@ Subroutines / functions
        * :c:data:`mo_one_e_integrals`
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_hessian_opt`
 
     Calls:
 
@@ -192,6 +200,13 @@ Subroutines / functions
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_hessian_list_opt`
+
     Calls:
 
     .. hlist::
@@ -228,6 +243,13 @@ Subroutines / functions
        * :c:data:`mo_one_e_integrals`
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_hessian_opt`
 
     Calls:
 
@@ -266,6 +288,13 @@ Subroutines / functions
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_gradient_list_opt`
+
     Calls:
 
     .. hlist::
@@ -302,6 +331,13 @@ Subroutines / functions
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_gradient_opt`
+
     Calls:
 
     .. hlist::
@@ -337,6 +373,13 @@ Subroutines / functions
        * :c:data:`mo_one_e_integrals`
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_hessian_list_opt`
 
     Calls:
 
@@ -375,6 +418,13 @@ Subroutines / functions
        * :c:data:`mo_one_e_integrals`
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_hessian_opt`
 
     Calls:
 
@@ -418,6 +468,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`debug_gradient_list_opt`
        * :c:func:`run_orb_opt_trust_v2`
 
     Calls:
@@ -458,6 +509,13 @@ Subroutines / functions
        * :c:data:`mo_one_e_integrals`
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_gradient_opt`
 
     Calls:
 
@@ -503,6 +561,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`debug_hessian_list_opt`
        * :c:func:`run_orb_opt_trust_v2`
 
     Calls:
@@ -544,6 +603,13 @@ Subroutines / functions
        * :c:data:`one_e_dm_mo`
        * :c:data:`two_e_dm_mo`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`debug_hessian_opt`
+
     Calls:
 
     .. hlist::
@@ -568,9 +634,9 @@ Subroutines / functions
     Orbital optimization with a wave function that grows as the
     optimization proceeds: each cycle runs a stochastic CIPSI step
     (run_stochastic_cipsi) then an orbital optimization
-    (run_orb_opt_trust_v2), and doubles N_det_max. n_det, the
-    energy before and after each optimization and their difference
-    are appended to mo_optimization/result_opt in the EZFIO file.
+    (run_orb_opt_trust_v2), and doubles N_det_max. Each cycle writes
+    n_det, the energy before and after the optimization and their
+    difference to /results/mo_opt of the JSON result document.
 
     Needs:
 
@@ -579,7 +645,6 @@ Subroutines / functions
 
        * :c:data:`all_mo_integrals`
        * :c:data:`ao_pseudo_integrals`
-       * :c:data:`ezfio_filename`
        * :c:data:`n_det`
        * :c:data:`n_det_max`
        * :c:data:`n_det_max_opt`
@@ -587,11 +652,20 @@ Subroutines / functions
        * :c:data:`psi_coef`
        * :c:data:`psi_det`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`cipsi_orb_opt`
+
     Calls:
 
     .. hlist::
        :columns: 3
 
+       * :c:func:`json_add`
+       * :c:func:`json_init`
        * :c:func:`run_orb_opt_trust_v2`
        * :c:func:`run_stochastic_cipsi`
        * :c:func:`state_average_energy`
@@ -668,6 +742,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`orb_opt`
        * :c:func:`run_optimization_mos_cipsi`
 
     Calls:

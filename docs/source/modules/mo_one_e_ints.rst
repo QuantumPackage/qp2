@@ -173,9 +173,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`mo_prop_dipole_x`
        * :c:data:`mo_spread_centered_x`
-       * :c:data:`z_dipole_moment`
 
  
 .. c:var:: double mo_dipole_y
@@ -209,9 +207,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`mo_prop_dipole_x`
        * :c:data:`mo_spread_centered_x`
-       * :c:data:`z_dipole_moment`
 
  
 .. c:var:: double mo_dipole_z
@@ -245,9 +241,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`mo_prop_dipole_x`
        * :c:data:`mo_spread_centered_x`
-       * :c:data:`z_dipole_moment`
 
  
 .. c:var:: double mo_integrals_n_e
@@ -279,8 +273,6 @@ Providers
        :columns: 3
 
        * :c:data:`mo_one_e_integrals`
-       * :c:data:`ref_bitmask_n_e_energy`
-       * :c:data:`v_ne_psi_energy`
 
  
 .. c:var:: double mo_integrals_n_e_per_atom
@@ -339,7 +331,6 @@ Providers
        :columns: 3
 
        * :c:data:`mo_one_e_integrals`
-       * :c:data:`ref_bitmask_kinetic_energy`
 
  
 .. c:var:: double mo_one_e_integrals
@@ -362,6 +353,7 @@ Providers
 
        * :c:data:`ao_num`
        * :c:data:`ao_one_e_integrals`
+       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_integrals_n_e`
        * :c:data:`mo_kinetic_integrals`
@@ -378,10 +370,7 @@ Providers
        * :c:data:`ao_one_e_integrals_from_mo`
        * :c:data:`ao_sphe_one_e_integrals_from_mo`
        * :c:data:`core_energy`
-       * :c:data:`fock_operator_closed_shell_ref_bitmask`
        * :c:data:`h_core_ri`
-       * :c:data:`psi_energy_h_core`
-       * :c:data:`ref_bitmask_one_e_energy`
 
  
 .. c:var:: double mo_overlap
@@ -793,14 +782,6 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`one_e_dm_alpha_ao_for_dft`
-       * :c:data:`one_e_dm_alpha_ao_for_dft_no_core`
-
     Calls:
 
     .. hlist::
@@ -903,15 +884,6 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
        * :c:data:`mo_overlap`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`save_natural_mos`
-       * :c:func:`save_natural_mos_canon_label`
-       * :c:func:`save_natural_mos_no_ov_rot`
 
     Calls:
 

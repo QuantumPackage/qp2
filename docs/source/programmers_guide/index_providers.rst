@@ -164,6 +164,7 @@ Index of Providers
     * :c:data:`ao_two_e_integral_beta_chol` 
     * :c:data:`ao_two_e_integral_erf_schwartz` 
     * :c:data:`ao_two_e_integral_schwartz` 
+    * :c:data:`ao_two_e_integral_schwartz_cgtos` 
     * :c:data:`ao_two_e_integrals_erf_in_map` 
     * :c:data:`ao_two_e_integrals_in_map` 
     * :c:data:`aos_d_vc_alpha_pbe_w` 
@@ -562,6 +563,8 @@ Index of Providers
     * :c:data:`hf_n_e_energy` 
     * :c:data:`hf_one_electron_energy` 
     * :c:data:`hf_two_electron_energy` 
+    * :c:data:`human_quiet` 
+    * :c:data:`human_t0` 
     * :c:data:`i_h_hf_per_selectors` 
     * :c:data:`i_x1_new` 
     * :c:data:`i_x1_new_cgtos` 
@@ -608,28 +611,7 @@ Index of Providers
     * :c:data:`inv_selectors_coef_hf` 
     * :c:data:`inv_selectors_coef_hf_squared` 
     * :c:data:`irrep_states` 
-    * :c:data:`json_array_close_fmt` 
-    * :c:data:`json_array_close_fmtx` 
-    * :c:data:`json_array_close_uopen_fmt` 
-    * :c:data:`json_array_open_fmt` 
-    * :c:data:`json_array_uopen_fmt` 
-    * :c:data:`json_dict_close_fmt` 
-    * :c:data:`json_dict_close_fmtx` 
-    * :c:data:`json_dict_close_uopen_fmt` 
-    * :c:data:`json_dict_open_fmt` 
-    * :c:data:`json_dict_uopen_fmt` 
-    * :c:data:`json_false_fmt` 
-    * :c:data:`json_false_fmtx` 
     * :c:data:`json_filename` 
-    * :c:data:`json_int_fmt` 
-    * :c:data:`json_int_fmtx` 
-    * :c:data:`json_real_fmt` 
-    * :c:data:`json_real_fmtx` 
-    * :c:data:`json_str_fmt` 
-    * :c:data:`json_str_fmtx` 
-    * :c:data:`json_true_fmt` 
-    * :c:data:`json_true_fmtx` 
-    * :c:data:`json_unit` 
     * :c:data:`kinetic_density_generalized` 
     * :c:data:`ks_energy` 
     * :c:data:`l_to_character` 
@@ -844,6 +826,8 @@ Index of Providers
     * :c:data:`n_max_overlap` 
     * :c:data:`n_occ_val_orb_for_hf` 
     * :c:data:`n_orb_swap` 
+    * :c:data:`n_pair_cache` 
+    * :c:data:`n_pair_cache_padded` 
     * :c:data:`n_points_extra_final_grid` 
     * :c:data:`n_points_extra_grid_per_atom` 
     * :c:data:`n_points_extra_integration_angular` 
@@ -971,6 +955,13 @@ Index of Providers
     * :c:data:`p0tuvx` 
     * :c:data:`p0tuvx_no` 
     * :c:data:`p0tuvx_peter` 
+    * :c:data:`pair_cache` 
+    * :c:data:`pair_cache_check` 
+    * :c:data:`pair_cache_key` 
+    * :c:data:`pair_cache_mb` 
+    * :c:data:`pair_cache_nhash` 
+    * :c:data:`pair_cache_slot` 
+    * :c:data:`pair_cache_used` 
     * :c:data:`partial_occupation` 
     * :c:data:`pg_ao_ok` 
     * :c:data:`pg_basis_ierr` 
@@ -1392,6 +1383,7 @@ Index of Subroutines/Functions
     * :c:func:`ao_to_mo` 
     * :c:func:`ao_two_e_integral` 
     * :c:func:`ao_two_e_integral_cgtos` 
+    * :c:func:`ao_two_e_integral_cgtos_prim` 
     * :c:func:`ao_two_e_integral_erf` 
     * :c:func:`ao_two_e_integral_general` 
     * :c:func:`ao_two_e_integral_schwartz_accel` 
@@ -1447,7 +1439,6 @@ Index of Subroutines/Functions
     * :c:func:`cell_function_becke` 
     * :c:func:`cgaussian_pair_bound` 
     * :c:func:`cgaussian_product` 
-    * :c:func:`cgaussian_product_x` 
     * :c:func:`cgtos_not_implemented` 
     * :c:func:`check_coherence_functional` 
     * :c:func:`check_mem` 
@@ -1557,6 +1548,7 @@ Index of Subroutines/Functions
     * :c:func:`davidson_general_ext_rout_diag_dressed` 
     * :c:func:`davidson_general_ext_rout_dressed` 
     * :c:func:`davidson_general_ext_rout_nonsym_b1space` 
+    * :c:func:`davidson_json_end` 
     * :c:func:`dberfda` 
     * :c:func:`dble_fact` 
     * :c:func:`dble_fact_even` 
@@ -1589,6 +1581,7 @@ Index of Subroutines/Functions
     * :c:func:`deteq` 
     * :c:func:`diag_h_mat_elem` 
     * :c:func:`diag_h_mat_elem_fock` 
+    * :c:func:`diag_h_mat_elem_fock_exc` 
     * :c:func:`diag_h_mat_elem_one_e` 
     * :c:func:`diag_hessian_list_opt` 
     * :c:func:`diag_hessian_opt` 
@@ -1789,6 +1782,8 @@ Index of Subroutines/Functions
     * :c:func:`get_mo_two_e_integrals_erf_ij` 
     * :c:func:`get_mo_two_e_integrals_i1j1` 
     * :c:func:`get_mo_two_e_integrals_ij` 
+    * :c:func:`get_mo_two_e_integrals_ij_uncached` 
+    * :c:func:`get_mo_two_e_integrals_uncached` 
     * :c:func:`get_occupation_from_dets` 
     * :c:func:`get_particles_general` 
     * :c:func:`get_phase` 
@@ -1827,7 +1822,6 @@ Index of Subroutines/Functions
     * :c:func:`give_degen_full_listcore` 
     * :c:func:`give_explicit_cpoly_and_cgaussian` 
     * :c:func:`give_explicit_cpoly_and_cgaussian_log` 
-    * :c:func:`give_explicit_cpoly_and_cgaussian_x` 
     * :c:func:`give_explicit_poly_and_gaussian` 
     * :c:func:`give_explicit_poly_and_gaussian_double` 
     * :c:func:`give_explicit_poly_and_gaussian_v` 
@@ -1993,7 +1987,7 @@ Index of Subroutines/Functions
     * :c:func:`iset_order` 
     * :c:func:`iset_order_big` 
     * :c:func:`isnan` 
-    * :c:func:`json_close` 
+    * :c:func:`json_init` 
     * :c:func:`knowles_function` 
     * :c:func:`kronecker_delta` 
     * :c:func:`ks_scf` 
@@ -2138,13 +2132,16 @@ Index of Subroutines/Functions
     * :c:func:`overlap_bourrin_dipole` 
     * :c:func:`overlap_bourrin_spread` 
     * :c:func:`overlap_bourrin_x` 
-    * :c:func:`overlap_cgaussian_x` 
     * :c:func:`overlap_cgaussian_xyz` 
     * :c:func:`overlap_cgaussian_xyz_lpref` 
     * :c:func:`overlap_gaussian_x` 
     * :c:func:`overlap_gaussian_xyz` 
     * :c:func:`overlap_gaussian_xyz_v` 
     * :c:func:`overlap_x_abs` 
+    * :c:func:`pair_cache_claim` 
+    * :c:func:`pair_cache_probe` 
+    * :c:func:`pair_cache_verify_block` 
+    * :c:func:`pair_cache_verify_column` 
     * :c:func:`perturb_buffer_by_mono_dummy` 
     * :c:func:`perturb_buffer_by_mono_epstein_nesbet` 
     * :c:func:`perturb_buffer_by_mono_epstein_nesbet_2x2` 

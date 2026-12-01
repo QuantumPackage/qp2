@@ -260,10 +260,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
 
  
 .. c:var:: double ao_coef_norm_cgtos
@@ -398,7 +399,6 @@ Providers
        * :c:data:`libcint_atm`
        * :c:data:`libcint_available`
        * :c:data:`libcint_scale`
-       * :c:data:`pg_shell_target`
 
  
 .. c:var:: double ao_coef_normalized
@@ -442,7 +442,6 @@ Providers
        * :c:data:`libcint_atm`
        * :c:data:`libcint_available`
        * :c:data:`libcint_scale`
-       * :c:data:`pg_shell_target`
 
  
 .. c:var:: double ao_coef_normalized_ordered
@@ -554,16 +553,6 @@ Providers
        * :c:data:`nucl_n_aos`
        * :c:data:`nucl_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
 
  
 .. c:var:: double _Complex ao_expo_cgtos_ord
@@ -641,10 +630,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
  
@@ -789,16 +779,6 @@ Providers
        * :c:data:`nucl_n_aos`
        * :c:data:`nucl_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
 
  
 .. c:var:: double ao_expo_phase
@@ -908,10 +888,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
  
@@ -1022,10 +1003,11 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_deriv2_cgtos_x`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_overlap_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
  
@@ -1057,7 +1039,6 @@ Providers
        * :c:data:`libcint_atm`
        * :c:data:`libcint_available`
        * :c:data:`libcint_scale`
-       * :c:data:`pg_shell_target`
 
  
 .. c:var:: int ao_l
@@ -1212,16 +1193,6 @@ Providers
        * :c:data:`nucl_n_aos`
        * :c:data:`nucl_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
 
  
 .. c:var:: int ao_prim_num_max
@@ -1264,7 +1235,6 @@ Providers
        * :c:data:`ao_expo_phase`
        * :c:data:`ao_expo_pw`
        * :c:data:`libcint_available`
-       * :c:data:`pg_shell_target`
        * :c:data:`use_pw`
 
  
@@ -1848,11 +1818,6 @@ Providers
        * :c:data:`ao_coef_normalized_ordered_transp_per_nucl`
        * :c:data:`ao_expo_ordered_transp_per_nucl`
        * :c:data:`ao_power_ordered_transp_per_nucl`
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
        * :c:data:`nucl_aos`
        * :c:data:`nucl_aos_transposed`
        * :c:data:`nucl_list_shell_aos`
@@ -1883,13 +1848,14 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_integrals_n_e`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_integrals_n_e_per_atom`
        * :c:data:`ao_integrals_pt_chrg`
        * :c:data:`ao_two_e_integral_erf_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_erf_in_map`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`gauleg_t2`
 
  
@@ -1918,13 +1884,14 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_integrals_n_e`
        * :c:data:`ao_integrals_n_e_cgtos`
        * :c:data:`ao_integrals_n_e_per_atom`
        * :c:data:`ao_integrals_pt_chrg`
        * :c:data:`ao_two_e_integral_erf_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_erf_in_map`
+       * :c:data:`cholesky_ao_num`
        * :c:data:`gauleg_t2`
 
  
@@ -1988,11 +1955,6 @@ Providers
        * :c:data:`ao_coef_normalized_ordered_transp_per_nucl`
        * :c:data:`ao_expo_ordered_transp_per_nucl`
        * :c:data:`ao_power_ordered_transp_per_nucl`
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
 
  
 .. c:var:: int nucl_list_shell_aos
@@ -2053,11 +2015,6 @@ Providers
        * :c:data:`ao_coef_normalized_ordered_transp_per_nucl`
        * :c:data:`ao_expo_ordered_transp_per_nucl`
        * :c:data:`ao_power_ordered_transp_per_nucl`
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
        * :c:data:`nucl_aos`
        * :c:data:`nucl_aos_transposed`
        * :c:data:`nucl_list_shell_aos`
@@ -2126,11 +2083,6 @@ Providers
        * :c:data:`ao_two_e_integral_schwartz`
        * :c:data:`ao_two_e_integrals_erf_in_map`
        * :c:data:`ao_two_e_integrals_in_map`
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_lapl_in_r_array`
        * :c:data:`cholesky_ao_num`
        * :c:data:`libcint_available`
 
@@ -2199,8 +2151,9 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_2e_cgtos_schwartz`
        * :c:data:`ao_integrals_n_e_cgtos`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
+       * :c:data:`cholesky_ao_num`
 
  
  
@@ -2333,8 +2286,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`aos_lapl_in_r_array`
-       * :c:func:`density_and_grad_lapl_alpha_beta_and_all_aos_and_grad_aos_at_r`
        * :c:func:`give_all_mos_and_grad_and_lapl_at_r`
 
     Calls:
@@ -2385,11 +2336,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`aos_grad_in_r_array`
-       * :c:data:`aos_grad_in_r_array_extra`
-       * :c:func:`dens_grad_a_b_no_core_and_aos_grad_aos_at_r`
-       * :c:func:`density_and_grad_alpha_beta`
-       * :c:func:`density_and_grad_alpha_beta_and_all_aos_and_grad_aos_at_r`
        * :c:func:`give_all_mos_and_grad_at_r`
 
     Calls:
@@ -2437,11 +2383,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`aos_in_r_array`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:func:`dm_dft_alpha_beta_and_all_aos_at_r`
-       * :c:func:`dm_dft_alpha_beta_at_r`
-       * :c:func:`dm_dft_alpha_beta_no_core_at_r`
        * :c:func:`give_all_mos_at_r`
 
     Calls:

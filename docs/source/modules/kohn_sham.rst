@@ -154,6 +154,7 @@ Providers
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`do_direct_integrals`
        * :c:data:`hf_exchange`
@@ -202,6 +203,7 @@ Providers
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`do_direct_integrals`
        * :c:data:`hf_exchange`
@@ -757,7 +759,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`fock_matrix_diag_mo`
-       * :c:data:`json_unit`
        * :c:data:`ks_energy`
        * :c:data:`mo_label`
        * :c:data:`mo_num`
@@ -774,7 +775,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`json_close`
+       * :c:func:`json_init`
        * :c:func:`pg_print_mo_energies`
        * :c:func:`pg_report_mo_symmetry`
        * :c:func:`roothaan_hall_scf`

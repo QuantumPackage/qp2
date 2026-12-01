@@ -114,14 +114,6 @@ Providers
 
        * :c:data:`binom`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`dominant_dets_of_cfgs`
-       * :c:data:`n_dominant_dets_of_cfgs`
-       * :c:data:`psi_configuration_to_psi_det`
 
  
 .. c:var:: long binom_int_transp
@@ -144,14 +136,6 @@ Providers
 
        * :c:data:`binom`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`dominant_dets_of_cfgs`
-       * :c:data:`n_dominant_dets_of_cfgs`
-       * :c:data:`psi_configuration_to_psi_det`
 
  
 .. c:var:: double binom_transp
@@ -215,11 +199,6 @@ Providers
        :columns: 3
 
        * :c:func:`dtranspose`
-       * :c:func:`h_s2_u_0_nstates`
-       * :c:func:`h_s2_u_0_nstates_openmp`
-       * :c:func:`h_s2_u_0_two_e_nstates_openmp`
-       * :c:func:`h_u_0_nstates`
-       * :c:func:`h_u_0_nstates_openmp`
 
     Calls:
 
@@ -298,6 +277,132 @@ Providers
 
     Some conversion between different units
 
+
+ 
+.. c:var:: bool human_quiet
+
+
+    File : :file:`utils/human.irp.f`
+
+    .. code:: fortran
+
+        logical	:: human_quiet	
+        double precision	:: human_t0	
+
+
+    Human-facing output.
+    
+    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
+    The summary stream (SCF table, CIPSI table, extrapolation, final box)
+    is always printed; the legacy dump (startup provenance, per-iteration
+    separators, MO and symmetry reports, time stamps) is printed only when
+    human_quiet is false.
+    
+    `human_t0` is the wall-clock origin of the summary. It is built with
+    human_quiet, i.e. the first time a silenced writer runs, which is the
+    beginning of the program's output. Elapsed times are
+    `wall_time() - human_t0`.
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_ortho_canonical_coef`
+       * :c:data:`cholesky_ao_num`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`list_act`
+       * :c:data:`list_core_inact`
+       * :c:data:`list_core_inact_act`
+       * :c:data:`list_inact_act`
+       * :c:data:`mo_class`
+       * :c:data:`mo_coef`
+       * :c:data:`mo_coef_aux`
+       * :c:data:`mo_coef_imag`
+       * :c:data:`mo_integrals_cache_min`
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_label`
+       * :c:data:`mo_num`
+       * :c:data:`mo_occ`
+       * :c:data:`mo_one_e_integrals`
+       * :c:data:`mo_two_e_integrals_erf_in_map`
+       * :c:data:`mo_two_e_integrals_in_map`
+       * :c:data:`n_act_orb`
+       * :c:data:`n_core_orb`
+       * :c:data:`n_del_orb`
+       * :c:data:`n_inact_orb`
+       * :c:data:`n_int`
+       * :c:data:`n_pts_charge`
+       * :c:data:`n_virt_orb`
+       * :c:data:`nthreads_davidson`
+       * :c:data:`nthreads_pt2`
+       * :c:data:`nucl_coord`
+       * :c:data:`nuclear_repulsion`
+       * :c:data:`prim_normalization_factor`
+       * :c:data:`qp_max_mem`
+
+ 
+.. c:var:: double human_t0
+
+
+    File : :file:`utils/human.irp.f`
+
+    .. code:: fortran
+
+        logical	:: human_quiet	
+        double precision	:: human_t0	
+
+
+    Human-facing output.
+    
+    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
+    The summary stream (SCF table, CIPSI table, extrapolation, final box)
+    is always printed; the legacy dump (startup provenance, per-iteration
+    separators, MO and symmetry reports, time stamps) is printed only when
+    human_quiet is false.
+    
+    `human_t0` is the wall-clock origin of the summary. It is built with
+    human_quiet, i.e. the first time a silenced writer runs, which is the
+    beginning of the program's output. Elapsed times are
+    `wall_time() - human_t0`.
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_ortho_canonical_coef`
+       * :c:data:`cholesky_ao_num`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`list_act`
+       * :c:data:`list_core_inact`
+       * :c:data:`list_core_inact_act`
+       * :c:data:`list_inact_act`
+       * :c:data:`mo_class`
+       * :c:data:`mo_coef`
+       * :c:data:`mo_coef_aux`
+       * :c:data:`mo_coef_imag`
+       * :c:data:`mo_integrals_cache_min`
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_label`
+       * :c:data:`mo_num`
+       * :c:data:`mo_occ`
+       * :c:data:`mo_one_e_integrals`
+       * :c:data:`mo_two_e_integrals_erf_in_map`
+       * :c:data:`mo_two_e_integrals_in_map`
+       * :c:data:`n_act_orb`
+       * :c:data:`n_core_orb`
+       * :c:data:`n_del_orb`
+       * :c:data:`n_inact_orb`
+       * :c:data:`n_int`
+       * :c:data:`n_pts_charge`
+       * :c:data:`n_virt_orb`
+       * :c:data:`nthreads_davidson`
+       * :c:data:`nthreads_pt2`
+       * :c:data:`nucl_coord`
+       * :c:data:`nuclear_repulsion`
+       * :c:data:`prim_normalization_factor`
+       * :c:data:`qp_max_mem`
 
  
 .. c:var:: double inv_int
@@ -423,6 +528,7 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
+       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Needed by:
@@ -433,9 +539,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`multi_s_dipole_moment`
-       * :c:data:`one_e_tr_dm_mo`
-       * :c:data:`psi_configuration_to_psi_det`
+       * :c:data:`pair_cache_mb`
 
  
 .. c:var:: double shiftfact_op5_inv
@@ -693,20 +797,6 @@ Subroutines / functions
        * :c:func:`give_explicit_cpoly_and_cgaussian`
 
  
-.. c:function:: void cgaussian_product_x(void)
-
-
-    File : :file:`utils/cgtos_utils.irp.f`
-
-    .. code:: fortran
-
-        subroutine cgaussian_product_x(a, xa, b, xb, k, p, xp)
-
-
-    complex Gaussian product in 1D.
-    e^{-a (x-x_A)^2} e^{-b (x-x_B)^2} = K e^{-p (x-x_P)^2}
-
- 
 .. c:function:: void check_mem(void)
 
 
@@ -725,16 +815,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`qp_max_mem`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
-       * :c:data:`psi_configuration_to_psi_det`
 
     Calls:
 
@@ -1175,9 +1255,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
        * :c:func:`give_degen_full_list`
-       * :c:func:`isort`
+       * :c:func:`isort_big`
        * :c:func:`non_hrmt_bieig`
 
  
@@ -1212,9 +1292,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
        * :c:func:`give_degen_full_listcore`
-       * :c:func:`isort`
+       * :c:func:`isort_big`
        * :c:func:`non_hrmt_bieig`
 
  
@@ -1235,20 +1315,13 @@ Subroutines / functions
     pair (|Im| > 1.d-7) is stored as two columns: (Re, Im) of the
     eigenvalue and of the eigenvalue times the eigenvector.
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`davidson_diag_nonsym_hjj`
-
     Calls:
 
     .. hlist::
        :columns: 3
 
        * :c:func:`dgeevx`
-       * :c:func:`dsort`
+       * :c:func:`dsort_big`
 
  
 .. c:function:: void diagonalize_sym_matrix(void)
@@ -1293,14 +1366,6 @@ Subroutines / functions
 
        * :c:data:`ao_coef_norm_cgtos_ord`
        * :c:data:`ao_coef_normalized_ordered`
-       * :c:func:`h_s2_u_0_nstates`
-       * :c:func:`h_s2_u_0_nstates_openmp`
-       * :c:func:`h_s2_u_0_two_e_nstates_openmp`
-       * :c:func:`h_u_0_nstates`
-       * :c:func:`h_u_0_nstates_openmp`
-       * :c:data:`psi_bilinear_matrix_transp_values`
-       * :c:data:`psi_bilinear_matrix_values`
-       * :c:func:`restore_symmetry`
 
  
 .. c:function:: void dset_order_big(void)
@@ -1317,6 +1382,13 @@ Subroutines / functions
     elements of A. This subroutine changes the order of x to match the new order of A.
     This is a version for very large arrays where the indices need
     to be in integer*8 format
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`restore_symmetry`
 
  
 .. c:function:: void eigsvd(void)
@@ -1692,7 +1764,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`ao_ortho_canonical_coef_inv`
-       * :c:data:`overlap_states`
 
     Calls:
 
@@ -1945,7 +2016,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ao_2e_cgtos_schwartz_accel`
-       * :c:func:`ao_two_e_integral_cgtos`
+       * :c:func:`ao_two_e_integral_cgtos_prim`
 
     Calls:
 
@@ -1953,43 +2024,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-
- 
-.. c:function:: void give_explicit_cpoly_and_cgaussian_x(void)
-
-
-    File : :file:`utils/cgtos_utils.irp.f`
-
-    .. code:: fortran
-
-        subroutine give_explicit_cpoly_and_cgaussian_x(P_new, P_center, p, fact_k, iorder, &
-                                                       alpha, beta, a, b, Ae_center, Be_center, Ap_center, Bp_center, dim)
-
-
-    
-    Transform the product of
-    
-        (x - x_Ap)^a (x - x_Bp)^b exp(-alpha (r - Ae)^2) exp(-beta (r - Be)^2)
-    
-    into
-    
-        fact_k \sum_{i=0}^{iorder} (x - x_P)^i exp(-p (r - P)^2)
-    
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`overlap_cgaussian_x`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`multiply_cpoly`
-       * :c:func:`recentered_cpoly2`
 
  
 .. c:function:: void give_explicit_poly_and_gaussian(void)
@@ -2217,6 +2251,13 @@ Subroutines / functions
     This is a version for very large arrays where the indices need
     to be in integer*8 format
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`restore_symmetry`
+
  
 .. c:function:: void is_same_spin(void)
 
@@ -2245,15 +2286,6 @@ Subroutines / functions
 
     array A has already been sorted, and iorder has contains the new order of
     elements of A. This subroutine changes the order of x to match the new order of A.
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`psi_bilinear_matrix_transp_values`
-       * :c:data:`psi_bilinear_matrix_values`
-       * :c:func:`restore_symmetry`
 
  
 .. c:function:: void iset_order_big(void)
@@ -2322,11 +2354,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`difference_dm_eigvect`
        * :c:func:`mo_as_eigvectors_of_mo_matrix`
-       * :c:data:`multi_s_x_dipole_moment_eigenvec`
-       * :c:data:`psi_coef_cas_diagonalized`
 
     Calls:
 
@@ -2507,13 +2535,6 @@ Subroutines / functions
 
     Transform to lower case
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`pg_irrep_allowed`
-
  
 .. c:function:: void map_load_from_disk(void)
 
@@ -2685,7 +2706,6 @@ Subroutines / functions
        * :c:func:`general_primitive_integral_cgtos`
        * :c:func:`give_cpolynomial_mult_center_one_e`
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-       * :c:func:`give_explicit_cpoly_and_cgaussian_x`
        * :c:func:`i_x1_pol_mult_a1_cgtos`
        * :c:func:`i_x1_pol_mult_a2_cgtos`
        * :c:func:`i_x1_pol_mult_one_e_cgtos`
@@ -2893,17 +2913,6 @@ Subroutines / functions
 
     Normalizes vector u
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`copy_h_apply_buffer_to_wf`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
-       * :c:func:`save_wavefunction_general`
-
     Calls:
 
     .. hlist::
@@ -2932,15 +2941,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
        * :c:data:`mo_one_e_integrals`
-       * :c:func:`save_natural_mos`
-       * :c:func:`save_natural_mos_canon_label`
-       * :c:func:`save_natural_mos_no_ov_rot`
-       * :c:func:`save_wavefunction_truncated`
 
  
 .. c:function:: void ortho_canonical(void)
@@ -3124,7 +3125,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`davidson_diag_nonsym_hjj`
        * :c:func:`ortho_svd`
 
     Calls:
@@ -3253,30 +3253,6 @@ Subroutines / functions
 
        * :c:func:`ortho_qr`
        * :c:func:`svd`
-
- 
-.. c:function:: void overlap_cgaussian_x(void)
-
-
-    File : :file:`utils/cgtos_one_e.irp.f`
-
-    .. code:: fortran
-
-        complex*16 function overlap_cgaussian_x(Ae_center, Be_center, alpha, beta, power_A, power_B, Ap_center, Bp_center, dim)
-
-
-    
-    \int_{-infty}^{+infty} (x - Ap_x)^ax (x - Bp_x)^bx exp(-alpha (x - Ae_x)^2) exp(-beta (x - Be_X)^2) dx
-    
-    with complex arguments
-    
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`give_explicit_cpoly_and_cgaussian_x`
 
  
 .. c:function:: void overlap_cgaussian_xyz(void)
@@ -3569,6 +3545,17 @@ Subroutines / functions
 
 
     Prints the memory usage in the output
+    
+    Silenced while the summary stream is on: the memory figures are legacy
+    provenance noise. Callers keep calling it (the OOM path still prints its
+    own message and stops).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`human_quiet`
 
     Called by:
 
@@ -3577,8 +3564,6 @@ Subroutines / functions
 
        * :c:func:`check_mem`
        * :c:data:`cholesky_ao_num`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
        * :c:func:`write_time`
 
     Calls:
@@ -3609,17 +3594,13 @@ Subroutines / functions
 
        * :c:data:`ao_cart_to_sphe_coef`
        * :c:data:`cholesky_mo_transp`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`get_det_csf_transformation`
-       * :c:func:`get_index_in_psi_det_alpha_unique`
-       * :c:func:`get_index_in_psi_det_beta_unique`
-       * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_i1j1`
-       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
        * :c:data:`gpu_num`
-       * :c:data:`n_csf`
-       * :c:data:`psi_configuration_to_psi_det`
+       * :c:data:`pair_cache`
+       * :c:func:`pair_cache_verify_block`
+       * :c:func:`pair_cache_verify_column`
 
  
 .. c:function:: void randomized_svd(void)
@@ -3683,7 +3664,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
-       * :c:func:`give_explicit_cpoly_and_cgaussian_x`
 
  
 .. c:function:: void recentered_poly2(void)
@@ -3800,9 +3780,6 @@ Subroutines / functions
 
        * :c:func:`check_mem`
        * :c:data:`cholesky_ao_num`
-       * :c:func:`davidson_diag_csf_hjj`
-       * :c:func:`davidson_diag_hjj_sjj`
-       * :c:func:`davidson_diag_nonsym_hjj`
        * :c:func:`print_memory_usage`
 
     Calls:
@@ -3842,9 +3819,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
-       * :c:func:`dsort`
-       * :c:func:`iset_order`
+       * :c:func:`dset_order_big`
+       * :c:func:`dsort_big`
+       * :c:func:`i8set_order_big`
 
  
 .. c:function:: void rint(void)
@@ -4324,8 +4301,9 @@ Subroutines / functions
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`cholesky_semi_mo_transp_simple`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
+       * :c:func:`get_mo_two_e_integrals_ij_uncached`
+       * :c:func:`get_mo_two_e_integrals_uncached`
+       * :c:data:`human_quiet`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`output_wall_time_0`

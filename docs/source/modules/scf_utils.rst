@@ -750,11 +750,17 @@ Subroutines / functions
         subroutine extrapolate_Fock_matrix(               &
                    error_matrix_DIIS,Fock_matrix_DIIS,    &
                    Fock_matrix_AO_,size_Fock_matrix_AO,   &
-                   iteration_SCF,dim_DIIS                 &
+                   index_dim_DIIS,dim_DIIS,ok_DIIS        &
                    )
 
 
-    Compute the extrapolated Fock matrix using the DIIS procedure
+    Compute the extrapolated Fock matrix using the DIIS procedure.
+    
+    The `dim_DIIS` stored pairs live in a ring buffer of size `max_dim_diis`
+    whose most recent slot is `index_dim_DIIS`. On return `ok_DIIS` is true and
+    `Fock_matrix_AO_` holds the extrapolated Fock matrix, or `ok_DIIS` is false
+    and `Fock_matrix_AO_` is left untouched because the DIIS linear system is
+    singular.
 
     Needs:
 
@@ -903,8 +909,7 @@ Subroutines / functions
        * :c:data:`fps_spf_matrix_ao`
        * :c:data:`fps_spf_matrix_mo`
        * :c:data:`frozen_orb_scf`
-       * :c:data:`json_int_fmt`
-       * :c:data:`json_unit`
+       * :c:data:`human_quiet`
        * :c:data:`level_shift`
        * :c:data:`max_dim_diis`
        * :c:data:`mo_coef`
@@ -933,15 +938,16 @@ Subroutines / functions
        * :c:func:`extrapolate_fock_matrix`
        * :c:func:`ezfio_set_mo_basis_mo_energy`
        * :c:func:`initialize_mo_coef_begin_iteration`
-       * :c:func:`lock_io`
+       * :c:func:`json_add`
        * :c:func:`orthonormalize_mos`
        * :c:func:`pivoted_cholesky`
        * :c:func:`reorder_core_orb`
        * :c:func:`reorder_mo_max_overlap`
+       * :c:func:`resident_memory`
        * :c:func:`restore_symmetry`
        * :c:func:`save_mos`
        * :c:func:`sleep`
-       * :c:func:`unlock_io`
+       * :c:func:`wall_time`
        * :c:func:`write_double`
        * :c:func:`write_time`
 

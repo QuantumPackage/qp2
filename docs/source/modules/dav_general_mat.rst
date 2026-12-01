@@ -379,6 +379,9 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
+       * :c:func:`davidson_json_begin`
+       * :c:func:`davidson_json_end`
+       * :c:func:`davidson_json_step`
        * :c:func:`dgemm`
        * :c:func:`dressing_diag_uv`
        * :c:func:`hcalc`
