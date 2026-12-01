@@ -1,6 +1,7 @@
 use sizet
 
 subroutine h_non_hermite(v,u,Hmat,a,N_st,sze) 
+ use sizet
  implicit none
  BEGIN_DOC
  ! Template of routine for the application of H
@@ -28,6 +29,7 @@ end
 
 
 subroutine exp_tau_H(u,v,hmat,tau,et,N_st,sze)
+ use sizet
  implicit none
  BEGIN_DOC
 ! realises v = (1 - tau (H - et)) u
@@ -44,6 +46,7 @@ subroutine exp_tau_H(u,v,hmat,tau,et,N_st,sze)
 end
 
 double precision function project_phi0(u,Hmat0,N_st,sze)
+ use sizet
  implicit none
  integer, intent(in)              :: N_st
  integer(size_t), intent(in)      :: sze
