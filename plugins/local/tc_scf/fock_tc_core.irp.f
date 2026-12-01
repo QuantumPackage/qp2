@@ -140,22 +140,24 @@ END_PROVIDER
  END_DOC
 
  integer :: m,n,l,s,j
+ integer :: cholesky_ao_num_4
  double precision :: integral
  double precision, allocatable :: X(:), X2(:,:,:,:), X3(:,:,:,:)
 
  allocate (X(cholesky_ao_num))
+ cholesky_ao_num_4 = int(cholesky_ao_num, 4)
 
  ! X(j) = \sum_{mn} TCSCF_bi_ort_core_dm_ao(m,n) * cholesky_ao(m,n,j)
- call dgemm('T','N',cholesky_ao_num,1,ao_num*ao_num,1.d0,            &
+ call dgemm('T','N',cholesky_ao_num_4,1,ao_num*ao_num,1.d0,            &
      cholesky_ao, ao_num*ao_num,                                     &
      TCSCF_bi_ort_core_dm_ao, ao_num*ao_num,0.d0,                      &
-     X, cholesky_ao_num)
+     X, cholesky_ao_num_4)
 !
 
  ! ao_two_e_core_integral_chol(m,n) = \sum_{j} cholesky_ao(m,n,j) * X(j)
- call dgemm('N','N',ao_num*ao_num,1,cholesky_ao_num, 1.d0,           &
+ call dgemm('N','N',ao_num*ao_num,1,cholesky_ao_num_4, 1.d0,           &
      cholesky_ao, ao_num*ao_num,                                     &
-     X, cholesky_ao_num, 0.d0,                                       &
+     X, cholesky_ao_num_4, 0.d0,                                       &
      ao_two_e_core_integral_chol, ao_num*ao_num)
 
  deallocate(X)
@@ -186,7 +188,7 @@ END_PROVIDER
 
  do iblock=1,cholesky_ao_num,block_size
 
-   call dgemm('N','N',ao_num,ao_num*min(cholesky_ao_num-iblock+1,block_size),ao_num, 1.d0,      &
+   call dgemm('N','N',ao_num,ao_num*min(cholesky_ao_num_4-iblock+1,block_size),ao_num, 1.d0,      &
        TCSCF_bi_ort_core_dm_ao, ao_num,    &
        cholesky_ao(1,1,iblock), ao_num, 0.d0,  &
        X2(1,1,1,1), ao_num)
@@ -199,7 +201,7 @@ END_PROVIDER
       enddo
      enddo
 
-   call dgemm('N','N',ao_num,ao_num,ao_num*min(cholesky_ao_num-iblock+1,block_size), -1.d0,     &
+   call dgemm('N','N',ao_num,ao_num,ao_num*min(cholesky_ao_num_4-iblock+1,block_size), -1.d0,     &
        cholesky_ao(1,1,iblock), ao_num,       &
        X3(1,1,1,1), ao_num*block_size, 1.d0,  &
        ao_two_e_core_integral_chol, ao_num)
@@ -220,22 +222,24 @@ END_PROVIDER
  END_DOC
 
  integer :: m,n,l,s,j
+ integer :: cholesky_ao_num_4
  double precision :: integral
  double precision, allocatable :: X(:), X2(:,:,:,:), X3(:,:,:,:)
 
  allocate (X(cholesky_ao_num))
+ cholesky_ao_num_4 = int(cholesky_ao_num, 4)
 
  ! X(j) = \sum_{mn} SCF_density_matrix_ao(m,n) * cholesky_ao(m,n,j)
- call dgemm('T','N',cholesky_ao_num,1,ao_num*ao_num,1.d0,            &
+ call dgemm('T','N',cholesky_ao_num_4,1,ao_num*ao_num,1.d0,            &
      cholesky_ao, ao_num*ao_num,                                     &
      TCSCF_bi_ort_valence_dm_ao_full, ao_num*ao_num,0.d0,                      &
-     X, cholesky_ao_num)
+     X, cholesky_ao_num_4)
 !
 
  ! ao_two_e_integral_alpha(m,n) = \sum_{j} cholesky_ao(m,n,j) * X(j)
- call dgemm('N','N',ao_num*ao_num,1,cholesky_ao_num, 1.d0,           &
+ call dgemm('N','N',ao_num*ao_num,1,cholesky_ao_num_4, 1.d0,           &
      cholesky_ao, ao_num*ao_num,                                     &
-     X, cholesky_ao_num, 0.d0,                                       &
+     X, cholesky_ao_num_4, 0.d0,                                       &
      ao_two_e_valence_integral_alpha_chol, ao_num*ao_num)
 
  deallocate(X)
@@ -271,13 +275,13 @@ END_PROVIDER
 
  do iblock=1,cholesky_ao_num,block_size
 
-   call dgemm('N','N',ao_num,ao_num*min(cholesky_ao_num-iblock+1,block_size),ao_num, 1.d0,      &
+   call dgemm('N','N',ao_num,ao_num*min(cholesky_ao_num_4-iblock+1,block_size),ao_num, 1.d0,      &
        TCSCF_bi_ort_valence_dm_ao_alpha, ao_num,    &
        cholesky_ao(1,1,iblock), ao_num, 0.d0,  &
        X2(1,1,1,1), ao_num)
 
    if (elec_alpha_num > elec_beta_num) then
-     call dgemm('N','N',ao_num,ao_num*min(cholesky_ao_num-iblock+1,block_size),ao_num, 1.d0,      &
+     call dgemm('N','N',ao_num,ao_num*min(cholesky_ao_num_4-iblock+1,block_size),ao_num, 1.d0,      &
        TCSCF_bi_ort_valence_dm_ao_beta, ao_num,     &
        cholesky_ao(1,1,iblock), ao_num, 0.d0,  &
        X2(1,1,1,2), ao_num)
@@ -302,13 +306,13 @@ END_PROVIDER
      enddo
    endif
 
-   call dgemm('N','N',ao_num,ao_num,ao_num*min(cholesky_ao_num-iblock+1,block_size), -1.d0,     &
+   call dgemm('N','N',ao_num,ao_num,ao_num*min(cholesky_ao_num_4-iblock+1,block_size), -1.d0,     &
        cholesky_ao(1,1,iblock), ao_num,       &
        X3(1,1,1,1), ao_num*block_size, 1.d0,  &
        ao_two_e_valence_integral_alpha_chol, ao_num)
 
    if (elec_alpha_num > elec_beta_num) then
-     call dgemm('N','N',ao_num,ao_num,ao_num*min(cholesky_ao_num-iblock+1,block_size), -1.d0,     &
+     call dgemm('N','N',ao_num,ao_num,ao_num*min(cholesky_ao_num_4-iblock+1,block_size), -1.d0,     &
        cholesky_ao(1,1,iblock), ao_num,        &
        X3(1,1,1,2), ao_num*block_size, 1.d0,   &
        ao_two_e_valence_integral_beta_chol, ao_num)
