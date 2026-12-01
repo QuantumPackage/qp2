@@ -1,3 +1,4 @@
+use sizet
 
 ! ---
 
@@ -13,9 +14,10 @@
   END_DOC
 
   implicit none
-  integer                       :: ipoint, i, j, m, jpoint
-  integer                       :: n_blocks, n_this
-  integer                       :: i_blocks, ii
+  integer                       :: m
+  integer(size_t)               :: ipoint, i, j, jpoint
+  integer(size_t)               :: n_blocks, n_this
+  integer(size_t)               :: i_blocks, ii
   double precision              :: time0, time1
   double precision              :: mem, n_double
   double precision, allocatable :: tmp(:,:,:)
@@ -44,16 +46,16 @@
 
   if (j2e_type == 'Qmckl') then
     ! Bound the number of electron pairs held by the QMCkl context.
-    n_blocks = min(32, n_points_final_grid)
+    n_blocks = min(32_size_t, n_points_final_grid)
   else
     call total_memory(mem)
     mem = max(1.d0, qp_max_mem - mem)
     n_double = mem * 1.d8
-    n_blocks = max(1, int(min(n_double / (4.d0 * n_points_extra_final_grid), &
-                              dble(n_points_final_grid))))
+    n_blocks = int(max(1.d0, min(n_double / (4.d0 * n_points_extra_final_grid), &
+                              dble(n_points_final_grid))), size_t)
   endif
 
-  call write_int(6, n_blocks, 'Size of the blocks')
+  call write_int(6, int(n_blocks, 4), 'Size of the blocks')
   allocate(tmp_grad1_u12(n_points_extra_final_grid,n_blocks,3))
   allocate(tmp_grad1_u12_squared(n_points_extra_final_grid,n_blocks))
 
@@ -77,12 +79,12 @@
 
     ! Use both results before reusing the pair-grid workspace for the next block.
     do m = 1, 3
-      call dgemm('T','N',ao_num*ao_num,n_this,n_points_extra_final_grid,1.d0, &
-          tmp,n_points_extra_final_grid,tmp_grad1_u12(1,1,m),n_points_extra_final_grid, &
+      call dgemm('T','N',ao_num*ao_num,int(n_this, 4),int(n_points_extra_final_grid, 4),1.d0, &
+          tmp,int(n_points_extra_final_grid, 4),tmp_grad1_u12(1,1,m),int(n_points_extra_final_grid, 4), &
           0.d0,int2_grad1_u12_ao_num(1,1,ii,m),ao_num*ao_num)
     enddo
-    call dgemm('T','N',ao_num*ao_num,n_this,n_points_extra_final_grid,-0.5d0, &
-        tmp,n_points_extra_final_grid,tmp_grad1_u12_squared,n_points_extra_final_grid, &
+    call dgemm('T','N',ao_num*ao_num,int(n_this, 4),int(n_points_extra_final_grid, 4),-0.5d0, &
+        tmp,int(n_points_extra_final_grid, 4),tmp_grad1_u12_squared,int(n_points_extra_final_grid, 4), &
         0.d0,int2_grad1_u12_square_ao_num(1,1,ii),ao_num*ao_num)
   enddo
 
@@ -109,7 +111,8 @@ END_PROVIDER
   END_DOC
 
   implicit none
-  integer                       :: ipoint, i, j, m, jpoint
+  integer                       :: m
+  integer(size_t)               :: ipoint, i, j, jpoint
   double precision              :: time0, time1
   double precision, allocatable :: tmp(:,:,:)
 
@@ -136,15 +139,19 @@ END_PROVIDER
   !$OMP END PARALLEL
 
   do m = 1, 3
-    call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_points_extra_final_grid,  1.d0         &
-              , tmp(1,1,1), n_points_extra_final_grid, grad1_u12_num(1,1,m), n_points_extra_final_grid &
-              , 0.d0, int2_grad1_u12_ao_num_1shot(1,1,1,m), ao_num*ao_num) 
+    call dgemm( "T", "N", ao_num*ao_num, int(n_points_final_grid, 4) &
+        , int(n_points_extra_final_grid, 4), 1.d0 &
+        , tmp(1,1,1), int(n_points_extra_final_grid, 4) &
+        , grad1_u12_num(1,1,m), int(n_points_extra_final_grid, 4) &
+        , 0.d0, int2_grad1_u12_ao_num_1shot(1,1,1,m), ao_num*ao_num)
   enddo
   FREE grad1_u12_num
 
-  call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_points_extra_final_grid, -0.5d0              &
-            , tmp(1,1,1), n_points_extra_final_grid, grad1_u12_squared_num(1,1), n_points_extra_final_grid &
-            , 0.d0, int2_grad1_u12_square_ao_num_1shot(1,1,1), ao_num*ao_num) 
+  call dgemm( "T", "N", ao_num*ao_num, int(n_points_final_grid, 4) &
+      , int(n_points_extra_final_grid, 4), -0.5d0 &
+      , tmp(1,1,1), int(n_points_extra_final_grid, 4) &
+      , grad1_u12_squared_num(1,1), int(n_points_extra_final_grid, 4) &
+      , 0.d0, int2_grad1_u12_square_ao_num_1shot(1,1,1), ao_num*ao_num)
   FREE grad1_u12_squared_num
 
   deallocate(tmp)

@@ -1,3 +1,4 @@
+use sizet
 
 BEGIN_PROVIDER [double precision, int2_grad1_u12_ao, (ao_num, ao_num, n_points_final_grid, 3)]
 
@@ -10,7 +11,8 @@ BEGIN_PROVIDER [double precision, int2_grad1_u12_ao, (ao_num, ao_num, n_points_f
   END_DOC
 
   implicit none
-  integer          :: ipoint, i, j, m, jpoint
+  integer          :: m
+  integer(size_t)  :: ipoint, i, j, jpoint
   double precision :: time0, time1
   double precision :: x, y, z, r2 
   double precision :: dx, dy, dz
@@ -149,7 +151,8 @@ BEGIN_PROVIDER [double precision, int2_grad1_u12_square_ao, (ao_num, ao_num, n_p
   END_DOC
 
   implicit none
-  integer          :: ipoint, i, j, m, jpoint
+  integer          :: m
+  integer(size_t)  :: ipoint, i, j, jpoint
   double precision :: x, y, z, r2 
   double precision :: dx, dy, dz, dr2
   double precision :: dx1, dy1, dz1, dx2, dy2, dz2, dr12
