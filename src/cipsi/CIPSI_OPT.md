@@ -1003,6 +1003,23 @@ deferred: it does not change any gate or the PR.
 Merged-tree ULP verdict at scale: the n2det 1e6
 (do_pt2=F, deterministic) A/B plus on/off bit-gate.
 
+**n2det 12 h cap too short (12/01, jobs 398192/398193/
+398194) — resubmitted 20 h (406493/406494/406495, 12/02).**
+Same failure mode as the pre-merge first attempt: both arms
+died at the 12:00:00 wall cap (23:54 12/01) at 974 373 dets
+(arm A, c2d4ac2b, cnxv5-4) and 953 406 dets (arm B, in-tree
+28ab7326, cnxv5-5) — on the flat plateau (per-round |dE+PT2|
+≤ 1.4e-7, rounds 50-57).  At the cap both arms printed
+E+PT2 = -109.28086849 to 8 digits (ΔN = 21 k dets);
+arm A E = -109.27943296427547, PT2 = -1.43553e-3, S^2 =
+1.1e-12.  Consistent with the pre-merge plateau (a2 at
+1.018 M: E+PT2 = -109.28089421).  Resubmission uses the
+pre-merge 20 h cap (the a2/b2 resubmission completed in
+44.6 k s ≈ 12.4 h).  The bon (QP_PT2_STATS=1) arm had
+just started on the freed cnxv5-4 with the old 12 h cap
+(23:55); it was cancelled and re-submitted at 20 h as well.
+Run artifacts preserved (*-12hcap*).
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
