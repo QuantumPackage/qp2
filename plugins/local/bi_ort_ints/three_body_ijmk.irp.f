@@ -78,7 +78,7 @@ use sizet
   !$OMP PARALLEL                                                            &
   !$OMP DEFAULT (NONE)                                                      &
   !$OMP PRIVATE (k, i, j, m, n, ipoint, tmp_loc_1, tmp_loc_2, tmp_2d, tmp1, tmp2) &
-  !$OMP SHARED (mo_num, n_points_final_grid,                                &
+  !$OMP SHARED (mo_num, n_points_final_grid, n_points4,                      &
   !$OMP         mos_l_in_r_array_transp, mos_r_in_r_array_transp,           &
   !$OMP         int2_grad1_u12_bimo_t, final_weight_at_r_vector,            &
   !$OMP         tmp_aux_1, tmp_aux_2,                                       &
