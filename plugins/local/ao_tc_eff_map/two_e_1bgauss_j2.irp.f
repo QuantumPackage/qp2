@@ -241,9 +241,10 @@ end
 ! ---
 
 subroutine get_cxcycz_j2( dim1, cx, cy, cz                                  &
-                        use sizet
                         , P1_center, P1_new, pp1, fact_p1, p1_inv, iorder_p &
                         , Q1_center, Q1_new, qq1, fact_q1, q1_inv, iorder_q )
+
+  use sizet
 
   include 'utils/constants.include.F'
 
