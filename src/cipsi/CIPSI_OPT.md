@@ -87,6 +87,18 @@ states: A1g −230.7222449846506 / B2u −230.4936877946286 / B1u
 −230.4874405813063 / E1u −230.4135732983446, fill_pairs = 114²),
 anchor bit-identical, tz unchanged to jitter floor.
 
+Perf, measured 12/1 after the stacked G2 A/B (section below)
+showed 1.29×: the phantom slabs were dead result-wise (all bit
+gates passed) but real work — removing them is the entire
+campaign speedup at scale.  Chain bisection (job 395274,
+cnxv5-4, 32 thr, round 1 at 46 880 + the post-cap extra PT2
+pass at 93 766): wall 461 s (c2d4ac2b) → 322 s (280e3145) =
+**1.43× on the walk phase**, the single drop in the 9-binary
+chain (downstream band 320–341 s, 6.6 %).  Full stack at 1.5M
+dets: 24 807.8 s → 19 200.5 s = 1.29×.  The per-task perf
+gates missed this (small scale and/or stats ON — see "What did
+not work").
+
 Follow-up (fix1b, next commit): the `n_slabs_exec` PRIVATE clause did
 not survive the OMP region under GOMP 7.5.0 (every DAPPLY line
 reported `slabs=16`, impossible for 114 MO); counter kept SHARED,
@@ -835,6 +847,94 @@ floor (|ΔE| < 1e-9 + identical N_det + E+PT2 within the
 printed bars) or multiple seeds.  No code change; the walk's
 determinism contract is a redesign, out of scope per the plan.
 
+## G2 stacked — integration A/B (pre-merge mainline vs full campaign stack)
+
+Plan step after 5b: merge `qp3-cipsi-brief` into `qp3` and re-run
+the G2 A/B of the stacked configuration.  Executed 11/30: `qp3`
+fast-forwarded c2d4ac2b → a1f1738b (clean fast-forward; 18
+commits, all campaign work), both arms archived binaries,
+benz-a fixture
+(n_det_max 1e6; the 2× doubling jumps past the cap, final round
+1.5M dets), 32 thr nomultithread, 170G, stats OFF (clean
+timing), all four campaign keys explicitly at default (the
+pre-campaign binary ignores the keys it does not know).
+
+**Same-node A/B, cnxv5-4, back-to-back, node-exclusive in both
+windows** (sacct: no co-resident jobs on cnxv5-4, 11/30 12:00
+-> 12/01 01:00).
+
+| | ARM A c2d4ac2b (pre-merge) | ARM B a1f1738b (stacked) |
+|---|---|---|
+| job / wall | 390200 / 6:54:06 | 390201 / 5:20:39 |
+| MaxRSS (sacct) | 7 227 736 K | 7 389 932 K (+2.2 %) |
+| N_det r1-r4 | 46 880 93 766 187 534 375 072 | identical |
+| N_det r5 / r6 | 750 179 / 1 500 363 | 750 185 / 1 500 389 (Δ26) |
+| E | −231.41402796095716 | −231.41402803467136 (Δ 7.4e-8) |
+| E+PT2 | −231.55303169743360 ± 2.7729e-4 | −231.55337042148338 ± 2.7808e-4 (Δ 0.86 σ) |
+| E+rPT2 | −231.54960931578398 ± 2.7046e-4 | −231.54993042899869 ± 2.7122e-4 (Δ 0.84 σ) |
+| ⟨S²⟩ / irrep / purity / N_cfg | 1.45e-10 / A1g / 0.9995 / 185 236 | 1.55e-10 / A1g / 0.9995 / 185 237 |
+| min PT2 extrapolated | −231.60142621 | −231.60012158 |
+
+Per-round E: r1–r4 agree to ~1e-12 (OpenMP ulp noise); r5 Δ
+1.8e-9 and r6 Δ 7.4e-8, tracking the N_det threshold split
+(r5 Δ6, r6 Δ26) — the 5b signature.  Δ26 at r6 is inside the
+same-binary week-apart wobble (Δ29: 390200 vs 363265), which
+calibrates the run-to-run band at this scale (ΔE ~ 7e-6,
+ΔE+PT2 ~ 1.3e-4 ≈ 0.4 σ).  **Verdict: PASS** — at 1.5M dets
+the campaign stack at default is indistinguishable from
+pre-merge mainline: same convergence, E+PT2 within the
+combined bars, no systematic drift in rounds 1–4.
+
+**Wall:** A 24 807.8 s vs B 19 200.5 s (sacct 24 846 / 19 239)
+= **1.292×**; per-round ratios (cumulative wall) 1.20 / 1.29 /
+1.40 / 1.46 / 1.39 / 1.29 (every round faster).  MaxRSS +2.2 %.
+
+Node drift ruled out: c2d4ac2b rounds 1–2 are identical in the
+day (stg2-A: 110.1 / 514.6 s) and night (395272 arm A: 110 /
+515 s) windows of cnxv5-4, 32 thr, stats OFF.
+
+Attribution (job 395274, 12/1 02:06–03:00, cnxv5-4, one
+window): the 9 archived binaries of the chain, 32 thr,
+n_det_max = 50 000 (round 1 at 46 880 dets + the post-cap
+walk-only extra PT2 pass at 93 766), all exit 0, all four
+campaign keys set:
+
+| binary | c2d4ac2b | 38ee4fea | **280e3145 (FIX1)** | c52cead5 | 3099d46a | 7642fbbd | ca99a1c3 | 92621475 | a1f1738b |
+|---|---|---|---|---|---|---|---|---|---|
+| wall s | 461 | 448 | **322** | 328 | 341 | 321 | 320 | 325 | 326 |
+
+A single drop at FIX1: 461 / 322 = **1.43×** on the walk phase
+at 93 766 dets; the remaining seven binaries sit in a 320–341 s
+band (6.6 %).  Mechanism: the pre-campaign fill walked 6×114
+phantom fill blocks per apply (the unclamped last-MO slab,
+BLOCKER section) — dead result-wise (all bit gates passed) but
+real work at 32 threads.  Full stack at 1.5M dets: 1.29×.
+
+### Final per-task table
+
+One change at a time — each behind an EZFIO keyword (old path
+= default), except FIX1, which removes UB and is not
+keyword-gated — each gated as documented in its section.  "Perf at
+default" = the effect of the change on runs with the keyword at
+its default (i.e. the old path):
+
+| task | commit(s) | diff (one line) | validation (gate) | perf at default | peak memory |
+|---|---|---|---|---|---|
+| FIX1 | 280e3145, c52cead5 | QP_DVDSN_STATS heap corruption fix + fill slab clamp (not keyword-gated: removes UB) | g0 bit-identical + fixture ULP gate; n2det | **1.43× walk phase at 93 766 (bisection 395274); 1.29× full stack at 1.5M** | neutral |
+| P0.3 | 3099d46a | `pt2_seed_offset` keyword (default 0 = old seed) | cross-binary bit-gate PASS | neutral | neutral |
+| 4a | 7642fbbd | memory-budget providers (qp_mem_budget etc.) | gate PASS + n2det bit-gate (ΔE 3.2e-11) | neutral (sizes the store only) | neutral |
+| T1 | ca99a1c3 | H-store between rounds (`store_h`, default F) + 2 cold-path fixes | G2a A/B flat (40 634 vs 40 917 s, ΔE+PT2 0.2σ) | neutral (old path); store_h=T: flat benz-a, 1.14× benz4s | +7.2 GB with store on (≤36 GiB budget) |
+| T2b | 0b5558d6, 587febe6 | PT2 selection neighbourhood cache (`neighbourhood_cache`, default F) | bit-gate PASS + scale gate | neutral (off); on: 0.96× at 43.6 % hit (1.5M), +13.2 % at 61.3 % hit | neutral |
+| T3 | 92621475 | merge serialization: measured, NO change (t_critical 1.1 % ≪ 10 % trigger) | ULP strictest form: stats on/off bit-identical, ΔE 1.6e-14 | neutral (by design) | neutral |
+| T4b | 99a6738f | exact growth (+25 % headroom) of the H-apply buffer, 2 call sites | bit-gate PASS; memory arms PASS (Δ ≤ 0.11 GiB) | −2–4 % at 1.5M (T4b gate, cross-node, stats ON) | ≤ 0.11 GiB saving (no win claimed) |
+| 5a | a1f1738b | `consecutive_target_rounds` (default 1 = historical stop) | 387041 PASS: g0 bit-identical, n2det ΔE 3.2e-11, n2map ΔE+PT2 0.06 σ | neutral (cTR=1 reproduces the historical exit) | neutral |
+| 5b | — (no code) | thread-count independence: plan expectation not met, pre-existing | 3-arm + baseline + 18 one-thread runs (see section) | n/a | n/a |
+
+Campaign stack at default, 1.5M dets, 32 thr (the stacked A/B
+above): correctness PASS; wall 1.29× (24 807.8 → 19 200.5 s,
+attributed to FIX1's phantom-slab removal, 1.43× on the walk
+phase, bisection 395274); MaxRSS +2.2 %.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
@@ -981,3 +1081,16 @@ determinism contract is a redesign, out of scope per the plan.
   (|ΔE| < 1e-9 + identical N_det + E+PT2 within printed bars)
   or multiple seeds.  No code change; the walk's determinism
   contract is a redesign, out of scope per the plan.
+* **Per-task perf gates missed the one real default-path
+  speedup (FIX1, 1.43× on the walk phase at scale).**  Every
+  task gate called its change performance-neutral at default —
+  true at the gate's own scale (≤ 187 534 dets) and with
+  QP_DVDSN_STATS=1 (which the pre-FIX1 binary could not even
+  run at benzene scale, BLOCKER).  The walk phase at 1.5M
+  dets, 32 thr, stats OFF — the configuration the campaign
+  targets — was never gated per task.  The stacked G2 A/B
+  (1.29×) and the 9-binary chain bisection (395274) attribute
+  the whole difference to FIX1's phantom-slab removal.
+  Lesson: a perf gate must measure the target phase at the
+  target scale with the target configuration, not only the
+  bit-gate configuration.
