@@ -76,11 +76,22 @@
 
 module h_store_mod
   use omp_lib
-  use c_functions, only: qp_malloc_trim_c
-  use davidson_apply_stats_mod, only: &
-       davidson_apply_stats_on, davidson_apply_stats_conn_kept_total
+  use iso_c_binding, only: c_int
   implicit none
   private
+
+  ! glibc malloc_trim via the C helper (src/utils/c_funcs.c); same
+  ! interface as src/utils/c_functions.f90. Declared locally because
+  ! h_store is a plain .f90 file: the current build generator emits
+  ! no module-dep edges for plain .f90 objects, so a cross-package
+  ! `use c_functions` would be a build-order hazard on a fresh
+  ! checkout (CI).  The symbol links from c_funcs.c as before.
+  interface
+    subroutine qp_malloc_trim_c(pad) bind (C, name = "qp_malloc_trim")
+      import :: c_int
+      integer(c_int), value :: pad
+    end subroutine qp_malloc_trim_c
+  end interface
 
   ! The size_t kind WITHOUT `use sizet`: the merged tree's ninja
   ! manifest carries no module-dep edges for plain .f90 files (only
@@ -115,6 +126,7 @@ module h_store_mod
   integer, save :: h_mode_i = HS_OFF
   logical, save :: h_in_davidson = .false.
   logical, save :: h_kw_on = .false.
+  logical, save :: h_stats_on = .false.  ! driver's stats state (see enter)
   logical, save :: h_map_msg = .false.
   integer(size_t), save :: h_tag_ndet = -1_8
   integer, save :: h_tag_nst = -1
@@ -189,16 +201,20 @@ contains
     h_mode = h_mode_i
   end function h_mode
 
-  subroutine h_store_davidson_enter(store_h)
+  subroutine h_store_davidson_enter(store_h, stats_on)
     ! Driver (davidson_diag_hjj_sjj): at the start of the Davidson
-    ! call, after its PROVIDE block.
-    logical, intent(in) :: store_h
+    ! call, after its PROVIDE block.  stats_on is passed in by the
+    ! driver (which may `use davidson_apply_stats_mod`) because h_store
+    ! is a plain .f90 file and must not `use` in-tree modules (the
+    ! build generator emits no module-dep edges for plain .f90).
+    logical, intent(in) :: store_h, stats_on
     if (h_state_i /= HS_STATE_IDLE) then
        ! Defensive: the previous exit was missed (should not happen --
        ! the driver has a single exit point).
        call h_store_free_all()
     endif
     h_kw_on = store_h
+    h_stats_on = stats_on
     h_in_davidson = .true.
     h_hook_record = .false.
     h_hook_estimate = .false.
@@ -216,6 +232,7 @@ contains
        call qp_malloc_trim_c(0)
     endif
     h_in_davidson = .false.
+    h_stats_on = .false.
     h_state_i = HS_STATE_IDLE
     h_mode_i = HS_OFF
     h_hook_record = .false.
@@ -396,7 +413,7 @@ contains
        return
     endif
 
-    if (davidson_apply_stats_on()) then
+    if (h_stats_on) then
        if (h_total_appended /= h_conn_acc) then
           write(6,'(A)') 'store_h: revisit mismatch (appended vs conn counter) - on-the-fly'
           write(6,'(2(A,I0))') 'store_h:   appended = ', h_total_appended, &

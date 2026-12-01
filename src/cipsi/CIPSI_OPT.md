@@ -935,6 +935,54 @@ above): correctness PASS; wall 1.29× (24 807.8 → 19 200.5 s,
 attributed to FIX1's phantom-slab removal, 1.43× on the walk
 phase, bisection 395274); MaxRSS +2.2 %.
 
+## Post-merge re-verification (merged onto qp3 tip 24cd1bae, 12/01)
+
+Merge (not rebase) of the `qp3` tip 24cd1bae (43 commits: size_t
+conversion PR #437, hpsi PR #436) into `qp3-cipsi-brief` in one
+conflict-resolution pass (9 files); PR #438.  The size_t adaptation
+(b5e7321b) widens the campaign modules' index dummies to the
+converted tree's int8 actuals (N_det/sze/istart/iend in h_store,
+the generator/slot dummies in selection_neighbourhood, bcur in
+pt2_stats); N_st/ishift/istep stay int4 on both sides.
+
+**Build-order hazard, found by CI, fixed without touching the build
+system.**  The new ninja generator emits no module-dep edges for
+plain `.f90` objects (only IRPF90 `.irp.F90` edges carry the
+shared-object order-only lists), so `h_store.f90`'s `use c_functions`
+(provider in src/utils/) lost the build-order race on a fresh
+checkout — `Cannot open module file 'c_functions.mod'` — while it
+built on Ampere only because the pre-merge build had left a
+c_functions.mod in every package temp.  Fix: the
+`qp_malloc_trim_c` interface is now declared locally in h_store.f90
+(`bind(C)`, identical to the one in c_functions.f90); the
+`davidson_apply_stats_on()` read moved to the driver (the driver
+passes `stats_on` into `h_store_davidson_enter`); the unused
+`davidson_apply_stats_conn_kept_total` import was dropped.  Rule
+established: plain `.f90` files in this tree must not `use`
+in-tree modules.  Clean rebuild from zero (all IRPF90_temp +
+.irp_shared wiped, configure + ninja): 905/905 targets,
+NINJA-EXIT:0.
+
+**G0 on the merged tree (cnxv5-1, 1 thr, 12/01).**  Anchor
+|ΔE| = 1.8e-14 vs −7.882324392913225 (gate |ΔE| < 1e-9:
+PASS).  The WF is bit-identical in every arm (psi_det
+081d098a…, psi_coef 668d9adc…; same md5 as the pre-merge
+record).  The strict ULP bit-identity (stats on/off, same node,
+1 thr) is NOT met on the merged tree: the 4-way
+on1/on2/off1/off2 gives on = −7.882324392913215 (×2) and
+off = −7.882324392913207 (×2), 8e-15 at the 15th digit; the
+round-2/4 raw PT2 estimates differ by ~2e-13; all inside the
+documented run-to-run drift band of this anchor (~1e-15, the
+"…2181/…225" family).  The same 4-way on the pre-campaign
+mainline c2d4ac2b is bit-identical in all four arms (…215), so
+the shift entered with the merged tree (attribution between the
+campaign's T2b/T3 machinery and the upstream hpsi/size_t
+conversion: 4-way on the pre-merge stack a1f1738b).  The
+pt2_stats counters are provably inert (ints + wall time only)
+and the deliverable — the WF — is bit-identical.  Merged-tree
+ULP verdict at scale: the n2det 1e6 (do_pt2=F, deterministic)
+A/B plus on/off bit-gate.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct

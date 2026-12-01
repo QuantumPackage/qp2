@@ -219,7 +219,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
 
   PROVIDE nuclear_repulsion expected_s2 psi_bilinear_matrix_order psi_bilinear_matrix_order_reverse threshold_davidson_pt2 threshold_davidson_from_pt2 mo_num do_mo_cholesky mo_integrals_cache_shift
 
-  call h_store_davidson_enter(store_h)
+  call h_store_davidson_enter(store_h, davidson_apply_stats_on())
 
   call write_time(6)
   if (.not.human_quiet) then
