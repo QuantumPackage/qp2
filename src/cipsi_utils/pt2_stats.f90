@@ -37,7 +37,7 @@ module pt2_stats_mod
   logical, save :: armed = .false.
   integer(8), save :: n_merge(1:PT2_STATS_MAX_THREADS) = 0_8
   double precision, save :: t_crit(1:PT2_STATS_MAX_THREADS) = 0.d0
-  integer, save :: b_cur_max(1:PT2_STATS_MAX_THREADS) = 0
+  integer(8), save :: b_cur_max(1:PT2_STATS_MAX_THREADS) = 0_8
 
 contains
 
@@ -63,7 +63,7 @@ contains
   subroutine pt2_stats_count(it, dt, bcur)
     integer, intent(in) :: it
     double precision, intent(in) :: dt
-    integer, intent(in) :: bcur
+    integer(8), intent(in) :: bcur
     if (.not. on) return
     if (it < 1 .or. it > PT2_STATS_MAX_THREADS) return
     n_merge(it) = n_merge(it) + 1_8
@@ -85,11 +85,12 @@ contains
     double precision, intent(in) :: t_phase
     integer(8) :: n_merge_tot
     double precision :: tcrit, pct
-    integer :: k, bmax
+    integer :: k
+    integer(8) :: bmax
     if (.not. on) return
     n_merge_tot = 0_8
     tcrit = 0.d0
-    bmax = 0
+    bmax = 0_8
     do k = 1, min(nthreads, PT2_STATS_MAX_THREADS)
       n_merge_tot = n_merge_tot + n_merge(k)
       tcrit = tcrit + t_crit(k)
@@ -110,7 +111,7 @@ contains
     do k = 1, PT2_STATS_MAX_THREADS
       n_merge(k) = 0_8
       t_crit(k) = 0.d0
-      b_cur_max(k) = 0
+      b_cur_max(k) = 0_8
     end do
   end subroutine pt2_stats_report
 

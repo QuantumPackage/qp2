@@ -44,6 +44,14 @@ module selection_neighbourhood_mod
   implicit none
   private
 
+  ! The size_t kind WITHOUT `use sizet`: the merged tree's ninja
+  ! manifest carries no module-dep edges for plain .f90 files (only
+  ! the IRPF90-generated ones), so a use of the in-tree sizet module
+  ! races its .mod in incremental builds (cisd, 2026-12-01).  Kind 8
+  ! is the tree-wide invariant (src/utils/sizet.f90: x86-64/arm64 on
+  ! every supported compiler).
+  integer, parameter :: size_t = 8
+
   integer, parameter, public :: NH_N_SLOTS    = 4
   integer, parameter, public :: NH_MAX_THREADS = 64
   ! Cap on the stored list length (per list, per slot).  Must reach
@@ -58,10 +66,10 @@ module selection_neighbourhood_mod
   integer, parameter, public :: NH_MAX_ENTRIES = 2000000  ! per list, per slot
 
   type, public :: nh_slot_t
-     integer            :: tag_gen  = -1
-     integer(8)         :: tag_ndet = -1_8
-     integer, allocatable :: li(:)     ! cached preinteresting (0:n)
-     integer, allocatable :: lfull(:)  ! cached prefullinteresting (0:n)
+     integer(size_t)    :: tag_gen  = -1_8
+     integer(size_t)    :: tag_ndet = -1_8
+     integer(size_t), allocatable :: li(:)     ! cached preinteresting (0:n)
+     integer(size_t), allocatable :: lfull(:)  ! cached prefullinteresting (0:n)
   end type nh_slot_t
 
   public :: nh_phase_begin
@@ -112,7 +120,7 @@ contains
        do s = 1, NH_N_SLOTS
           if (allocated(ring(t,s)%li)) deallocate(ring(t,s)%li)
           if (allocated(ring(t,s)%lfull)) deallocate(ring(t,s)%lfull)
-          ring(t,s)%tag_gen = -1
+          ring(t,s)%tag_gen = -1_8
           ring(t,s)%tag_ndet = -1_8
        enddo
     enddo
@@ -141,7 +149,7 @@ contains
        do s = 1, NH_N_SLOTS
           if (allocated(ring(t,s)%li)) deallocate(ring(t,s)%li)
           if (allocated(ring(t,s)%lfull)) deallocate(ring(t,s)%lfull)
-          ring(t,s)%tag_gen = -1
+          ring(t,s)%tag_gen = -1_8
           ring(t,s)%tag_ndet = -1_8
        enddo
     enddo
@@ -154,7 +162,8 @@ contains
     ! cached entry counts (the lists are stored as (0:n)).  A miss
     ! never evicts: eviction happens only in nh_store, so a
     ! hit-miss-hit interleaving within one run survives.
-    integer, intent(in)  :: i_generator, N_det
+    integer(size_t), intent(in)  :: i_generator
+    integer(size_t), intent(in)  :: N_det
     integer, intent(out) :: npre, nprefull
     integer :: t, s
     t = nh_thread()
@@ -183,9 +192,10 @@ contains
     ! lists at the cached sizes and copies from the slot.  The slot is
     ! matched by TAG (two generators could in principle have equal
     ! list sizes, so sizes are not a valid match key).
-    integer, intent(in)  :: i_generator, N_det
+    integer(size_t), intent(in)  :: i_generator
+    integer(size_t), intent(in)  :: N_det
     integer, intent(in)  :: npre, nprefull
-    integer, allocatable, intent(out) :: pre(:), prefull(:)
+    integer(size_t), allocatable, intent(out) :: pre(:), prefull(:)
     integer :: t, s
     logical :: found
     t = nh_thread()
@@ -211,8 +221,9 @@ contains
     ! pre(0)/prefull(0)) into the thread's FIFO slot, evicting the
     ! oldest.  Lists longer than NH_MAX_ENTRIES are not stored
     ! (skipped, logged once per phase).
-    integer, intent(in) :: i_generator, N_det
-    integer, intent(in) :: pre(0:*), prefull(0:*)
+    integer(size_t), intent(in) :: i_generator
+    integer(size_t), intent(in) :: N_det
+    integer(size_t), intent(in) :: pre(0:*), prefull(0:*)
     integer :: t, s, npre, nprefull
     if (.not. nh_enabled) return
     t = nh_thread()

@@ -82,6 +82,14 @@ module h_store_mod
   implicit none
   private
 
+  ! The size_t kind WITHOUT `use sizet`: the merged tree's ninja
+  ! manifest carries no module-dep edges for plain .f90 files (only
+  ! the IRPF90-generated ones), so a use of the in-tree sizet module
+  ! races its .mod in incremental builds (cisd, 2026-12-01).  Kind 8
+  ! is the tree-wide invariant (src/utils/sizet.f90: x86-64/arm64 on
+  ! every supported compiler).
+  integer, parameter :: size_t = 8
+
   ! Hook modes (h_mode) and store states (h_state).
   integer, parameter :: HS_OFF = 0
   integer, parameter :: HS_ESTIMATE = 1
@@ -108,7 +116,7 @@ module h_store_mod
   logical, save :: h_in_davidson = .false.
   logical, save :: h_kw_on = .false.
   logical, save :: h_map_msg = .false.
-  integer, save :: h_tag_ndet = -1
+  integer(size_t), save :: h_tag_ndet = -1_8
   integer, save :: h_tag_nst = -1
 
   ! Rejection memo (per Davidson call): once the budget gate
@@ -121,7 +129,7 @@ module h_store_mod
   ! apply at N2 scale, a full apply's cost at benzene scale
   ! (would cost K walks per rejected 1e6-det round).
   logical, save :: h_reject_live = .false.
-  integer, save :: h_reject_ndet = -1
+  integer(size_t), save :: h_reject_ndet = -1_8
   integer, save :: h_reject_nst = -1
 
   ! Hook guards, read per element in the walk's inner loops (see the
@@ -255,7 +263,8 @@ contains
     ! the estimate pass can be run here (the entry pads stay three
     ! lines in both entries); the provider values are passed rather
     ! than referenced (gfortran 7 rejects variable externals here).
-    integer, intent(in) :: N_st, N_det, n_det_max_full, qp_max_mem
+    integer, intent(in) :: N_st, n_det_max_full, qp_max_mem
+    integer(size_t), intent(in) :: N_det
     logical, intent(in) :: cholesky
     double precision, intent(in) :: u_t(N_st, N_det)
     integer*8 :: cap_bytes, budget_bytes
@@ -373,7 +382,8 @@ contains
     !       buffers): per-row CSR in walk order (see header)
     !   h_state = 2 (READY); tag = (N_det, N_st); mode back to OFF;
     !   log "store_h: built nnz=<n> bytes=<GB> in <t> s"
-    integer, intent(in) :: N_st, N_det
+    integer, intent(in) :: N_st
+    integer(size_t), intent(in) :: N_det
     integer :: b, e, r, c
     integer*8 :: nnz, pos
     double precision :: t
@@ -466,7 +476,7 @@ contains
     ! Stop appending (and flag) once the total passes nnz_est -- the
     ! values still flow through the walk (recording is a pure side
     ! effect).
-    integer, intent(in) :: row, col
+    integer(size_t), intent(in) :: row, col
     double precision, intent(in) :: val, sval
     integer :: t, e
 
@@ -516,7 +526,7 @@ contains
     ! Estimate-mode hook: one connection found for row (a sampled row
     ! in the stride-64 pass); atomic degree counter.  The diagonal
     ! site calls it too (the CSR row holds the diagonal element).
-    integer, intent(in) :: row
+    integer(size_t), intent(in) :: row
     !$OMP ATOMIC
     deg(row) = deg(row) + 1
   end subroutine h_store_deg
@@ -524,7 +534,7 @@ contains
   subroutine h_store_diag(row, h, s)
     ! Diagonal hook: the diag section visits each row exactly once
     ! (one writer per row for the values; the count is atomic).
-    integer, intent(in) :: row
+    integer(size_t), intent(in) :: row
     double precision, intent(in) :: h, s
     hsr_diag_h(row) = h
     hsr_diag_s2(row) = s
@@ -546,7 +556,8 @@ contains
     ! Per (l, k_a) the addition sequence = the CSR row order (==
     ! the walk order, the build records with the skips suppressed)
     ! + the diagonal last; see the NUMERICS note in the header.
-    integer, intent(in) :: N_st, sze, istart, iend, ishift, istep
+    integer, intent(in) :: N_st, ishift, istep
+    integer(size_t), intent(in) :: sze, istart, iend
     double precision, intent(in) :: u_t(:,:)
     double precision, intent(out) :: v_t(:,:), s_t(:,:)
     integer :: k_a, c, l, n_rows
