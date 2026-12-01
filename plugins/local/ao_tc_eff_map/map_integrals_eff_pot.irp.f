@@ -57,9 +57,9 @@ BEGIN_PROVIDER [ double precision, ao_tc_sym_two_e_pot_cache, (0:64*64*64*64) ]
           !DIR$ FORCEINLINE
           call map_get(ao_tc_sym_two_e_pot_map, idx, integral)
           ii = l-ao_tc_sym_two_e_pot_cache_min
-          ii = ior( ishft(ii,6), k-ao_tc_sym_two_e_pot_cache_min)
-          ii = ior( ishft(ii,6), j-ao_tc_sym_two_e_pot_cache_min)
-          ii = ior( ishft(ii,6), i-ao_tc_sym_two_e_pot_cache_min)
+          ii = ior( ishft(ii,6), int(k-ao_tc_sym_two_e_pot_cache_min, 4))
+          ii = ior( ishft(ii,6), int(j-ao_tc_sym_two_e_pot_cache_min, 4))
+          ii = ior( ishft(ii,6), int(i-ao_tc_sym_two_e_pot_cache_min, 4))
           ao_tc_sym_two_e_pot_cache(ii) = integral
         enddo
       enddo
@@ -118,9 +118,9 @@ double precision function get_ao_tc_sym_two_e_pot(i, j, k, l, map) result(result
   !  tmp = 0.d0
   else
     ii = l-ao_tc_sym_two_e_pot_cache_min
-    ii = ior(ii, k-ao_tc_sym_two_e_pot_cache_min)
-    ii = ior(ii, j-ao_tc_sym_two_e_pot_cache_min)
-    ii = ior(ii, i-ao_tc_sym_two_e_pot_cache_min)
+    ii = ior(ii, int(k-ao_tc_sym_two_e_pot_cache_min, 4))
+    ii = ior(ii, int(j-ao_tc_sym_two_e_pot_cache_min, 4))
+    ii = ior(ii, int(i-ao_tc_sym_two_e_pot_cache_min, 4))
     if (iand(ii, -64) /= 0) then
       !DIR$ FORCEINLINE
       call two_e_integrals_index(i, j, k, l, idx)
@@ -129,9 +129,9 @@ double precision function get_ao_tc_sym_two_e_pot(i, j, k, l, map) result(result
       tmp = tmp
     else
       ii = l-ao_tc_sym_two_e_pot_cache_min
-      ii = ior( ishft(ii,6), k-ao_tc_sym_two_e_pot_cache_min)
-      ii = ior( ishft(ii,6), j-ao_tc_sym_two_e_pot_cache_min)
-      ii = ior( ishft(ii,6), i-ao_tc_sym_two_e_pot_cache_min)
+      ii = ior( ishft(ii,6), int(k-ao_tc_sym_two_e_pot_cache_min, 4))
+      ii = ior( ishft(ii,6), int(j-ao_tc_sym_two_e_pot_cache_min, 4))
+      ii = ior( ishft(ii,6), int(i-ao_tc_sym_two_e_pot_cache_min, 4))
       tmp = ao_tc_sym_two_e_pot_cache(ii)
     endif
   endif
