@@ -49,7 +49,7 @@ subroutine main()
   print *, ' env_type   = ', env_type
   print *, ' core_tc_op = ',core_tc_op
 
-  write(json_unit,json_array_open_fmt) 'tc-scf'
+  call json_init('tc_scf')
 
   call rh_tcscf_diis()
 
@@ -64,8 +64,6 @@ subroutine main()
   endif
   call print_energy_and_mos(good_angles)
 
-  write(json_unit,json_array_close_fmtx)
-  call json_close
 
 end
 

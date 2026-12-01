@@ -7,6 +7,7 @@
 
 subroutine rh_tcscf_diis()
 
+  use qp_json, only: json_add
   implicit none
 
   integer                       :: i, j, it
@@ -216,44 +217,37 @@ subroutine rh_tcscf_diis()
 !   Write data in JSON file
 
     call lock_io
-    if (it == 1) then
-      write(json_unit, json_dict_uopen_fmt)
-    else
-      write(json_unit, json_dict_close_uopen_fmt)
-    endif
-    write(json_unit, json_int_fmt)  ' iteration      ', it
-    write(json_unit, json_real_fmt) ' SCF TC Energy  ', etc_tot
-    write(json_unit, json_real_fmt) ' E(1e)          ', etc_1e
-    write(json_unit, json_real_fmt) ' E(2e)          ', etc_2e
-    write(json_unit, json_real_fmt) ' E(3e)          ', etc_3e
-    write(json_unit, json_real_fmt) ' delta Energy   ', e_delta
-    write(json_unit, json_real_fmt) ' DIIS error     ', er_DIIS
-    write(json_unit, json_real_fmt) ' level_shift    ', level_shift_tcscf
-    write(json_unit, json_int_fmtx) ' DIIS           ', dim_DIIS
-    write(json_unit, json_real_fmt) ' Wall time (min)', (t1-t0)/60.d0
+    call json_add('/results/tc_scf/iteration', it)
+    call json_add('/results/tc_scf/scf_tc_energy', etc_tot)
+    call json_add('/results/tc_scf/energy_1e', etc_1e)
+    call json_add('/results/tc_scf/energy_2e', etc_2e)
+    call json_add('/results/tc_scf/energy_3e', etc_3e)
+    call json_add('/results/tc_scf/delta_energy', e_delta)
+    call json_add('/results/tc_scf/diis_error', er_DIIS)
+    call json_add('/results/tc_scf/level_shift', level_shift_tcscf)
+    call json_add('/results/tc_scf/diis_size', dim_DIIS)
+    call json_add('/results/tc_scf/wall_time_min', (t1-t0)/60.d0)
     call unlock_io
 
     if(er_delta .lt. 0.d0) then
       call ezfio_set_tc_scf_tcscf_energy(etc_tot)
       call ezfio_set_bi_ortho_mos_mo_l_coef(mo_l_coef)
       call ezfio_set_bi_ortho_mos_mo_r_coef(mo_r_coef)
-      write(json_unit, json_true_fmt) 'saved'
+      call json_add('/results/tc_scf/saved', .true.)
     else
-      write(json_unit, json_false_fmt) 'saved'
+      call json_add('/results/tc_scf/saved', .false.)
     endif
     call lock_io
 
     if(converged) then
-      write(json_unit, json_true_fmtx) 'converged'
+      call json_add('/results/tc_scf/converged', .true.)
       call ezfio_set_tc_scf_converged_tcscf(converged)
     else
-      write(json_unit, json_false_fmtx) 'converged'
+      call json_add('/results/tc_scf/converged', .false.)
     endif
     call unlock_io
     if(qp_stop()) exit
   enddo
-
-  write(json_unit, json_dict_close_fmtx)
 
   ! ---
 
