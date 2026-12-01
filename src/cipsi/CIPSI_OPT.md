@@ -971,17 +971,37 @@ record).  The strict ULP bit-identity (stats on/off, same node,
 1 thr) is NOT met on the merged tree: the 4-way
 on1/on2/off1/off2 gives on = −7.882324392913215 (×2) and
 off = −7.882324392913207 (×2), 8e-15 at the 15th digit; the
-round-2/4 raw PT2 estimates differ by ~2e-13; all inside the
-documented run-to-run drift band of this anchor (~1e-15, the
-"…2181/…225" family).  The same 4-way on the pre-campaign
-mainline c2d4ac2b is bit-identical in all four arms (…215), so
-the shift entered with the merged tree (attribution between the
-campaign's T2b/T3 machinery and the upstream hpsi/size_t
-conversion: 4-way on the pre-merge stack a1f1738b).  The
-pt2_stats counters are provably inert (ints + wall time only)
-and the deliverable — the WF — is bit-identical.  Merged-tree
-ULP verdict at scale: the n2det 1e6 (do_pt2=F, deterministic)
-A/B plus on/off bit-gate.
+first divergence is round 2 (FCI energy at the 15th digit,
+deterministic PT2 estimate at the ~2e-13 level ≈ one small
+candidate's contribution); which later rounds carry the digit
+varies between runs (rounds 2/4/6 in one pair,
+rounds 2/6 in another); all inside the documented run-to-run drift band of
+this anchor (~1e-15, the "…2181/…225" family).
+
+**Attribution of the 8e-15 (all 4-ways on cnxv5-1, 1 thr,
+12/01).**  Pre-campaign mainline c2d4ac2b: bit-identical in
+all four arms (…215) — the flag does not exist in that
+binary.  Pre-merge campaign stack a1f1738b (job 398199):
+reproduces the merged tree exactly (on=…215 ×2, off=…207
+×2).  ⇒ the on/off split is campaign code, NOT the merge
+(hpsi/size_t conversion).  The T3p1-era gate (587febe6 +
+counters, job 371276, cnxv5-1, 11/28) gave on=off=…207: when
+the counter code arrived, both arms moved …215 → …207
+(identically, no split yet); a commit between T3p1
+(92621475) and a1f1738b — T4b (99a6738f, H-apply buffer
+growth) or T5a (a1f1738b, consecutive_target_rounds;
+docs-only commits in between) — then moved the ON arm back
+to …215, leaving OFF at …207; the on/off split was born in
+that window.  The counters do no arithmetic (ints + wall time,
+module SAVE arrays, no allocation), yet enabling them flips
+the 15th digit deterministically: a bit-level codegen/layout
+sensitivity of this tiny-system anchor, not a method change.
+The deliverable — the WF — is bit-identical in every arm of
+every binary (same psi_det/psi_coef md5s, c2d4ac2b through
+the merged head).  Bisection of the exact flip commit is
+deferred: it does not change any gate or the PR.
+Merged-tree ULP verdict at scale: the n2det 1e6
+(do_pt2=F, deterministic) A/B plus on/off bit-gate.
 
 ## What did not work / deviations
 
