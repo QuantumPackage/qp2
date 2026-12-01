@@ -74,6 +74,12 @@ EZFIO parameters
  
     Default: 1000
  
+.. option:: store_h
+ 
+    If |true|, build a stored sparse H once per Davidson call (Cholesky mode only) and replay it for the remaining applies of the call.
+ 
+    Default: False
+ 
 .. option:: threshold_davidson_from_pt2
  
     Thresholds of Davidson's algorithm is set to E(rPT2)*threshold_davidson_from_pt2
