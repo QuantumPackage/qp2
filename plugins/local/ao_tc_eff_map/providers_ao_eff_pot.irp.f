@@ -63,7 +63,7 @@ BEGIN_PROVIDER [ logical, ao_tc_sym_two_e_pot_in_map ]
   ! parallel-do because its result is already in the map (the
   ! pt2_omp pattern).
   allocate ( buffer_i(ao_num*ao_num), buffer_value(ao_num*ao_num) )
-  call compute_ao_tc_sym_two_e_pot_jl(1,1,n_integrals,buffer_i,buffer_value)
+  call compute_ao_tc_sym_two_e_pot_jl(1_size_t,1_size_t,n_integrals,buffer_i,buffer_value)
   call insert_into_ao_tc_sym_two_e_pot_map(n_integrals,buffer_i,buffer_value)
   accu = accu + n_integrals
   deallocate ( buffer_i, buffer_value )
@@ -75,7 +75,7 @@ BEGIN_PROVIDER [ logical, ao_tc_sym_two_e_pot_in_map ]
      allocate ( buffer_i_t(ao_num*ao_num), buffer_value_t(ao_num*ao_num) )
      !$OMP DO SCHEDULE(DYNAMIC,1)
      do l=2,ao_num
-       call compute_ao_tc_sym_two_e_pot_jl(1,l,n_integrals,buffer_i_t,buffer_value_t)
+       call compute_ao_tc_sym_two_e_pot_jl(1_size_t,l,n_integrals,buffer_i_t,buffer_value_t)
        !$OMP CRITICAL
          call insert_into_ao_tc_sym_two_e_pot_map(n_integrals,buffer_i_t,buffer_value_t)
          accu = accu + n_integrals
