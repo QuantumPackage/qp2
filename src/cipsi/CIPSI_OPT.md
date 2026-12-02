@@ -1020,6 +1020,41 @@ just started on the freed cnxv5-4 with the old 12 h cap
 (23:55); it was cancelled and re-submitted at 20 h as well.
 Run artifacts preserved (*-12hcap*).
 
+**Post-merge crash found by the stg2-B gate: int8 count passed to
+bitstring_to_list's int4 n_elements (12/02, fixed).**  stg2-B
+(in-tree merged binary, benzene fixture, 46880 dets, 32 thr)
+segfaulted 11 s into the first Davidson H-apply, in the
+executed-slab census (`count(list(k))`, u0_hs2_u0.irp.f), while
+stg2-A (pre-campaign c2d4ac2b, same fixture) completed 1,500,389
+dets in 7h17 (E = -231.4140280347015, E+PT2 = -231.55320276 +/-
+2.78e-4, E+rPT2 = -231.54977179 +/- 2.71e-4).  Root cause:
+upstream PR #437's mechanical size_t conversion (batches A5
+a05e1254 and A6 a44c781c) widened the caller-side count variable
+passed as `n_elements`, while the callee dummy remained
+`integer` (int4): the callee writes 4 bytes, the caller reads 8,
+so `do k=1,nlist` runs on a garbage bound whenever the upper
+half of the stack slot is non-zero (in the benign case it
+silently reads a garbage count and the slab-skip decisions are
+wrong).  The pre-merge campaign stack a1f1738b declared these
+variables int4 throughout; upstream tip 24cd1bae already carries
+the mismatch (a plain qp3 binary would crash on this fixture
+too).  A whole-tree scan found 21 call sites; all are fixed by
+keeping the caller-side count int4 (or, where the same array is
+both the list and the count, by an int4 temp copied into the int8
+element): davidson census (1), cipsi selection_singles (5: na,
+h, p), mo_bi_integrals and _erf (8), slater_rules_wee_mono (6).
+bitstring_to_list_ab has the same int4 dummy; its 12 call sites
+already pass int4 and are unchanged.  Verified: incremental
+ninja, NINJA-EXIT:0 (fci md5 96f35d1e...); post-fix g0 4-way on
+the anchor (job 410880, cnxv5-1, 1 thr) completes in all four
+arms with the WF bit-identical (same md5s as before); the
+deterministic on/off split persists (on = on =
+-7.882324392913207, off = off = -7.882324392913215; the arms'
+assignments are swapped relative to the pre-fix binary, same two
+values) - so the 8e-15 split is NOT a symptom of this UB but the
+per-flag bit-level sensitivity recorded above.  The definitive
+post-fix check is the resubmitted stg2-B (benzene, 1.5M dets).
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
