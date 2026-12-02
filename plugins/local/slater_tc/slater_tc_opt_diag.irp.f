@@ -732,7 +732,7 @@ BEGIN_PROVIDER [ double precision, three_e_diag_parrallel_spin_prov, (mo_num, mo
   three_e_diag_parrallel_spin_prov = 0.d0
   print *, ' Providing the three_e_diag_parrallel_spin_prov ...'
 
- integral = three_e_diag_parrallel_spin(1,1,1) ! to provide all stuffs
+ integral = three_e_diag_parrallel_spin(1_8,1_8,1_8) ! to provide all stuffs
   call wall_time(wall0)
  !$OMP PARALLEL                 &
  !$OMP DEFAULT (NONE)           &
@@ -781,7 +781,7 @@ BEGIN_PROVIDER [ double precision, three_e_single_parrallel_spin_prov, (mo_num, 
   three_e_single_parrallel_spin_prov = 0.d0
   print *, ' Providing the three_e_single_parrallel_spin_prov ...'
 
-  integral = three_e_single_parrallel_spin(1,1,1,1)
+  integral = three_e_single_parrallel_spin(1_8,1_8,1_8,1_8)
   call wall_time(wall0)
  !$OMP PARALLEL                   &
  !$OMP DEFAULT (NONE)             &
@@ -827,7 +827,7 @@ BEGIN_PROVIDER [ double precision, three_e_double_parrallel_spin_prov, (mo_num, 
   print *, ' Providing the three_e_double_parrallel_spin_prov ...'
   call wall_time(wall0)
 
- integral = three_e_double_parrallel_spin(1,1,1,1,1)
+ integral = three_e_double_parrallel_spin(1_8,1_8,1_8,1_8,1_8)
  !$OMP PARALLEL                     &
  !$OMP DEFAULT (NONE)               &
  !$OMP PRIVATE (i,j,k,m,l,integral) & 

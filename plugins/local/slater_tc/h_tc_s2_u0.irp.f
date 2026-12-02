@@ -130,7 +130,7 @@ subroutine H_tc_s2_u_0_nstates_openmp(v_0, s_0, u_0, N_st, sze, do_right)
       int(size(u_t, 1), size_t),                                     &
       N_det, int(N_st, size_t))
 
-  call H_tc_s2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,sze,1,N_det,0,1, do_right)
+  call H_tc_s2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,sze,1_8,N_det,0_8,1_8, do_right)
   deallocate(u_t)
 
   call dtranspose(                                                   &
@@ -327,7 +327,7 @@ compute_singles=.True.
       if (compute_singles) then
         call get_all_spin_singles(                              &
             psi_det_beta_unique, idx0,                                 &
-            tmp_det(1,2), $N_int, N_det_beta_unique,                           &
+            tmp_det(1,2), N_int, N_det_beta_unique,                           &
             singles_b, n_singles_b)
       else
         n_singles_b = 0
@@ -386,7 +386,7 @@ compute_singles=.True.
         ! Get all single excitations from tmp_det(1,1) to buffer(1,?)
 
         call get_all_spin_singles(                              &
-            buffer, idx, tmp_det(1,1), $N_int, j,                              &
+            buffer, idx, tmp_det(1,1), N_int, j,                              &
             singles_a, n_singles_a )
 
       ! Loop over alpha singles
@@ -429,11 +429,11 @@ compute_singles=.True.
           tmp_det2(1:$N_int,1) = psi_det_alpha_unique(1:$N_int, lrow)
 !        call i_H_j( tmp_det, tmp_det2, $N_int, hij) ! double alpha-beta
           if(do_right)then
-           call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,$N_int,hij)
+           call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,N_int,hij)
           else
-           call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,$N_int,hij)
+           call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,N_int,hij)
           endif
-          call get_s2(tmp_det,tmp_det2,$N_int,sij)
+          call get_s2(tmp_det,tmp_det2,N_int,sij)
           !DIR$ LOOP COUNT AVG(4)
           do l=1,N_st
             v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
@@ -494,7 +494,7 @@ compute_singles=.True.
     i = i-1
 
     call get_all_spin_singles_and_doubles(                    &
-        buffer, idx, spindet, $N_int, i,                                     &
+        buffer, idx, spindet, N_int, i,                                     &
         singles_a, doubles, n_singles_a, n_doubles )
 
     ! Compute Hij for all alpha singles
@@ -537,9 +537,9 @@ compute_singles=.True.
         ! TODO: i_htc "optimized" for normal ordering for single/double by spin
 !        call i_h_j_single_spin( tmp_det, tmp_det2, $N_int, 1, hij)
          if(do_right)then
-          call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,$N_int,hij)
+          call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,N_int,hij)
          else
-          call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,$N_int,hij)
+          call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,N_int,hij)
          endif
 
         !DIR$ LOOP COUNT AVG(4)
@@ -589,9 +589,9 @@ compute_singles=.True.
 !        call i_H_j( tmp_det, tmp_det2, $N_int, hij)
 !        call i_H_j_double_spin( tmp_det(1,1), psi_det_alpha_unique(1, lrow), $N_int, hij)
         if(do_right)then
-         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,$N_int,hij)
+         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,N_int,hij)
         else
-         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,$N_int,hij)
+         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,N_int,hij)
         endif
 
         !DIR$ LOOP COUNT AVG(4)
@@ -641,7 +641,7 @@ compute_singles=.True.
     i = i-1
 
     call get_all_spin_singles_and_doubles(                    &
-        buffer, idx, spindet, $N_int, i,                                     &
+        buffer, idx, spindet, N_int, i,                                     &
         singles_b, doubles, n_singles_b, n_doubles )
 
     ! Compute Hij for all beta singles
@@ -687,9 +687,9 @@ compute_singles=.True.
         tmp_det2(1:$N_int,2) = psi_det_beta_unique (1:$N_int, lcol)
 !        call i_H_j_single_spin( tmp_det, tmp_det2, $N_int, 2, hij)
         if(do_right)then
-         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,$N_int,hij)
+         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,N_int,hij)
         else
-         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,$N_int,hij)
+         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,N_int,hij)
         endif
         !DIR$ LOOP COUNT AVG(4)
         do l=1,N_st
@@ -740,9 +740,9 @@ compute_singles=.True.
 !        call i_H_j( tmp_det, tmp_det2, $N_int, hij)
 !        call i_H_j_double_spin( tmp_det(1,2), psi_det_beta_unique(1, lcol), $N_int, hij)
         if(do_right)then
-         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,$N_int,hij)
+         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det,tmp_det2,N_int,hij)
         else
-         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,$N_int,hij)
+         call htilde_mu_mat_opt_bi_ortho_tot(tmp_det2,tmp_det,N_int,hij)
         endif
 
         !DIR$ LOOP COUNT AVG(4)
@@ -783,8 +783,8 @@ compute_singles=.True.
     double precision :: hmono, htwoe, hthree
 
 !    hij = diag_H_mat_elem(tmp_det,$N_int)
-    call diag_htilde_mu_mat_fock_bi_ortho  ($N_int, tmp_det, hmono, htwoe, hthree, hij)
-    call get_s2(tmp_det,tmp_det,$N_int,sij)
+    call diag_htilde_mu_mat_fock_bi_ortho  (N_int, tmp_det, hmono, htwoe, hthree, hij)
+    call get_s2(tmp_det,tmp_det,N_int,sij)
 
     !DIR$ LOOP COUNT AVG(4)
     do l=1,N_st
