@@ -1018,6 +1018,7 @@ end
 
 subroutine impose_weighted_orthog_svd(n, m, W, C)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n, m
@@ -1052,7 +1053,7 @@ subroutine impose_weighted_orthog_svd(n, m, W, C)
  
   allocate(U(m,m), Vt(m,m), D(m))
 
-  call svd(S, m, U, m, D, Vt, m, m, m)
+  call svd(S, int(m,size_t), U, int(m,size_t), D, Vt, int(m,size_t), int(m,size_t), int(m,size_t))
 
   deallocate(S)
 
@@ -1121,6 +1122,7 @@ end
 
 subroutine impose_orthog_svd(n, m, C)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n, m
@@ -1151,7 +1153,7 @@ subroutine impose_orthog_svd(n, m, C)
  
   allocate(U(m,m), Vt(m,m), D(m))
 
-  call svd(S, m, U, m, D, Vt, m, m, m)
+  call svd(S, int(m,size_t), U, int(m,size_t), D, Vt, int(m,size_t), int(m,size_t), int(m,size_t))
 
   deallocate(S)
 
@@ -1218,6 +1220,7 @@ end
 
 subroutine impose_orthog_svd_overlap(n, m, C, overlap)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n, m
@@ -1252,7 +1255,7 @@ subroutine impose_orthog_svd_overlap(n, m, C, overlap)
  
   allocate(U(m,m), Vt(m,m), D(m))
 
-  call svd(S, m, U, m, D, Vt, m, m, m)
+  call svd(S, int(m,size_t), U, int(m,size_t), D, Vt, int(m,size_t), int(m,size_t), int(m,size_t))
 
   deallocate(S)
 
@@ -1529,6 +1532,7 @@ end
 
 subroutine get_halfinv_svd(n, S)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n
@@ -1545,7 +1549,7 @@ subroutine get_halfinv_svd(n, S)
   S0(1:n,1:n) = S(1:n,1:n)
 
   allocate(U(n,n), Vt(n,n), D(n))
-  call svd(S, n, U, n, D, Vt, n, n, n)
+  call svd(S, int(n,size_t), U, int(n,size_t), D, Vt, int(n,size_t), int(n,size_t), int(n,size_t))
 
   num_linear_dependencies = 0
   do i = 1, n
@@ -2392,7 +2396,8 @@ end
 
 subroutine max_overlap_invprod(n, m, S, V)
 
-  implicit none 
+  use sizet
+  implicit none
   integer,          intent(in)    :: m, n
   double precision, intent(in)    :: S(m,m)
   double precision, intent(inout) :: V(n,m)
@@ -2401,7 +2406,7 @@ subroutine max_overlap_invprod(n, m, S, V)
   double precision, allocatable   :: invS(:,:), tmp(:,:)
 
   allocate(invS(m,m))
-  call get_inverse(S, size(S, 1), m, invS, size(invS, 1))
+  call get_inverse(S, int(size(S, 1), size_t), int(m, size_t), invS, int(size(invS, 1), size_t))
   print *, ' overlap '
   do i = 1, m
     write(*, '(1000(F16.10,X))') S(i,:)
@@ -2427,6 +2432,7 @@ end
 
 subroutine impose_biorthog_svd(n, m, L, R)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n, m
@@ -2452,7 +2458,7 @@ subroutine impose_biorthog_svd(n, m, L, R)
  
   allocate(U(m,m), Vt(m,m), D(m))
 
-  call svd(S, m, U, m, D, Vt, m, m, m)
+  call svd(S, int(m,size_t), U, int(m,size_t), D, Vt, int(m,size_t), int(m,size_t), int(m,size_t))
 
   deallocate(S)
 
@@ -2836,6 +2842,7 @@ end
 
 subroutine impose_weighted_biorthog_svd(n, m, overlap, L, R)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n, m
@@ -2869,7 +2876,7 @@ subroutine impose_weighted_biorthog_svd(n, m, overlap, L, R)
  
   allocate(U(m,m), Vt(m,m), D(m))
 
-  call svd(S, m, U, m, D, Vt, m, m, m)
+  call svd(S, int(m,size_t), U, int(m,size_t), D, Vt, int(m,size_t), int(m,size_t), int(m,size_t))
 
   deallocate(S)
 

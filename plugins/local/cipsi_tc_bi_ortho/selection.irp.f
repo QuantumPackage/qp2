@@ -104,6 +104,7 @@ end subroutine
 
 double precision function get_phase_bi(phasemask, s1, s2, h1, p1, h2, p2, Nint)
   use bitmasks
+  use sizet
   implicit none
 
   integer(size_t), intent(in) :: Nint
@@ -576,7 +577,7 @@ subroutine spot_isinwf(mask, det, i_gen, N, banned, fullMatch, interesting)
   logical, intent(out) :: fullMatch
 
   integer(size_t) :: i, j
-  integer         :: na, nb
+  integer(size_t) :: na, nb
   integer(size_t) :: list(3)
   integer(bit_kind) :: myMask(N_int, 2), negMask(N_int, 2)
 
@@ -760,7 +761,6 @@ subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_d
   integer(size_t)                       :: p1, p2, j, k
   integer                               :: s1, s2, ib, istate, jstate
   integer                               :: info
-  integer(bit_kind)                     :: occ(N_int,2), n
   integer(bit_kind)                     :: occ(N_int,2), n
   integer(bit_kind)                     :: mask(N_int, 2), det(N_int, 2)
   logical                               :: do_cycle, ok, do_diag
@@ -1070,7 +1070,7 @@ subroutine bitstring_to_list_in_selection( string, list, n_elements, Nint)
   integer(size_t), intent(in)            :: Nint
   integer(bit_kind), intent(in)  :: string(Nint)
   integer(size_t), intent(out)           :: list(Nint*bit_kind_size)
-  integer, intent(out)           :: n_elements
+  integer(size_t), intent(out)           :: n_elements
 
   integer(size_t)                :: i, ishift
   integer(bit_kind)              :: l
