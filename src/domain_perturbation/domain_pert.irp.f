@@ -46,6 +46,8 @@ subroutine run_domain_pert
     endif
     PROVIDE domain_minres_stat
     domain_minres_stat(:) = 0_8
+    PROVIDE domain_init_stat
+    domain_init_stat(:) = 0.d0
     call wall_time(t0)
     if (domain_chebyshev) then
       call domain_state_cheb(k,eg,a,b,auto,positive,e,err,ecb,errt)
@@ -99,6 +101,20 @@ subroutine run_domain_pert
           domain_minres_stat(1), ' solutions, iterations: mean',     &
           dble(domain_minres_stat(2))/dble(domain_minres_stat(1)),   &
           ', max', domain_minres_stat(3)
+    endif
+    if (domain_initiator.and.(domain_init_stat(1) > 0.d0)) then
+      print '(A,F6.2,A,L2)', ' Initiator approximation, n_a =',      &
+          domain_n_initiator, ', correction p_acc:', domain_init_correction
+      print '(A,F8.4)', '   fraction of non-initiators     :',          &
+          domain_init_stat(2)/domain_init_stat(1)
+      if (domain_init_stat(2) > 0.d0) then
+        print '(A,F8.4)', '   mean p_acc of non-initiators   :',        &
+            domain_init_stat(3)/domain_init_stat(2)
+      endif
+      if (domain_init_stat(5) > 0.d0) then
+        print '(A,F8.4)', '   rejected weight / total (n.-i.):',        &
+            domain_init_stat(4)/domain_init_stat(5)
+      endif
     endif
     call write_double(6,t1-t0,'Wall time (s)')
   enddo

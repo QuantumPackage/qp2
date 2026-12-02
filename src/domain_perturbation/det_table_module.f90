@@ -172,6 +172,29 @@ contains
     end do
   end function
 
+  ! |true| if the determinant is present in the table. Read only.
+  logical function table_has(t,key)
+    type(det_table), intent(in) :: t
+    integer(8), intent(in)      :: key(t%nkey)
+    integer(8) :: h, p, i
+    integer    :: is
+    table_has = .False.
+    h  = det_hash(key,t%nkey)
+    is = int(iand(h,int(n_shard-1,8)))+1
+    if (t%sh(is)%n == 0_8) return
+    h  = shiftr(h,10)
+    p = iand(h, t%sh(is)%nslot-1_8)
+    do
+      i = t%sh(is)%slot(p)
+      if (i == 0_8) return
+      if (all(t%sh(is)%key(:,i) == key(:))) then
+        table_has = .True.
+        return
+      end if
+      p = iand(p+1_8, t%sh(is)%nslot-1_8)
+    end do
+  end function
+
   ! Mixing of an integer, to obtain independent streams of random numbers
   pure integer(8) function det_mix(x)
     integer(8), intent(in) :: x

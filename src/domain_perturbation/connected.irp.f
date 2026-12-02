@@ -318,3 +318,15 @@ BEGIN_PROVIDER [ integer(8), domain_n_singular ]
  END_DOC
  domain_n_singular = 0_8
 END_PROVIDER
+
+BEGIN_PROVIDER [ double precision, domain_init_stat, (5) ]
+ implicit none
+ BEGIN_DOC
+ ! Statistics of the initiator approximation, accumulated over the
+ ! orders and replicas: (1) number of spawning determinants,
+ ! (2) number of non-initiators, (3) sum of p_acc of the
+ ! non-initiators, (4) rejected and (5) total weight of the spawns
+ ! of the non-initiators.
+ END_DOC
+ domain_init_stat(:) = 0.d0
+END_PROVIDER

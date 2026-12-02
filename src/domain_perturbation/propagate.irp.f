@@ -224,10 +224,18 @@ subroutine domain_generation(istate,e_ref,tin,do_score,otf,tv,score, &
   double precision :: hij, pgen
   double precision, external :: domain_h_phi
   logical          :: hb
+  ! Initiator approximation
+  logical          :: init_src, corr
+  double precision :: aw, rw, pacc, st(5)
+  integer          :: nb, kb
+  integer(bit_kind), allocatable :: bkey(:,:,:)
+  double precision, allocatable  :: bx(:,:)
 
   PROVIDE all_mo_integrals N_int generators_bitmask domain_jet_scale
   PROVIDE psi_det psi_det_sorted_bit psi_coef_sorted_bit_order
   PROVIDE n_connected_max domain_hij_threshold n_det_domain
+  PROVIDE domain_initiator domain_n_initiator domain_init_correction
+  PROVIDE domain_init_stat
   PROVIDE ref_bitmask_energy mo_two_e_integrals_jj_anti
   PROVIDE domain_min_gap_seen domain_phi0 domain_alpha_det
   PROVIDE domain_n_singular domain_singular_threshold
@@ -275,17 +283,21 @@ subroutine domain_generation(istate,e_ref,tin,do_score,otf,tv,score, &
     return
   endif
 
+  corr = domain_init_correction
   !$OMP PARALLEL DEFAULT(SHARED)                                     &
       !$OMP PRIVATE(list,dom,h,cum,g,u,pl,nl,sc,x,a,r,hd,v,fac,is,l) &
       !$OMP PRIVATE(k,m,mm,n,nd,nw,it,ii,state,skip,okr,no,nv,npair,occ)   &
-      !$OMP PRIVATE(vir,pij,ptype,pcum,d2,hij,pgen)
+      !$OMP PRIVATE(vir,pij,ptype,pcum,d2,hij,pgen)                  &
+      !$OMP PRIVATE(init_src,aw,rw,pacc,st,nb,kb,bkey,bx)
   allocate(list(N_int,2,nlist),h(nlist))
   allocate(cum(0:nlist),dom(N_int,2,n_det_domain))
   allocate(pij(hb_n_pair_max),ptype(hb_n_pair_max))
   allocate(pcum(0:hb_n_pair_max))
   allocate(g(n_det_domain,0:njet),u(0:njet,n_det_domain))
   allocate(pl(0:n_det_domain),nl(n_det_domain))
+  allocate(bkey(N_int,2,1),bx(0:njet,1))
   sc = 0.d0
+  st = 0.d0
   !$OMP DO SCHEDULE(DYNAMIC,1)
   do is=1,n_shard
     do ii=1,tin%sh(is)%n
@@ -302,6 +314,16 @@ subroutine domain_generation(istate,e_ref,tin,do_score,otf,tv,score, &
         endif
       endif
       if ((nw == 0).and.(.not.do_score)) cycle
+      ! Initiator: expected number of spawning walkers above the threshold
+      init_src = (.not.domain_initiator).or.(n_walk <= 0.d0).or.     &
+          (a > domain_n_initiator)
+      aw = 0.d0
+      rw = 0.d0
+      nb = 0
+      if ((.not.init_src).and.corr.and.(size(bx,2) < nw)) then
+        deallocate(bkey,bx)
+        allocate(bkey(N_int,2,nw),bx(0:njet,nw))
+      endif
 
       hd = diag_H_mat_elem(tin%sh(is)%key(1,ii),N_int)
       call domain_build(tin%sh(is)%key(1,ii),hd,nd,dom,list,h)
@@ -362,7 +384,8 @@ subroutine domain_generation(istate,e_ref,tin,do_score,otf,tv,score, &
             call domain_in_list(d2,dom,nd,skip)
             if (skip) cycle
             x(:) = u(:,l)*(hij*fac/pgen)
-            call domain_deposit(d2,x,njet,tout,d0)
+            call domain_init_deposit(d2,x,njet,tin,tout,d0,init_src, &
+                corr,e_ref,aw,rw,nb,bkey,bx)
           enddo
           cycle
         endif
@@ -387,17 +410,36 @@ subroutine domain_generation(istate,e_ref,tin,do_score,otf,tv,score, &
             call domain_in_list(list(1,1,k),dom,nd,skip)
             if (skip) cycle
             x(:) = u(:,l)*dsign(fac,h(k))
-            call domain_deposit(list(1,1,k),x,njet,tout,d0)
+            call domain_init_deposit(list(1,1,k),x,njet,tin,tout,d0, &
+                init_src,corr,e_ref,aw,rw,nb,bkey,bx)
           enddo
         endif
       enddo
+      ! Non-initiator: acceptance fraction and correction
+      if (nw > 0) st(1) = st(1) + 1.d0
+      if ((nw > 0).and.(.not.init_src)) then
+        pacc = 1.d0
+        if (aw+rw > 0.d0) pacc = aw/(aw+rw)
+        st(2) = st(2) + 1.d0
+        st(3) = st(3) + pacc
+        st(4) = st(4) + rw
+        st(5) = st(5) + aw + rw
+        if (corr.and.(nb > 0).and.(aw > 0.d0)) then
+          fac = (aw+rw)/aw
+          do kb=1,nb
+            x(:) = bx(:,kb)*fac
+            call domain_deposit(bkey(1,1,kb),x,njet,tout,d0)
+          enddo
+        endif
+      endif
     enddo
   enddo
   !$OMP END DO
   !$OMP CRITICAL
   score(:) = score(:) + sc(:)
+  domain_init_stat(:) = domain_init_stat(:) + st(:)
   !$OMP END CRITICAL
-  deallocate(list,h,cum,dom,g,u,pl,nl,pij,ptype,pcum)
+  deallocate(list,h,cum,dom,g,u,pl,nl,pij,ptype,pcum,bkey,bx)
   !$OMP END PARALLEL
   deallocate(imp)
 end
@@ -475,3 +517,53 @@ BEGIN_PROVIDER [ double precision, domain_min_gap_seen ]
  END_DOC
  domain_min_gap_seen = huge(1.d0)
 END_PROVIDER
+
+subroutine domain_init_deposit(det,x,njet,tin,tout,d0,init_src,corr,  &
+      e_ref,aw,rw,nb,bkey,bx)
+  use bitmasks
+  use det_table_module
+  implicit none
+  BEGIN_DOC
+  ! Deposit of a spawn x on det with the initiator rule. A spawn of a
+  ! non-initiator is accepted only if det is in the reference space or
+  ! present in the table tin of the current order. The accepted (aw)
+  ! and rejected (rw) weights $|x|/|H_{kk}-E|$ are accumulated. If corr,
+  ! the accepted spawns are stored in (bkey,bx) and deposited later
+  ! after division by the acceptance fraction.
+  END_DOC
+  integer, intent(in)            :: njet
+  integer(bit_kind), intent(in)  :: det(N_int,2)
+  double precision, intent(in)   :: x(0:njet), e_ref
+  type(det_table), intent(in)    :: tin
+  type(det_table), intent(inout) :: tout
+  double precision, intent(inout):: d0(0:njet,N_det)
+  logical, intent(in)            :: init_src, corr
+  double precision, intent(inout):: aw, rw
+  integer, intent(inout)         :: nb
+  integer(bit_kind), intent(inout) :: bkey(N_int,2,*)
+  double precision, intent(inout)  :: bx(0:njet,*)
+  integer, external :: domain_index_d0
+  double precision, external :: diag_H_mat_elem
+  double precision :: wgt
+  logical :: ok
+  if (init_src) then
+    call domain_deposit(det,x,njet,tout,d0)
+    return
+  endif
+  wgt = sum(dabs(x(:))*domain_jet_scale(0:njet)) /                   &
+      max(dabs(diag_H_mat_elem(det,N_int)-e_ref),0.1d0)
+  ok = domain_index_d0(det) > 0
+  if (.not.ok) ok = table_has(tin,det)
+  if (ok) then
+    aw = aw + wgt
+    if (corr) then
+      nb = nb+1
+      bkey(:,:,nb) = det(:,:)
+      bx(:,nb) = x(:)
+    else
+      call domain_deposit(det,x,njet,tout,d0)
+    endif
+  else
+    rw = rw + wgt
+  endif
+end
