@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install toolchain
@@ -53,7 +53,7 @@ jobs:
       # stale libraries.
       # Bump the vN suffix when the DEPS list in ci/macos-ci.sh changes.
       - name: Restore dependency cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             lib/

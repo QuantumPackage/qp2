@@ -31,10 +31,10 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Restore dependency cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           key: qp2-config
           fail-on-cache-miss: false

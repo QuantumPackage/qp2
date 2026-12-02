@@ -32,10 +32,10 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-       - uses: actions/checkout@v3
+       - uses: actions/checkout@v7
        - name: Restore configuration
          id: restore
-         uses: actions/cache@v3
+         uses: actions/cache@v6
          continue-on-error: false
          with:
            key: qp2-config
@@ -116,10 +116,10 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-       - uses: actions/checkout@v3
+       - uses: actions/checkout@v7
        - name: Restore configuration
          id: restore
-         uses: actions/cache@v3
+         uses: actions/cache@v6
          continue-on-error: false
          with:
            key: qp2-config
