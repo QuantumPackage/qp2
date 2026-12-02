@@ -28,7 +28,7 @@ jobs:
       run:
         working-directory: rust
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install Rust (pinned by rust/rust-toolchain.toml)
         uses: actions-rust-lang/setup-rust-toolchain@v1
       - name: cargo test
@@ -42,9 +42,9 @@ jobs:
     timeout-minutes: 120
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Restore configuration (built by the configuration.yml workflow)
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         continue-on-error: false
         with:
           key: qp2-config
