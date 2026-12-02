@@ -1,0 +1,16 @@
+# Plugins built by .github/workflows/plugins.yml.
+#
+# `qp plugins install` resolves each name's NEED closure, so listing the leaves
+# is enough: tc_scf non_h_ints_mu non_hermit_dav => 12 modules today
+# (ao_many_one_e_ints ao_tc_eff_map bi_ort_ints bi_ortho_mos jastrow
+#  non_h_ints_mu non_hermit_dav ortho_three_e_ints qmckl spher_harm
+#  tc_keywords tc_scf).
+#
+# Grow this list toward every directory in plugins/local as the remaining
+# breakage is fixed. Today these two still write through the JSON API deleted
+# in 5a721280, so they are not listed:
+#   plugins/local/fci_tc_bi/fci_tc_bi_ortho.irp.f
+#   plugins/local/cipsi_tc_bi_ortho/write_cipsi_json.irp.f
+tc_scf
+non_h_ints_mu
+non_hermit_dav
