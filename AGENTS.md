@@ -1,6 +1,6 @@
-# Quantum Package 2 — agent guide
+# Quantum Package 3 — agent guide
 
-Repo root = this directory. `VERSION` = 2.3.1. Determinant-driven
+Repo root = this directory. `VERSION` = 3.0.0. Determinant-driven
 quantum-chemistry suite: **Fortran + IRPF90** code generation for the compute
 part, **Rust** for the CLI / EZFIO bindings, **EZFIO** for the data model,
 **GNU make** for the build (default), **Ninja** as the opt-in alternative
@@ -157,7 +157,7 @@ only by `dummy` and `tools` (on `master`, `tools` needs `fci` only, so
 `ccsd` is still a root there).
 `module_handler.py print_descendant <module>` prints the genealogy.
 
-## 5. IRPF90 in QP2
+## 5. IRPF90 in QP3
 
 ```fortran
 BEGIN_PROVIDER [ double precision, my_var, (0:mo_num) ]
@@ -423,7 +423,7 @@ generator: `rm src/*/ezfio_interface.irp.f && ninja` and run again.
 - CI: `.github/workflows/compilation.yml` (a ninja job and a make job, the
   make one exercising the default build; both run `qp_test -a`),
   `.github/workflows/configuration.yml` (exercises `./configure -i <pkg>` for
-  each dependency on a bare ubuntu-24.04) and `.drone.yml`.
+  each dependency on a bare ubuntu-24.04).
 
 ## 12. Pitfalls checklist
 

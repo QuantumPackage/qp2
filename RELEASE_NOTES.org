@@ -1,6 +1,6 @@
 #+TITLE: Quantum Package Release notes
 
-* Unreleased
+* Version 3.0
 
 ** Changes
 

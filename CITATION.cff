@@ -1,67 +1,72 @@
 # YAML 1.2
 # Metadata for citation of this software according to the CFF format (https://citation-file-format.github.io/)
-cff-version: 1.0.3
+cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
+type: software
 title: Quantum Package
-doi: 10.1021/acs.jctc.9b00176
+version: '3.0.0'
+date-released: '2026-12-02'
+repository-code: https://github.com/QuantumPackage/qp2
+url: https://quantumpackage.github.io/qp2/
+license: AGPL-3.0-or-later
+keywords: [ "computational chemistry", "configuration interaction", "cipsi", "perturbation theory" ]
 authors:
-- given-names: Yann
-  family-names: Garniron
-  affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+- given-names: Abdallah
+  family-names: Ammar
 - given-names: Thomas
   family-names: Applencourt
-  affiliation: Computational Science Division, Argonne National Laboratory, Argonne, Illinois 60439, United States
-- given-names: Kevin 
-  family-names: Gasperich
-  affiliation: Department of Chemistry, University of Pittsburgh, Pittsburgh, Pennsylvania 15260, United States
 - given-names: Anouar
   family-names: Benali
-  affiliation: Computational Science Division, Argonne National Laboratory, Argonne, Illinois 60439, United States
-- given-names: Anthony
-  family-names: Ferté
-  affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
-- given-names: Julien
-  family-names: Paquier
-  affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
-- given-names: Barthélémy 
-  family-names: Pradines
-  affiliation: Institut des Sciences du Calcul et des Données, Sorbonne Université, F-75005 Paris, France
-- given-names: Roland
-  family-names: Assaraf
-  affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
-- given-names: Peter
-  family-names: Reinhardt
-  affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
-- given-names: Julien
-  family-names: Toulouse
-  affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
-- given-names: Pierrette
-  family-names: Barbaresco 
-  affiliation: CALMIP, Université de Toulouse, CNRS, INPT, INSA, UPS, UMS 3667, Toulouse, France
-- given-names: Nicolas
-  family-names: Renon
-  affiliation: CALMIP, Université de Toulouse, CNRS, INPT, INSA, UPS, UMS 3667, Toulouse, France
-- given-names: Grégoire
-  family-names: David
-  affiliation: Aix-Marseille Univ, CNRS, ICR, Marseille, France
-- given-names: Jean-Paul
-  family-names: Malrieu
-  affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
-- given-names: Mickaël
-  family-names: Véril
-  affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+- given-names: M. Chandler
+  family-names: Bennett
 - given-names: Michel
   family-names: Caffarel
-  affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
-- given-names: Pierre-François
-  family-names: Loos
-  affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+- given-names: Vijay Gopal
+  family-names: Chilkuri
+- given-names: Alice
+  family-names: Cuzzocrea
+- given-names: Yann
+  family-names: Damour
+- given-names: Grégoire
+  family-names: David
+- given-names: Amanda
+  family-names: Dumi
+- given-names: Anthony
+  family-names: Ferté
+- given-names: Gilles
+  family-names: Frison
+- given-names: Yann
+  family-names: Garniron
+- given-names: Kevin
+  family-names: Gasperich
 - given-names: Emmanuel
   family-names: Giner
-  affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+- given-names: Johannes
+  family-names: Guenzl
+- given-names: Fabris
+  family-names: Kossoski
+- given-names: Pierre-François
+  family-names: Loos
+- given-names: Jean-Paul
+  family-names: Malrieu
+- given-names: Antoine
+  family-names: Marie
+- given-names: Julien
+  family-names: Paquier
+- given-names: Barthélémy
+  family-names: Pradines
+- given-names: Peter
+  family-names: Reinhardt
+- given-names: Fileto
+  family-names: Rodriguez
 - given-names: Anthony
   family-names: Scemama
-  affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+- given-names: Kaci
+  family-names: Sebouai
+- given-names: Julien
+  family-names: Toulouse
+- given-names: Mickaël
+  family-names: Véril
 abstract: "Quantum chemistry is a discipline which relies heavily on very
 expensive numerical computations. The scaling of correlated wave function
 methods lies, in their standard implementation, between O(N^5) and O(exp(N)),
@@ -92,9 +97,71 @@ manuscript, we also introduce some key new developments: (i) a renormalized
 second-order perturbative correction for efficient extrapolation to the full CI
 limit and (ii) a stochastic version of the CIPSI selection performed
 simultaneously to the PT2 calculation at no extra cost."
-version: '2.0'
-url: https://quantumpackage.github.io/qp2/
-date-released: 2019-05-13
-repository-code: https://github.com/QuantumPackage/qp2
-keywords: [ "computational chemistry", "configuration interaction", "cipsi", "perturbation theory" ]
-license: AGPL-3.0-or-later
+preferred-citation:
+  type: article
+  title: "Quantum Package 2.0: An Open-Source Determinant-Driven Suite of Programs"
+  authors:
+  - given-names: Yann
+    family-names: Garniron
+    affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+  - given-names: Thomas
+    family-names: Applencourt
+    affiliation: Computational Science Division, Argonne National Laboratory, Argonne, Illinois 60439, United States
+  - given-names: Kevin
+    family-names: Gasperich
+    affiliation: Department of Chemistry, University of Pittsburgh, Pittsburgh, Pennsylvania 15260, United States
+  - given-names: Anouar
+    family-names: Benali
+    affiliation: Computational Science Division, Argonne National Laboratory, Argonne, Illinois 60439, United States
+  - given-names: Anthony
+    family-names: Ferté
+    affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+  - given-names: Julien
+    family-names: Paquier
+    affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+  - given-names: Barthélémy
+    family-names: Pradines
+    affiliation: Institut des Sciences du Calcul et des Données, Sorbonne Université, F-75005 Paris, France
+  - given-names: Roland
+    family-names: Assaraf
+    affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+  - given-names: Peter
+    family-names: Reinhardt
+    affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+  - given-names: Julien
+    family-names: Toulouse
+    affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+  - given-names: Pierrette
+    family-names: Barbaresco
+    affiliation: CALMIP, Université de Toulouse, CNRS, INPT, INSA, UPS, UMS 3667, Toulouse, France
+  - given-names: Nicolas
+    family-names: Renon
+    affiliation: CALMIP, Université de Toulouse, CNRS, INPT, INSA, UPS, UMS 3667, Toulouse, France
+  - given-names: Grégoire
+    family-names: David
+    affiliation: Aix-Marseille Univ, CNRS, ICR, Marseille, France
+  - given-names: Jean-Paul
+    family-names: Malrieu
+    affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+  - given-names: Mickaël
+    family-names: Véril
+    affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+  - given-names: Michel
+    family-names: Caffarel
+    affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+  - given-names: Pierre-François
+    family-names: Loos
+    affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+  - given-names: Emmanuel
+    family-names: Giner
+    affiliation: Laboratoire de Chimie Théorique, Sorbonne Université, CNRS, Paris, France
+  - given-names: Anthony
+    family-names: Scemama
+    affiliation: Laboratoire de Chimie et Physique Quantiques (UMR 5626), Université de Toulouse, CNRS, UPS, Toulouse, France
+  year: 2019
+  journal: Journal of Chemical Theory and Computation
+  volume: 15
+  issue: 6
+  first-page: 3591
+  last-page: 3609
+  doi: 10.1021/acs.jctc.9b00176
