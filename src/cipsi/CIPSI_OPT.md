@@ -1055,6 +1055,37 @@ values) - so the 8e-15 split is NOT a symptom of this UB but the
 per-flag bit-level sensitivity recorded above.  The definitive
 post-fix check is the resubmitted stg2-B (benzene, 1.5M dets).
 
+**Second post-merge crash found by the same gate: main-thread stack
+overflow in the symmetry family labels (12/02, fixed).**  With the
+bitstring fix in place, stg2-B passed the first Davidson H-apply
+(round 1 at N_det = 46880, E+PT2 = -231.53235051, identical to
+stg2-A's round 1) and then died with a *silent* SIGSEGV (exit
+139) in the round-1->2 transition.  Diagnosis: strace showed the
+fault on the main thread, SEGV_MAPERR at a stack address followed
+0.8 ms later by a SI_KERNEL/NULL second SIGSEGV (the handler
+faulting on the exhausted stack) - hence no gfortran backtrace and
+no core (core_pattern is |/bin/false).  A minimal ptrace tracer
+(faultpc.c; gdb is not installed on the compute nodes) gave RIP =
+pg_family_labels_, RSP 11.55 MB below the stack top.  Cause: the
+build uses -Ofast, which for gfortran implies -fstack-arrays, so
+automatic arrays live on the stack; in pg_family_labels,
+pg_family_wadd and pg_family_projector
+(symmetry_det/det_irrep.irp.f) pos, xrow and xcol are
+integer(size_t)(pg_det_nmax,np,2*pg_n_mo_block) - int4 before the
+merge, int8 after upstream's A7 size_t batch, i.e. ~5.8 MB ->
+~11.6 MB, across the 8 MB default.  The pre-merge campaign binary
+passes the same case at 8 MB (job 414236, arm p8, reached round
+2), so this is a merge regression.  OMP_STACKSIZE does not help
+(worker stacks only); ulimit -s 512M does (job 414219 reached
+round 3 with the correct energies).  Fix: the three arrays are now
+integer(size_t), allocatable, allocated before pg_fam_setup and
+deallocated at the end (early returns rely on F2003 automatic
+deallocation), in all three routines.  Verified: rebuilt (fci md5
+01ec00e9...); the post-fix g0 4-way on the anchor is bit-identical
+in the WF for all four arms, with the same two energy values as
+the record; the 8 MB benzene run and the full stg2-B are
+re-running on the fixed binary.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
