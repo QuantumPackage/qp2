@@ -57,6 +57,23 @@ states.
   (default 1.e-8). The number of solutions and of iterations is printed for
   each state.
 
+* :option:`domain_perturbation domain_initiator`,
+  :option:`domain_perturbation domain_n_initiator`,
+  :option:`domain_perturbation domain_init_correction` : initiator
+  approximation of the stochastic propagation (default off). A determinant
+  whose expected number of spawning walkers is not larger than
+  ``domain_n_initiator`` (default 3) is a non-initiator: it can spawn only on
+  the reference space or on determinants already present in the current
+  order. With ``domain_init_correction``, the accepted spawns of a
+  non-initiator are divided by its acceptance fraction
+  :math:`p_{acc} = A/(A+R)`, where A (R) is the sum over its accepted
+  (rejected) spawns x on k of :math:`|x|/|H_{kk}-E|`, an analogue of the
+  adaptive shift of FCIQMC (Ghanem, Lozovoi, Alavi, J. Chem. Phys. 151,
+  224108 (2019)). The fraction of non-initiators, their mean
+  :math:`p_{acc}` and the rejected weight are printed. The initiator
+  approximation biases the orders 4 and higher; the bias vanishes for a
+  large number of walkers.
+
 When the Chebyshev acceleration is not used and ``n_pert`` is at least 4, the
 renormalized series :math:`E_n + rPT_p` is also printed, with
 :math:`rPT_p = \sum_{q=2}^p \Delta_q(E_n) / (1 - \sum_{q=2}^p \Delta_q'(E_n))`,
