@@ -1,0 +1,44 @@
+name: AI layer
+
+# The existing workflows trigger on master/dev-stable only, so this file
+# carries no branch filter: every AI-layer change is checked, on any branch.
+on:
+  pull_request:
+    paths:
+      - 'ai/**'
+      - '.claude/**'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.aider.conf.yml'
+      - '.github/copilot-instructions.md'
+      - 'docs/source/**'
+      - 'VERSION'
+      - 'configure'
+      - 'Makefile'
+      - 'src/**/EZFIO.cfg'
+  schedule:
+    # Weekly staleness sweep: a red scheduled run is the signal.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  ai:
+    name: AI layer checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lint (paths, inventory, skills, layout, commands, community)
+        run: python3 ai/bin/check_ai.py lint --strict
+      - name: Staleness (warn-only in pull requests)
+        if: github.event_name != 'schedule'
+        run: python3 ai/bin/check_ai.py stale || true
+      - name: Staleness (strict, weekly schedule)
+        if: github.event_name == 'schedule'
+        run: python3 ai/bin/check_ai.py stale --strict
+      - name: Unit tests
+        run: python3 -m unittest discover -s ai/tests -t .

@@ -49,6 +49,8 @@ Many implementation details can be found in the [PhD thesis of Yann Garniron](ht
 }
 ```
 
+Using an AI agent? Start at `ai/README.md` (skills, documentation search, contribution rules).
+
 # Getting started
 
 * [Visit the web site](https://quantumpackage.github.io/qp2)
