@@ -22,7 +22,7 @@ END_PROVIDER
   logical, external :: testTeethBuilding
   integer(size_t) :: i
   integer         :: j
-  pt2_n_tasks_max = elec_alpha_num*elec_alpha_num + elec_alpha_num*elec_beta_num  - n_core_orb*2
+  pt2_n_tasks_max = int(elec_alpha_num*elec_alpha_num + elec_alpha_num*elec_beta_num  - n_core_orb*2, 4)
   pt2_n_tasks_max = min(pt2_n_tasks_max,1+N_det_generators/10000)
   call write_int(6,pt2_n_tasks_max,'pt2_n_tasks_max')
 
@@ -284,7 +284,7 @@ BEGIN_PROVIDER[ double precision, pt2_u, (N_det_generators)]
   do while(N_j < pt2_n_tasks)
 
     if (N_c+ncache > N_det_generators) then
-      ncache = N_det_generators - N_c
+      ncache = int(N_det_generators - N_c, 4)
     endif
 
     !$OMP PARALLEL DO DEFAULT(SHARED) PRIVATE(dt,v,t,k)

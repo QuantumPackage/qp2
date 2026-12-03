@@ -338,7 +338,7 @@ subroutine make_selection_buffer_s2(b)
   allocate(b%det(N_int,2,2*n_d), b%val(2*n_d))
   k=1
   do i=1,n_p
-    n=n_d
+    n=int(n_d, 4)
     call configuration_to_dets_size(o(1,1,i),n,elec_alpha_num,N_int)
     call configuration_to_dets(o(1,1,i),b%det(1,1,k),n,elec_alpha_num,N_int)
     do j=k,k+n-1

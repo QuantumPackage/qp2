@@ -1,3 +1,5 @@
+use sizet
+
 BEGIN_PROVIDER [ integer, ao_extra_prim_num_max ]
  implicit none
  BEGIN_DOC
@@ -409,7 +411,7 @@ BEGIN_PROVIDER [ double precision, ao_extra_one_e_dm_at_extra_r, (n_points_extra
  BEGIN_DOC
 ! ao_extra_one_e_dm_at_extra_r(i) = extra density on the extra grid points
  END_DOC
- integer :: i
+ integer(size_t) :: i
  double precision :: extra_density_at_r, r(3)
  do i = 1, n_points_extra_final_grid
   r(1) = final_grid_points_extra(1,i)

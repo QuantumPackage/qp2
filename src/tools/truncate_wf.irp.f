@@ -76,7 +76,7 @@ subroutine routine_s2
  print *,  'Weights of the CFG'
  integer :: step
 
- step = max(1,N_det/100)
+ step = int(max(1,N_det/100), 4)
  do i=1,N_det-1,step
    print *,  i, real(weight_configuration(det_to_configuration(i),:)), real(sum(weight_configuration(det_to_configuration(i),:)))
  enddo

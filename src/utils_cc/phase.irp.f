@@ -54,7 +54,8 @@ subroutine get_excitation_general(det1,det2,degree,n,list_anni,list_crea,phase,N
   integer(bit_kind), allocatable :: det_crea(:,:), det_anni(:,:)
   integer(size_t), allocatable   :: pos_anni(:,:), pos_crea(:,:)
 
-  integer :: n1(2),n2(2),n_crea(2),n_anni(2),j,k,d
+  integer :: n1(2),n2(2),n_crea(2),n_anni(2),j,k
+  integer(size_t) :: d
   integer(size_t) :: i
 
   allocate(l1(Nint*bit_kind_size,2))

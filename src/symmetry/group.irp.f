@@ -885,7 +885,7 @@ END_PROVIDER
   do ig = 1, n
     pg_rot_mat(1:3,1:3,ig) = rot(1:3,1:3,ig)
     do j = 1, nucl_num
-      pg_perm(j,ig) = perm(j,ig)
+      pg_perm(j,ig) = int(perm(j,ig), 4)
     enddo
     ! Consistency: the permutation must realise the matrix.
     do j = 1, nucl_num

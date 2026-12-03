@@ -8,7 +8,7 @@ subroutine set_bit_to_integer(i_physical,key,Nint)
  integer(size_t), intent(in) :: i_physical,Nint
  integer(bit_kind), intent(inout) :: key(Nint)
  integer(size_t) :: k
- integer :: j,i
+ integer(size_t) :: j,i
  k = ishft(i_physical-1,-bit_kind_shift)+1
  j = i_physical-ishft(k-1,bit_kind_shift)-1
  key(k) = ibset(key(k),j)
@@ -25,7 +25,7 @@ subroutine clear_bit_to_integer(i_physical,key,Nint)
  integer(size_t), intent(in) :: i_physical,Nint
  integer(bit_kind), intent(inout) :: key(Nint)
  integer(size_t) :: k
- integer :: j,i
+ integer(size_t) :: j,i
  k = ishft(i_physical-1,-bit_kind_shift)+1
  j = i_physical-ishft(k-1,bit_kind_shift)-1
  key(k) = ibclr(key(k),j)
@@ -77,7 +77,7 @@ subroutine list_to_bitstring( string, list, n_elements, Nint)
 
 
   integer                        :: i, j
-  integer                        :: ipos
+  integer(size_t)                :: ipos
   integer(size_t)                :: iint
 
   !
@@ -312,7 +312,7 @@ logical function is_integer_in_string(orb,bitmask,Nint)
  integer(size_t), intent(in) :: orb, Nint
  integer(bit_kind), intent(in) :: bitmask(Nint)
  integer(size_t) :: k
- integer :: j
+ integer(size_t) :: j
  k = ishft(orb-1,-bit_kind_shift)+1
  j = orb-ishft(k-1,bit_kind_shift)-1
  is_integer_in_string = iand(bitmask(k), ibset(0_bit_kind, j)) /= 0_bit_kind

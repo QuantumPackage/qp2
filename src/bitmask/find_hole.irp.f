@@ -14,7 +14,7 @@ logical function is_the_hole_in_det(key_in,ispin,i_hole)
  integer(bit_kind) :: key_tmp(N_int)
  integer(bit_kind) :: itest(N_int)
  integer(size_t) :: i,k
- integer :: j
+ integer(size_t) :: j
  do i = 1, N_int
   itest(i) = 0_bit_kind
  enddo
@@ -51,7 +51,7 @@ logical function is_the_particl_in_det(key_in,ispin,i_particl)
  integer(bit_kind) :: key_tmp(N_int)
  integer(bit_kind) :: itest(N_int)
  integer(size_t) :: i,k
- integer :: j
+ integer(size_t) :: j
  do i = 1, N_int
   itest(i) = 0_bit_kind
  enddo

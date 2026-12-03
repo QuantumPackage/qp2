@@ -136,16 +136,16 @@ double precision function get_phase_bi(phasemask, s1, s2, h1, p1, h2, p2, Nint)
   integer :: h1_bit, h2_bit
   integer :: p1_bit, p2_bit
   h1_int = shiftr(h1-1,bit_kind_shift)+1
-  h1_bit = h1 - shiftl(h1_int-1,bit_kind_shift)-1
+  h1_bit = int(h1 - shiftl(h1_int-1,bit_kind_shift)-1, 4)
 
   h2_int = shiftr(h2-1,bit_kind_shift)+1
-  h2_bit = h2 - shiftl(h2_int-1,bit_kind_shift)-1
+  h2_bit = int(h2 - shiftl(h2_int-1,bit_kind_shift)-1, 4)
 
   p1_int = shiftr(p1-1,bit_kind_shift)+1
-  p1_bit = p1 - shiftl(p1_int-1,bit_kind_shift)-1
+  p1_bit = int(p1 - shiftl(p1_int-1,bit_kind_shift)-1, 4)
 
   p2_int = shiftr(p2-1,bit_kind_shift)+1
-  p2_bit = p2 - shiftl(p2_int-1,bit_kind_shift)-1
+  p2_bit = int(p2 - shiftl(p2_int-1,bit_kind_shift)-1, 4)
 
 
   ! Put the phasemask bits at position 0, and add them all
@@ -595,7 +595,8 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
   type(selection_buffer), intent(inout) :: buf
   logical :: ok, ok_h, use_exc
   integer(size_t) :: p1, p2, j
-  integer :: s1, s2, ib, istate, jstate
+  integer(size_t) :: ib
+  integer :: s1, s2, istate, jstate
   integer(bit_kind) :: mask(N_int, 2), det(N_int, 2)
   double precision :: e_pert(N_states), coef(N_states)
   double precision :: delta_E, val, Hii, w, tmp, alpha_h_psi
@@ -951,12 +952,14 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
 !!!END_DEBUG
 
       integer(bit_kind) :: occ(N_int,2), n
+      integer :: n_dets
       if (is_cfg) then
         do k=1,N_int
           occ(k,1) = ieor(det(k,1),det(k,2))
           occ(k,2) = iand(det(k,1),det(k,2))
         enddo
-        call configuration_to_dets_size(occ,n,elec_alpha_num,N_int)
+        call configuration_to_dets_size(occ,n_dets,elec_alpha_num,N_int)
+        n = n_dets
         n = max(n,1)
         w *= dsqrt(dble(n))
       endif
@@ -1126,8 +1129,8 @@ subroutine get_d2(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
 
   double precision, external :: get_phase_bi, mo_two_e_integral
 
-  integer(size_t) :: puti, putj
-  integer :: i, j, k, tip, ma, mi
+  integer(size_t) :: puti, putj, tip
+  integer :: i, j, k, ma, mi
   integer(size_t) :: h1, h2, p1, p2
   integer :: i1, i2
   double precision :: hij, phase
@@ -1309,9 +1312,11 @@ subroutine get_d1(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
 
   logical, allocatable           :: lbanned(:,:)
   integer(size_t)                :: puti, putj
-  integer                        :: ma, mi, s1, s2, i, i1, i2, j
+  integer                        :: ma, mi, s1, s2, j
+  integer(size_t)                :: i, i1, i2
   integer(size_t)                :: hfix, pfix, h1, h2, p1, p2, l
-  integer                        :: ib, k
+  integer                        :: k
+  integer(size_t)                :: ib
 
   integer, parameter             :: turn2(2) = (/2,1/)
   integer, parameter             :: turn3(2,3) = reshape((/2,3,  1,3, 1,2/), (/2,3/))

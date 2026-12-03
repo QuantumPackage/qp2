@@ -25,7 +25,7 @@ program fcidump
   output=trim(ezfio_filename)//'.FCIDUMP'
   i_unit_output = getUnitAndOpen(output,'w')
 
-  integer :: i,j,k,l
+  integer(size_t) :: i,j,k,l
   integer(size_t) :: i1,j1,k1,l1
   integer(size_t) :: i2,j2,k2,l2
   integer*8 :: m

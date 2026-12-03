@@ -246,7 +246,7 @@ BEGIN_PROVIDER [ double precision, pg_detfull, (pg_n_mo_block,pg_n_elem) ]
   ! array reference.
   if (pg_n_mo_block < 1 .or. pg_n_elem < 1) return
   do b = 1, pg_n_mo_block
-    nd = pg_block_dim(b)
+    nd = int(pg_block_dim(b), 4)
     do g = 1, pg_n_elem
       if (nd > pg_det_nmax) then
         ! Rejected by pg_fam_setup first: never read.
@@ -442,7 +442,7 @@ subroutine pg_family_size(nsel, np)
   np = 1
   do s = 1, 2
     do b = 1, pg_n_mo_block
-      nd = pg_block_dim(b)
+      nd = int(pg_block_dim(b), 4)
       if (nd > pg_block_cap) then
         np = -1
         return
@@ -482,7 +482,7 @@ subroutine pg_family_fill(nsel, np, mask)
 
   mtot = 1
   do b = 1, pg_n_mo_block
-    nd = pg_block_dim(b)
+    nd = int(pg_block_dim(b), 4)
     do s = 1, 2
       n = nsel(s,b)
       if (n <= 0 .or. n >= nd) then
@@ -511,7 +511,7 @@ subroutine pg_family_fill(nsel, np, mask)
   do ii = 1, np
     r = ii - 1
     do b = 1, pg_n_mo_block
-      nd = pg_block_dim(b)
+      nd = int(pg_block_dim(b), 4)
       do s = 1, 2
         nc = radix(s,b)
         q = mod(r,nc)
@@ -552,7 +552,7 @@ subroutine pg_family_index(np, mask, idx, imin)
     na = 0
     nb = 0
     do b = 1, pg_n_mo_block
-      nd = pg_block_dim(b)
+      nd = int(pg_block_dim(b), 4)
       do k = 0, nd-1
         if (btest(mask(1,b,ip),k)) then
           na = na + 1
@@ -666,7 +666,7 @@ subroutine pg_fam_setup(np, nsel, mask, npart, nfull, fsec, psec, pn, pos, xrow,
   nfull = 0
   do s = 1, 2
     do b = 1, pg_n_mo_block
-      nd = pg_block_dim(b)
+      nd = int(pg_block_dim(b), 4)
       n = nsel(s,b)
       if (n == 0) cycle
       if (n > pg_det_nmax) then
@@ -784,7 +784,7 @@ subroutine pg_fam_setup(np, nsel, mask, npart, nfull, fsec, psec, pn, pos, xrow,
   do p = 1, npart
     s = psec(1,p)
     b = psec(2,p)
-    nd = pg_block_dim(b)
+    nd = int(pg_block_dim(b), 4)
     do ip = 1, np
       k = 0
       do k1 = 0, nd-1
@@ -878,7 +878,7 @@ subroutine pg_elem_me(ig, np, mask, ip, jp, val)
   val = 1.d0
   do s = 1, 2
     do b = 1, pg_n_mo_block
-      nd = pg_block_dim(b)
+      nd = int(pg_block_dim(b), 4)
       ! Number of occupied MOs of this block, both determinants.
       ii = 0
       do k1 = 0, nd-1

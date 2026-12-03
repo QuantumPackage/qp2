@@ -382,7 +382,7 @@ logical function is_i_in_virtual(i)
  integer(bit_kind), allocatable :: key(:)
  allocate(key(N_int))
  integer(size_t) :: k
- integer :: j
+ integer(size_t) :: j
  integer :: accu
  is_i_in_virtual = .False.
  key= 0_bit_kind
@@ -410,7 +410,7 @@ logical function is_i_in_core(i)
  integer(bit_kind), allocatable :: key(:)
  allocate(key(N_int))
  integer(size_t) :: k
- integer :: j
+ integer(size_t) :: j
  integer :: accu
  is_i_in_core = .False.
  key= 0_bit_kind

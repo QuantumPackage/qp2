@@ -12,7 +12,7 @@ BEGIN_PROVIDER [ integer, mo_num ]
     call ezfio_has_mo_basis_mo_num(has)
   endif
   if (.not.has) then
-    mo_num = ao_ortho_canonical_num
+    mo_num = int(ao_ortho_canonical_num, 4)
   else
     if (mpi_master) then
       call ezfio_get_mo_basis_mo_num(mo_num)

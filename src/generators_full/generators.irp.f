@@ -1,3 +1,4 @@
+use sizet
 use bitmasks
 
 BEGIN_PROVIDER [ integer, N_det_generators ]
@@ -6,15 +7,15 @@ BEGIN_PROVIDER [ integer, N_det_generators ]
  ! For Single reference wave functions, the number of generators is 1 : the
  ! Hartree-Fock determinant
  END_DOC
- integer :: i
+ integer(size_t) :: i
  double precision :: norm
  call write_time(6)
  norm = 1.d0
- N_det_generators = N_det
+ N_det_generators = int(N_det,4)
  do i=1,N_det
    norm = norm - psi_average_norm_contrib_sorted(i)
    if (norm - 1.d-10 < 1.d0 - threshold_generators) then
-     N_det_generators = i
+     N_det_generators = int(i,4)
      exit
    endif
  enddo
@@ -45,7 +46,7 @@ END_PROVIDER
  END_DOC
  psi_det_sorted_gen = psi_det_sorted
  psi_coef_sorted_gen = psi_coef_sorted
- psi_det_sorted_gen_order = psi_det_sorted_order
+ psi_det_sorted_gen_order = int(psi_det_sorted_order,4)
 END_PROVIDER
 
 

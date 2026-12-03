@@ -26,7 +26,7 @@ subroutine run_optimization_mos_CIPSI
   nb_iter = 0
 
   ! To start from the wf
-  N_det_max = max(n_det,5)
+  N_det_max = int(max(n_det,5), 4)
   TOUCH N_det_max
 
   ! State average energy of the wave function we start from

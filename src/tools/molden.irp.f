@@ -50,7 +50,7 @@ program molden
       enddo
       l = i_ao
       do while ( ao_l(l) == ao_l(i_ao) )
-        nsort(l) = i*10000 + j*100
+        nsort(l) = int(i*10000 + j*100, 4)
         l += 1
         if (l > ao_num) exit
       enddo
@@ -60,7 +60,7 @@ program molden
 
 
   do i=1,ao_num
-    iorder(i) = i
+    iorder(i) = int(i, 4)
     ! p
     if      ((ao_power(i,1) == 1 ).and.(ao_power(i,2) == 0 ).and.(ao_power(i,3) == 0 )) then
       nsort(i) += 1

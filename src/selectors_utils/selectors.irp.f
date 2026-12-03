@@ -1,3 +1,4 @@
+use sizet
 use bitmasks
 
 BEGIN_PROVIDER [ integer, psi_selectors_size ]
@@ -6,7 +7,7 @@ BEGIN_PROVIDER [ integer, psi_selectors_size ]
  ! Number of determinants (selectors) in the wave function,
  ! equal to psi_det_size.
  END_DOC
- psi_selectors_size = psi_det_size
+ psi_selectors_size = int(psi_det_size,4)
 END_PROVIDER
 
 BEGIN_PROVIDER [ double precision, psi_selectors_coef_transp, (N_states,psi_selectors_size) ]

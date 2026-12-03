@@ -691,7 +691,8 @@ subroutine pg_select_x(nat, xyz, znum, ctr, evecs, tol, ncandmax, &
   double precision, parameter :: pi = 3.1415926535897932d0
   double precision :: cand(3,ncandmax), rot(3,3), v(3)
   integer(size_t) :: perm(nat)
-  integer :: ncand, k, best, ibest
+  integer :: ncand, k, ibest
+  integer(size_t) :: best
   integer(size_t) :: i, j, icount
   double precision :: d, dmetric, dbest
   logical :: ok

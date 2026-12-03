@@ -35,7 +35,7 @@ use sizet
 
    ! for each orbital compute the best overlap
    do i = 1, mo_num
-      iorder(i) = i ! initialize the iorder list as we need it to sort later
+      iorder(i) = int(i, 4) ! initialize the iorder list as we need it to sort later
       do j = 1, elec_alpha_num
          proj(i) += overlap(j,i)*overlap(j,i) ! compute the projection of current orbital i on the occupied space of the initial orbitals
       enddo
@@ -77,7 +77,7 @@ use sizet
            overlap_alpha, int(size(overlap_alpha,1),4) )
 
       do i = 1, elec_alpha_num
-         iorder_alpha(i) = i ! initialize the iorder list as we need it to sort later
+         iorder_alpha(i) = int(i, 4) ! initialize the iorder list as we need it to sort later
          do j = 1, elec_beta_num
             proj_alpha(i) += overlap_alpha(j,i)*overlap_alpha(j,i) ! compute the projection of current orbital i on the beta occupied space of the initial orbitals
          enddo

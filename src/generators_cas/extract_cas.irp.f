@@ -1,10 +1,12 @@
 subroutine extract_cas
+  use sizet
   implicit none
   BEGIN_DOC
   ! Replaces the total wave function by the normalized projection on the CAS.
   END_DOC
 
-  integer                        :: i,j,k
+  integer(size_t)                :: k
+  integer                        :: i,j
   do k=1,N_states
     do j=1,N_det_generators
       psi_coef(j,k) = psi_coef_generators(j,k)

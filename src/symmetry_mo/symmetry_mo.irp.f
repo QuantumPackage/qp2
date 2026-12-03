@@ -451,8 +451,8 @@ subroutine pg_report_ao(delta_mo)
       enddo
     enddo
     do k = 1, 100
-      g = 1 + mod(k*7919, ne)
-      h = 1 + mod(k*k*104729 + 13, ne)
+      g = int(1 + mod(k*7919, ne), 4)
+      h = int(1 + mod(k*k*104729 + 13, ne), 4)
       call pg_g2_pair(g, h, dev)
       if (dev > dev_g2) then
         dev_g2 = dev

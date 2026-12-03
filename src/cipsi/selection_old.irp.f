@@ -95,9 +95,10 @@ subroutine get_d1_reference(gen, phasemask, bannedOrb, banned, mat, mask, h, p, 
 
   logical, allocatable           :: lbanned(:,:)
   integer(size_t)                :: puti, putj
-  integer                        :: ma, mi, s1, s2, i, i1, i2, j
+  integer                        :: ma, mi, s1, s2, j
+  integer(size_t)                :: i, i1, i2
   integer(size_t)                :: hfix, pfix, h1, h2, p1, p2
-  integer                        :: ib
+  integer(size_t)                :: ib
 
   integer, parameter             :: turn2(2) = (/2,1/)
   integer, parameter             :: turn3(2,3) = reshape((/2,3,  1,3, 1,2/), (/2,3/))
@@ -271,8 +272,8 @@ subroutine get_d2_reference(gen, phasemask, bannedOrb, banned, mat, mask, h, p, 
 
   double precision, external :: get_phase_bi, mo_two_e_integral
 
-  integer(size_t) :: puti, putj
-  integer :: i, j, tip, ma, mi
+  integer(size_t) :: puti, putj, tip
+  integer :: i, j, ma, mi
   integer(size_t) :: h1, h2, p1, p2
   integer :: i1, i2
   double precision :: hij, phase
