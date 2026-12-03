@@ -396,7 +396,7 @@ subroutine add_integrals_to_map_erf(mask_ijkl)
   double precision               :: c, cpu_1, cpu_2, wall_1, wall_2, wall_0
 
   integer(size_t), allocatable   :: list_ijkl(:,:)
-  integer(size_t)                :: n_i, n_j, n_k, n_l
+  integer                        :: n_i, n_j, n_k, n_l
   integer(size_t), allocatable   :: two_e_tmp_0_idx(:)
   real(integral_kind), allocatable :: two_e_tmp_0(:,:)
   double precision, allocatable  :: two_e_tmp_1(:)

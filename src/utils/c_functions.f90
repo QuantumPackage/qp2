@@ -85,6 +85,15 @@ interface
     end function
   end interface
 
+! Return large malloc chunks to the OS (glibc; no-op elsewhere,
+! see c_funcs.c).
+interface
+    subroutine qp_malloc_trim_c(pad) bind (C,name="qp_malloc_trim")
+      use iso_c_binding
+      integer(c_int), value :: pad
+    end subroutine qp_malloc_trim_c
+  end interface
+
 ! Unix time in seconds (CLOCK_REALTIME, see c_funcs.c).  Declared next to
 ! the memory probes but defined on every platform.
 interface

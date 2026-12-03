@@ -711,6 +711,7 @@ Subroutines / functions
        * :c:data:`psi_det_beta_unique`
        * :c:data:`qp_max_mem`
        * :c:data:`state_following`
+       * :c:data:`store_h`
        * :c:data:`threshold_davidson`
        * :c:data:`threshold_davidson_from_pt2`
        * :c:data:`threshold_davidson_pt2`
@@ -739,6 +740,8 @@ Subroutines / functions
        * :c:func:`dsygv`
        * :c:func:`h_s2_u_0_nstates`
        * :c:func:`h_s2_u_0_nstates_openmp`
+       * :c:func:`h_store_davidson_enter`
+       * :c:func:`h_store_davidson_exit`
        * :c:func:`mmap_create_d`
        * :c:func:`mmap_create_s`
        * :c:func:`mmap_destroy`
@@ -1088,8 +1091,10 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`do_mo_cholesky`
        * :c:data:`mpi_initialized`
        * :c:data:`n_det`
+       * :c:data:`n_det_max_full`
        * :c:data:`nproc`
        * :c:data:`psi_bilinear_matrix_columns_loc`
        * :c:data:`psi_bilinear_matrix_order_reverse`
@@ -1098,6 +1103,7 @@ Subroutines / functions
        * :c:data:`psi_bilinear_matrix_values`
        * :c:data:`psi_det_alpha_unique`
        * :c:data:`psi_det_beta_unique`
+       * :c:data:`qp_max_mem`
        * :c:data:`ref_bitmask_energy`
 
     Called by:
@@ -1116,6 +1122,8 @@ Subroutines / functions
        * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_nstates_openmp_work`
+       * :c:func:`h_store_apply_finish`
+       * :c:func:`h_store_conn_acc_add`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp(void)
@@ -1139,9 +1147,12 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`do_mo_cholesky`
        * :c:data:`n_det`
+       * :c:data:`n_det_max_full`
        * :c:data:`psi_bilinear_matrix_order_reverse`
        * :c:data:`psi_bilinear_matrix_values`
+       * :c:data:`qp_max_mem`
 
     Called by:
 
@@ -1160,6 +1171,8 @@ Subroutines / functions
        * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_nstates_openmp_work`
+       * :c:func:`h_store_apply_finish`
+       * :c:func:`h_store_conn_acc_add`
        * :c:func:`wall_time`
 
  
@@ -1210,7 +1223,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1257,6 +1270,7 @@ Subroutines / functions
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
+       * :c:func:`h_store_apply_work`
        * :c:func:`i_h_j_double_alpha_beta_s2`
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
@@ -1265,7 +1279,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1325,6 +1339,9 @@ Subroutines / functions
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
+       * :c:func:`h_store_add`
+       * :c:func:`h_store_deg`
+       * :c:func:`h_store_diag`
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
@@ -1332,7 +1349,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1379,6 +1396,7 @@ Subroutines / functions
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
+       * :c:func:`h_store_apply_work`
        * :c:func:`i_h_j_double_alpha_beta_s2`
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
@@ -1387,7 +1405,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1447,6 +1465,9 @@ Subroutines / functions
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
+       * :c:func:`h_store_add`
+       * :c:func:`h_store_deg`
+       * :c:func:`h_store_diag`
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
@@ -1454,7 +1475,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1501,6 +1522,7 @@ Subroutines / functions
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
+       * :c:func:`h_store_apply_work`
        * :c:func:`i_h_j_double_alpha_beta_s2`
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
@@ -1509,7 +1531,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1569,6 +1591,9 @@ Subroutines / functions
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
+       * :c:func:`h_store_add`
+       * :c:func:`h_store_deg`
+       * :c:func:`h_store_diag`
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
@@ -1576,7 +1601,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1623,6 +1648,7 @@ Subroutines / functions
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
+       * :c:func:`h_store_apply_work`
        * :c:func:`i_h_j_double_alpha_beta_s2`
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
@@ -1631,7 +1657,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1691,6 +1717,9 @@ Subroutines / functions
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
+       * :c:func:`h_store_add`
+       * :c:func:`h_store_deg`
+       * :c:func:`h_store_diag`
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
@@ -1698,7 +1727,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1745,6 +1774,7 @@ Subroutines / functions
        * :c:func:`get_all_spin_singles`
        * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
+       * :c:func:`h_store_apply_work`
        * :c:func:`i_h_j_double_alpha_beta_s2`
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
@@ -1753,7 +1783,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_1675`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_1732`
 
     .. code:: fortran
 
@@ -1813,6 +1843,9 @@ Subroutines / functions
        * :c:func:`get_double_excitation_spin`
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`get_single_excitation_spin`
+       * :c:func:`h_store_add`
+       * :c:func:`h_store_deg`
+       * :c:func:`h_store_diag`
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 

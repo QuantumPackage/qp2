@@ -102,6 +102,7 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
  use sizet
   use bitmasks
   use davidson_apply_stats_mod
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_0 = H | u_0\rangle$ and $s_0 = S^2  | u_0\rangle$.
@@ -133,7 +134,12 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   call wall_time(st1)
   call davidson_apply_stats_add('transp_in', st1-st0)
 
+  if (h_store_maybe_begin(N_st, N_det, u_t, do_mo_cholesky, &
+       n_det_max_full, qp_max_mem)) then
+  endif
   call H_S2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,sze,1_size_t,N_det,0,1)
+  call h_store_conn_acc_add(davidson_apply_stats_conn_kept_total())
+  call h_store_apply_finish(N_st, N_det)
   deallocate(u_t)
 
   call wall_time(st0)
@@ -197,6 +203,7 @@ BEGIN_TEMPLATE
 subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
  use sizet
   use bitmasks
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_t = H | u_t \\rangle$ and $s_t = S^2 | u_t\\rangle$
@@ -239,6 +246,15 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   logical                        :: u_is_sparse
   double precision, allocatable  :: hij_block(:), sij_block(:)
 
+  ! T1 step 3: stored apply (Cholesky only).  If the store for this
+  ! Davidson call was built by the first apply, replay the CSR
+  ! instead of the walk.  Contract as for the walk: the caller has
+  ! zeroed the v_t/s_t columns to be filled; the per-column addition
+  ! order matches the walk (see the h_store header for the numerics).
+  if (do_mo_cholesky .and. h_store_is_ready(N_st)) then
+    call h_store_apply_work(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
+    return
+  endif
   if (do_mo_cholesky) then
     call H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
     return
@@ -822,6 +838,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
  use sizet
   use bitmasks
   use davidson_apply_stats_mod
+  use h_store_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_t = H | u_t \\rangle$ and $s_t = S^2 | u_t\\rangle$
@@ -873,8 +890,9 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   integer                        :: m
   double precision               :: phase, phase2
   double precision, allocatable  :: integral(:,:,:,:)
-  integer :: norb_block
-  integer(size_t) :: nlist, count_max
+  integer :: norb_block, isl_end
+  integer :: nlist
+  integer(size_t) :: count_max
 
   integer(size_t),allocatable :: count(:)
   integer(size_t),allocatable :: list(:)
@@ -937,6 +955,15 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   call davidson_apply_stats_begin(int(mo_num,4), int(cholesky_mo_num,4), &
       int(sze,4), nthreads_davidson)
 
+  ! QP_DVDSN_STATS: executed-slab census counter.  It must stay SHARED and
+  ! be initialised here, before the region: thread 0 alone increments it
+  ! inside the region (single writer) and it is read after the region's
+  ! end barrier.  A PRIVATE copy would not survive the region (GOMP 7.5.0
+  ! leaves the outer variable uninitialised, which misreported slabs=16
+  ! for a 114-MO apply), and an in-region zero write would race with
+  ! thread 0's first increment and lose the count.
+  n_slabs_exec = 0
+
   !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads_davidson)        &
       !$OMP   SHARED(psi_bilinear_matrix_rows, N_det,                &
       !$OMP          psi_bilinear_matrix_columns,                    &
@@ -960,7 +987,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
       !$OMP          singles_a, n_singles_a, singles_b, ratio,       &
       !$OMP          n_singles_b, k8, last_found,left,right,right_max, &
       !$OMP          hij_block, sij_block, exc, phase, phase2,       &
-      !$OMP          i_, k_, j_, l_, m, iexc_loop,             &
+      !$OMP          i_, k_, j_, l_, m, iexc_loop, isl_end,   &
       !$OMP          st0, st1, slab_idx, nkk)
 
   ! Alpha/Beta double excitations
@@ -996,14 +1023,14 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   ASSERT (istart > 0)
   ASSERT (istep  > 0)
 
-  n_slabs_exec = 0
   do iexc_loop = 1, mo_num, norb_block
+    isl_end = min(iexc_loop+norb_block-1, mo_num)
 
     ! Skip MOs that are always unoccupied
-    if (maxval( count(iexc_loop:iexc_loop+norb_block-1) ) == 0) cycle
+    if (maxval( count(iexc_loop:isl_end) ) == 0) cycle
 
     ! Skip MOs that are always occupied
-    if (minval( count(iexc_loop:iexc_loop+norb_block-1) ) == count_max) cycle
+    if (minval( count(iexc_loop:isl_end) ) == count_max) cycle
 
     ! QP_DVDSN_STATS: executed-slab census.  All threads write the same
     ! slab_idx (no conflict); only thread 0 counts the slab, and the
@@ -1014,7 +1041,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
     call wall_time(st0)
     !$OMP DO SCHEDULE(static,1) COLLAPSE(2)
     do k=1,mo_num
-      do l=iexc_loop,iexc_loop+norb_block-1
+      do l=iexc_loop,isl_end
         if ( (count(l) == 0).or.(count(l) == count_max).or. &
              (count(k) == 0).or.(count(k) == count_max) ) cycle
         call get_mo_two_e_integrals_ij(k, int(l,size_t), int(mo_num,size_t), &
@@ -1192,7 +1219,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
             enddo
             umax = 1.d0
           endif
-          if (umax < 1.d-20) cycle
+          if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
           call davidson_apply_stats_conn('ab_k', int(min(block_size, n_singles_a-k+1),4))
 
           do kk=0,min(int(block_size-1,size_t), n_singles_a-k)
@@ -1217,6 +1244,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
             call davidson_apply_stats_census(int(i_,4), int(j_,4), int(k_,4), slab_idx)
             call davidson_apply_stats_conn('ra', 1)
             hij_block(m) = phase*integral(i_,j_,k_,l_-iexc_loop+1)
+            if (h_hook_record) then
+              call h_store_add(k_a, singles_a(k+m-1), hij_block(m), sij_block(m))
+            else if (h_hook_estimate) then
+              call h_store_deg(k_a)
+            endif
           enddo
 
           do kk=1,min(int(block_size,size_t), n_singles_a-k+1)
@@ -1314,7 +1346,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
           enddo
           umax = 1.d0
         endif
-        if (umax < 1.d-20) cycle
+        if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
 
         do kk=0,min(int(block_size-1,size_t),n_doubles-i)
           l_a = doubles(i+kk)
@@ -1336,6 +1368,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
           hij = phase*(integral(k_, l_, i_, j_-iexc_loop+1) - &
                        integral(l_, k_, i_, j_-iexc_loop+1))
+          if (h_hook_record) then
+            call h_store_add(k_a, l_a, hij, 0.d0)
+          else if (h_hook_estimate) then
+            call h_store_deg(k_a)
+          endif
           do l=1,N_st
             v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
             ! same spin => sij = 0
@@ -1402,7 +1439,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
           enddo
           umax = 1.d0
         endif
-        if (umax < 1.d-20) cycle
+        if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
 
         do kk=0,min(int(block_size-1,size_t),n_doubles-i)
           l_b = doubles(i+kk)
@@ -1425,6 +1462,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
           hij = phase*(integral(k_, l_, i_, j_-iexc_loop+1) - &
                        integral(l_, k_, i_, j_-iexc_loop+1))
+          if (h_hook_record) then
+            call h_store_add(k_a, l_a, hij, 0.d0)
+          else if (h_hook_estimate) then
+            call h_store_deg(k_a)
+          endif
 
           do l=1,N_st
             v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
@@ -1521,7 +1563,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
         enddo
         umax = 1.d0
       endif
-      if (umax < 1.d-20) cycle
+      if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
       call davidson_apply_stats_conn('sd_k', int(min(block_size, n_singles_a-i+1),4))
 
       do kk=0,min(int(block_size-1,size_t),n_singles_a-i)
@@ -1531,6 +1573,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
         tmp_det2(1:$N_int,1) = psi_det_alpha_unique(1:$N_int, lrow)
         call i_h_j_single_spin( tmp_det, tmp_det2, int($N_int,size_t), 1, hij)
+        if (h_hook_record) then
+          call h_store_add(k_a, l_a, hij, 0.d0)
+        else if (h_hook_estimate) then
+          call h_store_deg(k_a)
+        endif
 
         do l=1,N_st
           v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
@@ -1602,7 +1649,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
         enddo
         umax = 1.d0
       endif
-      if (umax < 1.d-20) cycle
+      if (umax < 1.d-20 .and. .not.(h_hook_record .or. h_hook_estimate)) cycle
       call davidson_apply_stats_conn('sd_k', int(min(block_size, n_singles_b-i+1),4))
 
       do kk=0,min(int(block_size-1,size_t),n_singles_b-i)
@@ -1613,6 +1660,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
         tmp_det2(1:$N_int,2) = psi_det_beta_unique (1:$N_int, lcol)
         call i_h_j_single_spin( tmp_det, tmp_det2, int($N_int,size_t), 2, hij)
+        if (h_hook_record) then
+          call h_store_add(k_a, l_a, hij, 0.d0)
+        else if (h_hook_estimate) then
+          call h_store_deg(k_a)
+        endif
         do l=1,N_st
           v_t(l,k_a) = v_t(l,k_a) + hij * utl(l,kk+1)
           ! single => sij = 0
@@ -1641,6 +1693,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
     hij = diag_H_mat_elem(tmp_det,int($N_int,size_t))
     sij = diag_S_mat_elem(tmp_det,int($N_int,size_t))
+    if (h_hook_record) then
+      call h_store_diag(k_a, hij, sij)
+    else if (h_hook_estimate) then
+      call h_store_deg(k_a)
+    endif
     do l=1,N_st
       v_t(l,k_a) = v_t(l,k_a) + hij * u_t(l,k_a)
       s_t(l,k_a) = s_t(l,k_a) + sij * u_t(l,k_a)

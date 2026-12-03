@@ -6,6 +6,8 @@ subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
  use sizet
   use omp_lib
   use bitmasks
+  use h_store_mod
+  use davidson_apply_stats_mod
   implicit none
   BEGIN_DOC
   ! Computes $v_0 = H | u_0\rangle$ and $s_0 = S^2  | u_0\rangle$
@@ -63,6 +65,10 @@ subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
   v_0(1:sze,1:N_st) = 0.d0
   s_0(1:sze,1:N_st) = 0.d0
 
+  if (h_store_maybe_begin(N_st, N_det, u_t, do_mo_cholesky, &
+       n_det_max_full, qp_max_mem)) then
+  endif
+
   ! Work chunks (the task partition of the former dispatch)
   ! ========================================================
   integer :: istep, ishift
@@ -83,12 +89,14 @@ subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
         s_t(:,k) = 0.d0
       enddo
       call H_S2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,N_det,imin,imax,ishift,istep)
+      call h_store_conn_acc_add(davidson_apply_stats_conn_kept_total())
       do j=1,N_st
         v_0(imin:imax,j) = v_0(imin:imax,j) + v_t(j,imin:imax)
         s_0(imin:imax,j) = s_0(imin:imax,j) + s_t(j,imin:imax)
       enddo
     enddo
   enddo
+  call h_store_apply_finish(N_st, N_det)
   deallocate(u_t, v_t, s_t)
 
   !$OMP PARALLEL

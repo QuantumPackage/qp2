@@ -63,7 +63,7 @@ double precision function diag_wee_mat_elem(det_in,Nint)
   endif
 
   !call debug_det(det_in,Nint)
-  integer(size_t)                :: tmp(2)
+  integer                        :: tmp(2)
   !DIR$ FORCEINLINE
   call bitstring_to_list_ab(particle, occ_particle, tmp, Nint)
   ASSERT (tmp(1) == nexc(1))
@@ -104,7 +104,7 @@ subroutine a_operator_two_e(iorb,ispin,key,hjj,Nint,na,nb)
   integer                        :: other_spin
   integer(size_t)                :: k
   integer                        :: l,i
-  integer(size_t)                :: tmp(2)
+  integer                        :: tmp(2)
 
   ASSERT (iorb > 0)
   ASSERT (ispin > 0)
@@ -157,7 +157,7 @@ subroutine ac_operator_two_e(iorb,ispin,key,hjj,Nint,na,nb)
   ASSERT (ispin < 3)
   ASSERT (Nint > 0)
 
-  integer(size_t)                :: tmp(2)
+  integer                        :: tmp(2)
   !DIR$ FORCEINLINE
   call bitstring_to_list_ab(key, occ, tmp, Nint)
   ASSERT (tmp(1) == elec_alpha_num)
@@ -233,7 +233,7 @@ double precision function diag_H_mat_elem_one_e(det_in,Nint)
   diag_H_mat_elem_one_e = 0.d0
 
   !call debug_det(det_in,Nint)
-  integer(size_t)                :: tmp(2)
+  integer                        :: tmp(2)
   !DIR$ FORCEINLINE
   call bitstring_to_list_ab(det_in, occ_particle, tmp, Nint)
   do ispin = 1,2
@@ -300,7 +300,7 @@ subroutine i_H_j_two_e(key_i,key_j,Nint,hij)
   integer                        :: i,j,k
   integer(size_t)                :: occ(Nint*bit_kind_size,2)
   double precision               :: diag_H_mat_elem, phase,phase_2
-  integer(size_t)                :: n_occ_ab(2)
+  integer                        :: n_occ_ab(2)
   PROVIDE all_mo_integrals ref_bitmask_two_e_energy
 
   ASSERT (Nint > 0)

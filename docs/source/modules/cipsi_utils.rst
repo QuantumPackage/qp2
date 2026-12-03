@@ -467,7 +467,9 @@ Providers
 
     Uniform random numbers in (0,1), one per Monte Carlo
     sample (comb) of the stochastic PT2. The random generator
-    is seeded with (1, 2, ..., m) before being filled.
+    is seeded with (1+off, 2+off, ..., m+off), off =
+    pt2_seed_offset (default 0 = the historical seed), before
+    being filled.
 
     Needs:
 
@@ -475,6 +477,7 @@ Providers
        :columns: 3
 
        * :c:data:`n_det_generators`
+       * :c:data:`pt2_seed_offset`
 
     Needed by:
 
@@ -904,6 +907,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`n_virt_orb`
+       * :c:data:`neighbourhood_cache`
        * :c:data:`nproc`
        * :c:data:`nthreads_pt2`
        * :c:data:`pseudo_sym`
@@ -944,12 +948,17 @@ Subroutines / functions
        * :c:func:`delete_selection_buffer`
        * :c:func:`fill_h_apply_buffer_no_selection`
        * :c:func:`make_selection_buffer_s2`
+       * :c:func:`nh_phase_begin`
+       * :c:func:`nh_phase_end`
        * :c:func:`omp_selection_task`
        * :c:func:`pt2_add`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_omp_sort`
+       * :c:func:`pt2_stats_init`
+       * :c:func:`pt2_stats_report`
        * :c:func:`update_pt2_and_variance_weights`
+       * :c:func:`wall_time`
        * :c:func:`write_double`
 
     Touches:
@@ -1011,7 +1020,9 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`pt2_omp_merge`
+       * :c:func:`pt2_stats_count`
        * :c:func:`select_connected`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void pt2_add(void)
@@ -1396,7 +1407,9 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`pt2_omp_merge`
+       * :c:func:`pt2_stats_count`
        * :c:func:`select_connected`
+       * :c:func:`wall_time`
 
  
 .. c:function:: void pt2_omp_walk(void)
@@ -1407,7 +1420,7 @@ Subroutines / functions
     .. code:: fortran
 
         subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers, &
-                                pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, nproc_target)
+                                pt2_data_I, pt2_data_S, pt2_data_S2, pos_warm, nproc_target, istate)
 
 
     The walk: the legacy collector's body minus every task-transport
@@ -1455,6 +1468,7 @@ Subroutines / functions
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_omp_task`
+       * :c:func:`pt2_stats_report`
        * :c:func:`wall_time`
 
  
@@ -1521,6 +1535,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`n_virt_orb`
+       * :c:data:`neighbourhood_cache`
        * :c:data:`nproc`
        * :c:data:`nthreads_pt2`
        * :c:data:`pair_cache`
@@ -1574,12 +1589,15 @@ Subroutines / functions
        * :c:func:`delete_selection_buffer`
        * :c:func:`fill_h_apply_buffer_no_selection`
        * :c:func:`make_selection_buffer_s2`
+       * :c:func:`nh_phase_begin`
+       * :c:func:`nh_phase_end`
        * :c:func:`omp_selection`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_omp_sort`
        * :c:func:`pt2_omp_task`
        * :c:func:`pt2_omp_walk`
+       * :c:func:`pt2_stats_init`
        * :c:func:`remove_duplicates_in_selection_buffer`
        * :c:func:`resident_memory`
        * :c:func:`update_pt2_and_variance_weights`
