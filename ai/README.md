@@ -7,9 +7,9 @@ on it without guessing: three harness skills, a full-text index of the
 documentation, a checked documentation router, and a contribution workflow.
 Start here; the canonical instructions for the code remain `AGENTS.md`.
 
-- **Skills** — `.claude/skills/{run-qp,develop-qp,irpf90}/SKILL.md`.
+- **Skills** — `.claude/skills/{run-qp,develop-qp,qp-irpf90}/SKILL.md`.
   `run-qp` for calculations, `develop-qp` for changes to the code,
-  `irpf90` for the Fortran code generator.
+  `qp-irpf90` for the Fortran code generator.
 - **Documentation search** — `ai/bin/qp_docs.py` (SQLite FTS5, no build, no
   network) and the task router `ai/docs/INDEX.md`.
 - **Rules and checks** — `ai/CONTRIBUTING.md`, `ai/bin/check_ai.py`, the CI

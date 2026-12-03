@@ -1,5 +1,5 @@
 ---
-name: irpf90
+name: qp-irpf90
 description: >-
   Write and debug IRPF90 Fortran for QP3 — providers, PROVIDE,
   TOUCH/SOFT_TOUCH, FREE, ASSERT, templates, IRP_IF, generated-code

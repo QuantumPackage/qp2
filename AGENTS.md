@@ -491,7 +491,7 @@ ground truth for where it lives.
 
 QP3 ships harness skills and a docs index; `ai/README.md` is the front door.
 
-- Skills: `.claude/skills/{run-qp,develop-qp,irpf90}/SKILL.md`; edit the
+- Skills: `.claude/skills/{run-qp,develop-qp,qp-irpf90}/SKILL.md`; edit the
   real path — `ai/skills` is a view symlink and no harness scans it.
 - Documentation questions: route via `ai/docs/INDEX.md`, then
   `python3 ai/bin/qp_docs.py search "<terms>"`; code-entity and
