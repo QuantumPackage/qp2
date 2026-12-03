@@ -225,7 +225,7 @@ subroutine add_integrals_to_map(mask_ijkl)
   double precision               :: c, cpu_1, cpu_2, wall_1, wall_2, wall_0
 
   integer(size_t), allocatable   :: list_ijkl(:,:)
-  integer(size_t)                :: n_i, n_j, n_k, n_l
+  integer                        :: n_i, n_j, n_k, n_l
   integer(size_t), allocatable   :: two_e_tmp_0_idx(:)
   real(integral_kind), allocatable :: two_e_tmp_0(:,:)
   double precision, allocatable  :: two_e_tmp_1(:)
@@ -295,7 +295,7 @@ subroutine add_integrals_to_map(mask_ijkl)
   call wall_time(wall_1)
 
   size_buffer = min(int(ao_num,size_t)*int(ao_num,size_t),8000000)
-  print*, 'Buffers : ', 8.*(mo_num*(n_j)*(n_k+1) + mo_num+&
+  print*, 'Buffers : ', 8.d0*(mo_num*(n_j)*(n_k+1) + mo_num+&
       ao_num+ao_num*ao_num+ size_buffer*3)/(1024*1024), 'MB / core'
 
   PROVIDE mo_coef mo_coef_transp

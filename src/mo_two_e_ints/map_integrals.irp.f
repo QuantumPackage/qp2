@@ -481,7 +481,7 @@ subroutine pair_cache_probe(k,l,slot)
   END_DOC
   integer(size_t), intent(in)  :: k,l
   integer, intent(out) :: slot
-  integer              :: bucket
+  integer(size_t)      :: bucket
   integer(size_t)      :: key, probe_key
 
   slot = 0
@@ -520,7 +520,8 @@ subroutine pair_cache_claim(k,l,slot,bucket)
   !             key must be published once the block is written.
   END_DOC
   integer(size_t), intent(in)  :: k,l
-  integer, intent(out) :: slot, bucket
+  integer, intent(out) :: slot
+  integer(size_t), intent(out) :: bucket
   integer(size_t)      :: key, probe_key
 
   slot = 0
@@ -1110,7 +1111,8 @@ subroutine get_mo_two_e_integrals_ij(k,l,sze,out_array,map)
   integer(size_t), intent(in)    :: k,l, sze
   double precision, intent(out)  :: out_array(sze,sze)
   type(map_type), intent(inout)  :: map
-  integer                        :: slot, bucket
+  integer                        :: slot
+  integer(size_t)                :: bucket
 
   PROVIDE pair_cache
 

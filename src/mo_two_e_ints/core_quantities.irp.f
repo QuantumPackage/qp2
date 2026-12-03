@@ -5,7 +5,7 @@ BEGIN_PROVIDER [double precision, core_energy]
  BEGIN_DOC
 ! energy from the core : contains all core-core contributions
  END_DOC
- integer :: i,j,k,l
+ integer(size_t) :: i,j,k,l
  core_energy = 0.d0
  do i = 1, n_core_orb
   j = list_core(i)
@@ -21,7 +21,7 @@ END_PROVIDER
 
 BEGIN_PROVIDER [double precision, core_fock_operator, (mo_num,mo_num)]
  implicit none
- integer :: i,j,k,l,m,n
+ integer(size_t) :: i,j,k,l,m,n
  double precision :: get_two_e_integral
  BEGIN_DOC
 ! this is the contribution to the Fock operator from the core electrons

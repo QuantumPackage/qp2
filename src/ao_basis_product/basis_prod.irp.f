@@ -90,7 +90,7 @@ double precision function basis_prod_overlap_func(a,b)
   double precision, external     :: general_overlap_integral
   double precision, external     :: ao_two_e_integral_general
 
-  integer :: i,j,k,l
+  integer(size_t) :: i,j,k,l
   i = basis_prod_idx(1,a)
   k = basis_prod_idx(2,a)
   j = basis_prod_idx(1,b)

@@ -49,7 +49,7 @@ BEGIN_PROVIDER [ double precision, ao_integrals_erf_cache, (0:64*64*64*64) ]
          call two_e_integrals_index(i,j,k,l,idx)
          !DIR$ FORCEINLINE
          call map_get(ao_integrals_erf_map,idx,integral)
-         ii = l-ao_integrals_erf_cache_min
+         ii = int(l-ao_integrals_erf_cache_min,4)
          ii = ior( ishft(ii,6), int(k-ao_integrals_erf_cache_min,4))
          ii = ior( ishft(ii,6), int(j-ao_integrals_erf_cache_min,4))
          ii = ior( ishft(ii,6), int(i-ao_integrals_erf_cache_min,4))
@@ -98,7 +98,7 @@ double precision function get_ao_two_e_integral_erf(i,j,k,l,map) result(result)
   else if (ao_two_e_integral_erf_schwartz(i,k)*ao_two_e_integral_erf_schwartz(j,l) < ao_integrals_threshold) then
     tmp = 0.d0
   else
-    ii = l-ao_integrals_erf_cache_min
+    ii = int(l-ao_integrals_erf_cache_min,4)
     ii = ior(ii, int(k-ao_integrals_erf_cache_min,4))
     ii = ior(ii, int(j-ao_integrals_erf_cache_min,4))
     ii = ior(ii, int(i-ao_integrals_erf_cache_min,4))
@@ -109,7 +109,7 @@ double precision function get_ao_two_e_integral_erf(i,j,k,l,map) result(result)
       call map_get(map,idx,tmp)
       tmp = tmp
     else
-      ii = l-ao_integrals_erf_cache_min
+      ii = int(l-ao_integrals_erf_cache_min,4)
       ii = ior( ishft(ii,6), int(k-ao_integrals_erf_cache_min,4))
       ii = ior( ishft(ii,6), int(j-ao_integrals_erf_cache_min,4))
       ii = ior( ishft(ii,6), int(i-ao_integrals_erf_cache_min,4))
