@@ -135,6 +135,7 @@ end subroutine
 subroutine $subroutine_diexcOrg(key_in,key_mask,hole_1,particl_1,hole_2, particl_2, fock_diag_tmp, i_generator, iproc_in $parameters )
   use omp_lib
   use bitmasks
+  use sizet
   implicit none
   BEGIN_DOC
   ! Generate all double excitations of key_in using the bit masks of holes and
@@ -154,12 +155,12 @@ subroutine $subroutine_diexcOrg(key_in,key_mask,hole_1,particl_1,hole_2, particl
   integer(bit_kind), allocatable :: key(:,:),hole(:,:), particle(:,:)
   integer(bit_kind), allocatable :: hole_tmp(:,:), particle_tmp(:,:)
   integer(bit_kind), allocatable :: key_union_hole_part(:)
-  integer(size_t)                :: j,k
-  integer                        :: ii,i,jj,ispin,l
+  integer(size_t)                :: j,k,ii,l,kk
+  integer                        :: i,jj,ispin
   integer(size_t), allocatable   :: occ_particle(:,:), occ_hole(:,:)
   integer(size_t), allocatable   :: occ_particle_tmp(:,:), occ_hole_tmp(:,:)
   integer(size_t)                :: key_idx
-  integer                        :: kk,pp,other_spin
+  integer                        :: pp,other_spin
   integer                        :: N_elec_in_key_hole_1(2),N_elec_in_key_part_1(2)
   integer                        :: N_elec_in_key_hole_2(2),N_elec_in_key_part_2(2)
 
@@ -233,7 +234,7 @@ subroutine $subroutine_diexcOrg(key_in,key_mask,hole_1,particl_1,hole_2, particl
   key_idx = 0
 
   integer(size_t)                :: i_a,j_a,i_b,j_b,k_a,k_b
-  integer                        :: l_a,l_b
+  integer(size_t)                :: l_a,l_b
   integer(bit_kind)              :: test(N_int,2)
   double precision               :: accu
   logical, allocatable           :: array_pairs(:,:)
@@ -403,6 +404,7 @@ end
 subroutine $subroutine_monoexc(key_in, hole_1,particl_1,fock_diag_tmp,i_generator,iproc_in $parameters )
   use omp_lib
   use bitmasks
+  use sizet
   implicit none
   BEGIN_DOC
   ! Generate all single excitations of key_in using the bit masks of holes and
@@ -421,8 +423,8 @@ subroutine $subroutine_monoexc(key_in, hole_1,particl_1,fock_diag_tmp,i_generato
   integer(bit_kind),allocatable  :: key(:,:),hole(:,:), particle(:,:)
   integer(bit_kind),allocatable  :: hole_tmp(:,:), particle_tmp(:,:)
   integer(bit_kind),allocatable  :: hole_2(:,:), particl_2(:,:)
-  integer(size_t)                :: j,k
-  integer                        :: ii,i,jj,ispin,l
+  integer(size_t)                :: j,k,ii
+  integer                        :: i,jj,ispin,l
   integer(size_t),allocatable    :: occ_particle(:,:), occ_hole(:,:)
   integer(size_t),allocatable    :: occ_particle_tmp(:,:), occ_hole_tmp(:,:)
   integer(size_t),allocatable    :: ib_jb_pairs(:,:)
@@ -500,7 +502,7 @@ subroutine $subroutine_monoexc(key_in, hole_1,particl_1,fock_diag_tmp,i_generato
   key_idx = 0
 
   integer(size_t)                :: i_a,j_a,i_b,j_b,k_a,k_b
-  integer                        :: l_a,l_b
+  integer(size_t)                :: l_a,l_b
   integer(bit_kind)              :: test(N_int,2)
   double precision               :: accu
   accu = 0.d0

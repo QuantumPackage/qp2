@@ -1,12 +1,14 @@
 
 subroutine give_n2_ii_val_ab(r1,r2,two_bod_dens)
+ use sizet
  implicit none
  BEGIN_DOC
 ! contribution from purely inactive orbitals to n2_{\Psi^B}(r_1,r_2) for a CAS wave function 
  END_DOC
  double precision, intent(in) :: r1(3),r2(3)
  double precision, intent(out):: two_bod_dens
- integer :: i,j,m,n,i_m,i_n
+ integer :: i,j,i_n
+ integer(size_t) :: m,n,i_m
  integer :: i_i,i_j
  double precision, allocatable :: mos_array_inact_r1(:),mos_array_inact_r2(:)
  double precision, allocatable :: mos_array_r1(:) , mos_array_r2(:) 
@@ -36,6 +38,7 @@ end
 
 
 subroutine give_n2_ia_val_ab(r1,r2,two_bod_dens,istate)
+ use sizet
  BEGIN_DOC
 ! contribution from inactive and active orbitals to n2_{\Psi^B}(r_1,r_2) for the "istate" state of a CAS wave function 
  END_DOC
@@ -43,7 +46,8 @@ subroutine give_n2_ia_val_ab(r1,r2,two_bod_dens,istate)
  integer, intent(in) :: istate
  double precision, intent(in) :: r1(3),r2(3)
  double precision, intent(out):: two_bod_dens
- integer :: i,orb_i,a,orb_a,n,m,b
+ integer :: orb_i,orb_a,n,m
+ integer(size_t) :: i,a,b
  double precision :: rho
  double precision, allocatable :: mos_array_r1(:) , mos_array_r2(:) 
  double precision, allocatable :: mos_array_inact_r1(:),mos_array_inact_r2(:)
@@ -87,6 +91,7 @@ end
 
 
 subroutine give_n2_aa_val_ab(r1,r2,two_bod_dens,istate)
+ use sizet
  BEGIN_DOC
 ! contribution from purely active orbitals to n2_{\Psi^B}(r_1,r_2) for the "istate" state of a CAS wave function 
  END_DOC
@@ -94,7 +99,8 @@ subroutine give_n2_aa_val_ab(r1,r2,two_bod_dens,istate)
  integer, intent(in) :: istate
  double precision, intent(in) :: r1(3),r2(3)
  double precision, intent(out):: two_bod_dens
- integer :: i,orb_i,a,orb_a,n,m,b,c,d
+ integer :: orb_i,orb_a,n,m
+ integer(size_t) :: i,a,b,c,d
  double precision :: rho
  double precision, allocatable :: mos_array_r1(:) , mos_array_r2(:) 
  double precision, allocatable :: mos_array_act_r1(:),mos_array_act_r2(:)

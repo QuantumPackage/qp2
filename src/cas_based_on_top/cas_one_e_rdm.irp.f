@@ -1,10 +1,12 @@
+use sizet
 
  BEGIN_PROVIDER [double precision, one_e_act_dm_beta_mo_for_dft, (n_act_orb,n_act_orb,N_states)]
  implicit none
  BEGIN_DOC
  ! one_e_act_dm_beta_mo_for_dft = pure ACTIVE part of the ONE ELECTRON REDUCED DENSITY MATRIX for the BETA ELECTRONS 
  END_DOC
- integer :: i,j,ii,jj,istate
+ integer(size_t) :: i,j,ii,jj
+ integer :: istate
  do istate = 1, N_states
   do ii = 1, n_act_orb
    i = list_act(ii)
@@ -22,7 +24,8 @@ END_PROVIDER
  BEGIN_DOC
  ! one_e_act_dm_alpha_mo_for_dft = pure ACTIVE part of the ONE ELECTRON REDUCED DENSITY MATRIX for the ALPHA ELECTRONS 
  END_DOC
- integer :: i,j,ii,jj,istate
+ integer(size_t) :: i,j,ii,jj
+ integer :: istate
  do istate = 1, N_states
   do ii = 1, n_act_orb
    i = list_act(ii)

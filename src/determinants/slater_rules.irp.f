@@ -215,7 +215,7 @@ subroutine get_double_excitation(det1,det2,exc,phase,Nint)
   integer                        :: ispin, idx_hole, idx_particle
   integer(size_t)                :: nperm
   integer(size_t)                :: i,j,k
-  integer                        :: m,n
+  integer(size_t)                :: m,n
   integer(size_t)                :: high, low
   integer(size_t)                :: a,b,c,d
   integer(bit_kind)              :: hole, particle, tmp
@@ -403,7 +403,7 @@ subroutine get_single_excitation(det1,det2,exc,phase,Nint)
   integer                        :: ispin, idx_hole, idx_particle
   integer(size_t)                :: nperm
   integer(size_t)                :: i,j,k
-  integer                        :: m,n
+  integer(size_t)                :: m,n
   integer(size_t)                :: high, low
   integer(size_t)                :: a,b,c,d
   integer(bit_kind)              :: hole, particle, tmp
@@ -1215,7 +1215,7 @@ subroutine get_excitation_degree_vector_single(key1,key2,degree,Nint,sze,idx)
       if (d > 2) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1232,7 +1232,7 @@ subroutine get_excitation_degree_vector_single(key1,key2,degree,Nint,sze,idx)
       if (d > 2) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l)    = i
         l         = l+1
       endif
@@ -1251,7 +1251,7 @@ subroutine get_excitation_degree_vector_single(key1,key2,degree,Nint,sze,idx)
       if (d > 2) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l)    = i
         l         = l+1
       endif
@@ -1270,7 +1270,7 @@ subroutine get_excitation_degree_vector_single(key1,key2,degree,Nint,sze,idx)
       if (d > 2) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l)    = i
         l         = l+1
       endif
@@ -1315,7 +1315,7 @@ subroutine get_excitation_degree_vector_single_or_exchange(key1,key2,degree,Nint
       if (d > 4)cycle
       if (d ==4)then
        if(popcnt(xor(key_tmp(1,1),key_tmp(1,2))) == 0)then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else
@@ -1323,7 +1323,7 @@ subroutine get_excitation_degree_vector_single_or_exchange(key1,key2,degree,Nint
        endif
 !      pause
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1374,7 +1374,7 @@ subroutine get_excitation_degree_vector_double_alpha_beta(key1,key2,degree,Nint,
       degree_alpha = popcnt(key_tmp(1,1))
       degree_beta  = popcnt(key_tmp(1,2))
       if(degree_alpha .ge.3 .or. degree_beta .ge.3 )cycle !! no double excitations of same spin
-      degree(l) = shiftr(d,1)
+      degree(l) = int(shiftr(d,1),4)
       idx(l) = i
       l = l+1
     enddo
@@ -1394,7 +1394,7 @@ subroutine get_excitation_degree_vector_double_alpha_beta(key1,key2,degree,Nint,
       degree_alpha = popcnt(key_tmp(1,1)) + popcnt(key_tmp(2,1))
       degree_beta  = popcnt(key_tmp(1,2)) + popcnt(key_tmp(2,2))
       if(degree_alpha .ge.3 .or. degree_beta .ge.3 )cycle !! no double excitations of same spin
-      degree(l) = shiftr(d,1)
+      degree(l) = int(shiftr(d,1),4)
       idx(l) = i
         l = l+1
     enddo
@@ -1419,7 +1419,7 @@ subroutine get_excitation_degree_vector_double_alpha_beta(key1,key2,degree,Nint,
       degree_alpha = popcnt(key_tmp(1,1)) + popcnt(key_tmp(2,1)) + popcnt(key_tmp(3,1))
       degree_beta  = popcnt(key_tmp(1,2)) + popcnt(key_tmp(2,2)) + popcnt(key_tmp(3,2))
       if(degree_alpha .ge.3 .or. degree_beta .ge.3 )cycle !! no double excitations of same spin
-      degree(l) = shiftr(d,1)
+      degree(l) = int(shiftr(d,1),4)
       idx(l) = i
       l = l+1
     enddo
@@ -1441,7 +1441,7 @@ subroutine get_excitation_degree_vector_double_alpha_beta(key1,key2,degree,Nint,
         degree_beta  += popcnt(key_tmp(m,2))
       enddo
       if(degree_alpha .ge.3 .or. degree_beta .ge.3 )cycle !! no double excitations of same spin
-      degree(l) = shiftr(d,1)
+      degree(l) = int(shiftr(d,1),4)
       idx(l) = i
       l = l+1
     enddo
@@ -1497,11 +1497,11 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
       if (d > 4)cycle
       if (d ==4)then
        if(exchange_1 .eq. 0 ) then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else if (exchange_1 .eq. 2 .and. exchange_2.eq.2)then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else
@@ -1509,7 +1509,7 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
        endif
 !      pause
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1529,11 +1529,11 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
       if (d > 4)cycle
       if (d ==4)then
        if(exchange_1 .eq. 0 ) then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else if (exchange_1 .eq. 2 .and. exchange_2.eq.2)then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else
@@ -1541,7 +1541,7 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
        endif
 !      pause
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1566,11 +1566,11 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
       if (d > 4)cycle
       if (d ==4)then
        if(exchange_1 .eq. 0 ) then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else if (exchange_1 .eq. 2 .and. exchange_2.eq.2)then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else
@@ -1578,7 +1578,7 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
        endif
 !      pause
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1601,18 +1601,18 @@ subroutine get_excitation_degree_vector_single_or_exchange_verbose(key1,key2,deg
       if (d > 4)cycle
       if (d ==4)then
        if(exchange_1 .eq. 0 ) then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else if (exchange_1 .eq. 2 .and. exchange_2.eq.2)then
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
        else
         cycle
        endif
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1650,7 +1650,7 @@ subroutine get_excitation_degree_vector(key1,key2,degree,Nint,sze,idx)
       if (d > 4) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l) = i
         l = l+1
       endif
@@ -1666,7 +1666,7 @@ subroutine get_excitation_degree_vector(key1,key2,degree,Nint,sze,idx)
       if (d > 4) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l)    = i
         l         = l+1
       endif
@@ -1684,7 +1684,7 @@ subroutine get_excitation_degree_vector(key1,key2,degree,Nint,sze,idx)
       if (d > 4) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l)    = i
         l         = l+1
       endif
@@ -1701,7 +1701,7 @@ subroutine get_excitation_degree_vector(key1,key2,degree,Nint,sze,idx)
       if (d > 4) then
         cycle
       else
-        degree(l) = shiftr(d,1)
+        degree(l) = int(shiftr(d,1),4)
         idx(l)    = i
         l         = l+1
       endif
@@ -1914,7 +1914,8 @@ subroutine a_operator(iorb,ispin,key,hjj,Nint,na,nb)
   integer(size_t)                :: occ(Nint*bit_kind_size,2)
   integer                        :: other_spin
   integer(size_t)                :: k
-  integer                        :: l, i
+  integer(size_t)                :: l
+  integer                        :: i
   integer                        :: tmp(2)
 
   ASSERT (iorb > 0)
@@ -1963,7 +1964,8 @@ subroutine ac_operator(iorb,ispin,key,hjj,Nint,na,nb)
   integer(size_t)                :: occ(Nint*bit_kind_size,2)
   integer                        :: other_spin
   integer(size_t)                :: k
-  integer                        :: l, i
+  integer(size_t)                :: l
+  integer                        :: i
 
   if (iorb < 1) then
     print *,  irp_here, ': iorb < 1'
@@ -2181,7 +2183,7 @@ subroutine get_double_excitation_spin(det1,det2,exc,phase,Nint)
   integer                        :: idx_hole, idx_particle
   integer(size_t)                :: nperm
   integer(size_t)                :: i,j,k
-  integer                        :: m,n
+  integer(size_t)                :: m,n
   integer(size_t)                :: high, low
   integer(size_t)                :: a,b,c,d
   integer(bit_kind)              :: hole, particle, tmp
@@ -2313,7 +2315,7 @@ subroutine get_single_excitation_spin(det1,det2,exc,phase,Nint)
   integer                        :: idx_hole, idx_particle
   integer(size_t)                :: nperm
   integer(size_t)                :: i,j,k
-  integer                        :: m,n
+  integer(size_t)                :: m,n
   integer(size_t)                :: high, low
   integer(size_t)                :: a,b,c,d
   integer(bit_kind)              :: hole, particle, tmp
@@ -2490,11 +2492,11 @@ subroutine i_H_j_double_alpha_beta_s2_sorted(key_i,key_ja,key_jb,Nint,hij,s2,n)
     enddo
     do m=1,n
       call get_single_excitation_spin(key_i(1,1),key_ja(1,m),exc(0,1,1),phase,Nint)
-      ii(m)=exc(1,1,1)
-      kk(m)=exc(1,2,1)
+      ii(m)=int(exc(1,1,1),4)
+      kk(m)=int(exc(1,2,1),4)
       integral_count(ii(m)) = integral_count(ii(m))+1
       integral_count(kk(m)) = integral_count(kk(m))+1
-      iorder(m) = m
+      iorder(m) = int(m,4)
       s2(m) = 0.d0
       hij(m) = phase
       if ( (ii(m) == l).and.(j == kk(m)) ) then

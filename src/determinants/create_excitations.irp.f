@@ -15,7 +15,8 @@ subroutine do_single_excitation(key_in,i_hole,i_particle,ispin,i_ok)
   integer(bit_kind), intent(inout) :: key_in(N_int,2)
   integer, intent(out)           :: i_ok
   integer(size_t)                :: k
-  integer                        :: j,i
+  integer(size_t)                :: j
+  integer                        :: i
   integer(bit_kind)              :: mask
   use bitmasks
   ASSERT (i_hole > 0 )
@@ -97,7 +98,8 @@ logical function is_spin_flip_possible(key_in,i_flip,ispin)
   integer, intent(in)            :: ispin
   integer(bit_kind), intent(in)  :: key_in(N_int,2)
   integer(size_t)                :: k
-  integer                        :: j,i
+  integer(size_t)                :: j
+  integer                        :: i
   integer(bit_kind)              :: key_tmp(N_int,2)
   is_spin_flip_possible = .False.
   key_tmp = 0_bit_kind

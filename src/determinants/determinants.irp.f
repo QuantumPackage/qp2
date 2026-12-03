@@ -42,7 +42,7 @@ BEGIN_PROVIDER [ integer, N_det_qp_edit  ]
 ! Number of determinants to print in qp_edit
   END_DOC
 
-  N_det_qp_edit = min(N_det,10000)
+  N_det_qp_edit = int(min(N_det,10000),4)
 END_PROVIDER
 
 BEGIN_PROVIDER [integer, max_degree_exc]
@@ -412,7 +412,7 @@ subroutine read_dets(det,Nint,Ndet)
   call ezfio_get_determinants_bit_kind(k)
   ASSERT (k == bit_kind)
 
-  N_int2 = (Nint*bit_kind)/8
+  N_int2 = int((Nint*bit_kind)/8,4)
   allocate (psi_det_read(N_int2,2,Ndet))
   call ezfio_get_determinants_psi_det (psi_det_read)
   do i=1,Ndet
@@ -818,9 +818,10 @@ subroutine apply_excitation(det, exc, res, ok, Nint)
   integer(bit_kind),intent(out)  :: res(Nint, 2)
   logical, intent(out)           :: ok
   integer(size_t)                :: h1,p1,h2,p2
-  integer                        :: s1,s2,degree
+  integer                        :: s1,s2
+  integer(size_t)                :: degree
   integer(size_t)                :: ii
-  integer                        :: pos
+  integer(size_t)                :: pos
 
 
   ok = .false.
@@ -928,7 +929,7 @@ subroutine apply_particles(det, s1, p1, s2, p2, res, ok, Nint)
   integer(bit_kind),intent(out)  :: res(Nint, 2)
   logical, intent(out)           :: ok
   integer(size_t)                :: ii
-  integer                        :: pos
+  integer(size_t)                :: pos
 
   ok = .false.
   do ii = 1, Nint
@@ -970,7 +971,7 @@ subroutine apply_holes(det, s1, h1, s2, h2, res, ok, Nint)
   integer(bit_kind),intent(out)  :: res(Nint, 2)
   logical, intent(out)           :: ok
   integer(size_t)                :: ii
-  integer                        :: pos
+  integer(size_t)                :: pos
 
   ok = .false.
   res = det
@@ -1007,7 +1008,7 @@ subroutine apply_particle(det, s1, p1, res, ok, Nint)
   integer(bit_kind),intent(out)  :: res(Nint, 2)
   logical, intent(out)           :: ok
   integer(size_t)                :: ii
-  integer                        :: pos
+  integer(size_t)                :: pos
 
   ok = .false.
   res = det
@@ -1038,7 +1039,7 @@ subroutine apply_hole(det, s1, h1, res, ok, Nint)
   integer(bit_kind),intent(out)  :: res(Nint, 2)
   logical, intent(out)           :: ok
   integer(size_t)                :: ii
-  integer                        :: pos
+  integer(size_t)                :: pos
 
   ok = .false.
   res = det

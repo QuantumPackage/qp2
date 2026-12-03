@@ -1,5 +1,6 @@
 
 subroutine give_core_inact_act_density_in_r(r,mos_array,core_density_in_r,inact_density_in_r,act_density_in_r, total_density)
+ use sizet
  implicit none
  double precision, intent(in) :: r(3),mos_array(mo_num)
  double precision, intent(out):: core_density_in_r,inact_density_in_r,act_density_in_r(2,N_states),total_density(N_states)
@@ -12,7 +13,8 @@ subroutine give_core_inact_act_density_in_r(r,mos_array,core_density_in_r,inact_
 !
 ! total_density(i) = 2 * (core_density_in_r+inact_density_in_r) + act_density_in_r(1,i) + act_density_in_r(2,i)
  END_DOC
- integer :: i,j,istate
+ integer(size_t) :: i,j
+ integer :: istate
 
  core_density_in_r = 0.d0
  do i = 1, n_core_orb
@@ -49,6 +51,7 @@ subroutine give_core_inact_act_density_in_r(r,mos_array,core_density_in_r,inact_
 end
 
  subroutine give_active_on_top_in_r_one_state(r,istate,mos_array,act_on_top)
+ use sizet
  implicit none
  BEGIN_DOC
  ! gives the purely active on-top pair density for a given state 
@@ -57,7 +60,7 @@ end
  double precision, intent(in) :: r(3),mos_array(mo_num)
  double precision, intent(out) :: act_on_top
  double precision :: phi_i,phi_j,phi_k,phi_l
- integer :: i,j,k,l
+ integer(size_t) :: i,j,k,l
 
  double precision, allocatable :: act_mos(:)
  double precision :: tmp

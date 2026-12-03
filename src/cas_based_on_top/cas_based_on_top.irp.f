@@ -24,10 +24,11 @@ subroutine routine
 ! uses the global MO numbers from list_act, a suspected bug
 ! (author-confirmed 2026-10-31).
   END_DOC
+ use sizet
  implicit none
  provide total_cas_on_top_density
  provide average_on_top
- integer :: i,j,ii,jj
+ integer(size_t) :: i,j,ii,jj
  double precision :: accu
  accu = 0.d0
  do ii = 1, n_act_orb

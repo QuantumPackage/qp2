@@ -21,7 +21,8 @@ END_PROVIDER
 
  integer :: i_det, j_det
  integer(size_t) :: i_cfg, i_csf
- integer         :: i, j, k, lwork
+ integer         :: i, j, lwork
+ integer(size_t) :: k
  integer :: sze, istart, iend
  double precision, allocatable :: s2mat(:,:)
  double precision :: sij
@@ -139,7 +140,7 @@ END_PROVIDER
        end if
      enddo
      if (i_csf == 0) cycle
-     psi_configuration_n_csf(i_cfg) = i_csf
+     psi_configuration_n_csf(i_cfg) = int(i_csf,4)
      psi_configuration_to_psi_csf(2,i_cfg) = N_csf
 
    endif
@@ -182,7 +183,8 @@ subroutine get_det_csf_transformation(matrix, sze, i_cfg)
   if (sze< ndet) call qp_bug(irp_here, 1, 'dimensions too small')
   if (sze< ncsf) call qp_bug(irp_here, 2, 'dimensions too small')
 
-  integer         :: i, j
+  integer(size_t) :: i
+  integer         :: j
   integer(size_t) :: i_csf
   integer(size_t) :: index
   i_csf = psi_configuration_to_psi_csf(1,i_cfg)
