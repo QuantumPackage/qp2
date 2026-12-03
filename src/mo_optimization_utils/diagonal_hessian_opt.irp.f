@@ -199,9 +199,9 @@ do q = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t1)
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 1, term 1
 
@@ -251,9 +251,9 @@ CALL wall_TIME(t1)
 !   mo_one_e_integrals(u,p) * one_e_dm_mo(u,p) 
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4) 
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do p = 1, mo_num
@@ -320,11 +320,11 @@ do q = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6= t5-t4
 print*,'l1 1',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 1, term 2
 
@@ -371,9 +371,9 @@ print*,'l1 1',t6
 !   mo_one_e_integrals(u,p) * one_e_dm_mo(u,p)
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER  
+!$OMP END MASKED
 
 !$OMP DO
 do p = 1, mo_num
@@ -442,11 +442,11 @@ do q = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6= t5-t4
 print*,'l1 2',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 1, term 3
 
@@ -489,9 +489,9 @@ print*,'l1 2',t6
 !  - 2d0 mo_one_e_integrals(q,p) * one_e_dm_mo(p,q)
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER 
+!$OMP END MASKED
 
 !$OMP DO
 do q = 1, mo_num
@@ -530,11 +530,11 @@ do q = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6= t5-t4
 print*,'l1 3',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 2, term 1
 
@@ -591,9 +591,9 @@ print*,'l1 3',t6
 ! accesses.
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do p = 1, mo_num
@@ -723,11 +723,11 @@ do q = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6 = t5-t4
 print*,'l2 1',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 2, term 2
 
@@ -784,9 +784,9 @@ print*,'l2 1',t6
 ! accesses.
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do p = 1, mo_num
@@ -916,11 +916,11 @@ do q = 1, mo_num
 enddo
 !$OMP END DO   
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6 = t5-t4
 print*,'l2 2',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 3, term 1
 
@@ -973,9 +973,9 @@ print*,'l2 2',t6
 ! $$c_{p,q} = \sum_{uv} a_{p,uv} b_{uv,q}$$
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do q = 1, mo_num
@@ -1032,9 +1032,9 @@ enddo
 ! memory accesses.
 
 
-!$OMP MASTER
+!$OMP MASKED
 call wall_time(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do q = 1, mo_num
@@ -1073,11 +1073,11 @@ do q = 1, mo_num
 enddo 
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6= t5-t4
 print*,'l3 1',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 3, term 2
 
@@ -1141,9 +1141,9 @@ print*,'l3 1',t6
 ! memory accesses.
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !----------
 ! Part 1.1
@@ -1401,17 +1401,17 @@ do q = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6= t5-t4
 print*,'l3 2',t6
-!$OMP END MASTER  
+!$OMP END MASKED
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t2)
 t2 = t2 - t1
 print*, 'Time to compute the hessian :', t2
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Deallocation of private arrays
 ! In the OMP section !
@@ -1469,9 +1469,9 @@ deallocate(tmp_accu)
 ! with p<q and r<s
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do pq = 1, n
@@ -1491,11 +1491,11 @@ do pq = 1, n
 enddo
 !$OMP END DO
 
-!!$OMP MASTER
+!!$OMP MASKED
 !call wall_TIME(t5)
 !t6 = t5-t4
 !print*,'4D -> 2D :',t6
-!!$OMP END MASTER
+!!$OMP END MASKED
 
 !$OMP END PARALLEL
 call omp_set_max_active_levels(4)
