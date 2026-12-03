@@ -61,7 +61,10 @@ over project ones; OpenCode prefers a project `.opencode/skills` over the
 global skills directory and treats `.claude/skills` as a compatibility
 source. The hard rule that follows: **never copy a canonical skill under
 the same ID** into a personal location — name it
-`local-<handle>-<skill>`, so the canonical one keeps firing.
+`local-<handle>-<skill>`, so the canonical one keeps firing. A personal
+skill that predates the repo shadows the project one the same way: a
+global `irpf90` hid the project skill of that name (2026-12-03), which is
+why the project skill is `qp-irpf90`.
 
 ## Prepared migrations
 
