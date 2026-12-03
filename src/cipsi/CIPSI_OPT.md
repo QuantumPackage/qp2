@@ -1086,6 +1086,22 @@ in the WF for all four arms, with the same two energy values as
 the record; the 8 MB benzene run and the full stg2-B are
 re-running on the fixed binary.
 
+**Post-merge gate suite - results (12/02-12/03, Ampere).**
+
+| gate | arms | result |
+|---|---|---|
+| G0 anchor 4-way, cnxv5-1, 1 thr | on1/on2/off1/off2 | on1 = on2 = -7.882324392913215, off1 = off2 = -7.882324392913207; WF bit-identical in all four arms (psi_det 081d098a..., psi_coef 668d9adc...); anchor \|dE\| = 1.8e-14 vs -7.882324392913225 |
+| n2det A/B, 1e6, do_pt2=F, 32 thr | a20 c2d4ac2b vs b20 merged | a20: N_det 1 017 873, E -109.2794871607276, E+PT2 -109.28089416; b20: N_det 1 018 143 (dN 270), E -109.2794874328735, E+PT2 -109.28089445.  dE = 2.7e-7, dE+PT2 = 2.9e-7 - two orders inside the same-binary run-to-run band of this configuration (dE ~7e-6, dE+PT2 ~1.3e-4, G2 record) |
+| n2det on/off at scale | b20 vs bon20 (QP_PT2_STATS=1 + QP_DVDSN_STATS=1), same archived binary | identical N_det (1 018 143) and E+PT2 (-109.28089445); E within 1.2e-15 |
+| stg2 stacked benzene A/B, 1.5M, 32 thr | A c2d4ac2b (26 257 s) vs B merged (21 403 s) | A: N_det 1 500 389, E -231.4140280347015, E+PT2 -231.55320276 +/- 2.78e-4; B: N_det 1 500 392 (dN 3), E -231.4140211483678, E+PT2 -231.55308301.  dE = 6.9e-6, dE+PT2 = 1.2e-4 = 0.43 sigma; wall ratio 1.23x |
+
+Binary pairing: b20 and bon20 both ran the merged binary as built
+at 41537624 (fci md5 96f35d1e..., archived at
+~/qp3-builds/41537624-prestack/) - a same-binary on/off pair.  The
+final head (01ec00e9..., with the heap-allocated symmetry arrays)
+is numerically identical by construction (storage only) and is the
+binary of the G0 4-way and of the stg2-B arm above.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
