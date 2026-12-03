@@ -32,7 +32,7 @@ subroutine H_u_0_nstates(v_0,u_0,N_st,sze)
   integer(size_t), intent(in)    :: sze
   double precision, intent(out)  :: v_0(sze,N_st)
   double precision, intent(inout):: u_0(sze,N_st)
-  integer                        :: j,k
+  integer(size_t)                :: j,k
   double precision, allocatable  :: u_t(:,:), v_t(:,:)
   !DIR$ ATTRIBUTES ALIGN : $IRP_ALIGN :: u_t, v_t
   PROVIDE psi_det_beta_unique psi_bilinear_matrix_order_transp_reverse psi_det_alpha_unique
@@ -47,10 +47,10 @@ subroutine H_u_0_nstates(v_0,u_0,N_st,sze)
 
   call dtranspose(                                                   &
       u_0,                                                           &
-      size(u_0, 1),                                                  &
+      int(size(u_0, 1), size_t),                                     &
       u_t,                                                           &
-      size(u_t, 1),                                                  &
-      N_det, N_st)
+      int(size(u_t, 1), size_t),                                     &
+      N_det, int(N_st, size_t))
 
 
   ASSERT (N_st == N_states_diag)

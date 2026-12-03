@@ -10,7 +10,7 @@ use sizet
 ! psi_s2(i) = $\langle \Psi_i | S^2 | \Psi_i \rangle$
   END_DOC
   call u_0_HS2_u_0(psi_energy,psi_s2,psi_coef,N_det,psi_det,N_int,N_states,psi_det_size)
-  integer :: i
+  integer(size_t) :: i
   do i=N_det+1,N_states
     psi_energy(i) = 0.d0
     psi_s2(i) = 0.d0
@@ -210,7 +210,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
 
   double precision               :: hij, sij
   integer(size_t)                :: i,j,k
-  integer                        :: l, kk
+  integer(size_t)                :: l, kk
   integer(size_t)                :: k_a, k_b, l_a, l_b
   integer                        :: m_a, m_b
   integer                        :: istate
@@ -835,7 +835,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
   double precision               :: hij, sij
   integer(size_t)                :: i,j,k
-  integer                        :: l, kk
+  integer(size_t)                :: l, kk
   integer(size_t)                :: k_a, k_b, l_a, l_b
   integer                        :: m_a, m_b
   integer                        :: istate
@@ -870,11 +870,12 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   integer                        :: slab_idx, n_slabs_exec, nkk
 
   integer(size_t)                :: exc(0:2,2,2), i_, j_, k_, l_, iexc_loop
-  integer                        :: m
+  integer(size_t)                :: m
   double precision               :: phase, phase2
   double precision, allocatable  :: integral(:,:,:,:)
   integer :: norb_block
-  integer(size_t) :: nlist, count_max
+  integer :: nlist
+  integer(size_t) :: count_max
 
   integer(size_t),allocatable :: count(:)
   integer(size_t),allocatable :: list(:)
@@ -1008,7 +1009,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
     ! QP_DVDSN_STATS: executed-slab census.  All threads write the same
     ! slab_idx (no conflict); only thread 0 counts the slab, and the
     ! counter is read only after the region's end barrier.
-    slab_idx = (iexc_loop-1)/norb_block + 1
+    slab_idx = int((iexc_loop-1)/norb_block + 1, 4)
     if (omp_get_thread_num() == 0) n_slabs_exec = n_slabs_exec + 1
 
     call wall_time(st0)

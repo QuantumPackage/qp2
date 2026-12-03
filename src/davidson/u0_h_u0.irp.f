@@ -90,9 +90,9 @@ subroutine H_u_0_nstates_openmp(v_0,u_0,N_st,sze)
   v_t = 0.d0
   call dtranspose(                                                   &
       u_0,                                                           &
-      size(u_0, 1),                                                  &
+      int(size(u_0, 1), size_t),                                     &
       u_t,                                                           &
-      size(u_t, 1),                                                  &
+      int(size(u_t, 1), size_t),                                     &
       N_det, int(N_st, size_t))
 
   call H_u_0_nstates_openmp_work(v_t,u_t,N_st,sze,1_size_t,N_det,0,1)
@@ -100,9 +100,9 @@ subroutine H_u_0_nstates_openmp(v_0,u_0,N_st,sze)
 
   call dtranspose(                                                   &
       v_t,                                                           &
-      size(v_t, 1),                                                  &
+      int(size(v_t, 1), size_t),                                     &
       v_0,                                                           &
-      size(v_0, 1),                                                  &
+      int(size(v_0, 1), size_t),                                     &
       int(N_st, size_t), N_det)
   deallocate(v_t)
 

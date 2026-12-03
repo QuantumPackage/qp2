@@ -5,7 +5,7 @@ BEGIN_PROVIDER [ double precision, psi_energy_two_e, (N_states) ]
   BEGIN_DOC
 ! Energy of the current wave function
   END_DOC
-  integer :: i,j
+  integer(size_t) :: i,j
   call u_0_H_u_0_two_e(psi_energy_two_e,psi_coef,N_det,psi_det,N_int,N_states,psi_det_size)
   do i=N_det+1,N_states
     psi_energy_two_e(i) = 0.d0
@@ -38,9 +38,9 @@ subroutine H_S2_u_0_two_e_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   s_t = 0.d0
   call dtranspose(                                                   &
       u_0,                                                           &
-      size(u_0, 1),                                                  &
+      int(size(u_0, 1), size_t),                                     &
       u_t,                                                           &
-      size(u_t, 1),                                                  &
+      int(size(u_t, 1), size_t),                                     &
       N_det, int(N_st, size_t))
 
   call H_S2_u_0_two_e_nstates_openmp_work(v_t,s_t,u_t,N_st,sze, &
@@ -49,15 +49,15 @@ subroutine H_S2_u_0_two_e_nstates_openmp(v_0,s_0,u_0,N_st,sze)
 
   call dtranspose(                                                   &
       v_t,                                                           &
-      size(v_t, 1),                                                  &
+      int(size(v_t, 1), size_t),                                     &
       v_0,                                                           &
-      size(v_0, 1),                                                  &
+      int(size(v_0, 1), size_t),                                     &
       int(N_st, size_t), N_det)
   call dtranspose(                                                   &
       s_t,                                                           &
-      size(s_t, 1),                                                  &
+      int(size(s_t, 1), size_t),                                     &
       s_0,                                                           &
-      size(s_0, 1),                                                  &
+      int(size(s_0, 1), size_t),                                     &
       int(N_st, size_t), N_det)
   deallocate(v_t,s_t)
 

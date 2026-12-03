@@ -157,7 +157,7 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
     stop -1
   endif
 
-  itermax = max(2, min(davidson_sze_max, sze/N_st_diag)) + 1
+  itermax = int(max(2, min(davidson_sze_max, sze/N_st_diag)) + 1, 4)
   itertot = 0
   call davidson_json_begin('davidson_diag_nonsym_hjj', N_st, qp_epoch_c())
 
@@ -396,7 +396,7 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
           do i = 1, N_st
             if(overlap(i,k) > cmax) then
               cmax = overlap(i,k)
-              order(k) = i
+              order(k) = int(i,4)
             endif
           enddo
           do i = 1, N_st_diag

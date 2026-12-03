@@ -1,7 +1,8 @@
 
 subroutine routine_active_only
+ use sizet
  implicit none
- integer :: i,j,k,l,iorb,jorb,korb,lorb,istate
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb,istate
  BEGIN_DOC
 ! This routine computes the two electron repulsion within the active space using various providers 
 ! 
@@ -222,8 +223,9 @@ subroutine routine_active_only
 end
 
 subroutine routine_full_mos
+ use sizet
  implicit none
- integer :: i,j,k,l,iorb,jorb,korb,lorb,istate
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb,istate
  BEGIN_DOC
 ! This routine computes the two electron repulsion using various providers 
 ! 
@@ -367,8 +369,9 @@ end
 
 
 subroutine routine_active_only_trans
+ use sizet
  implicit none
- integer :: i,j,k,l,iorb,jorb,korb,lorb,istate,jstate
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb,istate,jstate
  BEGIN_DOC
 ! This routine computes the two electron repulsion within the active space using various providers 
 ! 

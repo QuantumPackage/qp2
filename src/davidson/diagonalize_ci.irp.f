@@ -23,7 +23,7 @@ BEGIN_PROVIDER [ double precision, CI_energy, (N_states_diag) ]
   nirr = min(N_det, N_states)
   allocate(irlab(nirr), irdom(nirr), irpur(nirr))
   have_irr = pg_state_irreps_vec(nirr, CI_eigenvectors, &
-       size(CI_eigenvectors,1), irlab, irdom, irpur)
+       int(size(CI_eigenvectors,1), size_t), irlab, irdom, irpur)
   do j=1,min(N_det,N_states)
     write(st,'(I4)') j
     call write_double(6,CI_energy(j),'Energy of state '//trim(st))

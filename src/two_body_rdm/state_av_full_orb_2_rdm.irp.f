@@ -1,8 +1,9 @@
 
+use sizet
  BEGIN_PROVIDER [double precision, state_av_full_occ_2_rdm_ab_mo, (n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb)]
  implicit none
  state_av_full_occ_2_rdm_ab_mo = 0.d0
- integer :: i,j,k,l,iorb,jorb,korb,lorb
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb
  BEGIN_DOC
 ! state_av_full_occ_2_rdm_ab_mo(i,j,k,l) =  STATE AVERAGE physicist notation for 2RDM of alpha/beta + beta/alpha electrons
 !
@@ -143,7 +144,7 @@
  BEGIN_PROVIDER [double precision, state_av_full_occ_2_rdm_aa_mo, (n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb)]
  implicit none
  state_av_full_occ_2_rdm_aa_mo = 0.d0
- integer :: i,j,k,l,iorb,jorb,korb,lorb
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb
  BEGIN_DOC
 ! state_av_full_occ_2_rdm_aa_mo(i,j,k,l) =  STATE AVERAGE physicist notation for 2RDM of alpha/alpha electrons
 !
@@ -256,7 +257,7 @@
  BEGIN_PROVIDER [double precision, state_av_full_occ_2_rdm_bb_mo, (n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb)]
  implicit none
  state_av_full_occ_2_rdm_bb_mo = 0.d0
- integer :: i,j,k,l,iorb,jorb,korb,lorb
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb
  BEGIN_DOC
 ! state_av_full_occ_2_rdm_bb_mo(i,j,k,l) =  STATE AVERAGE physicist notation for 2RDM of beta/beta electrons
 !
@@ -369,7 +370,7 @@
  BEGIN_PROVIDER [double precision, state_av_occ_2_rdm_spin_trace_mo, (n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb,n_core_inact_act_orb)]
  implicit none
  state_av_occ_2_rdm_spin_trace_mo = 0.d0
- integer :: i,j,k,l,iorb,jorb,korb,lorb
+ integer(size_t) :: i,j,k,l,iorb,jorb,korb,lorb
  BEGIN_DOC
 ! state_av_full_occ_2_rdm_bb_mo(i,j,k,l) =  STATE AVERAGE physicist notation for 2RDM of beta/beta electrons
 !
