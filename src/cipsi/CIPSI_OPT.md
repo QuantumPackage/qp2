@@ -1102,6 +1102,29 @@ final head (01ec00e9..., with the heap-allocated symmetry arrays)
 is numerically identical by construction (storage only) and is the
 binary of the G0 4-way and of the stg2-B arm above.
 
+**Re-validation on the merged qp3 tip 38c618ee (12/03-12/04).**  The
+branch was merged onto the review-time tip (release 3.0.0, the
+plugin size_t closure fix, the AI layer, CI bumps, and the IRPF90
+pin 207c024 which fixes the --openmp ninja lock path that had qp3
+CI red).  The range 24cd1bae..38c618ee changes exactly one
+non-doc source file (det_irrep.irp.f: two error-path OMP CRITICAL
+names, pg_label_msg -> pg_label_lock).  Clean rebuild with the new
+IRPF90: configure + ninja 905/905, fci md5 646699f1...; docs/source
+regenerate with no diff.
+
+* CI green on the merge (Compilation, make default, plugins, AI
+  layer, Dependencies).
+* G0 4-way (cnxv5-1, 1 thr): on1 = on2 = -7.882324392913215,
+  off1 = off2 = -7.882324392913207; WF bit-identical in all four
+  arms (psi_det 081d098a..., psi_coef 668d9adc...).
+* 8 MB benzene smoke: passes the crash point and runs through
+  several rounds at the default stack.
+* stg2 B' on the merged tip (cnxv5-4, 5h42): N_det 1 500 389
+  (identical to A), E -231.4140280347005 (A -231.4140280347015,
+  dE = 1e-15), E+PT2 -231.553238002 (A -231.55320276 +/-
+  2.78e-4; dE+PT2 = 3.5e-5 = 0.13 sigma); wall 20 520 s vs A
+  26 257 s = 1.28x.
+
 ## What did not work / deviations
 
 * The QP2-era reference "deterministic cipsi" has no direct
