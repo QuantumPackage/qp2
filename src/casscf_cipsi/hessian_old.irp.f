@@ -81,17 +81,17 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
   ! the terms <0|E E H |0>
   do mu=1,n_det
     ! get the string of the determinant
-    call det_extract(det_mu,mu,N_int)
+    call det_extract(det_mu,mu,int(N_int, 4))
     do ispin=1,2
       ! do the monoexcitation pq on it
-      call det_copy(det_mu,det_mu_pq,N_int)
+      call det_copy(det_mu,det_mu_pq,int(N_int, 4))
       call do_signed_mono_excitation(det_mu,det_mu_pq,mu_pq          &
           ,ihole,ipart,ispin,phase,mu_pq_possible)
       if (mu_pq_possible.eq.1) then
         ! possible, but not necessarily in the list
         ! do the second excitation
         do jspin=1,2
-          call det_copy(det_mu_pq,det_mu_pqrs,N_int)
+          call det_copy(det_mu_pq,det_mu_pqrs,int(N_int, 4))
           call do_signed_mono_excitation(det_mu_pq,det_mu_pqrs,mu_pqrs&
               ,jhole,jpart,jspin,phase2,mu_pqrs_possible)
           ! excitation possible
@@ -103,7 +103,7 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
             end do
           end if
           ! try the de-excitation with opposite sign
-          call det_copy(det_mu_pq,det_mu_pqrs,N_int)
+          call det_copy(det_mu_pq,det_mu_pqrs,int(N_int, 4))
           call do_signed_mono_excitation(det_mu_pq,det_mu_pqrs,mu_pqrs&
               ,jpart,jhole,jspin,phase2,mu_pqrs_possible)
           phase2=-phase2
@@ -119,13 +119,13 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
       end if
       ! exchange the notion of pq and rs
       ! do the monoexcitation rs on the initial determinant
-      call det_copy(det_mu,det_mu_rs,N_int)
+      call det_copy(det_mu,det_mu_rs,int(N_int, 4))
       call do_signed_mono_excitation(det_mu,det_mu_rs,mu_rs          &
           ,jhole,jpart,ispin,phase2,mu_rs_possible)
       if (mu_rs_possible.eq.1) then
         ! do the second excitation
         do jspin=1,2
-          call det_copy(det_mu_rs,det_mu_rspq,N_int)
+          call det_copy(det_mu_rs,det_mu_rspq,int(N_int, 4))
           call do_signed_mono_excitation(det_mu_rs,det_mu_rspq,mu_rspq&
               ,ihole,ipart,jspin,phase3,mu_rspq_possible)
           ! excitation possible (of course, the result is outside the CAS)
@@ -137,7 +137,7 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
             end do
           end if
           ! we may try the de-excitation, with opposite sign
-          call det_copy(det_mu_rs,det_mu_rspq,N_int)
+          call det_copy(det_mu_rs,det_mu_rspq,int(N_int, 4))
           call do_signed_mono_excitation(det_mu_rs,det_mu_rspq,mu_rspq&
               ,ipart,ihole,jspin,phase3,mu_rspq_possible)
           phase3=-phase3
@@ -156,9 +156,9 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
       !  we still have the determinant mu_pq and the phase in memory
       if (mu_pq_possible.eq.1) then
         do nu=1,N_det
-          call det_extract(det_nu,nu,N_int)
+          call det_extract(det_nu,nu,int(N_int, 4))
           do jspin=1,2
-            call det_copy(det_nu,det_nu_rs,N_int)
+            call det_copy(det_nu,det_nu_rs,int(N_int, 4))
             call do_signed_mono_excitation(det_nu,det_nu_rs,nu_rs    &
                 ,jhole,jpart,jspin,phase2,nu_rs_possible)
             ! excitation possible ?

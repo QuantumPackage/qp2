@@ -1,5 +1,6 @@
 
 subroutine get_inv_half_svd(matrix, n, matrix_inv_half)
+  use sizet
 
   BEGIN_DOC
   !   :math:`X = S^{-1/2}` obtained by SVD
@@ -40,7 +41,7 @@ subroutine get_inv_half_svd(matrix, n, matrix_inv_half)
 
   allocate(U(LDC,n), Vt(LDA,n), D(n))
 
-  call svd(matrix, LDA, U, LDC, D, Vt, LDA, n, n)
+  call svd(matrix, int(LDA, size_t), U, int(LDC, size_t), D, Vt, int(LDA, size_t), n, n)
   double precision, allocatable :: tmp1(:,:),tmp2(:,:),D_mat(:,:)
   allocate(tmp1(n,n),tmp2(n,n),D_mat(n,n),matrix_half(n,n),D_half(n))
   D_mat = 0.d0

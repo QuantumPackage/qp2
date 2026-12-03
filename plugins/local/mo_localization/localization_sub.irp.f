@@ -119,6 +119,7 @@ end
 ! Subroutine to update the datas needed for the localization
 
 subroutine update_data_localization()
+  use sizet
 
   include 'pi.h'
 
@@ -126,9 +127,9 @@ subroutine update_data_localization()
 
   if (localization_method == 'boys') then
     ! Update the dipoles
-    call ao_to_mo_no_sym(ao_dipole_x, ao_num, mo_dipole_x, mo_num)
-    call ao_to_mo_no_sym(ao_dipole_y, ao_num, mo_dipole_y, mo_num)
-    call ao_to_mo_no_sym(ao_dipole_z, ao_num, mo_dipole_z, mo_num)
+    call ao_to_mo_no_sym(ao_dipole_x, int(ao_num, size_t), mo_dipole_x, int(mo_num, size_t))
+    call ao_to_mo_no_sym(ao_dipole_y, int(ao_num, size_t), mo_dipole_y, int(mo_num, size_t))
+    call ao_to_mo_no_sym(ao_dipole_z, int(ao_num, size_t), mo_dipole_z, int(mo_num, size_t))
   elseif (localization_method == 'pipek') then
     ! Nothing required
   else
@@ -1644,6 +1645,7 @@ end
 
 
 subroutine apply_pre_rotation()
+  use sizet
 
   implicit none
 
@@ -1738,7 +1740,7 @@ subroutine apply_pre_rotation()
     ! Nothing for deleted ones
   
     ! Compute pre rotation matrix from pre_rot
-    call rotation_matrix(pre_rot,mo_num,R,mo_num,mo_num,info,enforce_step_cancellation)
+    call rotation_matrix(pre_rot,int(mo_num, size_t),R,int(mo_num, size_t),int(mo_num, size_t),info,enforce_step_cancellation)
    
     if (enforce_step_cancellation) then
       print*, 'Cancellation of the pre rotation, too big error in the rotation matrix'
