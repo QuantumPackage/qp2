@@ -43,7 +43,8 @@ subroutine do_signed_mono_excitation(key1,key2,nu,ihole,ipart,       &
         nu=-1
       else
         call det_extract(keytmp,nu,int(N_int,4))
-        integer                        :: i,ii
+        integer(size_t)                :: i
+        integer                        :: ii
         found=.true.
         do ii=1,2
           do i=1,N_int

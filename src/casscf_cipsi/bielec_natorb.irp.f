@@ -11,7 +11,8 @@ use sizet
   ! 
   END_DOC
   implicit none
-  integer                        :: i,l,t,u,p,q
+  integer                        :: i,t,u,q
+  integer(size_t)                :: l,p
   integer(size_t)                :: j,k
   double precision, allocatable  :: f(:,:,:), d(:,:,:)
 
@@ -138,7 +139,8 @@ BEGIN_PROVIDER [real*8, bielec_PxxQ_no_array, (mo_num,n_core_inact_act_orb,n_cor
   ! indices are unshifted orbital numbers
   END_DOC
   implicit none
-  integer                        :: i,l,t,u,p,q
+  integer                        :: i,t,u,q
+  integer(size_t)                :: l,p
   integer(size_t)                :: j,k
   double precision, allocatable  :: f(:,:,:), d(:,:,:)
 
@@ -273,7 +275,8 @@ BEGIN_PROVIDER [real*8, bielecCI_no, (n_act_orb,n_act_orb,n_act_orb, mo_num)]
   ! This array can be stored anyway. Ex: 50 active orbitals, 1500 MOs ==> 8x50^3x1500 = 1.5 Gb
   END_DOC
   implicit none
-  integer                        :: i,j,k,t,u,p,q
+  integer                        :: i,t,u,q
+  integer(size_t)                :: j,k,p
   integer(size_t)                :: l
   double precision, allocatable  :: f(:,:,:), d(:,:,:)
  

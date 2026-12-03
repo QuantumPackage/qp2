@@ -344,7 +344,8 @@ BEGIN_PROVIDER [real*8, Umat, (mo_num,mo_num) ]
   BEGIN_DOC
   ! Orbital rotation matrix
   END_DOC
-  integer                        :: i,j,indx,k,iter,t,a,ii,tt,aa
+  integer(size_t)                :: i,ii,t,tt,a,aa
+  integer                        :: j,indx,k,iter
   logical                        :: converged
 
   real*8 :: Tpotmat (mo_num,mo_num), Tpotmat2 (mo_num,mo_num)

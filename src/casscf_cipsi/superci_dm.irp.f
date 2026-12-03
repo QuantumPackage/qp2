@@ -1,3 +1,5 @@
+use sizet
+
  BEGIN_PROVIDER [double precision, super_ci_dm, (mo_num,mo_num)]
  implicit none 
  BEGIN_DOC
@@ -8,9 +10,9 @@
 ! WARNING ::: in the equation B3.d there is a TYPO with a forgotten MINUS SIGN (see variable mat_tmp_dm_super_ci ) 
  END_DOC
  super_ci_dm = 0.d0
- integer :: i,j,iorb,jorb
- integer :: a,aorb,b,borb
- integer :: t,torb,v,vorb,u,uorb,x,xorb
+ integer(size_t) :: i,j,iorb,jorb
+ integer(size_t) :: a,aorb,b,borb
+ integer(size_t) :: t,torb,v,vorb,u,uorb,x,xorb
  double precision :: c0,ci
  c0 = SXeigenvec(1,1)
  ! equation B3.a of the annex B of Roos et. al. Chemical Physics 48 (1980) 157-173
@@ -139,8 +141,8 @@ END_PROVIDER
  !
  ! !!!!! WARNING !!!!!! there is a TYPO: a MINUS SIGN SHOULD APPEAR in that term 
  END_DOC
- integer :: a,aorb,i,iorb
- integer :: x,xorb,v,vorb
+ integer(size_t) :: a,aorb,i,iorb
+ integer(size_t) :: x,xorb,v,vorb
  mat_tmp_dm_super_ci = 0.d0 
  do v = 1, n_act_orb
   vorb = list_act(v)
@@ -169,8 +171,8 @@ END_PROVIDER
   ! 1/sqrt(2) for core/inactive-virtual pairs, occ_act**(-0.5) for
   ! active-virtual pairs.
   END_DOC
- integer :: i,j,iorb,jorb
- integer :: a, aorb,t, torb
+ integer(size_t) :: i,j,iorb,jorb
+ integer(size_t) :: a, aorb,t, torb
  double precision :: sqrt2
 
  sqrt2 = 1.d0/dsqrt(2.d0)

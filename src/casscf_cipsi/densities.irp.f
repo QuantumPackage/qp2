@@ -7,7 +7,7 @@ BEGIN_PROVIDER [real*8, D0tu, (n_act_orb,n_act_orb) ]
   ! the first-order density matrix in the basis of the starting MOs.
   ! matrix is state averaged.
   END_DOC
-  integer                        :: t,u
+  integer(size_t)                :: t,u
   
   do u=1,n_act_orb
     do t=1,n_act_orb
@@ -28,7 +28,7 @@ END_PROVIDER
   ! and the virtual orbitals are empty; the result is then transformed
   ! to the AO basis with mo_to_ao_no_overlap.
   END_DOC
- integer :: i,ii,j,u,t,uu,tt
+ integer(size_t) :: i,ii,j,u,t,uu,tt
  double precision, allocatable :: D0_tmp_alpha(:,:),D0_tmp_beta(:,:)
  allocate(D0_tmp_alpha(mo_num, mo_num),D0_tmp_beta(mo_num, mo_num))
  D0_tmp_beta = 0.d0
@@ -69,7 +69,7 @@ BEGIN_PROVIDER [real*8, P0tuvx, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) ]
    ! P0tuvx(p,q,r,s) = chemist notation : 1/2 <0|E_pq E_rs - delta_qr E_ps|0>
    END_DOC
    implicit none
-   integer                        :: t,u,v,x
+   integer(size_t)                :: t,u,v,x
    integer                        :: tt,uu,vv,xx
    integer                        :: mu,nu,istate,ispin,jspin,ihole,ipart,jhole,jpart
    integer                        :: ierr

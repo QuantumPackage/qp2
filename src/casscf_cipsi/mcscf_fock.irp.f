@@ -5,7 +5,7 @@ BEGIN_PROVIDER [real*8, Fipq, (mo_num,mo_num) ]
    ! the inactive Fock matrix, in molecular orbitals
    END_DOC
    implicit none
-   integer                        :: k,kk,t,tt,u,uu
+   integer(size_t)                :: k,kk,t,tt,u,uu
    integer(size_t)                :: i,p,q
 
    do q=1,mo_num
@@ -63,7 +63,7 @@ BEGIN_PROVIDER [real*8, Fapq, (mo_num,mo_num) ]
    !
    END_DOC
    implicit none
-   integer                        :: p,q,k,kk,t,tt,u,uu
+   integer(size_t)                :: p,q,k,kk,t,tt,u,uu
 
    Fapq = 0.d0
 

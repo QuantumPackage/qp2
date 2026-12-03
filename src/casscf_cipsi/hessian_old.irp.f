@@ -1,4 +1,5 @@
 
+use sizet
 use bitmasks
 BEGIN_PROVIDER [real*8, hessmat_old, (nMonoEx,nMonoEx)]
   BEGIN_DOC
@@ -49,10 +50,12 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
   ! average over all states is performed.
   ! no transition between states.
   END_DOC
+  use sizet
   implicit none
-  integer                        :: ihole,ipart,ispin,mu,istate
+  integer                        :: ihole,ipart,ispin,istate
   integer                        :: jhole,jpart,jspin
-  integer                        :: mu_pq, mu_pqrs, mu_rs, mu_rspq, nu_rs,nu
+  integer                        :: mu_pq, mu_pqrs, mu_rs, mu_rspq, nu_rs
+  integer(size_t)                :: mu, nu
   real*8                         :: res
   integer(bit_kind), allocatable :: det_mu(:,:)
   integer(bit_kind), allocatable :: det_nu(:,:)
@@ -81,7 +84,7 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
   ! the terms <0|E E H |0>
   do mu=1,n_det
     ! get the string of the determinant
-    call det_extract(det_mu,mu,N_int)
+    call det_extract(det_mu,int(mu,4),N_int)
     do ispin=1,2
       ! do the monoexcitation pq on it
       call det_copy(det_mu,det_mu_pq,N_int)
@@ -156,7 +159,7 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
       !  we still have the determinant mu_pq and the phase in memory
       if (mu_pq_possible.eq.1) then
         do nu=1,N_det
-          call det_extract(det_nu,nu,N_int)
+          call det_extract(det_nu,int(nu,4),N_int)
           do jspin=1,2
             call det_copy(det_nu,det_nu_rs,N_int)
             call do_signed_mono_excitation(det_nu,det_nu_rs,nu_rs    &
@@ -189,7 +192,7 @@ BEGIN_PROVIDER [real*8, hessmat_peter, (nMonoEx,nMonoEx)]
   !
   END_DOC
   implicit none
-  integer                        :: i,j,t,u,a,b,indx,jndx,bstart,ustart,indx_shift
+  integer(size_t)                :: i,j,t,u,a,b,indx,jndx,bstart,ustart,indx_shift
 
   real*8                         :: hessmat_itju
   real*8                         :: hessmat_itja
@@ -222,21 +225,21 @@ BEGIN_PROVIDER [real*8, hessmat_peter, (nMonoEx,nMonoEx)]
           ustart=1
         end if
         do u=ustart,n_act_orb
-          hessmat_peter(jndx,indx)=hessmat_itju(i,t,j,u)
+          hessmat_peter(jndx,indx)=hessmat_itju(int(i,4),int(t,4),int(j,4),int(u,4))
           jndx+=1
         end do
       end do
       ! (DOUBLY OCCUPIED ---> VIRTUAL)
       do j=1,n_core_inact_orb
         do a=1,n_virt_orb
-          hessmat_peter(jndx,indx)=hessmat_itja(i,t,j,a)
+          hessmat_peter(jndx,indx)=hessmat_itja(int(i,4),int(t,4),int(j,4),int(a,4))
           jndx+=1
         end do
       end do
       ! (ACTIVE ---> VIRTUAL)
       do u=1,n_act_orb
         do a=1,n_virt_orb
-          hessmat_peter(jndx,indx)=hessmat_itua(i,t,u,a)
+          hessmat_peter(jndx,indx)=hessmat_itua(int(i,4),int(t,4),int(u,4),int(a,4))
           jndx+=1
         end do
       end do
@@ -259,14 +262,14 @@ BEGIN_PROVIDER [real*8, hessmat_peter, (nMonoEx,nMonoEx)]
           bstart=1
         end if
         do b=bstart,n_virt_orb
-          hessmat_peter(jndx,indx)=hessmat_iajb(i,a,j,b)
+          hessmat_peter(jndx,indx)=hessmat_iajb(int(i,4),int(a,4),int(j,4),int(b,4))
           jndx+=1
         end do
       end do
       ! (ACT ---> VIRTUAL)
       do t=1,n_act_orb
         do b=1,n_virt_orb
-          hessmat_peter(jndx,indx)=hessmat_iatb(i,a,t,b)
+          hessmat_peter(jndx,indx)=hessmat_iatb(int(i,4),int(a,4),int(t,4),int(b,4))
           jndx+=1
         end do
       end do
@@ -289,7 +292,7 @@ BEGIN_PROVIDER [real*8, hessmat_peter, (nMonoEx,nMonoEx)]
           bstart=1
         end if
         do b=bstart,n_virt_orb
-          hessmat_peter(jndx,indx)=hessmat_taub(t,a,u,b)
+          hessmat_peter(jndx,indx)=hessmat_taub(int(t,4),int(a,4),int(u,4),int(b,4))
           jndx+=1
         end do
       end do

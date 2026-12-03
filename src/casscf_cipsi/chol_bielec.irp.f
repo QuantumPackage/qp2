@@ -1,10 +1,12 @@
+use sizet
 
 BEGIN_PROVIDER [double precision, cholesky_no_1_idx_transp, (cholesky_mo_num, n_act_orb, mo_num)]
  BEGIN_DOC
  ! Cholesky vectors with ONE orbital on the active natural orbital basis 
  END_DOC
  implicit none
- integer :: i_chol,i_act,i_mo,jj_act
+ integer :: i_mo
+ integer(size_t) :: i_chol,i_act,jj_act
  double precision, allocatable :: chol_tmp(:,:)
  double precision :: wall0,wall1
  call wall_time(wall0)
@@ -35,7 +37,7 @@ BEGIN_PROVIDER [double precision, cholesky_no_2_idx_transp, (cholesky_mo_num, n_
  ! Cholesky vectors with TWO orbital on the active natural orbital basis 
  END_DOC
  implicit none
- integer :: i_chol,i_act,j_act,jj_act
+ integer(size_t) :: i_chol,i_act,j_act,jj_act
  double precision, allocatable :: chol_tmp(:,:),chol_tmp_bis(:,:)
  allocate(chol_tmp(cholesky_mo_num,n_act_orb),chol_tmp_bis(cholesky_mo_num,n_act_orb))
  double precision :: wall0,wall1
@@ -66,8 +68,8 @@ BEGIN_PROVIDER [ double precision, cholesky_no_total_transp, (cholesky_mo_num, m
  BEGIN_DOC
  ! Cholesky vectors defined on all basis including the NO basis
  END_DOC
- integer :: i_chol, i_act, ii_act, j_act, jj_act, i_core_inact, j_core_inact, ii_core_inact, jj_core_inact
- integer :: i_virt, ii_virt, j_virt, jj_virt
+ integer(size_t) :: i_chol, i_act, ii_act, j_act, jj_act, i_core_inact, j_core_inact, ii_core_inact, jj_core_inact
+ integer(size_t) :: i_virt, ii_virt, j_virt, jj_virt
  double precision :: wall0,wall1
  call wall_time(wall0)
  print*,'Providing cholesky_no_total_transp '
@@ -169,13 +171,14 @@ END_PROVIDER
 
 
 double precision function bielec_no_basis(i_1,j_1,i_2,j_2)
+ use sizet
  implicit none
  integer, intent(in) :: i_1,j_1,i_2,j_2
   BEGIN_DOC
   ! integral (i_1 j_1|i_2 j_2) in the mixed basis of both MOs and natural MOs
   ! 
   END_DOC
-  integer :: i 
+  integer(size_t) :: i
  bielec_no_basis = 0.d0
  do i = 1, cholesky_mo_num
   bielec_no_basis += cholesky_no_total_transp(i,i_1, j_1) * cholesky_no_total_transp(i,i_2,j_2)
@@ -183,6 +186,7 @@ double precision function bielec_no_basis(i_1,j_1,i_2,j_2)
 end
 
 double precision function bielec_PQxx_no(i_mo, j_mo, i_ca, j_ca)
+ use sizet
  implicit none
  BEGIN_DOC
  ! function that computes (i_mo j_mo| i_ca j_ca) with Cholesky decomposition  on the NO basis for active orbitals 
@@ -190,12 +194,12 @@ double precision function bielec_PQxx_no(i_mo, j_mo, i_ca, j_ca)
  ! where i_ca, j_ca are in [1:n_core_inact_act_orb]
  END_DOC
  integer, intent(in) :: i_ca, j_ca, i_mo, j_mo
- integer :: ii_ca, jj_ca
+ integer(size_t) :: ii_ca, jj_ca
  ii_ca = list_core_inact_act(i_ca)
  jj_ca = list_core_inact_act(j_ca)
 ! double precision :: bielec_no_basis
 ! bielec_PQxx_no = bielec_no_basis(i_mo,j_mo,ii_ca,jj_ca)
- integer :: i
+ integer(size_t) :: i
  bielec_PQxx_no = 0.d0
  do i = 1, cholesky_mo_num
   bielec_PQxx_no = bielec_PQxx_no + cholesky_no_total_transp(i,i_mo, j_mo) * cholesky_no_total_transp(i,ii_ca,jj_ca)
@@ -203,6 +207,7 @@ double precision function bielec_PQxx_no(i_mo, j_mo, i_ca, j_ca)
 end
 
 double precision function bielec_PxxQ_no(i_mo, j_ca, i_ca, j_mo)
+ use sizet
  implicit none 
   BEGIN_DOC
   ! function that computes (i_mo j_ca \|i_ca j_mo) with Cholesky decomposition  on the NO basis for active orbitals
@@ -210,12 +215,12 @@ double precision function bielec_PxxQ_no(i_mo, j_ca, i_ca, j_mo)
   ! where i_ca, j_ca are in [1:n_core_inact_act_orb]
   END_DOC
  integer, intent(in) :: i_ca, j_ca, i_mo, j_mo
- integer :: ii_ca, jj_ca
+ integer(size_t) :: ii_ca, jj_ca
  ii_ca = list_core_inact_act(i_ca)
  jj_ca = list_core_inact_act(j_ca)
  double precision :: bielec_no_basis
 ! bielec_PxxQ_no = bielec_no_basis(i_mo, jj_ca, ii_ca, j_mo)
- integer :: i
+ integer(size_t) :: i
  bielec_PxxQ_no = 0.d0
  do i = 1, cholesky_mo_num
   bielec_PxxQ_no = bielec_PxxQ_no + cholesky_no_total_transp(i,i_mo, jj_ca) * cholesky_no_total_transp(i,ii_ca,j_mo)
@@ -232,13 +237,14 @@ double precision function bielec_PQxx(i_mo, j_mo, i_ca, j_ca)
   ! 
   ! where i_ca, j_ca are in [1:n_core_inact_act_orb]
   END_DOC
+ use sizet
  implicit none 
  integer, intent(in) :: i_ca, j_ca, j_mo, i_mo
  double precision :: mo_two_e_integral
- integer :: ii_ca, jj_ca
+ integer(size_t) :: ii_ca, jj_ca
  ii_ca = list_core_inact_act(i_ca)
  jj_ca = list_core_inact_act(j_ca)
- bielec_PQxx = mo_two_e_integral(i_mo,ii_ca,j_mo,jj_ca)
+ bielec_PQxx = mo_two_e_integral(int(i_mo,size_t),ii_ca,int(j_mo,size_t),jj_ca)
 end
 
 double precision function bielec_PxxQ(i_mo, i_ca, j_ca, j_mo)
@@ -247,12 +253,13 @@ double precision function bielec_PxxQ(i_mo, i_ca, j_ca, j_mo)
   ! 
   ! where i_ca, j_ca are in [1:n_core_inact_act_orb]
   END_DOC
+ use sizet
  implicit none
  integer, intent(in) :: i_ca, j_ca, j_mo, i_mo
  double precision :: mo_two_e_integral
- integer :: ii_ca, jj_ca
+ integer(size_t) :: ii_ca, jj_ca
  ii_ca = list_core_inact_act(i_ca)
  jj_ca = list_core_inact_act(j_ca)
- bielec_PxxQ = mo_two_e_integral(i_mo,jj_ca,ii_ca,j_mo)
+ bielec_PxxQ = mo_two_e_integral(int(i_mo,size_t),jj_ca,ii_ca,int(j_mo,size_t))
 end
 

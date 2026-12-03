@@ -10,7 +10,8 @@ BEGIN_PROVIDER [real*8, bielec_PQxx_array, (mo_num, mo_num,n_core_inact_act_orb,
   ! indices are unshifted orbital numbers
   END_DOC
   implicit none
-  integer                        :: i,j,ii,jj,p,q,i3,j3,t3,v3
+  integer                        :: p,q,t3,v3
+  integer(size_t)                :: i,j,ii,jj,i3,j3
   real*8                         :: mo_two_e_integral
   print*,''
   print*,'Providing bielec_PQxx_array, WARNING IT CAN BE A VERY BIG ARRAY WHEN MO_NUM IS LARGE !!!'
@@ -74,7 +75,8 @@ BEGIN_PROVIDER [real*8, bielec_PxxQ_array, (mo_num,n_core_inact_act_orb,n_core_i
   ! indices are unshifted orbital numbers
   END_DOC
   implicit none
-  integer                        :: i,j,ii,jj,i3,j3,t3,v3
+  integer                        :: t3,v3
+  integer(size_t)                :: i,j,ii,jj,i3,j3
   integer(size_t)                :: p,q
   double precision, allocatable  :: integrals_array(:,:)
   real*8                         :: mo_two_e_integral
@@ -159,7 +161,7 @@ BEGIN_PROVIDER [real*8, bielecCI, (n_act_orb,n_act_orb,n_act_orb, mo_num)]
   ! This array can be stored anyway. Ex: 50 active orbitals, 1500 MOs ==> 8x50^3x1500 = 1.5 Gb
   END_DOC
   implicit none
-  integer                        :: i,j,k
+  integer(size_t)                :: i,j,k
   integer(size_t)                :: t,u,v,p
   double precision, external     :: mo_two_e_integral
   double precision :: wall0, wall1
