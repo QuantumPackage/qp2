@@ -19,16 +19,17 @@ subroutine perturb_buffer_$PERT(i_generator,buffer,buffer_size,e_2_pert_buffer,c
   double precision, intent(inout) :: sum_norm_pert(N_st),sum_e_2_pert(N_st)
   double precision, intent(inout) :: coef_pert_buffer(N_st,buffer_size),e_2_pert_buffer(N_st,buffer_size),sum_H_pert_diag(N_st)
   double precision               :: c_pert(N_st), e_2_pert(N_st),  H_pert_diag(N_st)
-  integer                        :: i,k,l, c_ref, ni, ex
+  integer(size_t)                :: i,k,l
+  integer                        :: c_ref, ni, ex
   integer, external              :: connected_to_ref
   logical, external              :: is_in_wavefunction
 
   integer(bit_kind), allocatable :: minilist(:,:,:)
   integer(size_t), allocatable     :: idx_minilist(:)
-  integer                        :: N_minilist
+  integer(size_t)                :: N_minilist
 
   integer(bit_kind), allocatable :: minilist_gen(:,:,:)
-  integer :: N_minilist_gen
+  integer(size_t) :: N_minilist_gen
   logical :: fullMatch
   logical, external :: is_connected_to
 
@@ -37,7 +38,7 @@ subroutine perturb_buffer_$PERT(i_generator,buffer,buffer_size,e_2_pert_buffer,c
   integer(size_t), allocatable    :: N_microlist(:), ptr_microlist(:)
   integer(size_t), allocatable     :: idx_microlist_zero(:)
   integer(size_t) :: mobiles(2)
-  integer         :: smallerlist
+  integer(size_t) :: smallerlist
 
 
   integer(bit_kind), allocatable :: microlist_gen(:,:,:)
@@ -59,7 +60,7 @@ subroutine perturb_buffer_$PERT(i_generator,buffer,buffer_size,e_2_pert_buffer,c
 
     call create_minilist_find_previous(key_mask, psi_det_generators, &
                                      miniList_gen, int(i_generator-1,size_t), &
-                                     int(N_minilist_gen,size_t), fullMatch, &
+                                     N_minilist_gen, fullMatch, &
                                      int(Nint,size_t))
 
 
@@ -69,7 +70,7 @@ subroutine perturb_buffer_$PERT(i_generator,buffer,buffer_size,e_2_pert_buffer,c
   end if
 
     call create_minilist(key_mask, psi_selectors, minilist, idx_miniList, &
-                       int(N_det_selectors,size_t), int(N_minilist,size_t), &
+                       int(N_det_selectors,size_t), N_minilist, &
                        int(Nint,size_t))
   allocate(   microlist(Nint,2,N_minilist*4),               &
        idx_microlist(N_minilist*4),                  &
@@ -183,7 +184,7 @@ subroutine perturb_buffer_$PERT(i_generator,buffer,buffer_size,e_2_pert_buffer,c
       end if
 
       call pt2_$PERT(electronic_energy,psi_det_generators(1,1,i_generator),buffer(1,1,i), fock_diag_tmp,        &
-        c_pert,e_2_pert,H_pert_diag,Nint,N_minilist,n_st,minilist,idx_minilist,N_minilist)
+        c_pert,e_2_pert,H_pert_diag,Nint,int(N_minilist,4),n_st,minilist,idx_minilist,int(N_minilist,4))
     end if
 
 !     call pt2_$PERT(electronic_energy,psi_det_generators(1,1,i_generator),buffer(1,1,i), fock_diag_tmp,        &
@@ -220,16 +221,17 @@ subroutine perturb_buffer_by_mono_$PERT(i_generator,buffer,buffer_size,e_2_pert_
   double precision, intent(inout) :: sum_norm_pert(N_st),sum_e_2_pert(N_st)
   double precision, intent(inout) :: coef_pert_buffer(N_st,buffer_size),e_2_pert_buffer(N_st,buffer_size),sum_H_pert_diag(N_st)
   double precision               :: c_pert(N_st), e_2_pert(N_st),  H_pert_diag(N_st)
-  integer                        :: i,k, c_ref, ni, ex
+  integer(size_t)                :: i,k
+  integer                        :: c_ref, ni, ex
   integer, external              :: connected_to_ref_by_single
   logical, external              :: is_in_wavefunction
 
   integer(bit_kind), allocatable :: minilist(:,:,:)
   integer(size_t), allocatable     :: idx_minilist(:)
-  integer                        :: N_minilist
+  integer(size_t)                :: N_minilist
 
   integer(bit_kind), allocatable :: minilist_gen(:,:,:)
-  integer :: N_minilist_gen
+  integer(size_t) :: N_minilist_gen
   logical :: fullMatch
   logical, external :: is_connected_to
 
@@ -245,11 +247,11 @@ subroutine perturb_buffer_by_mono_$PERT(i_generator,buffer,buffer_size,e_2_pert_
   ASSERT (N_st > 0)
 
     call create_minilist(key_mask, psi_selectors, miniList, idx_miniList, &
-                       int(N_det_selectors,size_t), int(N_minilist,size_t), &
+                       int(N_det_selectors,size_t), N_minilist, &
                        int(Nint,size_t))
     call create_minilist_find_previous(key_mask, psi_det_generators, &
                                      miniList_gen, int(i_generator-1,size_t), &
-                                     int(N_minilist_gen,size_t), fullMatch, &
+                                     N_minilist_gen, fullMatch, &
                                      int(Nint,size_t))
 
   if(fullMatch) then
@@ -272,7 +274,7 @@ subroutine perturb_buffer_by_mono_$PERT(i_generator,buffer,buffer_size,e_2_pert_
     endif
 
     call pt2_$PERT(electronic_energy,psi_det_generators(1,1,i_generator),buffer(1,1,i), fock_diag_tmp,        &
-         c_pert,e_2_pert,H_pert_diag,Nint,N_minilist,n_st,minilist,idx_minilist,N_minilist)
+         c_pert,e_2_pert,H_pert_diag,Nint,int(N_minilist,4),n_st,minilist,idx_minilist,int(N_minilist,4))
 
     do k = 1,N_st
       e_2_pert_buffer(k,i)   = e_2_pert(k)

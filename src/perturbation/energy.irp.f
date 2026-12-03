@@ -5,7 +5,8 @@ BEGIN_PROVIDER [ double precision, energy_by_projection, (N_states)]
  ! E = <Psi|H|0> / <Psi|0>
  END_DOC
 
- integer :: i, k, iref
+ integer :: i, iref
+ integer(size_t) :: k
  integer, allocatable :: degree(:)
  integer(size_t), allocatable :: idx(:)
  double precision :: hij, tmp

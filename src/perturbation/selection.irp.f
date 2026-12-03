@@ -15,7 +15,7 @@ subroutine fill_H_apply_buffer_selection(n_selected,det_buffer,e_2_pert_buffer,c
   double precision, intent(in)   :: coef_pert_buffer(N_st,n_selected)
   double precision, intent(inout):: select_max_out
   integer(size_t)                :: i,l,new_size
-  integer                        :: j,k
+  integer(size_t)                :: j,k
   double precision               :: s, smin, smax
   logical                        :: is_selected
   PROVIDE H_apply_buffer_allocated N_int
@@ -83,7 +83,8 @@ subroutine remove_small_contributions
 !  Remove determinants with small contributions. N_states is assumed to be
 !  provided.
   END_DOC
-  integer :: i,j,k, N_removed
+  integer(size_t) :: i,j
+  integer :: k, N_removed
   logical, allocatable :: keep(:)
   double precision :: i_H_psi_array(N_states)
 
