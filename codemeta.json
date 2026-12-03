@@ -5,12 +5,12 @@
     "codeRepository": "https://github.com/QuantumPackage/qp2",
     "dateCreated": "2014-04-01",
     "datePublished": "2019-06-11",
-    "dateModified": "2020-02-21",
-    "downloadUrl": "https://github.com/QuantumPackage/qp2/releases/tag/2.1.2",
+    "dateModified": "2026-12-02",
+    "downloadUrl": "https://github.com/QuantumPackage/qp2/releases",
     "issueTracker": "https://github.com/QuantumPackage/qp2/issues",
     "name": "Quantum Package",
-    "version": "2.1.2",
-    "identifier": "https://doi.org/10.5281/zenodo.3677565",
+    "version": "3.0.0",
+    "identifier": "https://doi.org/10.5281/zenodo.3520922",
     "description": "Programming environment for wave function methods",
     "applicationCategory": "Quantum Chemistry",
     "funding": "ERC_863481, CoE_952165",
@@ -27,20 +27,21 @@
     "programmingLanguage": [
         "Fortran",
         "IRPF90",
-        "OCaml",
+        "Rust",
         "Python",
         "C"
     ],
     "operatingSystem": [
-        "Linux"
+        "Linux",
+        "macOS"
     ],
     "softwareRequirements": [],
     "author": [
         {
             "@type": "Person",
             "@id": "https://orcid.org/0000-0003-4955-7136",
-            "givenName": "Scemama",
-            "familyName": "Anthony",
+            "givenName": "Anthony",
+            "familyName": "Scemama",
             "email": "scemama@irsamc.ups-tlse.fr",
             "affiliation": {
                 "@type": "Organization",
@@ -61,4 +62,3 @@
         }
     ]
 }
-

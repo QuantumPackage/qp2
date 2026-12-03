@@ -1,0 +1,17 @@
+# Plugins built by .github/workflows/plugins.yml.
+#
+# `qp plugins install` resolves each name's NEED closure, so listing the leaves
+# is enough: tc_scf non_h_ints_mu non_hermit_dav fci_tc_bi cipsi_tc_bi_ortho
+# => 17 plugin modules today (the closure also pulls core src/ modules, which
+# the default build already compiles):
+#   ao_many_one_e_ints ao_tc_eff_map bi_ort_ints bi_ortho_mos cipsi_tc_bi_ortho
+#   fci_tc_bi jastrow normal_order_old non_h_ints_mu non_hermit_dav
+#   ortho_three_e_ints qmckl slater_tc spher_harm tc_bi_ortho tc_keywords tc_scf
+#
+# Grow this list toward every directory in plugins/local as the remaining
+# breakage is fixed.
+tc_scf
+non_h_ints_mu
+non_hermit_dav
+fci_tc_bi
+cipsi_tc_bi_ortho

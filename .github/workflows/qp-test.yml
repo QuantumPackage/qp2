@@ -2,8 +2,7 @@
 #
 # Today no GHA workflow runs the bats suite: compilation.yml only
 # configures and compiles, and configuration.yml builds the cache this
-# job restores. .drone.yml runs `TRAVIS=1 qp_test -a` but its liveness is
-# unverified. This is the first workflow to run the acceptance gate;
+# job restores. This is the first workflow to run the acceptance gate;
 # keep the golden-harness step as a permanent CI stage after cutover
 # (plan §8: qp_test is thin, the fixture-diff harness is load-bearing).
 
@@ -28,7 +27,7 @@ jobs:
       run:
         working-directory: rust
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install Rust (pinned by rust/rust-toolchain.toml)
         uses: actions-rust-lang/setup-rust-toolchain@v1
       - name: cargo test
@@ -42,9 +41,9 @@ jobs:
     timeout-minutes: 120
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Restore configuration (built by the configuration.yml workflow)
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         continue-on-error: false
         with:
           key: qp2-config

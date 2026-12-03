@@ -5,6 +5,7 @@ use sizet
 double precision function get_phase_bi(phasemask, s1, s2, h1, p1, h2, p2, Nint)
 
   use bitmasks
+  use sizet
   implicit none
 
   integer(size_t),   intent(in) :: Nint

@@ -1,6 +1,7 @@
 use sizet
 
 subroutine bi_ortho_gram_schmidt(wi,vi,n,ni,wk,wk_schmidt)
+ use sizet
  implicit none
  BEGIN_DOC
 ! you enter with a set of "ni" BI-ORTHONORMAL vectors of length "n" 

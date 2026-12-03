@@ -413,7 +413,7 @@ _(tables filled from the campaign logs in
 
 ### Anchor — 69-det strict FCI (LiH/sto-3g, `pt2_max 1e-8`, `n_det_max 300`)
 
-Reference (`BASELINE.md`, post-removal tree): N_det = 69,
+Reference (post-removal tree, 69-det strict FCI): N_det = 69,
 E = **-7.882324392913227**.
 
 | threads | E (stats off) | E (stats on) | N_det | wall (s)¹ | rc |

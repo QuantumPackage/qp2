@@ -16,15 +16,12 @@ use sizet
   implicit none
   integer                       :: m
   integer(size_t)               :: ipoint, i, j, jpoint
-  integer(size_t)               :: n_blocks, n_rest, n_pass
-  integer(size_t)               :: i_blocks, i_rest, i_pass, ii
+  integer(size_t)               :: n_blocks, n_this
+  integer(size_t)               :: i_blocks, ii
   double precision              :: time0, time1
   double precision              :: mem, n_double
   double precision, allocatable :: tmp(:,:,:)
   double precision, allocatable :: tmp_grad1_u12(:,:,:), tmp_grad1_u12_squared(:,:)
-
-  ! TODO
-  ! tmp_grad1_u12_squared get be obtained from tmp_grad1_u12 
 
   print*, ' providing int2_grad1_u12_ao_num & int2_grad1_u12_square_ao_num ...'
   call wall_time(time0)
@@ -36,7 +33,7 @@ use sizet
   !$OMP DEFAULT (NONE)         &
   !$OMP PRIVATE (j, i, jpoint) &
   !$OMP SHARED (tmp, ao_num, n_points_extra_final_grid, final_weight_at_r_vector_extra, aos_in_r_array_extra_transp)
-  !$OMP DO SCHEDULE (static)
+  !$OMP DO COLLAPSE(2)
   do j = 1, ao_num
     do i = 1, ao_num
       do jpoint = 1, n_points_extra_final_grid
@@ -47,94 +44,51 @@ use sizet
   !$OMP END DO
   !$OMP END PARALLEL
 
-  call total_memory(mem)
-  mem      = max(1.d0, qp_max_mem - mem)
-  n_double = mem * 1.d8
-  n_blocks = int(min(n_double / (n_points_extra_final_grid * 4.d0), &
-                     1.d0*n_points_final_grid), size_t)
-  n_rest   = int(mod(n_points_final_grid, n_blocks), size_t)
-  n_pass   = int((n_points_final_grid - n_rest) / n_blocks, size_t)
-
-  call write_int(6, int(n_pass, 4), 'Number of passes')
-  call write_int(6, int(n_blocks, 4), 'Size of the blocks')
-  call write_int(6, int(n_rest, 4), 'Size of the last block')
-
-  
-  allocate(tmp_grad1_u12_squared(n_points_extra_final_grid,n_blocks))
-  allocate(tmp_grad1_u12(n_points_extra_final_grid,n_blocks,3))
-  
-  do i_pass = 1, n_pass
-    ii = (i_pass-1)*n_blocks + 1
-  
-    !$OMP PARALLEL                   &
-    !$OMP DEFAULT (NONE)             &
-    !$OMP PRIVATE (i_blocks, ipoint) &
-    !$OMP SHARED (n_blocks, n_points_extra_final_grid, ii, final_grid_points, tmp_grad1_u12, tmp_grad1_u12_squared)
-    !$OMP DO 
-    do i_blocks = 1, n_blocks
-      ipoint = ii - 1 + i_blocks ! r1
-      call get_grad1_u12_withsq_r1_seq(ipoint, n_points_extra_final_grid, tmp_grad1_u12(1,i_blocks,1) &
-                                                                        , tmp_grad1_u12(1,i_blocks,2) &
-                                                                        , tmp_grad1_u12(1,i_blocks,3) &
-                                                                        , tmp_grad1_u12_squared(1,i_blocks))
-    enddo
-    !$OMP END DO
-    !$OMP END PARALLEL
-
-    do m = 1, 3
-      call dgemm( "T", "N", ao_num*ao_num, int(n_blocks, 4) &
-          , int(n_points_extra_final_grid, 4), 1.d0 &
-          , tmp(1,1,1), int(n_points_extra_final_grid, 4) &
-          , tmp_grad1_u12(1,1,m), int(n_points_extra_final_grid, 4) &
-          , 0.d0, int2_grad1_u12_ao_num(1,1,ii,m), ao_num*ao_num)
-    enddo
-    call dgemm( "T", "N", ao_num*ao_num, int(n_blocks, 4) &
-        , int(n_points_extra_final_grid, 4), -0.5d0 &
-        , tmp(1,1,1), int(n_points_extra_final_grid, 4) &
-        , tmp_grad1_u12_squared(1,1), int(n_points_extra_final_grid, 4) &
-        , 0.d0, int2_grad1_u12_square_ao_num(1,1,ii), ao_num*ao_num)
-  enddo
-  
-  deallocate(tmp_grad1_u12, tmp_grad1_u12_squared)
-  
-  if(n_rest .gt. 0) then
-  
-    allocate(tmp_grad1_u12_squared(n_points_extra_final_grid,n_rest))
-    allocate(tmp_grad1_u12(n_points_extra_final_grid,n_rest,3))
-  
-    ii = n_pass*n_blocks + 1
-
-    !$OMP PARALLEL                 &
-    !$OMP DEFAULT (NONE)           &
-    !$OMP PRIVATE (i_rest, ipoint) &
-    !$OMP SHARED (n_rest, n_points_extra_final_grid, ii, final_grid_points, tmp_grad1_u12, tmp_grad1_u12_squared)
-    !$OMP DO 
-    do i_rest = 1, n_rest
-      ipoint = ii - 1 + i_rest ! r1
-      call get_grad1_u12_withsq_r1_seq(ipoint, n_points_extra_final_grid, tmp_grad1_u12(1,i_rest,1) &
-                                                                        , tmp_grad1_u12(1,i_rest,2) &
-                                                                        , tmp_grad1_u12(1,i_rest,3) &
-                                                                        , tmp_grad1_u12_squared(1,i_rest))
-    enddo
-    !$OMP END DO
-    !$OMP END PARALLEL
-  
-    do m = 1, 3
-      call dgemm( "T", "N", ao_num*ao_num, int(n_rest, 4) &
-          , int(n_points_extra_final_grid, 4), 1.d0 &
-          , tmp(1,1,1), int(n_points_extra_final_grid, 4) &
-          , tmp_grad1_u12(1,1,m), int(n_points_extra_final_grid, 4) &
-          , 0.d0, int2_grad1_u12_ao_num(1,1,ii,m), ao_num*ao_num)
-    enddo
-    call dgemm( "T", "N", ao_num*ao_num, int(n_rest, 4) &
-        , int(n_points_extra_final_grid, 4), -0.5d0 &
-        , tmp(1,1,1), int(n_points_extra_final_grid, 4) &
-        , tmp_grad1_u12_squared(1,1), int(n_points_extra_final_grid, 4) &
-        , 0.d0, int2_grad1_u12_square_ao_num(1,1,ii), ao_num*ao_num)
-
-    deallocate(tmp_grad1_u12, tmp_grad1_u12_squared)
+  if (j2e_type == 'Qmckl') then
+    ! Bound the number of electron pairs held by the QMCkl context.
+    n_blocks = min(32_size_t, n_points_final_grid)
+  else
+    call total_memory(mem)
+    mem = max(1.d0, qp_max_mem - mem)
+    n_double = mem * 1.d8
+    n_blocks = int(max(1.d0, min(n_double / (4.d0 * n_points_extra_final_grid), &
+                              dble(n_points_final_grid))), size_t)
   endif
 
+  call write_int(6, int(n_blocks, 4), 'Size of the blocks')
+  allocate(tmp_grad1_u12(n_points_extra_final_grid,n_blocks,3))
+  allocate(tmp_grad1_u12_squared(n_points_extra_final_grid,n_blocks))
+
+  do ii = 1, n_points_final_grid, n_blocks
+    n_this = min(n_blocks, n_points_final_grid - ii + 1)
+    if (j2e_type == 'Qmckl') then
+      call get_grad1_u12_withsq_qmckl_block(ii, n_this, n_points_extra_final_grid, &
+          tmp_grad1_u12(1,1,1), tmp_grad1_u12(1,1,2), tmp_grad1_u12(1,1,3), &
+          tmp_grad1_u12_squared(1,1))
+    else
+      !$OMP PARALLEL DO DEFAULT(NONE) PRIVATE(i_blocks,ipoint) &
+      !$OMP SHARED(ii,n_this,n_points_extra_final_grid,tmp_grad1_u12,tmp_grad1_u12_squared)
+      do i_blocks = 1, n_this
+        ipoint = ii + i_blocks - 1
+        call get_grad1_u12_withsq_r1_seq(ipoint, n_points_extra_final_grid, &
+            tmp_grad1_u12(1,i_blocks,1), tmp_grad1_u12(1,i_blocks,2), &
+            tmp_grad1_u12(1,i_blocks,3), tmp_grad1_u12_squared(1,i_blocks))
+      enddo
+      !$OMP END PARALLEL DO
+    endif
+
+    ! Use both results before reusing the pair-grid workspace for the next block.
+    do m = 1, 3
+      call dgemm('T','N',ao_num*ao_num,int(n_this, 4),int(n_points_extra_final_grid, 4),1.d0, &
+          tmp,int(n_points_extra_final_grid, 4),tmp_grad1_u12(1,1,m),int(n_points_extra_final_grid, 4), &
+          0.d0,int2_grad1_u12_ao_num(1,1,ii,m),ao_num*ao_num)
+    enddo
+    call dgemm('T','N',ao_num*ao_num,int(n_this, 4),int(n_points_extra_final_grid, 4),-0.5d0, &
+        tmp,int(n_points_extra_final_grid, 4),tmp_grad1_u12_squared,int(n_points_extra_final_grid, 4), &
+        0.d0,int2_grad1_u12_square_ao_num(1,1,ii),ao_num*ao_num)
+  enddo
+
+  deallocate(tmp_grad1_u12, tmp_grad1_u12_squared)
   deallocate(tmp)
 
   call wall_time(time1)

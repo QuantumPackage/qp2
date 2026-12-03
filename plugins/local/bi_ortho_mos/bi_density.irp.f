@@ -87,7 +87,7 @@ BEGIN_PROVIDER [ double precision, TCSCF_bi_ort_core_dm_ao, (ao_num, ao_num)]
   ! 
  END_DOC
  PROVIDE mo_r_core_coef mo_l_core_coef
- call dgemm( 'N', 'T', ao_num, ao_num, n_core_orb, 1.d0                &
+ call dgemm( 'N', 'T', ao_num, ao_num, int(n_core_orb, 4), 1.d0           &
            , mo_l_core_coef, size(mo_l_core_coef, 1), mo_r_core_coef, size(mo_r_core_coef, 1) &
            , 0.d0, TCSCF_bi_ort_core_dm_ao, size(TCSCF_bi_ort_core_dm_ao, 1) )
  ! factor two because it is the total DM 

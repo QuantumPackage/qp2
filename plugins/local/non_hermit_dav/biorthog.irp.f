@@ -14,6 +14,7 @@ subroutine non_hrmt_bieig_degen(n, A, s_right_in, thr_d, thr_nd, leigvec, reigve
   ! the left vectors are taken as the inverse of the right eigenvectors in order to have bi orthonormality
   END_DOC
 
+  use sizet
   implicit none
   integer,          intent(in)  :: n
   double precision, intent(in)  :: A(n,n), s_right_in(n,n)
@@ -170,8 +171,8 @@ subroutine non_hrmt_bieig_degen(n, A, s_right_in, thr_d, thr_nd, leigvec, reigve
      enddo
     enddo
     ! orthogonalize the right eigenvectors by diagonalizing the S matrix
-!   call lapack_diagd(seigval,seigvec,sphichi,n_dim,n_dim)
-    call pivoted_cholesky( sphichi, n_dim, -1.d0, n_dim, seigvec)
+    call lapack_diagd(seigval,seigvec,sphichi,int(n_dim,size_t),int(n_dim,size_t))
+    !call pivoted_cholesky( sphichi, n_dim, -1.d0, n_dim, seigvec)
     ! get the orthogonal eigenvectors in the big basis 
     reigvec_tmp = 0.d0
     do j = 1, n_dim
@@ -216,7 +217,7 @@ subroutine non_hrmt_bieig_degen(n, A, s_right_in, thr_d, thr_nd, leigvec, reigve
   double precision, allocatable :: leigvec_tmp(:,:)
   allocate(leigvec_tmp(n,n))
 !  call get_pseudo_inverse(reigvec,size(reigvec,1),n,n,leigvec_tmp,size(leigvec_tmp,1),0.d0)
-  call get_inverse(reigvec,size(reigvec,1),n,leigvec_tmp,size(leigvec_tmp,1))
+  call get_inverse(reigvec,int(size(reigvec,1),size_t),int(n,size_t),leigvec_tmp,int(size(leigvec_tmp,1),size_t))
   do i = 1, n
    do j = 1, n
     leigvec(i,j) = leigvec_tmp(j,i)

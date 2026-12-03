@@ -5,7 +5,7 @@ consider switching to gfortran in the long term.
 ---
 
 
-# Quantum Package 2.2
+# Quantum Package 3.0
 
 <!--- img src="https://raw.githubusercontent.com/QuantumPackage/qp2/master/data/qp2.png" width="250" --->
 <img src="https://trex-coe.eu/sites/default/files/styles/responsive_no_crop/public/2021-12/Risorsa%2014_0.png"  width="250">
@@ -48,6 +48,8 @@ Many implementation details can be found in the [PhD thesis of Yann Garniron](ht
 	url = { https://theses.hal.science/tel-02089570 }
 }
 ```
+
+Using an AI agent? Start at `ai/README.md` (skills, documentation search, contribution rules).
 
 # Getting started
 
