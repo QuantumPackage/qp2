@@ -890,7 +890,8 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   integer(size_t)                :: m
   double precision               :: phase, phase2
   double precision, allocatable  :: integral(:,:,:,:)
-  integer :: norb_block, isl_end
+  integer :: norb_block
+  integer(size_t) :: isl_end
   integer :: nlist
   integer(size_t) :: count_max
 

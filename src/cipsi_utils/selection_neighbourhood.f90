@@ -227,8 +227,8 @@ contains
     integer :: t, s, npre, nprefull
     if (.not. nh_enabled) return
     t = nh_thread()
-    npre = pre(0)
-    nprefull = prefull(0)
+    npre = int(pre(0),4)
+    nprefull = int(prefull(0),4)
     if (npre > NH_MAX_ENTRIES .or. nprefull > NH_MAX_ENTRIES) then
        nh_skip_t(t) = nh_skip_t(t) + 1
        if (.not. nh_big_logged) then
