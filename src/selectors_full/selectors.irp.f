@@ -9,7 +9,7 @@ BEGIN_PROVIDER [ double precision, threshold_selectors ]
  threshold_selectors = dsqrt(threshold_generators)
 END_PROVIDER
 
-BEGIN_PROVIDER [ integer, N_det_selectors]
+BEGIN_PROVIDER [ integer(size_t), N_det_selectors]
   implicit none
   BEGIN_DOC
   ! For Single reference wave functions, the number of selectors is 1 : the
@@ -18,12 +18,12 @@ BEGIN_PROVIDER [ integer, N_det_selectors]
   integer(size_t)                :: i
   double precision               :: norm, norm_max
   call write_time(6)
-  N_det_selectors = int(N_det,4)
+  N_det_selectors = N_det
   norm = 1.d0
   do i=1,N_det
     norm = norm - psi_average_norm_contrib_sorted(i)
     if (norm - 1.d-10 < 1.d0 - threshold_selectors) then
-      N_det_selectors = int(i,4)
+      N_det_selectors = i
       exit
     endif
   enddo
@@ -38,7 +38,7 @@ END_PROVIDER
   ! Determinants on which we apply <i|H|psi> for perturbation.
   END_DOC
   integer(size_t)                :: k
-  integer                        :: i
+  integer(size_t)                :: i
 
   do i=1,N_det_selectors
     do k=1,N_int

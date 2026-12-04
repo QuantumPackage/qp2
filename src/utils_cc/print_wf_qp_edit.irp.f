@@ -23,7 +23,7 @@ subroutine print_wf_qp_edit_subroutine()
    ! itself, via print_det.
    END_DOC
 
-  integer :: i
+  integer(size_t) :: i
 
   do i = 1, n_det_qp_edit
     print*,i

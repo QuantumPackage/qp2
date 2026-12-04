@@ -84,7 +84,7 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
   ! the terms <0|E E H |0>
   do mu=1,n_det
     ! get the string of the determinant
-    call det_extract(det_mu,mu,int(N_int, 4))
+    call det_extract(det_mu,int(mu,4),int(N_int, 4))
     do ispin=1,2
       ! do the monoexcitation pq on it
       call det_copy(det_mu,det_mu_pq,int(N_int, 4))
@@ -159,7 +159,7 @@ subroutine calc_hess_elem(ihole,ipart,jhole,jpart,res)
       !  we still have the determinant mu_pq and the phase in memory
       if (mu_pq_possible.eq.1) then
         do nu=1,N_det
-          call det_extract(det_nu,nu,int(N_int, 4))
+          call det_extract(det_nu,int(nu,4),int(N_int, 4))
           do jspin=1,2
             call det_copy(det_nu,det_nu_rs,int(N_int, 4))
             call do_signed_mono_excitation(det_nu,det_nu_rs,nu_rs    &

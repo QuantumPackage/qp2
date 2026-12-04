@@ -302,7 +302,7 @@ subroutine pg_state_weight_matrix(ndet, coef, lda, nst, w, norm, dmix)
         c(ip,s) = coef(idx(ip),s)
       enddo
     enddo
-    call pg_family_wadd(int(np, size_t), nsel, mask, c, np_max, nst, pg_xg(1,1,1), &
+    call pg_family_wadd(int(np, 4), nsel, mask, c, np_max, nst, pg_xg(1,1,1), &
                         gsel, qtot_c(1,1,ic))
     if (pg_label_ierr /= 0) err(ic) = pg_label_ierr
   enddo

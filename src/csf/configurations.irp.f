@@ -669,9 +669,9 @@ subroutine binary_search_cfg(cfgInp,addcfg)
 
 end subroutine
 
- BEGIN_PROVIDER [ integer, psi_configuration_to_psi_det, (2,N_configuration) ]
-&BEGIN_PROVIDER [ integer, psi_configuration_n_det, (N_configuration) ]
-&BEGIN_PROVIDER [ integer, psi_configuration_to_psi_det_data, (N_det) ]
+ BEGIN_PROVIDER [ integer(size_t), psi_configuration_to_psi_det, (2,N_configuration) ]
+&BEGIN_PROVIDER [ integer(size_t), psi_configuration_n_det, (N_configuration) ]
+&BEGIN_PROVIDER [ integer(size_t), psi_configuration_to_psi_det_data, (N_det) ]
 &BEGIN_PROVIDER [ integer, n_det_per_config_max ]
 
  implicit none
@@ -689,31 +689,34 @@ end subroutine
  integer          :: iorder
  integer(size_t) :: k
  integer, allocatable :: confs(:)
- allocate (confs(N_det))
+ integer, allocatable :: iorder32(:)
+ allocate (confs(N_det), iorder32(N_det))
 
  do i=1,N_det
-   psi_configuration_to_psi_det_data(i) = int(i,4)
+   psi_configuration_to_psi_det_data(i) = i
    confs(i) = int(det_to_configuration(i),4)
  enddo
 
- call isort(confs, psi_configuration_to_psi_det_data, int(N_det,4))
+ call isort(confs, iorder32, int(N_det,4))
+ psi_configuration_to_psi_det_data(1:N_det) = iorder32(1:N_det)
  k=1
  psi_configuration_to_psi_det(1,1) = 1
  do i=2,N_det
    if (confs(i) /= confs(i-1)) then
-     psi_configuration_to_psi_det(2,k) = int(i-1,4)
+     psi_configuration_to_psi_det(2,k) = i-1
      k = k+1
-     psi_configuration_to_psi_det(1,k) = int(i,4)
+     psi_configuration_to_psi_det(1,k) = i
    endif
  enddo
- psi_configuration_to_psi_det(2,k) = int(N_det,4)
+ psi_configuration_to_psi_det(2,k) = N_det
 
 
  ! Reorder determinants according to generation 
  ! --------------------------------------------
 
  integer(bit_kind), allocatable :: dets(:,:,:)
- integer                        :: nmax, sze, degree, istart, iend, j, alloc_stat
+ integer                        :: nmax, sze, degree, j, alloc_stat
+ integer(size_t)                :: istart, iend
  integer, allocatable           :: old_order(:)
 
 
@@ -728,10 +731,10 @@ end subroutine
  do k=1,N_configuration
    istart = psi_configuration_to_psi_det(1,k)
    iend   = psi_configuration_to_psi_det(2,k)
-   n_det_per_config_max = max(iend-istart+1, n_det_per_config_max)
+   n_det_per_config_max = int(max(iend-istart+1, n_det_per_config_max),4)
 
    if (iend-istart+1 > nmax) then
-      nmax = iend-istart+1
+      nmax = int(iend-istart+1,4)
       deallocate(dets,old_order)
       double precision :: gb
       gb = dble(N_int*2+1)*dble(nmax)*8.d0/(1024.d0)**3
@@ -747,11 +750,11 @@ end subroutine
        dets, sze, elec_alpha_num, int(N_int,4))
 
    if (sze /= iend-istart+1) then
-      call qp_bug(irp_here, iend-istart+1, 'sze /= iend-istart+1')
+      call qp_bug(irp_here, int(iend-istart+1,4), 'sze /= iend-istart+1')
    endif
 
    do i=1,sze
-     old_order(i) = psi_configuration_to_psi_det_data(i-1+istart)
+     old_order(i) = int(psi_configuration_to_psi_det_data(i-1+istart),4)
    enddo
 
    do i=1,sze
@@ -774,7 +777,7 @@ end subroutine
  enddo
 
  deallocate(dets, old_order)
- integer :: ndet_conf
+ integer(size_t) :: ndet_conf
  do i = 1, N_configuration
   ndet_conf = psi_configuration_to_psi_det(2,i) - psi_configuration_to_psi_det(1,i) + 1
   psi_configuration_n_det(i) = ndet_conf
@@ -796,7 +799,8 @@ BEGIN_PROVIDER [ integer, n_elec_alpha_for_psi_configuration, (N_configuration)]
  ! bug (author, 2026-10-31).
  END_DOC
  integer(size_t) :: i
- integer         :: j,k
+ integer(size_t)  :: j
+ integer          :: k
  integer(size_t) :: l
  integer(bit_kind) :: det_tmp(N_int,2),det_alpha(N_int)
  n_elec_alpha_for_psi_configuration = 0

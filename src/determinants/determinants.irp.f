@@ -36,13 +36,13 @@ BEGIN_PROVIDER [ integer(size_t), N_det ]
 END_PROVIDER
 
 
-BEGIN_PROVIDER [ integer, N_det_qp_edit  ]
+BEGIN_PROVIDER [ integer(size_t), N_det_qp_edit  ]
   implicit none
   BEGIN_DOC
 ! Number of determinants to print in qp_edit
   END_DOC
 
-  N_det_qp_edit = int(min(N_det,10000),4)
+  N_det_qp_edit = min(N_det,10000)
 END_PROVIDER
 
 BEGIN_PROVIDER [integer, max_degree_exc]
@@ -534,7 +534,7 @@ subroutine save_wavefunction_general(ndet,nstates,psidet,dim_psicoef,psicoef)
   integer                        :: j, ndet_qp_edit
 
   if (mpi_master) then
-    ndet_qp_edit = min(int(ndet,4),N_det_qp_edit)
+    ndet_qp_edit = min(int(ndet,4),int(N_det_qp_edit,4))
 
     call ezfio_set_determinants_N_int(N_int)
     call ezfio_set_determinants_bit_kind(bit_kind)
@@ -600,7 +600,7 @@ subroutine save_wavefunction_general_unormalized(ndet,nstates,psidet,dim_psicoef
   integer                        :: j, ndet_qp_edit
 
   if (mpi_master) then
-    ndet_qp_edit = min(int(ndet,4),N_det_qp_edit)
+    ndet_qp_edit = min(int(ndet,4),int(N_det_qp_edit,4))
 
     call ezfio_set_determinants_N_int(N_int)
     call ezfio_set_determinants_bit_kind(bit_kind)
@@ -670,7 +670,7 @@ subroutine save_wavefunction_specified(ndet,nstates,psidet,psicoef,ndetsave,inde
   integer                        :: j, ndet_qp_edit
 
   if (mpi_master) then
-    ndet_qp_edit = min(int(ndetsave,4),N_det_qp_edit)
+    ndet_qp_edit = min(int(ndetsave,4),int(N_det_qp_edit,4))
     call ezfio_set_determinants_N_int(N_int)
     call ezfio_set_determinants_bit_kind(bit_kind)
     call ezfio_set_determinants_N_det(int(ndetsave,4))

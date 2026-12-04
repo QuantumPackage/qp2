@@ -1,7 +1,7 @@
 use sizet
 use bitmasks
 
-BEGIN_PROVIDER [ integer, N_det_generators ]
+BEGIN_PROVIDER [ integer(size_t), N_det_generators ]
   implicit none
   BEGIN_DOC
   ! Number of generator detetrminants
@@ -19,14 +19,14 @@ BEGIN_PROVIDER [ integer, N_det_generators ]
     endif
   enddo
   N_det_generators = max(N_det_generators,1)
-  call write_int(6,N_det_generators,'Number of generators')
+  call write_int(6,int(N_det_generators,4),'Number of generators')
 END_PROVIDER
 
  BEGIN_PROVIDER [ integer(bit_kind), psi_det_generators, (N_int,2,psi_det_size) ]
 &BEGIN_PROVIDER [ double precision, psi_coef_generators, (psi_det_size,N_states) ]
 &BEGIN_PROVIDER [ integer(bit_kind), psi_det_sorted_gen, (N_int,2,psi_det_size) ]
 &BEGIN_PROVIDER [ double precision, psi_coef_sorted_gen, (psi_det_size,N_states) ]
-&BEGIN_PROVIDER [ integer, psi_det_sorted_gen_order, (psi_det_size) ]
+&BEGIN_PROVIDER [ integer(size_t), psi_det_sorted_gen_order, (psi_det_size) ]
   implicit none
   BEGIN_DOC
   ! For Single reference wave functions, the generator is the

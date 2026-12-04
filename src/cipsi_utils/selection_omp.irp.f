@@ -261,7 +261,7 @@ subroutine omp_selection(N_in, pt2_data)
       enddo
     enddo
   enddo
-  pt2_data % windows = (N_det_generators + window - 1) / window
+  pt2_data % windows = int((N_det_generators + window - 1) / window, 4)
 
   ! Task 3: one merge-serialization report per selection (the
   ! deterministic path selects for all states in one call; the

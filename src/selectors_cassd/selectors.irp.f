@@ -1,6 +1,7 @@
+use sizet
 use bitmasks
 
-BEGIN_PROVIDER [ integer, N_det_selectors]
+BEGIN_PROVIDER [ integer(size_t), N_det_selectors]
   implicit none
   BEGIN_DOC
   ! For Single reference wave functions, the number of selectors is 1 : the

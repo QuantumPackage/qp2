@@ -11,7 +11,7 @@ END_PROVIDER
 
  BEGIN_PROVIDER [ integer(size_t), N_csf ]
 &BEGIN_PROVIDER [ integer(size_t), psi_configuration_to_psi_csf, (2,N_configuration) ]
-&BEGIN_PROVIDER [ integer, psi_configuration_n_csf, (N_configuration) ]
+&BEGIN_PROVIDER [ integer(size_t), psi_configuration_n_csf, (N_configuration) ]
 &BEGIN_PROVIDER [ integer(size_t), csf_unique_vector_index, (N_det) ]
 &BEGIN_PROVIDER [ double precision, csf_unique_vector_value, (csf_unique_vector_value_size) ]
  implicit none
@@ -19,11 +19,12 @@ END_PROVIDER
  ! To get the det-csf transformation matrix, call get_det_csf_transformation
  END_DOC
 
- integer :: i_det, j_det
+ integer(size_t) :: i_det, j_det
  integer(size_t) :: i_cfg, i_csf
  integer         :: i, j, lwork
  integer(size_t) :: k
- integer :: sze, istart, iend
+ integer :: sze
+ integer(size_t) :: istart, iend
  double precision, allocatable :: s2mat(:,:)
  double precision :: sij
 
@@ -55,7 +56,7 @@ END_PROVIDER
 
    istart = psi_configuration_to_psi_det(1,i_cfg)
    iend   = psi_configuration_to_psi_det(2,i_cfg)
-   sze    = iend-istart+1
+   sze    = int(iend-istart+1,4)
 
    if (sze > n_det_per_config_max) then
     call qp_bug(irp_here, -1, 'Configuration has more determinants than allowed by n_det_per_config_max')
@@ -140,7 +141,7 @@ END_PROVIDER
        end if
      enddo
      if (i_csf == 0) cycle
-     psi_configuration_n_csf(i_cfg) = int(i_csf,4)
+     psi_configuration_n_csf(i_cfg) = i_csf
      psi_configuration_to_psi_csf(2,i_cfg) = N_csf
 
    endif
@@ -171,14 +172,14 @@ subroutine get_det_csf_transformation(matrix, sze, i_cfg)
   double precision, intent(out) :: matrix(sze,sze)
 
   integer :: ncsf, ndet
-  ndet = psi_configuration_n_det(i_cfg)
+  ndet = int(psi_configuration_n_det(i_cfg),4)
 
   if (ndet == 1) then
     matrix(1,1) = 1.d0
     return
   endif
 
-  ncsf = psi_configuration_n_csf(i_cfg)
+  ncsf = int(psi_configuration_n_csf(i_cfg),4)
 
   if (sze< ndet) call qp_bug(irp_here, 1, 'dimensions too small')
   if (sze< ncsf) call qp_bug(irp_here, 2, 'dimensions too small')
@@ -210,7 +211,7 @@ subroutine convertWFfromDETtoCSF(N_st,psi_coef_det_in, psi_coef_csf_out)
 
  integer         :: i_state, i, i_csf, j
  integer(size_t) :: i_cfg
- integer :: startdet, enddet, i_det, j_det
+ integer(size_t) :: startdet, enddet, i_det, j_det
 
  double precision, allocatable :: coef(:,:), matrix(:,:)
 
@@ -240,8 +241,8 @@ subroutine convertWFfromDETtoCSF(N_st,psi_coef_det_in, psi_coef_csf_out)
    else
 
       integer :: ncsf, ndet
-      ncsf = psi_configuration_n_csf(i_cfg)
-      ndet = psi_configuration_n_det(i_cfg)
+      ncsf = int(psi_configuration_n_csf(i_cfg),4)
+      ndet = int(psi_configuration_n_det(i_cfg),4)
 
       call get_det_csf_transformation(matrix, size(matrix,1), i_cfg)
 
@@ -270,7 +271,7 @@ subroutine convertWFfromCSFtoDET(N_st,psi_coef_csf_in, psi_coef_det_out)
 
  integer         :: i_state, i, i_csf, j
  integer(size_t) :: i_cfg
- integer :: startdet, enddet, i_det, j_det
+ integer(size_t) :: startdet, enddet, i_det, j_det
 
  double precision, allocatable :: coef(:,:), matrix(:,:)
 
@@ -290,8 +291,8 @@ subroutine convertWFfromCSFtoDET(N_st,psi_coef_csf_in, psi_coef_det_out)
    else
 
       integer :: ncsf, ndet
-      ncsf = psi_configuration_n_csf(i_cfg)
-      ndet = psi_configuration_n_det(i_cfg)
+      ncsf = int(psi_configuration_n_csf(i_cfg),4)
+      ndet = int(psi_configuration_n_det(i_cfg),4)
 
       call get_det_csf_transformation(matrix, size(matrix,1), i_cfg)
 

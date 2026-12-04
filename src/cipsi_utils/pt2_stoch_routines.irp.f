@@ -23,7 +23,7 @@ END_PROVIDER
   integer(size_t) :: i
   integer         :: j
   pt2_n_tasks_max = int(elec_alpha_num*elec_alpha_num + elec_alpha_num*elec_beta_num  - n_core_orb*2, 4)
-  pt2_n_tasks_max = min(pt2_n_tasks_max,1+N_det_generators/10000)
+  pt2_n_tasks_max = min(pt2_n_tasks_max,1+int(N_det_generators/10000,4))
   call write_int(6,pt2_n_tasks_max,'pt2_n_tasks_max')
 
   pt2_F(:) = max(int(sqrt(float(pt2_n_tasks_max))),1)
@@ -67,7 +67,7 @@ END_PROVIDER
   if(N_det_generators < 1024) then
     pt2_minDetInFirstTeeth = 1
   else
-    pt2_minDetInFirstTeeth = min(5, N_det_generators)
+    pt2_minDetInFirstTeeth = min(5, int(N_det_generators,4))
     found = .False.
     do i=100,2,-1
       if(testTeethBuilding(pt2_minDetInFirstTeeth, i)) then
@@ -263,7 +263,7 @@ BEGIN_PROVIDER[ double precision, pt2_u, (N_det_generators)]
   integer(size_t), allocatable :: ii(:,:)
   double precision :: dt
 
-  ncache = min(N_det_generators,10000)
+  ncache = int(min(N_det_generators,10000),4)
 
   double precision :: rss
   double precision, external :: memory_of_double, memory_of_int

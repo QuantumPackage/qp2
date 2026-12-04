@@ -53,7 +53,7 @@ subroutine calc_grad_elem(ihole,ipart,res)
   
   do mu=1,n_det
     ! get the string of the determinant
-    call det_extract(det_mu,mu,int(N_int, 4))
+    call det_extract(det_mu,int(mu,4),int(N_int, 4))
     do ispin=1,2
       ! do the monoexcitation on it
       call det_copy(det_mu,det_mu_ex,int(N_int, 4))

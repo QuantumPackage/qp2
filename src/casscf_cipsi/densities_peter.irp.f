@@ -87,7 +87,7 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
            do t=1,n_act_orb
              jpart=int(list_act(t),4)
              do u=1,n_act_orb
-               jhole=list_act(u)
+               jhole=int(list_act(u),4)
                call det_copy(det_mu_ex1,det_mu_ex11,int(N_int, 4))
                call det_copy(det_mu_ex1,det_mu_ex12,int(N_int, 4))
                call do_spinfree_mono_excitation(det_mu_ex1,det_mu_ex11&
@@ -113,7 +113,7 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
            do t=1,n_act_orb
              jpart=int(list_act(t),4)
              do u=1,n_act_orb
-               jhole=list_act(u)
+               jhole=int(list_act(u),4)
                call det_copy(det_mu_ex2,det_mu_ex21,int(N_int, 4))
                call det_copy(det_mu_ex2,det_mu_ex22,int(N_int, 4))
                call do_spinfree_mono_excitation(det_mu_ex2,det_mu_ex21&

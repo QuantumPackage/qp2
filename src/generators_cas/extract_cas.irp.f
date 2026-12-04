@@ -6,7 +6,8 @@ subroutine extract_cas
   END_DOC
 
   integer(size_t)                :: k
-  integer                        :: i,j
+  integer                        :: i
+  integer(size_t)                :: j
   do k=1,N_states
     do j=1,N_det_generators
       psi_coef(j,k) = psi_coef_generators(j,k)

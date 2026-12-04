@@ -62,7 +62,8 @@ subroutine pt2_qdpt ($arguments)
   !
   END_DOC
 
-  integer                        :: i,j
+  integer                        :: i
+  integer(size_t)                :: j
   double precision               :: diag_H_mat_elem_fock, h, E, diag_H_mat_elem, hij
   double precision               :: i_H_psi_array(N_st)
   integer :: degree

@@ -1,7 +1,7 @@
 use sizet
 use bitmasks
 
-BEGIN_PROVIDER [ integer, N_det_generators ]
+BEGIN_PROVIDER [ integer(size_t), N_det_generators ]
  implicit none
  BEGIN_DOC
  ! For Single reference wave functions, the number of generators is 1 : the
@@ -11,16 +11,16 @@ BEGIN_PROVIDER [ integer, N_det_generators ]
  double precision :: norm
  call write_time(6)
  norm = 1.d0
- N_det_generators = int(N_det,4)
+ N_det_generators = N_det
  do i=1,N_det
    norm = norm - psi_average_norm_contrib_sorted(i)
    if (norm - 1.d-10 < 1.d0 - threshold_generators) then
-     N_det_generators = int(i,4)
+     N_det_generators = i
      exit
    endif
  enddo
  N_det_generators = max(N_det_generators,1)
- call write_int(6,N_det_generators,'Number of generators')
+ call write_int(6,int(N_det_generators,4),'Number of generators')
 END_PROVIDER
 
  BEGIN_PROVIDER [ integer(bit_kind), psi_det_generators, (N_int,2,psi_det_size) ]
@@ -37,7 +37,7 @@ END_PROVIDER
 
  BEGIN_PROVIDER [ integer(bit_kind), psi_det_sorted_gen, (N_int,2,psi_det_size) ]
 &BEGIN_PROVIDER [ double precision, psi_coef_sorted_gen, (psi_det_size,N_states) ]
-&BEGIN_PROVIDER [ integer, psi_det_sorted_gen_order,     (psi_det_size)  ]
+&BEGIN_PROVIDER [ integer(size_t), psi_det_sorted_gen_order,     (psi_det_size)  ]
 
  implicit none
  BEGIN_DOC
@@ -46,7 +46,7 @@ END_PROVIDER
  END_DOC
  psi_det_sorted_gen = psi_det_sorted
  psi_coef_sorted_gen = psi_coef_sorted
- psi_det_sorted_gen_order = int(psi_det_sorted_order,4)
+ psi_det_sorted_gen_order = psi_det_sorted_order
 END_PROVIDER
 
 
@@ -55,7 +55,8 @@ BEGIN_PROVIDER [integer, degree_max_generators]
  BEGIN_DOC
 ! Max degree of excitation (respect to HF) of the generators
  END_DOC
- integer :: i,degree
+ integer :: degree
+ integer(size_t) :: i
   degree_max_generators = 0
   do i = 1, N_det_generators
    call get_excitation_degree(HF_bitmask,psi_det_generators(1,1,i),degree,N_int)
