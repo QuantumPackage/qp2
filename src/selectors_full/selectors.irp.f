@@ -27,7 +27,7 @@ BEGIN_PROVIDER [ integer, N_det_selectors]
     endif
   enddo
   N_det_selectors = max(N_det_selectors,N_det_generators)
-  call write_int(6,N_det_selectors,'Number of selectors')
+  call write_int(6,int(N_det_selectors, 4),'Number of selectors')
 END_PROVIDER
 
  BEGIN_PROVIDER [ integer(bit_kind), psi_selectors, (N_int,2,psi_selectors_size) ]

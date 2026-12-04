@@ -143,7 +143,7 @@ END_PROVIDER
      allocate (eigenvalues(N_det))
   
      call lapack_diag(eigenvalues,eigenvectors,                         &
-         H_matrix_dressed,size(H_matrix_dressed,1),N_det)
+         H_matrix_dressed,int(size(H_matrix_dressed,1), size_t),N_det)
       CI_electronic_energy_dressed(:) = 0.d0
       if (s2_eig) then
         i_state = 0
@@ -152,7 +152,7 @@ END_PROVIDER
         good_state_array = .False.
   
         call u_0_S2_u_0(s2_eigvalues,eigenvectors,N_det,psi_det,N_int,&
-                   N_det,size(eigenvectors,1))
+                   N_det,int(size(eigenvectors,1), size_t))
         do j=1,N_det
           ! Select at least n_states states with S^2 values closed to "expected_s2"
           if(dabs(s2_eigvalues(j)-expected_s2).le.0.5d0)then
@@ -208,7 +208,7 @@ END_PROVIDER
         deallocate(s2_eigvalues)
       else
         call u_0_S2_u_0(CI_eigenvectors_s2_dressed,eigenvectors,N_det,psi_det,N_int,&
-           min(N_det,N_states_diag),size(eigenvectors,1))
+           min(N_det,N_states_diag),int(size(eigenvectors,1), size_t))
         ! Select the "N_states_diag" states of lowest energy
         do j=1,min(N_det,N_states_diag)
           do i=1,N_det

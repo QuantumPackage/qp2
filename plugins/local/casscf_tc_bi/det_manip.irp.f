@@ -20,7 +20,7 @@ subroutine do_signed_mono_excitation(key1,key2,nu,ihole,ipart,       &
   nu=-1
   phase=1.D0
   ierr=0
-  call det_copy(key1,key2,N_int)
+  call det_copy(key1,key2,int(N_int, 4))
   !        write(6,*) ' key2 before excitation ',ihole,' -> ',ipart,' spin = ',ispin
   !        call print_det(key2,N_int)
   call do_single_excitation(key2,ihole,ipart,ispin,ierr)
@@ -43,7 +43,7 @@ subroutine do_signed_mono_excitation(key1,key2,nu,ihole,ipart,       &
         found=.true.
         nu=-1
       else
-        call det_extract(keytmp,nu,N_int)
+        call det_extract(keytmp,int(nu, 4),int(N_int, 4))
         integer                        :: i,ii
         found=.true.
         do ii=1,2

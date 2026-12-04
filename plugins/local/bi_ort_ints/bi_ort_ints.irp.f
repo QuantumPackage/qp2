@@ -57,19 +57,20 @@ subroutine test_nol_fc
 end
 
 subroutine test_total_fc
+  use sizet
  implicit none
  integer :: i,j,k,l
  double precision :: accu
  logical :: is_i_in_core, core_i, core_j, core_k, core_l
  accu = 0.d0
  do i = 1, mo_num
-  core_i = is_i_in_core(i)
+  core_i = is_i_in_core(int(i, size_t))
   do j = 1, mo_num
-   core_j = is_i_in_core(j)
+   core_j = is_i_in_core(int(j, size_t))
    do k = 1, mo_num
-    core_k = is_i_in_core(k)
+    core_k = is_i_in_core(int(k, size_t))
     do l = 1, mo_num
-     core_l = is_i_in_core(l)
+     core_l = is_i_in_core(int(l, size_t))
      if(core_i.or.core_j.or.core_k.or.core_l)then
       if(dabs(mo_bi_ortho_tc_two_e_chemist(l,k,j,i)).ne.0.d0)then
        print*,'pb !! '

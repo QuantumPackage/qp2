@@ -62,6 +62,7 @@ end
 
 
 subroutine run_localization
+  use sizet
 
   include 'pi.h'
 
@@ -423,7 +424,7 @@ subroutine run_localization
           print*,'-----------------------------'
 
           ! Hessian,gradient,Criterion -> x 
-          call trust_region_step_w_expected_e(tmp_n,1, H, W, e_val, v_grad, prev_criterion, &
+          call trust_region_step_w_expected_e(tmp_n,int(1, size_t), H, W, e_val, v_grad, prev_criterion, &
                rho, nb_iter, delta, criterion_model, tmp_x, must_exit)
 
           ! Internal loop exit condition
