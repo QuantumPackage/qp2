@@ -76,6 +76,8 @@ use sizet
 subroutine omp_selection(N_in, pt2_data)
  use sizet
   use selection_types
+  use selection_neighbourhood_mod
+  use pt2_stats_mod
   use c_functions, only: qp_epoch_c
   implicit none
   BEGIN_DOC
@@ -99,6 +101,7 @@ subroutine omp_selection(N_in, pt2_data)
   integer, allocatable           :: tsub(:)
   type(pt2_type), allocatable    :: pt2_sub(:,:)
   double precision               :: f(N_states), mem
+  double precision               :: time0, time1
   integer(size_t)                :: gend
   integer                        :: kstart, maxF
 
@@ -116,6 +119,8 @@ subroutine omp_selection(N_in, pt2_data)
   ! pre-provides of pt2_stochastic (same select_connected subtree;
   ! selection.irp.f's select_singles_and_doubles carries PROVIDE
   ! statements in its body).
+  ! Task 3: read QP_PT2_STATS once (latched; a no-op when unset).
+  call pt2_stats_init()
   PROVIDE pt2_e0_denominator nproc
   PROVIDE psi_bilinear_matrix_columns_loc psi_det_alpha_unique psi_det_beta_unique
   PROVIDE psi_bilinear_matrix_rows psi_det_sorted_order psi_bilinear_matrix_order
@@ -194,6 +199,13 @@ subroutine omp_selection(N_in, pt2_data)
     call create_selection_buffer(N, N*2, b_workers(k))
   enddo
 
+  ! Task 2b: neighbourhood cache phase entry (serial, once per
+  ! call).  nproc_target (the team size) was computed above.
+  call nh_phase_begin(nproc_target, neighbourhood_cache)
+
+  ! Task 3: phase wall time around the window loop.
+  call wall_time(time0)
+
   ! Windows over the generators; one parallel-do per window.
   do i = 1, N_det_generators, window
     gend = min(i+window-1, N_det_generators)
@@ -251,6 +263,12 @@ subroutine omp_selection(N_in, pt2_data)
   enddo
   pt2_data % windows = (N_det_generators + window - 1) / window
 
+  ! Task 3: one merge-serialization report per selection (the
+  ! deterministic path selects for all states in one call; the
+  ! counters reset inside the report).
+  call wall_time(time1)
+  call pt2_stats_report('det', 1, time1 - time0, nproc_target, size(b % val))
+
   ! Free the per-window scratch and the worker buffers.
   do j = 1, maxF
     do i = 1, window
@@ -299,6 +317,7 @@ subroutine omp_selection(N_in, pt2_data)
   endif
   SOFT_TOUCH pt2_overlap
   call update_pt2_and_variance_weights(pt2_data, N_states)
+  call nh_phase_end()
 
   pt2_data % epoch_end = qp_epoch_c()
   pt2_data % time = pt2_data % epoch_end - pt2_data % epoch_start
@@ -310,6 +329,7 @@ subroutine omp_selection_task(g, j, b_workers, b, pt2_out)
  use sizet
   use omp_lib
   use selection_types
+  use pt2_stats_mod
   implicit none
   BEGIN_DOC
   ! One task = one (generator g, subset j) pair: evaluate the subset
@@ -337,6 +357,7 @@ subroutine omp_selection_task(g, j, b_workers, b, pt2_out)
   type(pt2_type), intent(inout)           :: pt2_out
 
   integer :: it
+  double precision :: st0, st1
 
   it = max(omp_get_thread_num(), 0) + 1
 
@@ -346,9 +367,17 @@ subroutine omp_selection_task(g, j, b_workers, b, pt2_out)
   call select_connected(g, pt2_e0_denominator, pt2_out, b_workers(it), j, pt2_F(g))
 
   if (b_workers(it) % cur > 0) then
+    ! Task 3: wall-time bracket around the merge CRITICAL.
+    call wall_time(st0)
     !$OMP CRITICAL(omp_selection_merge)
        call pt2_omp_merge(b_workers(it), b)
     !$OMP END CRITICAL(omp_selection_merge)
+    call wall_time(st1)
+    ! b % cur is read OUTSIDE the CRITICAL: it may be concurrently
+    ! updated by another thread's merge; that is fine for a
+    ! diagnostic max-estimate (an integer scalar read is atomic on
+    ! x86-64).
+    call pt2_stats_count(it, st1 - st0, b % cur)
   endif
 
   b_workers(it) % cur  = 0

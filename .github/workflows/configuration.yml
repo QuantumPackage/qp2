@@ -20,7 +20,7 @@ jobs:
     name: Dependencies
 
     steps:
-       - uses: actions/checkout@v3
+       - uses: actions/checkout@v7
        - name: Install dependencies
          run: |
            sudo apt update
@@ -56,7 +56,7 @@ jobs:
          run: |
               ./configure -c config/gfortran_debug.cfg
        - name: Cache
-         uses: actions/cache@v3
+         uses: actions/cache@v6
          with:
            key: qp2-config
            path: |

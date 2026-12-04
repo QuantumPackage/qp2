@@ -1175,9 +1175,11 @@ subroutine pg_family_labels(np, nsel, mask, lab, pur)
   integer :: ip, a, amax, npart, nfull
   integer :: fsec(2,2*pg_n_mo_block), psec(2,2*pg_n_mo_block)
   integer :: pn(2*pg_n_mo_block)
-  integer(size_t) :: pos(pg_det_nmax,np,2*pg_n_mo_block)
-  integer(size_t) :: xrow(pg_det_nmax,np,2*pg_n_mo_block)
-  integer(size_t) :: xcol(pg_det_nmax,np,2*pg_n_mo_block)
+  ! Heap, not stack: (pg_det_nmax, np, 2*pg_n_mo_block) reaches tens of
+  ! MB for a large family, and under -Ofast (which implies
+  ! -fstack-arrays) the automatic form overflows the default 8 MB
+  ! main-thread stack.
+  integer(size_t), allocatable :: pos(:,:,:), xrow(:,:,:), xcol(:,:,:)
   ! The mixed-radix tables of pg_fam_setup are part of its interface; the
   ! diagonal kernel does not read them (it keeps the per-member sector
   ! loop, which is bit-identical by construction), but the setup builds
@@ -1192,6 +1194,9 @@ subroutine pg_family_labels(np, nsel, mask, lab, pur)
   lab(1:np) = 0
   pur(1:np) = 0.d0
   if (pg_n_irrep < 1 .or. np < 1) return
+  allocate(pos(pg_det_nmax,np,2*pg_n_mo_block), &
+           xrow(pg_det_nmax,np,2*pg_n_mo_block), &
+           xcol(pg_det_nmax,np,2*pg_n_mo_block))
   call pg_fam_setup(np, nsel, mask, npart, nfull, fsec, psec, pn, pos, xrow, xcol, &
                     mrad, strd, rep, aoff, si)
   if (pg_label_ierr /= 0) return
@@ -1215,6 +1220,7 @@ subroutine pg_family_labels(np, nsel, mask, lab, pur)
     endif
   enddo
   deallocate(acc)
+  deallocate(pos, xrow, xcol)
 end subroutine pg_family_labels
 
 !-----------------------------------------------------------------------
@@ -1310,9 +1316,11 @@ subroutine pg_family_wadd(np, nsel, mask, c, ldc, nst, xgf, gsel, qtot)
   integer :: g, s, ip, p, n, m, k, l, qq, h, j0, sp, npart, nfull
   integer :: fsec(2,2*pg_n_mo_block), psec(2,2*pg_n_mo_block)
   integer :: pn(2*pg_n_mo_block)
-  integer(size_t) :: pos(pg_det_nmax,np,2*pg_n_mo_block)
-  integer(size_t) :: xrow(pg_det_nmax,np,2*pg_n_mo_block)
-  integer(size_t) :: xcol(pg_det_nmax,np,2*pg_n_mo_block)
+  ! Heap, not stack: (pg_det_nmax, np, 2*pg_n_mo_block) reaches tens of
+  ! MB for a large family, and under -Ofast (which implies
+  ! -fstack-arrays) the automatic form overflows the default 8 MB
+  ! main-thread stack.
+  integer(size_t), allocatable :: pos(:,:,:), xrow(:,:,:), xcol(:,:,:)
   integer :: mrad(2*pg_n_mo_block), strd(2*pg_n_mo_block)
   integer :: aoff(2*pg_n_mo_block)
   integer :: rep(2*pg_n_mo_block,np), si(np,2*pg_n_mo_block)
@@ -1325,6 +1333,9 @@ subroutine pg_family_wadd(np, nsel, mask, c, ldc, nst, xgf, gsel, qtot)
   integer, external :: pg_fam_amat_size
 
   if (np < 1 .or. nst < 1) return
+  allocate(pos(pg_det_nmax,np,2*pg_n_mo_block), &
+           xrow(pg_det_nmax,np,2*pg_n_mo_block), &
+           xcol(pg_det_nmax,np,2*pg_n_mo_block))
   call pg_fam_setup(np, nsel, mask, npart, nfull, fsec, psec, pn, pos, xrow, xcol, &
                     mrad, strd, rep, aoff, si)
   if (pg_label_ierr /= 0) return
@@ -1422,6 +1433,7 @@ subroutine pg_family_wadd(np, nsel, mask, c, ldc, nst, xgf, gsel, qtot)
     enddo
   enddo
   deallocate(u, un, amat)
+  deallocate(pos, xrow, xcol)
 end subroutine pg_family_wadd
 
 !-----------------------------------------------------------------------
@@ -1455,9 +1467,11 @@ subroutine pg_family_projector(np, nsel, mask, t)
   integer :: g, a, ip, jp, npart, nfull
   integer :: fsec(2,2*pg_n_mo_block), psec(2,2*pg_n_mo_block)
   integer :: pn(2*pg_n_mo_block)
-  integer(size_t) :: pos(pg_det_nmax,np,2*pg_n_mo_block)
-  integer(size_t) :: xrow(pg_det_nmax,np,2*pg_n_mo_block)
-  integer(size_t) :: xcol(pg_det_nmax,np,2*pg_n_mo_block)
+  ! Heap, not stack: (pg_det_nmax, np, 2*pg_n_mo_block) reaches tens of
+  ! MB for a large family, and under -Ofast (which implies
+  ! -fstack-arrays) the automatic form overflows the default 8 MB
+  ! main-thread stack.
+  integer(size_t), allocatable :: pos(:,:,:), xrow(:,:,:), xcol(:,:,:)
   integer :: mrad(2*pg_n_mo_block), strd(2*pg_n_mo_block)
   integer :: aoff(2*pg_n_mo_block)
   integer :: rep(2*pg_n_mo_block,np), si(np,2*pg_n_mo_block)
@@ -1466,6 +1480,9 @@ subroutine pg_family_projector(np, nsel, mask, t)
 
   if (pg_n_irrep < 1 .or. np < 1) return
   t(1:np,1:np,1:pg_n_irrep) = 0.d0
+  allocate(pos(pg_det_nmax,np,2*pg_n_mo_block), &
+           xrow(pg_det_nmax,np,2*pg_n_mo_block), &
+           xcol(pg_det_nmax,np,2*pg_n_mo_block))
   call pg_fam_setup(np, nsel, mask, npart, nfull, fsec, psec, pn, pos, xrow, xcol, &
                     mrad, strd, rep, aoff, si)
   if (pg_label_ierr /= 0) return
@@ -1483,6 +1500,7 @@ subroutine pg_family_projector(np, nsel, mask, t)
     enddo
   enddo
   deallocate(vv, amat)
+  deallocate(pos, xrow, xcol)
 end subroutine pg_family_projector
 
 !-----------------------------------------------------------------------

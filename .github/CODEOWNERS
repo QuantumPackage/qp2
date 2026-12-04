@@ -1,0 +1,13 @@
+# Quantum Package 3: code owners.
+#
+# Adapted from the AI-layer design (spec D2). One AI maintainer is named
+# today; a second one is pending.
+# TODO(D2): add the second AI maintainer here.
+
+/ai/                              @scemama
+/.claude/                         @scemama
+/AGENTS.md                        @scemama
+/CLAUDE.md                        @scemama
+/.aider.conf.yml                  @scemama
+/.github/copilot-instructions.md  @scemama
+/.github/workflows/ai.yml         @scemama

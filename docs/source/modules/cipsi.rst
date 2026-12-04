@@ -262,7 +262,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_982`
+    File : :file:`cipsi/selection.irp.f_template_995`
 
     .. code:: fortran
 
@@ -334,7 +334,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_982`
+    File : :file:`cipsi/selection.irp.f_template_995`
 
     .. code:: fortran
 
@@ -893,6 +893,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`all_mo_integrals`
+       * :c:data:`consecutive_target_rounds`
        * :c:data:`correlation_energy_ratio_max`
        * :c:data:`distributed_davidson`
        * :c:data:`h_apply_buffer_allocated`
@@ -1124,6 +1125,8 @@ Subroutines / functions
        * :c:func:`fill_buffer_double`
        * :c:func:`get_excitation_degree_spin`
        * :c:func:`i8sort_noidx_big`
+       * :c:func:`nh_fill`
+       * :c:func:`nh_store`
        * :c:func:`splash_pq`
        * :c:func:`spot_isinwf`
 

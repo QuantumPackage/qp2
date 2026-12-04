@@ -7,6 +7,7 @@ BEGIN_PROVIDER [ integer, qp_max_mem ]
  END_DOC
  character*(128) :: env
  integer, external :: get_total_available_memory
+ integer*8, external :: qp_mem_budget, read_meminfo_kb
 
  qp_max_mem = max(get_total_available_memory() - 1,3)
  call write_int(6,qp_max_mem,'Total available memory (GB)')
@@ -17,7 +18,44 @@ BEGIN_PROVIDER [ integer, qp_max_mem ]
     call unlock_io()
  endif
  call write_int(6,qp_max_mem,'Target maximum memory (GB)')
+ ! Task 4a: memory budget terms (fresh reads; qp_mem_budget carries
+ ! the 0.8 co-tenancy headroom and is the T1 store-budget reference).
+ ! Direct helper calls, not a PROVIDE of the mem_*_bytes providers:
+ ! IRPF90 folds the implicit external references of a same-file
+ ! function into the caller's provider dependencies, so a function
+ ! body that references qp_max_mem called from this provider closes
+ ! a self-cycle (Cyclic dependencies: ['qp_max_mem']).  The cap is
+ ! therefore passed as an argument (see qp_mem_budget below).
+ write(6,'(A,F14.3,A)') '  MemAvailable (GiB)    :', dble(max(read_meminfo_kb('MemAvailable:'),0_8)*1024_8)/(1024.d0*1024.d0*1024.d0)
+ write(6,'(A,F14.3,A)') '  Commit budget (GiB)   :', dble(max(read_meminfo_kb('CommitLimit:') - read_meminfo_kb('Committed_AS:'),0_8)*1024_8)/(1024.d0*1024.d0*1024.d0)
+ write(6,'(A,F14.3,A)') '  qp_mem_budget (GiB)   :', dble(qp_mem_budget(int8(qp_max_mem) * 1073741824_8))/(1024.d0*1024.d0*1024.d0)
 
+END_PROVIDER
+
+BEGIN_PROVIDER [ integer*8, mem_available_bytes ]
+  implicit none
+  integer*8 :: kb
+  integer*8, external :: read_meminfo_kb
+IRP_IF MACOS
+  use c_functions
+  mem_available_bytes = qp_phys_mem_bytes()
+IRP_ELSE
+  kb = read_meminfo_kb('MemAvailable:')
+  mem_available_bytes = max(kb, 0_8) * 1024_8
+IRP_ENDIF
+END_PROVIDER
+
+BEGIN_PROVIDER [ integer*8, mem_commit_budget_bytes ]
+  implicit none
+  integer*8 :: kl, ku
+  integer*8, external :: read_meminfo_kb
+IRP_IF MACOS
+  mem_commit_budget_bytes = 0_8   ! no commit concept
+IRP_ELSE
+  kl = read_meminfo_kb('CommitLimit:')
+  ku = read_meminfo_kb('Committed_AS:')
+  mem_commit_budget_bytes = max(kl - ku, 0_8) * 1024_8
+IRP_ENDIF
 END_PROVIDER
 
 subroutine resident_memory(value)
@@ -203,5 +241,71 @@ IRP_ELSE
 IRP_ENDIF
 
 end function get_total_available_memory
+
+integer*8 function read_meminfo_kb(key)
+  implicit none
+  character*(*) :: key
+  character(len=128) :: line
+  integer :: iunit, i
+  integer*8 :: kb_read
+  integer, external :: getUnitAndOpen
+
+  ! Reads one /proc/meminfo entry "<key>: <value> kB" and returns
+  ! the value in kB (-1 if the key is absent).  Same getUnitAndOpen /
+  ! line-scan idiom as get_total_available_memory.
+  i = len_trim(key)
+  read_meminfo_kb = -1_8
+  iunit = getUnitAndOpen('/proc/meminfo','r')
+  do
+    read(iunit, '(A)', END=10) line
+    if (line(1:i) == key) then
+      read(line(i+1:), *, ERR=20) kb_read
+      read_meminfo_kb = kb_read
+      exit
+20  continue
+    end if
+  end do
+10 continue
+  close(iunit)
+  return
+end function read_meminfo_kb
+
+integer*8 function qp_mem_budget(cap_bytes)
+  implicit none
+IRP_IF MACOS
+  use c_functions
+IRP_ENDIF
+  integer*8, intent(in) :: cap_bytes
+  integer*8 :: avail, commit, cap
+  integer*8 :: kba, kbl, kbu
+  integer*8, external :: read_meminfo_kb
+
+  ! Memory budget for large one-shot allocations on a SHARED node
+  ! (Task 4a): min(cap_bytes, MemAvailable, CommitLimit-Committed_AS)
+  ! with a 0.8 co-tenancy headroom, in bytes.  FRESH read of
+  ! /proc/meminfo on every call (co-tenants drift between rounds);
+  ! absent keys read -1 and drop out of the min (graceful degrade).
+  ! cap_bytes is passed by the caller (typically
+  ! int8(qp_max_mem)*1073741824_8): IRPF90 folds implicit external
+  ! references of same-file functions into the caller's provider
+  ! dependencies, so this body must NOT reference qp_max_mem
+  ! directly or every caller gets a provider edge back to it.
+IRP_IF MACOS
+  cap = int(qp_phys_mem_bytes(), 8)
+  cap = min(cap, cap_bytes)
+  qp_mem_budget = int(dble(cap) * 0.8d0, 8)
+  return
+IRP_ELSE
+  kba = read_meminfo_kb('MemAvailable:')
+  kbl = read_meminfo_kb('CommitLimit:')
+  kbu = read_meminfo_kb('Committed_AS:')
+  avail = max(kba, 0_8) * 1024_8
+  commit = max(kbl - kbu, 0_8) * 1024_8
+  cap = cap_bytes
+  if (avail > 0) cap = min(cap, avail)
+  if (commit > 0) cap = min(cap, commit)
+  qp_mem_budget = int(dble(cap) * 0.8d0, 8)
+IRP_ENDIF
+end function qp_mem_budget
 
 

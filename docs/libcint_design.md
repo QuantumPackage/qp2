@@ -10,7 +10,7 @@ Author: A. Scemama. Written 2026-11.
 
 ## 1. Goal
 
-Quantum Package 2 computes its AO integrals with hand-written Fortran. Add a
+Quantum Package computes its AO integrals with hand-written Fortran. Add a
 second engine, **[libcint](https://github.com/sunqm/libcint)**, and let the
 user choose between the two with one EZFIO keyword. libcint is the default.
 
@@ -26,7 +26,7 @@ PR1 covers the integrals that dominate everything else:
 
 Everything else (pseudopotentials, point charges, Schwartz screening, the
 $|\chi_i||\chi_j|$ overlap used for screening, per-atom NAI, cGTO/periodic
-paths) keeps using the QP2 code.
+paths) keeps using the QP code.
 
 ## 2. Non-goals
 
@@ -34,7 +34,7 @@ paths) keeps using the QP2 code.
 * No change to the integral consumers (Cholesky, map, HF, DFT, CIPSI).
 * No GPU work, no 3- and 4-centre one-electron operators, no
   gradients, no relativistic/spinor integrals.
-* No removal of the QP2 code. The QP2 engine stays the reference
+* No removal of the QP code. The QP engine stays the reference
   implementation and the fallback for every unsupported case.
 
 ## 3. User-visible behaviour
@@ -68,7 +68,7 @@ normal CI build.
 ## 4. Why libcint, and how it is pinned
 
 libcint is a small, dependency-free C library of Gaussian integrals
-(GPL-3.0, same licence family as QP2's GPL-3.0). It is the integral engine
+(GPL-3.0, same licence family as QP's GPL-3.0). It is the integral engine
 of PySCF and is well tested for Cartesian and spherical Gaussians up to high
 angular momentum.
 
@@ -212,7 +212,7 @@ No cycle: nothing in the `ao_basis`/`nuclei`/`basis`/`ezfio_files`/
 (checked with `git grep`). `hamiltonian` is NEEDed only to read `mu_erf`
 for the range-separated environment.
 
-## 7. Mapping QP2 data onto libcint
+## 7. Mapping QP data onto libcint
 
 ### 7.1 Conventions
 
@@ -224,10 +224,10 @@ for the range-separated environment.
   inside shell `s` is read as `bas(SLOT + BAS_SLOTS*(s-1) + 1)`, and a slot
   of atom `i` as `atm(SLOT + ATM_SLOTS*(i-1) + 1)`: the trailing `+1` turns
   the 0-based C slot offset into the 1-based Fortran index.
-* QP2 is Cartesian internally even when `ao_cartesian = False` (the spherical
+* QP is Cartesian internally even when `ao_cartesian = False` (the spherical
   transform happens in `src/ao_basis/spherical_to_cartesian.irp.f`). So we
   always call the `_cart` entry points.
-* QP2's `(ij|kl)` has `i,j` on electron 1 and `k,l` on electron 2, matching
+* QP's `(ij|kl)` has `i,j` on electron 1 and `k,l` on electron 2, matching
   `cint2e_cart(out, shls={i,j,k,l}, ...)`.
 * libcint output layout: `out[ip + jp*ni + kp*ni*nj + lp*ni*nj*nk]` with
   `ip` the fastest index.
@@ -254,10 +254,10 @@ negative `nucl_charge` cannot go to libcint: QP multiplies by
 libcint v6.2.1 also supports `FRAC_CHARGE_NUC`; that would be the clean way
 to support non-integer `nucl_charge`, but PR1 takes the simpler route: if
 any charge is negative or `abs(nucl_charge - nint(nucl_charge)) > 1e-12`,
-the NAI operator falls back to QP2 with a warning (2e integrals do not
+the NAI operator falls back to QP with a warning (2e integrals do not
 depend on the charges, so they stay on libcint).
 
-### 7.3 `bas`: one entry per QP2 shell
+### 7.3 `bas`: one entry per QP shell
 
 `nbas = shell_num`. For shell `s`, with `l = shell_ang_mom(s)`,
 `i0 = ao_first_of_shell(s)` and `np = shell_prim_num(s)`:
@@ -283,12 +283,12 @@ env(ocoef+1: ocoef+np)  = ao_coef_normalized_ordered(i0, 1:np) / fac(l)
 of the first |AO| of the shell are stored; the per-|AO| normalization is
 applied after the block, see §7.7.
 
-One libcint shell per QP2 shell works because a QP2 shell is exactly a
+One libcint shell per QP shell works because a QP shell is exactly a
 contraction with a fixed angular momentum and a fixed set of primitives;
 `ao_expo`/`ao_coef` are stored per AO only for historical reasons, and the
 components of a shell share them (this is checked at initialisation, §7.8).
 
-The exponents are passed in ascending order (`*_ordered`), the order QP2's
+The exponents are passed in ascending order (`*_ordered`), the order QP's
 own integrals use. libcint does not require sorted exponents
 (`optimizer.c:289`, "Exponents are not required to be sorted"), but using
 the sorted arrays keeps the two engines bit-comparable on the same data.
@@ -313,7 +313,7 @@ next                   coefficients (nprim_total)
 Header slots that matter:
 
 * `env(1)` = `PTR_EXPCUTOFF` = 0. Zero means "use libcint's default"
-  (`60`, i.e. essentially no exponential cutoff). We keep QP2's
+  (`60`, i.e. essentially no exponential cutoff). We keep QP's
   threshold-free behaviour: callers screen with `ao_two_e_integral_zero`, and
   `ao_two_e_integral` itself must return the exact integral.
 * `env(9)` = `PTR_RANGE_OMEGA` = 0 for the plain Coulomb operator,
@@ -331,7 +331,7 @@ libcint orders the Cartesian components of a shell as
 `xx, xy, xz, yy, yz, zz, ...`, which is exactly `ao_power_index` order:
 `ao_power_index(nx,ny,nz) = (l-nx)(l-nx+1)/2 + nz + 1` gives `x=1, y=2, z=3`
 for `l=1` and `xx=1, xy=2, xz=3, yy=4, yz=5, zz=6` for `l=2`.
-QP2 fills the AOs of a shell in that order (`aos.irp.f:58-71`, comment in
+QP fills the AOs of a shell in that order (`aos.irp.f:58-71`, comment in
 `spherical_to_cartesian.irp.f:832`). Therefore
 
 ```
@@ -370,7 +370,7 @@ integral would be off by `f(l_i) f(l_j) f(l_k) f(l_l)`, i.e. by
 Two ways to cancel it:
 
 1. divide the coefficients we put in `env` by `f(l)` (§7.3); libcint then
-   returns QP2's raw integrals, and the per-AO scale of §7.7 is the only
+   returns QP's raw integrals, and the per-AO scale of §7.7 is the only
    correction left;
 2. divide each output block by `f(l_i) f(l_j)` (1e) or
    `f(l_i) f(l_j) f(l_k) f(l_l)` (2e).
@@ -394,7 +394,7 @@ and for p and d shells the same probe gives `f(1)^2 = 0.2387324146` and
 ### 7.7 Per-AO scaling `r_i`
 
 After the `f(l)` division, libcint computes the integrals with the
-contraction coefficients of the first |AO| of each shell. QP2's integrals
+contraction coefficients of the first |AO| of each shell. QP's integrals
 are in terms of
 `ao_coef_normalized(i,j) = ao_coef(i,j) * ao_coef_normalization_factor(i) *
 (primitive norm)`, where the normalization factor is per AO, not per shell:
@@ -552,17 +552,17 @@ The block buffer is private to each OpenMP thread, so no `THREADPRIVATE`
 is needed for the 1e engine.
 
 Why a subroutine and not a provider: `ao_overlap`, `ao_kinetic_integrals`
-and `ao_integrals_n_e` are three `ao_num^2` arrays; the QP2 path needs them
+and `ao_integrals_n_e` are three `ao_num^2` arrays; the QP path needs them
 anyway, and duplicating them in a "libcint provider" would double the
 memory for nothing. The providers keep their `BEGIN_PROVIDER` declaration
 and call the subroutine.
 
 Operator mapping:
 
-| QP2 provider | libcint | notes |
+| QP provider | libcint | notes |
 |---|---|---|
 | `ao_overlap` | `cint1e_ovlp_cart` | |
-| `ao_kinetic_integrals` | `cint1e_kin_cart` | libcint's `1/2 p.p`, same sign as QP2's `-1/2 (d2x+d2y+d2z)` |
+| `ao_kinetic_integrals` | `cint1e_kin_cart` | libcint's `1/2 p.p`, same sign as QP's `-1/2 (d2x+d2y+d2z)` |
 | `ao_integrals_n_e` | `cint1e_nuc_cart` | sums over all `natm` internally; pseudo and point-charge terms are added afterwards by the existing code |
 
 Verified numerically for an s function (`a=1`): `<s|T|s> = 0.2349964007`
@@ -581,7 +581,7 @@ BEGIN_PROVIDER [double precision, ao_overlap_qp2, (ao_num,ao_num)]
 &BEGIN_PROVIDER [double precision, ao_overlap_x,  (ao_num,ao_num)]
 &BEGIN_PROVIDER [double precision, ao_overlap_y,  (ao_num,ao_num)]
 &BEGIN_PROVIDER [double precision, ao_overlap_z,  (ao_num,ao_num)]
-  ! existing body, unchanged: use_cgtos copy or the QP2 loop,
+  ! existing body, unchanged: use_cgtos copy or the QP loop,
   ! writing ao_overlap_qp2 instead of ao_overlap
 END_PROVIDER
 
@@ -598,14 +598,14 @@ BEGIN_PROVIDER [double precision, ao_overlap, (ao_num,ao_num)]
 END_PROVIDER
 ```
 
-`ao_overlap_qp2` is lazy: it is only built when the QP2 path is taken, or
+`ao_overlap_qp2` is lazy: it is only built when the QP path is taken, or
 when the validation program asks for it (§13). The libcint path therefore
 does not pay for it. `ao_overlap_x/_y/_z` have no consumer anywhere in the
 tree (`git grep`), so letting them be unbuilt on the libcint path is
-harmless; on the QP2 path they are still filled exactly as today.
+harmless; on the QP path they are still filled exactly as today.
 
 `ao_overlap_abs` (the `|chi_i| |chi_j|` screening matrix), `ao_overlap_imag`
-and `ao_overlap_complex` keep the QP2 code.
+and `ao_overlap_complex` keep the QP code.
 
 ### 8.2 Kinetic and NAI providers
 
@@ -615,18 +615,18 @@ Both keep their disk-read and write branches and gain one `else if`:
   else if (use_libcint_effective) then
     call libcint_ao_kinetic(ao_kinetic_integrals)
   else
-    ... existing QP2 code ...
+    ... existing QP code ...
 ```
 
 and `libcint_ao_nuc(ao_integrals_n_e)`, guarded by `libcint_nuc_available`
 instead of `use_libcint_effective`, for the NAI.
 
 `ao_deriv2_x/_y/_z` become unused on the libcint path (no consumer
-elsewhere), so they are simply not computed; the QP2 path is untouched.
+elsewhere), so they are simply not computed; the QP path is untouched.
 
 For `ao_integrals_n_e` the pseudo/point-charge additions at lines 103-108
 stay where they are: libcint returns the bare nuclear attraction, exactly
-like the QP2 branch does before those lines.
+like the QP branch does before those lines.
 
 ## 9. Two-electron engine
 
@@ -706,7 +706,7 @@ index, so the first call misses and recomputes.
 `SAVE` + `!$OMP THREADPRIVATE` on an allocatable module variable was
 validated with gfortran `-fopenmp` (the `tp.f90` probe in
 `~/OpenCode/tmp/libcint-check` also checks that concurrent threads do not
-share the buffer). Before this PR QP2 had no `THREADPRIVATE` anywhere
+share the buffer). Before this PR QP had no `THREADPRIVATE` anywhere
 (there is no `COMMON`/module mutable state in the integral code), so this
 is the first use; it is confined to this module.
 
@@ -726,7 +726,7 @@ Cholesky path would cost hundreds of megabytes per thread.
 ### 9.3 Range separation
 
 `use_only_lr` selects the long-range operator `erf(mu_erf*r12)/r12` in the
-QP2 dispatcher (line 54). With libcint, `ao_two_e_integral` routes directly
+QP dispatcher (line 54). With libcint, `ao_two_e_integral` routes directly
 to `libcint_ao_two_e_integral(i,j,k,l,use_only_lr)`, which picks
 `libcint_env_lr` (where `env(PTR_RANGE_OMEGA+1) = mu_erf`) instead of
 `libcint_env`; `ao_two_e_integral_erf` routes to
@@ -743,7 +743,7 @@ covers both `ao_two_e_integral_erf` and `ao_two_e_integral` with
 
 Nothing else changes: `ao_two_e_integral_erf_schwartz` is built from
 `ao_two_e_integral_erf`, so it follows the same engine, and
-`ao_two_e_integral_schwartz_accel_erf` keeps the QP2 code (the latter is
+`ao_two_e_integral_schwartz_accel_erf` keeps the QP code (the latter is
 only reached when libcint is off, because the libcint branch returns
 first). The short-range `erfc` operator is not exposed through these
 dispatchers; if it is ever wired, it needs a third `env` with a negative
@@ -782,16 +782,16 @@ Summary of the paths:
 | case | overlap | kinetic | NAI | 2e |
 |---|---|---|---|---|
 | `read_ao_integrals_*` | disk | disk | disk | — |
-| `use_cgtos` | QP2 (cGTO) | QP2 (cGTO) | QP2 (cGTO) | QP2 (cGTO) |
+| `use_cgtos` | QP (cGTO) | QP (cGTO) | QP (cGTO) | QP (cGTO) |
 | `use_libcint` + available | libcint | libcint | libcint | libcint |
-| non-integer or negative charges | libcint | libcint | **QP2** | libcint |
-| `use_libcint` + unavailable | QP2 | QP2 | QP2 | QP2 |
-| `use_libcint = False` | QP2 | QP2 | QP2 | QP2 |
+| non-integer or negative charges | libcint | libcint | **QP** | libcint |
+| `use_libcint` + unavailable | QP | QP | QP | QP |
+| `use_libcint = False` | QP | QP | QP | QP |
 
 The 2e column covers both `ao_two_e_integral` and `ao_two_e_integral_erf`;
 on libcint, the `erf` one simply passes `lr = .True.`.
 
-Staying on QP2 in all cases: `ao_overlap_abs`, `ao_overlap_x/_y/_z` (via
+Staying on QP in all cases: `ao_overlap_abs`, `ao_overlap_x/_y/_z` (via
 `ao_overlap_qp2`), `ao_sphe_overlap`, `ao_deriv2_x/_y/_z`,
 `ao_integrals_n_e_per_atom`, `ao_pseudo_integrals`, `ao_integrals_pt_chrg`,
 `ao_two_e_integral_general`, `ao_two_e_integral_schwartz_accel`,
@@ -847,7 +847,7 @@ Edited files:
 | `etc/configure.rc` | `libcint` in the `-i` completion list |
 | `.github/workflows/configuration.yml` | `./configure -i libcint` step |
 | `.github/workflows/compilation.yml` | `./configure -i libcint` step (the check is mandatory) |
-| `ci/macos-ci.sh` | `libcint` in the explicit dependency list |
+| `.github/workflows/macos.yml` (build step) | `libcint` in the explicit dependency list |
 | `INSTALL.rst`, `AGENTS.md` | mention `libcint` among the `-i` packages |
 | `RELEASE_NOTES.org` | one line under the current version |
 | `src/ao_basis/EZFIO.cfg` | `[use_libcint]` block after `[use_cgtos]` (line 58) |
@@ -900,7 +900,7 @@ tag and indices: `|a-b| <= 1e-10` for `OVLP`, `1e-11` for the other tags,
 with a `1e-12` relative escape. It creates its EZFIO from
 `tests/input/{ch4,f}.xyz` and deletes it, plus its output files, on exit.
 
-The `OVLP` tolerance is deliberately loose: QP2's `overlap_gaussian_xyz`
+The `OVLP` tolerance is deliberately loose: QP's `overlap_gaussian_xyz`
 returns a hard-coded `1e-10` for each Cartesian factor when the Gaussian
 product prefactor underflows (`fact_p < 1d-20`,
 `src/utils/one_e_integration.irp.f:57-66`). That needs two *tight*
@@ -909,7 +909,7 @@ primitives on *different* centres; in CH4/cc-pVDZ the carbon 1s
 has a Gaussian damping factor $\exp(-55) \approx 10^{-24}$ and a
 $(\pi/p)^{3/2} \approx 10^{-5}$ prefactor, so `fact_p` lands around
 $10^{-29}$ and the floor fires. libcint has no such cutoff. Measured max
-$|$libcint $-$ QP2$|$:
+$|$libcint $-$ QP$|$:
 
 | system | `ao_l_max` | `OVLP` | `KIN` | `NAI` | `ERI` | `ERF` |
 |---|---|---|---|---|---|---|
@@ -933,7 +933,7 @@ ordering, a wrong `f(l)` or a wrong `r_i` cannot pass unnoticed.
 Range separation is exercised by the `ERF` tag itself: the operator is
 recomputed at `mu_erf = 1.4` and compared with the same run at 0.5. The
 two sets of integrals differ by up to 8.611e-01, while each set matches the
-QP2 value to 1.7e-14 and 2.7e-14 respectively: libcint really reads
+QP value to 1.7e-14 and 2.7e-14 respectively: libcint really reads
 `env(PTR_RANGE_OMEGA)`.
 
 ### 13.2 End to end
@@ -945,7 +945,7 @@ repository creates, so it cannot be run as-is. The end-to-end validation
 was done with a small driver that creates a fresh EZFIO per molecule and
 runs `scf` twice, flipping `use_libcint`:
 
-| system | $E_\text{libcint} - E_\text{QP2}$ |
+| system | $E_\text{libcint} - E_\text{QP}$ |
 |---|---|
 | H2 / STO-3G | 3.0e-15 |
 | CH4 / cc-pVDZ, Cholesky (`do_ao_cholesky True`) | 3.3e-11 |
@@ -961,8 +961,8 @@ The `1e-10 .. 1e-9` spread is the SCF convergence threshold
 and F reproduce the energies pinned in `10.hf.bats` to better than `1e-9`
 with libcint, and the integral-level comparisons of §13.1 are three to
 four orders of magnitude tighter. The point-charge run reproduces
-`-92.79920682236470` to 5.4e-10 with libcint and to 8.4e-11 with QP2;
-the NAI is on libcint there because `ao_integrals_pt_chrg` stays on QP2
+`-92.79920682236470` to 5.4e-10 with libcint and to 8.4e-11 with QP;
+the NAI is on libcint there because `ao_integrals_pt_chrg` stays on QP
 and is simply added to it.
 
 Range separation through `use_only_lr = True`, SCF: H2/STO-3G agrees to
@@ -981,15 +981,15 @@ Fractional nuclear charges: a temporary program that sets
 `5.0e-01` to zero -- a pre-existing quirk, it reproduces with
 `use_libcint False`) makes libcint print its warning, report
 `libcint_nuc_available F` and `use_libcint_effective T`, and return the
-QP2 NAI matrix: `sum(ao_integrals_n_e) = -6.1513526647196954E+02`,
-identical digits to QP2, while the 2e integrals stay on libcint.
+QP NAI matrix: `sum(ao_integrals_n_e) = -6.1513526647196954E+02`,
+identical digits to QP, while the 2e integrals stay on libcint.
 
 ## 14. Performance expectations
 
 Correctness first, but the reason for the exercise is speed. PR1 is expected
 to be:
 
-* **faster** than QP2 for 1e integrals and for contracted bases with many
+* **faster** than QP for 1e integrals and for contracted bases with many
   primitives (libcint does the Rys quadrature once per primitive quartet and
   expands all Cartesian components at once);
 * **comparable** for 2e integrals in the map/J-build paths, where the
@@ -1019,7 +1019,7 @@ path most production runs take is the one outcome to avoid.
 1. **`r_i` scaling is the only place where a basis could be silently
    mis-integrated.** Mitigated by the §7.8 check and by the unit test; the
    failure mode would otherwise be a wrong energy, not a crash.
-2. **`FINT` width.** If someone builds QP2 against an `I8=on` libcint, every
+2. **`FINT` width.** If someone builds QP against an `I8=on` libcint, every
    call is silently wrong (no type error in `bind(C)` for assumed-size
    arrays). `libcint_check_abi()` only compares the C and Fortran kinds of
    `int` and `double`, so it cannot see the width of `FINT`, and the
@@ -1028,11 +1028,11 @@ path most production runs take is the one outcome to avoid.
    so; a real `sizeof(FINT)` check needs a tiny C shim (§16).
 3. **`ao_expo`/`ao_coef` per AO vs per shell.** Checked at initialisation
    (§7.8) but the check costs one pass over the AOs. If it ever fails for a
-   basis produced by `qp_create_ezfio`, we fall back to QP2 rather than
+   basis produced by `qp_create_ezfio`, we fall back to QP rather than
    producing wrong numbers.
 4. **`CINTOpt` absent.** `cint2e_cart(..., NULL)` works (verified) but
    skips libcint's own screening and its `non0coeff` index. That is the
-   right behaviour for QP2 (which does its own screening) but it is a
+   right behaviour for QP (which does its own screening) but it is a
    performance item, not a correctness one.
 5. **`natm = 0`.** An empty molecule cannot reach libcint: `libcint_available`
    is false when `nucl_num < 1`, so the dispatch never fires and
@@ -1043,14 +1043,14 @@ path most production runs take is the one outcome to avoid.
    rejects `SAVE` + `THREADPRIVATE` on an allocatable (older NVHPC?), the
    fallback is a fixed-size `cache_blk(0:1296)` dimensioned
    `(2*LIB_MAX_L+1)**4`, which is fine for `lmax <= 4`.
-7. **`use_libcint` default and reproducibility.** Two QP2 versions
+7. **`use_libcint` default and reproducibility.** Two QP versions
    disagreeing on the default is a reproducibility hazard. The EZFIO file
    carries the flag, and `qp edit` shows it, so a stored calculation
    reproduces itself; the release note must say the default changed.
 8. **Energies move at the `1e-10` level, and libcint is the more accurate
-   side.** The CH4/cc-pVDZ overlaps differ by up to `3.7e-11` because QP2
+   side.** The CH4/cc-pVDZ overlaps differ by up to `3.7e-11` because QP
    substitutes `1e-10` for underflowed Cartesian overlaps (§13.1). Any
-   stored energy or property computed with QP2 differs from the libcint one
+   stored energy or property computed with QP differs from the libcint one
    by roughly that amount times the integral's magnitude and the density.
    The unit test enforces `1e-10`, not machine precision, for that reason;
    tightening it would mean fixing `overlap_gaussian_xyz`, which is out of
@@ -1062,7 +1062,7 @@ path most production runs take is the one outcome to avoid.
   a batched Cholesky/J-build) — the main performance follow-up.
 * `CINTOpt` construction and libcint's own screening.
 * `FRAC_CHARGE_NUC` for non-integer nuclear charges.
-* Spherical (`_sph`) entry points, if QP2 ever wants spherical AOs natively.
+* Spherical (`_sph`) entry points, if QP ever wants spherical AOs natively.
 * Periodic/cGTO integrals, ECP integrals, 3- and 4-centre one-electron
   operators, gradients.
 * A runtime `I8` sanity check via a C shim.

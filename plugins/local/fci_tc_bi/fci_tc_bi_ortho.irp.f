@@ -95,18 +95,13 @@ subroutine run_cipsi_tc()
   FREE int2_grad1_u12_ao int2_grad1_u12_ao_t int2_grad1_u12_ao_transp
   FREE int2_grad1_u12_bimo_transp 
 
-  write(json_unit,json_array_open_fmt) 'fci_tc'
+  call json_init('fci_tc_bi_ortho')
 
   if(do_pt2) then
     call run_stochastic_cipsi()
   else
     call run_cipsi()
   endif
-
-  write(json_unit,json_dict_uopen_fmt)
-  write(json_unit,json_dict_close_fmtx)
-  write(json_unit,json_array_close_fmtx)
-  call json_close
 
 
 end

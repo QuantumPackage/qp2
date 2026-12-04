@@ -104,6 +104,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
   use bitmasks
   use mmap_module
   use davidson_apply_stats_mod
+  use h_store_mod
   use davidson_json, only: davidson_json_begin, davidson_json_step
   use c_functions, only: qp_epoch_c
   implicit none
@@ -217,6 +218,8 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
   endif
 
   PROVIDE nuclear_repulsion expected_s2 psi_bilinear_matrix_order psi_bilinear_matrix_order_reverse threshold_davidson_pt2 threshold_davidson_from_pt2 mo_num do_mo_cholesky mo_integrals_cache_shift
+
+  call h_store_davidson_enter(store_h, davidson_apply_stats_on())
 
   call write_time(6)
   if (.not.human_quiet) then
@@ -819,6 +822,8 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
   enddo
 
   call davidson_json_end(itertot, converged)
+
+  call h_store_davidson_exit()
 
   call nullify_small_elements(sze,int(N_st_diag, size_t),U, &
       int(size(U,1), size_t),threshold_davidson_pt2)

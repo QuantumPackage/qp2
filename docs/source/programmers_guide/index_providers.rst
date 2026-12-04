@@ -673,6 +673,8 @@ Index of Providers
     * :c:data:`mcscf_fock_beta_mo` 
     * :c:data:`mcscf_fock_diag_mo` 
     * :c:data:`mcscf_fock_mo` 
+    * :c:data:`mem_available_bytes` 
+    * :c:data:`mem_commit_budget_bytes` 
     * :c:data:`mo_class` 
     * :c:data:`mo_coef` 
     * :c:data:`mo_coef_aux` 
@@ -2309,6 +2311,7 @@ Index of Subroutines/Functions
     * :c:func:`pt2_serialize` 
     * :c:func:`pt2_stochastic` 
     * :c:func:`qp_bug` 
+    * :c:func:`qp_mem_budget` 
     * :c:func:`qp_stop` 
     * :c:func:`qrpa` 
     * :c:func:`qrpad` 
@@ -2318,6 +2321,7 @@ Index of Subroutines/Functions
     * :c:func:`read_array_two_rdm` 
     * :c:func:`read_array_two_trans_rdm` 
     * :c:func:`read_dets` 
+    * :c:func:`read_meminfo_kb` 
     * :c:func:`read_spindeterminants` 
     * :c:func:`read_t1` 
     * :c:func:`read_t2` 

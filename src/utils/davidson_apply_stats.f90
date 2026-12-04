@@ -41,6 +41,7 @@ module davidson_apply_stats_mod
   public :: davidson_apply_stats_driver_enter
   public :: davidson_apply_stats_driver_exit
   public :: davidson_apply_stats_on
+  public :: davidson_apply_stats_conn_kept_total
 
   logical, save :: on = .false.
   logical, save :: armed = .false.
@@ -136,12 +137,13 @@ contains
     n_slab_max_n = (mo_n + 7) / 8          ! norb_block = 8
     nmax = max(n_slab_max_n, 1)
     nrow = max(thr_n, omp_get_max_threads(), 1)
-    if (.not.allocated(rmin_i) .or. size(rmin_i,1) < nrow .or. &
+    if (.not.allocated(rmin_i) .or. size(rmin_i,1) < nrow+1 .or. &
         size(rmin_i,2) < nmax) then
       if (allocated(rmin_i)) deallocate(rmin_i, rmax_i, rmin_j, rmax_j, &
                                          rmin_k, rmax_k)
-      allocate(rmin_i(nrow,nmax), rmax_i(nrow,nmax), rmin_j(nrow,nmax), &
-               rmax_j(nrow,nmax), rmin_k(nrow,nmax), rmax_k(nrow,nmax))
+      allocate(rmin_i(nrow+1,nmax), rmax_i(nrow+1,nmax), &
+               rmin_j(nrow+1,nmax), rmax_j(nrow+1,nmax), &
+               rmin_k(nrow+1,nmax), rmax_k(nrow+1,nmax))
     endif
 
     apply_idx = apply_idx + 1
@@ -161,12 +163,12 @@ contains
     n_single_calls_at = n_single_calls_tot
     n_single_bytes_at = n_single_bytes_tot
     stamp = 0_c_int32_t
-    rmin_i(1:nrow,1:nmax) = 1000000
-    rmax_i(1:nrow,1:nmax) = 0
-    rmin_j(1:nrow,1:nmax) = 1000000
-    rmax_j(1:nrow,1:nmax) = 0
-    rmin_k(1:nrow,1:nmax) = 1000000
-    rmax_k(1:nrow,1:nmax) = 0
+    rmin_i(1:nrow+1,1:nmax) = 1000000
+    rmax_i(1:nrow+1,1:nmax) = 0
+    rmin_j(1:nrow+1,1:nmax) = 1000000
+    rmax_j(1:nrow+1,1:nmax) = 0
+    rmin_k(1:nrow+1,1:nmax) = 1000000
+    rmax_k(1:nrow+1,1:nmax) = 0
     i_min_g = 1000000; i_max_g = 0
     j_min_g = 1000000; j_max_g = 0
     k_min_g = 1000000; k_max_g = 0
@@ -193,9 +195,11 @@ contains
 
     slabs_exec_n = n_slabs
 
-    ! merge the per-thread census rows into the globals
-    do s = 1, n_slabs
-      do t = 1, nrow
+    ! merge the per-thread census rows into the globals; clamp to the
+    ! slab count the census matrix was allocated for, so a bad count
+    ! can only under-merge, never read past the matrix
+    do s = 1, min(n_slabs, n_slab_max_n)
+      do t = 1, nrow+1
         if (rmax_i(t,s) > 0) then
           i_min_g = min(i_min_g, rmin_i(t,s))
           i_max_g = max(i_max_g, rmax_i(t,s))
@@ -229,8 +233,8 @@ contains
     if (.not.on) return
     if (.not.apply_open) return
     if (slab < 1 .or. slab > n_slab_max_n) return
-    t = omp_get_thread_num()
-    if (t < 1 .or. t > nrow) t = 1
+    t = omp_get_thread_num() + 1
+    if (t < 1 .or. t > nrow+1) t = 1
     rmin_i(t,slab) = min(rmin_i(t,slab), i_)
     rmax_i(t,slab) = max(rmax_i(t,slab), i_)
     rmin_j(t,slab) = min(rmin_j(t,slab), j_)
@@ -252,6 +256,7 @@ contains
     call dvdsn_ensure()
     if (.not.on) return
     if (.not.apply_open) return
+    if (k < 1 .or. k > mo_n .or. l < 1 .or. l > mo_n) return
     key = k + mo_n*(l-1)
     !$OMP ATOMIC
     n_fill_pairs = n_fill_pairs + 1_c_int64_t
@@ -524,5 +529,19 @@ contains
 
     apply_open = .false.
   end subroutine dvdsn_flush
+
+!-------------------------------------------------------------------
+! Sum of the kept-connection counters of the currently open (or
+! most recently closed) apply.  The counters are reset at the start
+! of each work call, so read this after the work call returns (the
+! OMP region is over, the atomics are settled).  Used by the store_h
+! build's revisit check (davidson/h_store.f90).
+!-------------------------------------------------------------------
+function davidson_apply_stats_conn_kept_total()
+  implicit none
+  integer(c_int64_t) davidson_apply_stats_conn_kept_total
+  davidson_apply_stats_conn_kept_total = &
+      n_conn_ab_kept + n_conn_ss_kept + n_conn_sd_kept
+end function davidson_apply_stats_conn_kept_total
 
 end module davidson_apply_stats_mod

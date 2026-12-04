@@ -90,7 +90,8 @@ subroutine spot_hasBeen(mask, sp, det, i_gen, N, banned, fullMatch)
 
 
   integer(size_t) :: i, j
-  integer :: na, nb
+  integer :: na
+  integer(size_t) :: nb
   integer(size_t) :: list(3)
   integer :: nt
   integer(bit_kind) :: myMask(N_int, 2), negMask(N_int, 2)
@@ -153,7 +154,8 @@ subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
 
   integer(size_t) :: i, j
   integer(size_t) :: h(0:2,2), p(0:3,2)
-  integer :: nt, n_elem
+  integer :: nel
+  integer :: nt
   integer(bit_kind) :: perMask(N_int, 2), mobMask(N_int, 2), negMask(N_int, 2)
   integer(bit_kind) :: phasemask(N_int, 2)
 
@@ -177,15 +179,15 @@ subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
       perMask(j,2) = iand(mask(j,2), not(det(j,2,i)))
     end do
 
-    call bitstring_to_list(perMask(1,1), h(1,1), n_elem, N_int)
-    h(0,1) = n_elem
-    call bitstring_to_list(perMask(1,2), h(1,2), n_elem, N_int)
-    h(0,2) = n_elem
+    call bitstring_to_list(perMask(1,1), h(1,1), nel, N_int)
+    h(0,1) = nel
+    call bitstring_to_list(perMask(1,2), h(1,2), nel, N_int)
+    h(0,2) = nel
 
-    call bitstring_to_list(mobMask(1,1), p(1,1), n_elem, N_int)
-    p(0,1) = n_elem
-    call bitstring_to_list(mobMask(1,2), p(1,2), n_elem, N_int)
-    p(0,2) = n_elem
+    call bitstring_to_list(mobMask(1,1), p(1,1), nel, N_int)
+    p(0,1) = nel
+    call bitstring_to_list(mobMask(1,2), p(1,2), nel, N_int)
+    p(0,2) = nel
 
     call get_mask_phase(psi_det_sorted(1,1,i), phasemask, N_int)
 

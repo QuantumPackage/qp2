@@ -98,6 +98,24 @@ EZFIO parameters
  
     Default: 1
  
+.. option:: pt2_seed_offset
+ 
+    Shift added to the fixed PT2 sampler seed (1,2,...,m). Default 0 reproduces the historical seed exactly; nonzero values give independent stochastic samples for error bars.
+ 
+    Default: 0
+ 
+.. option:: consecutive_target_rounds
+ 
+    Number of consecutive rounds below the pt2/variance targets required before the CIPSI loop stops. 1 (default) stops at the first such round.
+ 
+    Default: 1
+ 
+.. option:: neighbourhood_cache
+ 
+    If |true|, cache the per-generator 0-4-excitation prefilter lists (preinteresting/prefullinteresting) in a per-thread ring so that the pt2_F(g) fragments of one generator do not re-run the O(N_det) neighbourhood scan.
+ 
+    Default: False
+ 
 .. option:: pt2_relative_error
  
     Stop stochastic |PT2| when the relative error is smaller than `pT2_relative_error`

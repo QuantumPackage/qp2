@@ -19,3 +19,8 @@ ezfio_interface.irp.f
 share
 *.swp
 __pycache__/
+
+# ai/bin holds tracked AI tooling (check_ai.py, qp_docs.py): the bin/ rule
+# above would silently ignore it, and git does not descend into an ignored
+# directory, so the negation must name the directory itself.
+!ai/bin/

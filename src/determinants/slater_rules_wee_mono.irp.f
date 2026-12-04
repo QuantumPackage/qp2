@@ -103,8 +103,7 @@ subroutine a_operator_two_e(iorb,ispin,key,hjj,Nint,na,nb)
   integer(size_t)                :: occ(Nint*bit_kind_size,2)
   integer                        :: other_spin
   integer(size_t)                :: k
-  integer(size_t)                :: l
-  integer                        :: i
+  integer                        :: l,i
   integer                        :: tmp(2)
 
   ASSERT (iorb > 0)

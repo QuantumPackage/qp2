@@ -438,6 +438,32 @@ Providers
 
 
  
+.. c:var:: long mem_available_bytes
+
+
+    File : :file:`utils/memory.irp.f`
+
+    .. code:: fortran
+
+        integer*8	:: mem_available_bytes	
+
+
+
+
+ 
+.. c:var:: long mem_commit_budget_bytes
+
+
+    File : :file:`utils/memory.irp.f`
+
+    .. code:: fortran
+
+        integer*8	:: mem_commit_budget_bytes	
+
+
+
+
+ 
 .. c:var:: int n_points_integration_angular_lebedev
 
 
@@ -3603,6 +3629,18 @@ Subroutines / functions
        * :c:func:`pair_cache_verify_column`
 
  
+.. c:function:: void qp_mem_budget(void)
+
+
+    File : :file:`utils/memory.irp.f`
+
+    .. code:: fortran
+
+        integer*8 function qp_mem_budget(cap_bytes)
+
+
+
+ 
 .. c:function:: void randomized_svd(void)
 
 
@@ -3634,6 +3672,18 @@ Subroutines / functions
        * :c:func:`ortho_svd`
        * :c:func:`random_number`
        * :c:func:`svd`
+
+ 
+.. c:function:: void read_meminfo_kb(void)
+
+
+    File : :file:`utils/memory.irp.f`
+
+    .. code:: fortran
+
+        integer*8 function read_meminfo_kb(key)
+
+
 
  
 .. c:function:: void recentered_cpoly2(void)
