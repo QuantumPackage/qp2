@@ -32,7 +32,7 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
    
    ! first loop: we apply E_tu, once for D_tu, once for -P_tvvu
    do mu=1,n_det
-     call det_extract(det_mu,int(mu,4),N_int)
+     call det_extract(det_mu,int(mu,4),int(N_int,4))
      do istate=1,n_states
        cI_mu(istate)=psi_coef(mu,istate)
      end do
@@ -41,8 +41,8 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
        do u=1,n_act_orb
          ihole=int(list_act(u),4)
          ! apply E_tu
-         call det_copy(det_mu,det_mu_ex1,N_int)
-         call det_copy(det_mu,det_mu_ex2,N_int)
+         call det_copy(det_mu,det_mu_ex1,int(N_int,4))
+         call det_copy(det_mu,det_mu_ex2,int(N_int,4))
          call do_spinfree_mono_excitation(det_mu,det_mu_ex1          &
              ,det_mu_ex2,nu1,nu2,ihole,ipart,phase1,phase2,ierr1,ierr2)
          ! det_mu_ex1 is in the list
@@ -69,7 +69,7 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
    end do
    ! now we do the double excitation E_tu E_vx |0>
    do mu=1,n_det
-     call det_extract(det_mu,int(mu,4),N_int)
+     call det_extract(det_mu,int(mu,4),int(N_int,4))
      do istate=1,n_states
        cI_mu(istate)=psi_coef(mu,istate)
      end do
@@ -78,8 +78,8 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
        do x=1,n_act_orb
          ihole=int(list_act(x),4)
          ! apply E_vx
-         call det_copy(det_mu,det_mu_ex1,N_int)
-         call det_copy(det_mu,det_mu_ex2,N_int)
+         call det_copy(det_mu,det_mu_ex1,int(N_int,4))
+         call det_copy(det_mu,det_mu_ex2,int(N_int,4))
          call do_spinfree_mono_excitation(det_mu,det_mu_ex1          &
              ,det_mu_ex2,nu1,nu2,ihole,ipart,phase1,phase2,ierr1,ierr2)
          ! we apply E_tu to the first resultant determinant, thus E_tu E_vx |0>
@@ -88,8 +88,8 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
              jpart=int(list_act(t),4)
              do u=1,n_act_orb
                jhole=int(list_act(u),4)
-               call det_copy(det_mu_ex1,det_mu_ex11,N_int)
-               call det_copy(det_mu_ex1,det_mu_ex12,N_int)
+               call det_copy(det_mu_ex1,det_mu_ex11,int(N_int,4))
+               call det_copy(det_mu_ex1,det_mu_ex12,int(N_int,4))
                call do_spinfree_mono_excitation(det_mu_ex1,det_mu_ex11&
                    ,det_mu_ex12,nu11,nu12,jhole,jpart,phase11,phase12,ierr11,ierr12)
                if (nu11.ne.-1) then
@@ -114,8 +114,8 @@ BEGIN_PROVIDER [real*8, P0tuvx_peter, (n_act_orb,n_act_orb,n_act_orb,n_act_orb) 
              jpart=int(list_act(t),4)
              do u=1,n_act_orb
                jhole=int(list_act(u),4)
-               call det_copy(det_mu_ex2,det_mu_ex21,N_int)
-               call det_copy(det_mu_ex2,det_mu_ex22,N_int)
+               call det_copy(det_mu_ex2,det_mu_ex21,int(N_int,4))
+               call det_copy(det_mu_ex2,det_mu_ex22,int(N_int,4))
                call do_spinfree_mono_excitation(det_mu_ex2,det_mu_ex21&
                    ,det_mu_ex22,nu21,nu22,jhole,jpart,phase21,phase22,ierr21,ierr22)
                if (nu21.ne.-1) then

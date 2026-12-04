@@ -107,7 +107,7 @@ subroutine run_cipsi
 
     call write_double(6,correlation_energy_ratio, 'Correlation ratio')
     call print_summary(psi_energy_with_nucl_rep, &
-       pt2_data, pt2_data_err, N_det,N_configuration,N_states,psi_s2)
+       pt2_data, pt2_data_err, int(N_det,4),int(N_configuration,4),N_states,psi_s2)
 
     call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
 
@@ -156,7 +156,7 @@ subroutine run_cipsi
 
     call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
     call print_summary(psi_energy_with_nucl_rep(1:N_states), &
-      pt2_data, pt2_data_err, N_det,N_configuration,N_states,psi_s2)
+      pt2_data, pt2_data_err, int(N_det,4),int(N_configuration,4),N_states,psi_s2)
     call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
     call print_mol_properties()
     call write_cipsi_json(pt2_data,pt2_data_err)
@@ -166,7 +166,7 @@ subroutine run_cipsi
   else
     write(6,'(A)') repeat('-',57)
   endif
-  call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, N_det)
+  call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, int(N_det,4))
   call pt2_dealloc(pt2_data)
   call pt2_dealloc(pt2_data_err)
 

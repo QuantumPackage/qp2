@@ -117,7 +117,7 @@ subroutine run
   call pair_block_stats_report(walk_t1-walk_t0, max(nthreads_pt2,1))
 
   call print_summary(psi_energy_with_nucl_rep(1:N_states), &
-       pt2_data, pt2_data_err, N_det,N_configuration,N_states,psi_s2)
+       pt2_data, pt2_data_err, int(N_det,4),int(N_configuration,4),N_states,psi_s2)
 
   call write_cipsi_json(pt2_data, pt2_data_err)
 

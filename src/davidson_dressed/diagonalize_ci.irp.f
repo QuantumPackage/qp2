@@ -71,11 +71,11 @@ END_PROVIDER
      if (do_csf) then
        call davidson_diag_H_csf(psi_det,CI_eigenvectors_dressed, &
          int(size(CI_eigenvectors_dressed,1), size_t),CI_electronic_energy_dressed, &
-         N_det,N_csf,min(N_det,N_states),min(N_det,N_states_diag),N_int,1,converged)
+         N_det,N_csf,int(min(N_det,N_states),4),int(min(N_det,N_states_diag),4),N_int,1,converged)
      else
        call davidson_diag_HS2(psi_det,CI_eigenvectors_dressed, CI_eigenvectors_s2_dressed,&
          int(size(CI_eigenvectors_dressed,1), size_t), CI_electronic_energy_dressed, &
-         N_det,min(N_det,N_states),min(N_det,N_states_diag),N_int,1,converged)
+         N_det,int(min(N_det,N_states),4),int(min(N_det,N_states_diag),4),N_int,1,converged)
      endif
 
      integer :: N_states_diag_save
@@ -98,7 +98,8 @@ END_PROVIDER
 
           call davidson_diag_H_csf(psi_det,CI_eigenvectors_tmp, &
             int(size(CI_eigenvectors_tmp,1), size_t),CI_electronic_energy_tmp,  &
-            N_det,N_csf,min(N_det,N_states),min(N_det,N_states_diag),N_int,1,converged)
+            N_det,N_csf,int(min(N_det,N_states),4), &
+            int(min(N_det,N_states_diag),4),N_int,1,converged)
 
           CI_electronic_energy_dressed(1:N_states_diag_save) = CI_electronic_energy_tmp(1:N_states_diag_save)
           CI_eigenvectors_dressed(1:N_det,1:N_states_diag_save) = CI_eigenvectors_tmp(1:N_det,1:N_states_diag_save)
@@ -118,7 +119,7 @@ END_PROVIDER
 
           call davidson_diag_HS2(psi_det,CI_eigenvectors_tmp, CI_s2_tmp, &
             int(size(CI_eigenvectors_tmp,1), size_t),CI_electronic_energy_tmp,  &
-            N_det,min(N_det,N_states),min(N_det,N_states_diag),N_int,1,converged)
+            N_det,int(min(N_det,N_states),4),int(min(N_det,N_states_diag),4),N_int,1,converged)
 
           CI_electronic_energy_dressed(1:N_states_diag_save) = CI_electronic_energy_tmp(1:N_states_diag_save)
           CI_eigenvectors_dressed(1:N_det,1:N_states_diag_save) = CI_eigenvectors_tmp(1:N_det,1:N_states_diag_save)
@@ -152,7 +153,7 @@ END_PROVIDER
         good_state_array = .False.
   
         call u_0_S2_u_0(s2_eigvalues,eigenvectors,N_det,psi_det,N_int,&
-                   N_det,int(size(eigenvectors,1), size_t))
+                   int(N_det,4),int(size(eigenvectors,1), size_t))
         do j=1,N_det
           ! Select at least n_states states with S^2 values closed to "expected_s2"
           if(dabs(s2_eigvalues(j)-expected_s2).le.0.5d0)then
@@ -208,7 +209,7 @@ END_PROVIDER
         deallocate(s2_eigvalues)
       else
         call u_0_S2_u_0(CI_eigenvectors_s2_dressed,eigenvectors,N_det,psi_det,N_int,&
-           min(N_det,N_states_diag),int(size(eigenvectors,1), size_t))
+           int(min(N_det,N_states_diag),4),int(size(eigenvectors,1), size_t))
         ! Select the "N_states_diag" states of lowest energy
         do j=1,min(N_det,N_states_diag)
           do i=1,N_det

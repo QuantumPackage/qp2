@@ -73,7 +73,8 @@ END_PROVIDER
     call davidson_diag_nonsym_h( psi_det, CI_eigenvectors_nonsym_dressed &
                                , int(size(CI_eigenvectors_nonsym_dressed, 1), size_t) &
                                , CI_electronic_energy_nonsym_dressed     &
-                               , N_det, min(N_det, N_states), min(N_det, N_states_diag), N_int, 1, converged )
+                               , N_det, int(min(N_det, N_states),4) &
+                               , int(min(N_det, N_states_diag),4), N_int, 1, converged )
 
   else if(diag_algorithm == "Lapack") then
 

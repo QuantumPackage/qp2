@@ -185,8 +185,8 @@ END_PROVIDER
    END_DOC
    core_bitmask  = 0_bit_kind
    if(n_core_orb > 0)then
-     call list_to_bitstring( core_bitmask(1,1), list_core, n_core_orb, N_int)
-     call list_to_bitstring( core_bitmask(1,2), list_core, n_core_orb, N_int)
+     call list_to_bitstring( core_bitmask(1,1), list_core, int(n_core_orb,4), N_int)
+     call list_to_bitstring( core_bitmask(1,2), list_core, int(n_core_orb,4), N_int)
    endif
  END_PROVIDER
 
@@ -197,8 +197,8 @@ END_PROVIDER
    END_DOC
    inact_bitmask = 0_bit_kind
    if(n_inact_orb > 0)then
-     call list_to_bitstring( inact_bitmask(1,1), list_inact, n_inact_orb, N_int)
-     call list_to_bitstring( inact_bitmask(1,2), list_inact, n_inact_orb, N_int)
+     call list_to_bitstring( inact_bitmask(1,1), list_inact, int(n_inact_orb,4), N_int)
+     call list_to_bitstring( inact_bitmask(1,2), list_inact, int(n_inact_orb,4), N_int)
    endif
  END_PROVIDER
 
@@ -209,8 +209,8 @@ END_PROVIDER
    END_DOC
    act_bitmask   = 0_bit_kind
    if(n_act_orb > 0)then
-     call list_to_bitstring( act_bitmask(1,1), list_act, n_act_orb, N_int)
-     call list_to_bitstring( act_bitmask(1,2), list_act, n_act_orb, N_int)
+     call list_to_bitstring( act_bitmask(1,1), list_act, int(n_act_orb,4), N_int)
+     call list_to_bitstring( act_bitmask(1,2), list_act, int(n_act_orb,4), N_int)
    endif
   END_PROVIDER
 
@@ -221,8 +221,8 @@ END_PROVIDER
    END_DOC
    virt_bitmask  = 0_bit_kind
    if(n_virt_orb > 0)then
-     call list_to_bitstring( virt_bitmask(1,1), list_virt, n_virt_orb, N_int)
-     call list_to_bitstring( virt_bitmask(1,2), list_virt, n_virt_orb, N_int)
+     call list_to_bitstring( virt_bitmask(1,1), list_virt, int(n_virt_orb,4), N_int)
+     call list_to_bitstring( virt_bitmask(1,2), list_virt, int(n_virt_orb,4), N_int)
    endif
  END_PROVIDER
 
@@ -235,8 +235,8 @@ END_PROVIDER
    del_bitmask   = 0_bit_kind
    
    if(n_del_orb > 0)then
-     call list_to_bitstring( del_bitmask(1,1), list_del, n_del_orb, N_int)
-     call list_to_bitstring( del_bitmask(1,2), list_del, n_del_orb, N_int)
+     call list_to_bitstring( del_bitmask(1,1), list_del, int(n_del_orb,4), N_int)
+     call list_to_bitstring( del_bitmask(1,2), list_del, int(n_del_orb,4), N_int)
    endif
    
  END_PROVIDER

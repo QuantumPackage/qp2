@@ -37,7 +37,7 @@
  call wall_time(wall_1)
  if(read_two_body_rdm_ab)then
   print*,'Reading act_2_rdm_ab_mo from disk ...'
-  call read_array_two_rdm(n_act_orb,N_states,act_2_rdm_ab_mo,name_file)
+  call read_array_two_rdm(int(n_act_orb,4),N_states,act_2_rdm_ab_mo,name_file)
  else
   call orb_range_2_rdm_openmp(act_2_rdm_ab_mo, int(n_act_orb,4), &
       int(n_act_orb,4), list_act, ispin, psi_coef, &
@@ -45,7 +45,7 @@
  endif
  if(write_two_body_rdm_ab)then
   print*,'Writing act_2_rdm_ab_mo on disk ...'
-  call write_array_two_rdm(n_act_orb,n_states,act_2_rdm_ab_mo,name_file)
+  call write_array_two_rdm(int(n_act_orb,4),n_states,act_2_rdm_ab_mo,name_file)
   call ezfio_set_two_body_rdm_io_two_body_rdm_ab("Read")
  endif
  call wall_time(wall_2)
@@ -79,7 +79,7 @@
  call wall_time(wall_1)
  if(read_two_body_rdm_aa)then
   print*,'Reading act_2_rdm_aa_mo from disk ...'
-  call read_array_two_rdm(n_act_orb,N_states,act_2_rdm_aa_mo,name_file)
+  call read_array_two_rdm(int(n_act_orb,4),N_states,act_2_rdm_aa_mo,name_file)
  else
   call orb_range_2_rdm_openmp(act_2_rdm_aa_mo, int(n_act_orb,4), &
       int(n_act_orb,4), list_act, ispin, psi_coef, &
@@ -87,7 +87,7 @@
  endif
  if(write_two_body_rdm_aa)then
   print*,'Writing act_2_rdm_aa_mo on disk ...'
-  call write_array_two_rdm(n_act_orb,n_states,act_2_rdm_aa_mo,name_file)
+  call write_array_two_rdm(int(n_act_orb,4),n_states,act_2_rdm_aa_mo,name_file)
   call ezfio_set_two_body_rdm_io_two_body_rdm_aa("Read")
  endif
 
@@ -122,7 +122,7 @@
  call wall_time(wall_1)
  if(read_two_body_rdm_bb)then
   print*,'Reading act_2_rdm_bb_mo from disk ...'
-  call read_array_two_rdm(n_act_orb,N_states,act_2_rdm_bb_mo,name_file)
+  call read_array_two_rdm(int(n_act_orb,4),N_states,act_2_rdm_bb_mo,name_file)
  else
   call orb_range_2_rdm_openmp(act_2_rdm_bb_mo, int(n_act_orb,4), &
       int(n_act_orb,4), list_act, ispin, psi_coef, &
@@ -130,7 +130,7 @@
  endif
  if(write_two_body_rdm_bb)then
   print*,'Writing act_2_rdm_bb_mo on disk ...'
-  call write_array_two_rdm(n_act_orb,n_states,act_2_rdm_bb_mo,name_file)
+  call write_array_two_rdm(int(n_act_orb,4),n_states,act_2_rdm_bb_mo,name_file)
   call ezfio_set_two_body_rdm_io_two_body_rdm_bb("Read")
  endif
 
@@ -165,7 +165,7 @@
  call wall_time(wall_1)
  if(read_two_body_rdm_spin_trace)then
   print*,'Reading act_2_rdm_spin_trace_mo from disk ...'
-  call read_array_two_rdm(n_act_orb,N_states,act_2_rdm_spin_trace_mo,name_file)
+  call read_array_two_rdm(int(n_act_orb,4),N_states,act_2_rdm_spin_trace_mo,name_file)
  else
   call orb_range_2_rdm_openmp(act_2_rdm_spin_trace_mo, &
       int(n_act_orb,4), int(n_act_orb,4), list_act, ispin, psi_coef, &
@@ -173,7 +173,7 @@
  endif
  if(write_two_body_rdm_spin_trace)then
   print*,'Writing act_2_rdm_spin_trace_mo on disk ...'
-  call write_array_two_rdm(n_act_orb,n_states,act_2_rdm_spin_trace_mo,name_file)
+  call write_array_two_rdm(int(n_act_orb,4),n_states,act_2_rdm_spin_trace_mo,name_file)
   call ezfio_set_two_body_rdm_io_two_body_rdm_spin_trace("Read")
  endif
 

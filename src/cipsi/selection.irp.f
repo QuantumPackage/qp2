@@ -971,7 +971,7 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
           occ(k,1) = ieor(det(k,1),det(k,2))
           occ(k,2) = iand(det(k,1),det(k,2))
         enddo
-        call configuration_to_dets_size(occ,n_dets,elec_alpha_num,N_int)
+        call configuration_to_dets_size(occ,n_dets,elec_alpha_num,int(N_int,4))
         n = n_dets
         n = max(n,1)
         w *= dsqrt(dble(n))

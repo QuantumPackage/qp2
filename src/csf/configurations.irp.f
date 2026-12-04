@@ -230,7 +230,7 @@ end
 
  do i=1,N_det
    iorder(i) = int(i,4)
-   bit_tmp(i) = configuration_search_key(psi_configuration(1,1,i),N_int)
+   bit_tmp(i) = configuration_search_key(psi_configuration(1,1,i),int(N_int,4))
  enddo
 
  call i8sort(bit_tmp,iorder,int(N_det,4))
@@ -366,7 +366,7 @@ BEGIN_PROVIDER [ integer(size_t), det_to_configuration, (N_det) ]
  allocate(bit_tmp(0:N_configuration))
  bit_tmp(0) = 0
  do i=1,N_configuration
-   bit_tmp(i) = configuration_search_key(psi_configuration(1,1,i),N_int)
+   bit_tmp(i) = configuration_search_key(psi_configuration(1,1,i),int(N_int,4))
  enddo
 
  !$OMP PARALLEL DO DEFAULT(SHARED) &
@@ -377,7 +377,7 @@ BEGIN_PROVIDER [ integer(size_t), det_to_configuration, (N_det) ]
       occ(k,2) = iand(psi_det(k,1,i),psi_det(k,2,i))
     enddo
 
-    key = configuration_search_key(occ,N_int)
+    key = configuration_search_key(occ,int(N_int,4))
 
     ! Binary search
     l = 0

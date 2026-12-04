@@ -112,7 +112,7 @@ subroutine test_bielec_PQxx(i_mo, j_mo, i_ca, j_ca)
    do j_mo = 1, mo_num
     do i_mo = 1, mo_num
      exact = bielec_PQxx_array(i_mo, j_mo, i_ca, j_ca)
-     new   = bielec_PQxx(i_mo, j_mo, int(i_ca,4), int(j_ca,4))
+     new   = bielec_PQxx(int(i_mo,4), int(j_mo,4), int(i_ca,4), int(j_ca,4))
      error = dabs(exact-new)
      accu += error
      if(dabs(exact).gt.1.d-10)then
@@ -145,7 +145,7 @@ subroutine test_bielec_PxxQ_chol(i_mo, i_ca, j_ca, j_mo)
    do i_ca =1, n_core_inact_act_orb
     do i_mo = 1, mo_num
      exact = bielec_PxxQ_array(i_mo, i_ca, j_ca, j_mo)
-     new   = bielec_PxxQ(i_mo, int(i_ca,4), int(j_ca,4), j_mo)
+     new   = bielec_PxxQ(int(i_mo,4), int(i_ca,4), int(j_ca,4), int(j_mo,4))
      error = dabs(exact-new)
      accu += error
      if(dabs(exact).gt.1.d-10)then
