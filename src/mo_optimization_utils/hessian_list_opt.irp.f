@@ -301,7 +301,7 @@ do tmp_r = 1, m
 
   enddo
 enddo
-!OMP END DO
+!$OMP END DO
 
 !$OMP DO
 do tmp_r = 1, m
@@ -313,7 +313,7 @@ do tmp_r = 1, m
     enddo
   enddo
 enddo
-!OMP END DO
+!$OMP END DO
 
 !$OMP MASKED
 CALL wall_TIME(t5)

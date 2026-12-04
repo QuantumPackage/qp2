@@ -245,9 +245,9 @@ subroutine get_mo_two_e_integrals_erf_ij(k,l,sze,out_array,map)
   if (key_kind == 8) then
     call i8sort(hash,iorder,int(kk,4))
   else if (key_kind == 4) then
-    call isort(hash,iorder,int(kk,4))
+    call isort(int(hash(1:kk),4),iorder,int(kk,4))
   else if (key_kind == 2) then
-    call i2sort(hash,iorder,int(kk,4))
+    call i2sort(int(hash(1:kk),2),iorder,int(kk,4))
   endif
 
   call map_get_many(mo_integrals_erf_map, hash, tmp_val, kk)
@@ -302,9 +302,9 @@ subroutine get_mo_two_e_integrals_erf_i1j1(k,l,sze,out_array,map)
   if (key_kind == 8) then
     call i8sort(hash,iorder,int(kk,4))
   else if (key_kind == 4) then
-    call isort(hash,iorder,int(kk,4))
+    call isort(int(hash(1:kk),4),iorder,int(kk,4))
   else if (key_kind == 2) then
-    call i2sort(hash,iorder,int(kk,4))
+    call i2sort(int(hash(1:kk),2),iorder,int(kk,4))
   endif
 
   call map_get_many(mo_integrals_erf_map, hash, tmp_val, kk)

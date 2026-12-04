@@ -281,7 +281,7 @@ do r = 1, mo_num
 
   enddo
 enddo
-!OMP END DO
+!$OMP END DO
 
 !$OMP DO
 do r = 1, mo_num
@@ -293,7 +293,7 @@ do r = 1, mo_num
     enddo
   enddo
 enddo
-!OMP END DO
+!$OMP END DO
 
 !$OMP MASKED
 CALL wall_TIME(t5)
