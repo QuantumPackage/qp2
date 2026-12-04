@@ -378,7 +378,7 @@ logical function pg_det_gates()
     allocate(mask(2,pg_n_mo_block,np), t(np,np,pg_n_irrep))
     allocate(tt(np,np))
     call pg_family_fill(nsel, np, mask)
-    call pg_family_projector(np, nsel, mask, t)
+    call pg_family_projector(int(np, size_t), nsel, mask, t)
     do jp = 1, np
       do ip = 1, np
         v = 0.d0
@@ -487,7 +487,7 @@ logical function pg_det_gates()
         g = 1 + (k-1)*pg_n_elem/ng
         gsel(g) = .true.
       enddo
-      call pg_family_wadd(np, nsel, mask, cc, np, N_states, pg_xg(1,1,1), &
+      call pg_family_wadd(int(np, size_t), nsel, mask, cc, np, N_states, pg_xg(1,1,1), &
                           gsel, qtot)
       do k = 1, ng
         g = 1 + (k-1)*pg_n_elem/ng

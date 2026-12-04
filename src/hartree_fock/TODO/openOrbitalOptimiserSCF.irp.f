@@ -77,7 +77,7 @@ subroutine ao_to_mo_guess(A_ao,LDA_ao,A_mo,LDA_mo)
       T, ao_num,                                                     &
       0.d0, A_mo, size(A_mo,1))
 
-  call restore_symmetry(int(mo_num,size_t),int(mo_num,size_t),A_mo,int(size(A_mo,1),size_t),1.d-15)
+  call restore_symmetry(int(mo_num, size_t),int(mo_num, size_t),A_mo,int(size(A_mo,1), size_t),1.d-15)
   deallocate(T)
 end
 

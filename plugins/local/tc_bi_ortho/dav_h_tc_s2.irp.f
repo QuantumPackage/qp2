@@ -327,7 +327,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
       ! Diagonalize h y = lambda y
       ! ---------------------------
-      call diag_nonsym_right(shift2, h_p(1,1), size(h_p, 1), y(1,1), size(y, 1), lambda(1), size(lambda, 1))
+      call diag_nonsym_right(int(shift2, size_t), h_p(1,1), int(size(h_p, 1), size_t), y(1,1), int(size(y, 1), size_t), lambda(1), int(size(lambda, 1), size_t))
 
       do k = 1, N_st_diag
 !       print*,'lambda(k) before = ',lambda(k)

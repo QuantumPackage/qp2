@@ -107,10 +107,10 @@ subroutine calc_grad_elem_h_tc(ihole,ipart,res_l, res_r)
   
   do mu=1,n_det
     ! get the string of the determinant |mu>
-    call det_extract(det_mu,mu,N_int)
+    call det_extract(det_mu,int(mu, 4),int(N_int, 4))
     do ispin=1,2
       ! do the monoexcitation on it: |det_mu_ex> = a^dagger_{p,ispin} a_{q,ispin} |mu> 
-      call det_copy(det_mu,det_mu_ex,N_int)
+      call det_copy(det_mu,det_mu_ex,int(N_int, 4))
       call do_signed_mono_excitation(det_mu,det_mu_ex,nu             &
           ,ihole,ipart,ispin,phase,ierr)
       ! |det_mu_ex> = a^dagger_{p,ispin} a_{q,ispin} |mu> 

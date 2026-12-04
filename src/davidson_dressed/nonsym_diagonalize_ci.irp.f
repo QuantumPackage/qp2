@@ -71,7 +71,7 @@ END_PROVIDER
 
     converged = .False.
     call davidson_diag_nonsym_h( psi_det, CI_eigenvectors_nonsym_dressed &
-                               , int(size(CI_eigenvectors_nonsym_dressed, 1), size_t) &
+                               , int(size(CI_eigenvectors_nonsym_dressed, 1) &, size_t)
                                , CI_electronic_energy_nonsym_dressed     &
                                , N_det, int(min(N_det, N_states),4) &
                                , int(min(N_det, N_states_diag),4), N_int, 1, converged )
@@ -81,7 +81,7 @@ END_PROVIDER
     allocate(eigenvectors(size(H_matrix_nonsym_dressed, 1),N_det))
     allocate(eigenvalues(N_det))
 
-    call diag_nonsym_right( N_det, H_matrix_nonsym_dressed, int(size(H_matrix_nonsym_dressed, 1), size_t) &
+    call diag_nonsym_right( N_det, H_matrix_nonsym_dressed, int(size(H_matrix_nonsym_dressed, 1)       &, size_t)
                           , eigenvectors, int(size(eigenvectors, 1), size_t), eigenvalues, int(size(eigenvalues, 1), size_t) )
 
     CI_electronic_energy_nonsym_dressed(:) = 0.d0

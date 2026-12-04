@@ -75,7 +75,7 @@ subroutine example_bitmask
  do i = 1, n_elements
   write(*,'(2(I3,X))')i,list_occ(i)
  enddo
- call clear_bit_to_integer(int(2,size_t),key,N_int) ! you set to 0 the second bit
+ call clear_bit_to_integer(int(2, size_t),key,N_int) ! you set to 0 the second bit
  print*,'print a human readable representation of the bitstring'
  call bitstring_to_str( output, key, N_int )
  print *,  trim(output)
