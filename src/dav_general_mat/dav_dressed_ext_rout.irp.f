@@ -348,7 +348,7 @@ subroutine davidson_general_ext_rout_dressed(u_in,H_jj,energies,sze,N_st,N_st_di
           do i=1,N_st
             if (overlap(i,k) > cmax) then
               cmax = overlap(i,k)
-              order(k) = i
+              order(k) = int(i,4)
             endif
           enddo
           do i=1,N_st_diag

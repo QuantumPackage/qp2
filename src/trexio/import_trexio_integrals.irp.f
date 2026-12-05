@@ -344,7 +344,7 @@ subroutine run(f)
                 buffer_values(m) = integral
               enddo
               call map_append(mo_integrals_map, buffer_i, buffer_values, &
-                              int(icount,4))
+                              icount)
               offset = offset + icount
               if (rc /= TREXIO_SUCCESS) then
                   exit

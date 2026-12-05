@@ -382,8 +382,8 @@ subroutine write_spindeterminants
   ! On-disk format of rows/columns is 32-bit integer: the providers
   ! are integer(size_t), so convert at the boundary.
   allocate(rows4(N_det), cols4(N_det))
-  rows4 = psi_bilinear_matrix_rows
-  cols4 = psi_bilinear_matrix_columns
+  rows4 = int(psi_bilinear_matrix_rows,4)
+  cols4 = int(psi_bilinear_matrix_columns,4)
   call ezfio_set_spindeterminants_psi_coef_matrix_rows(rows4)
   call ezfio_set_spindeterminants_psi_coef_matrix_columns(cols4)
   deallocate(rows4, cols4)

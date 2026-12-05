@@ -203,7 +203,7 @@ do while (not_converged)
   if (optimization_method /= 'full') then
     ! Sort
     do tmp_i = 1, tmp_n
-      key(tmp_i) = tmp_i
+      key(tmp_i) = int(tmp_i, 4)
       e_val(tmp_i) = H(tmp_i,1)
     enddo
     call dsort(e_val,key,int(tmp_n,4))

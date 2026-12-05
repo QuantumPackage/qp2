@@ -196,7 +196,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
     stop -1
   endif
 
-  itermax = max(2,min(davidson_sze_max, sze/N_st_diag))+1
+  itermax = int(max(2,min(davidson_sze_max, sze/N_st_diag))+1, 4)
   itertot = 0
   call davidson_json_begin('davidson_diag_hjj_sjj', N_st, qp_epoch_c())
 
@@ -651,7 +651,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
               ! Maximum overlap
               if ((dabs(overlp(k,l)) > omax) .and. (.not. used) .and. state_ok(k)) then
                 omax = dabs(overlp(k,l))
-                idx = k
+                idx = int(k,4)
               endif
             enddo
             if (idx /= 0) exit

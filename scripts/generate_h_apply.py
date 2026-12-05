@@ -113,7 +113,7 @@ class H_apply(object):
 
     s["generate_psi_guess"]  = """
   ! Sort H_jj to find the N_states lowest states
-  integer                        :: i
+  integer(size_t)                :: i
   integer, allocatable           :: iorder(:)
   double precision, allocatable  :: H_jj(:)
   double precision, external     :: diag_h_mat_elem
@@ -124,7 +124,7 @@ class H_apply(object):
   !$OMP DO
   do i = 1, N_det
     H_jj(i) = diag_h_mat_elem(psi_det(1,1,i),N_int)
-    iorder(i) = i
+    iorder(i) = int(i,4)
   enddo
   !$OMP END DO
   !$OMP END PARALLEL

@@ -62,7 +62,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_det_generators	
+        integer(size_t)	:: n_det_generators	
 
 
     For Single reference wave functions, the number of generators is 1 : the
@@ -137,7 +137,7 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_det_sorted_gen	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted_gen	(psi_det_size,N_states)
-        integer, allocatable	:: psi_det_sorted_gen_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_gen_order	(psi_det_size)
 
 
     For Single reference wave functions, the generator is the
@@ -204,7 +204,7 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_det_sorted_gen	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted_gen	(psi_det_size,N_states)
-        integer, allocatable	:: psi_det_sorted_gen_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_gen_order	(psi_det_size)
 
 
     For Single reference wave functions, the generator is the
@@ -238,7 +238,7 @@ Providers
 
         integer(bit_kind), allocatable	:: psi_det_sorted_gen	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_coef_sorted_gen	(psi_det_size,N_states)
-        integer, allocatable	:: psi_det_sorted_gen_order	(psi_det_size)
+        integer(size_t), allocatable	:: psi_det_sorted_gen_order	(psi_det_size)
 
 
     For Single reference wave functions, the generator is the

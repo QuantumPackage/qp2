@@ -355,7 +355,7 @@ subroutine dav_double_dressed(u_in,H_jj,Dress_jj,Dressing_vec,idx_dress,energies
           do i=1,N_st
             if (overlap(i,k) > cmax) then
               cmax = overlap(i,k)
-              order(k) = i
+              order(k) = int(i,4)
             endif
           enddo
           do i=1,N_st_diag_in

@@ -6,7 +6,7 @@ use sizet
  BEGIN_DOC
 ! all COREE  MOs on the grid points, arranged in two different ways
  END_DOC
- integer         :: i,j
+ integer(size_t) :: i,j
  integer(size_t) :: k
  do i = 1, n_core_orb
   j = list_core(i) 
@@ -30,7 +30,7 @@ END_PROVIDER
  BEGIN_DOC
 ! all INACTIVE MOs on the grid points, arranged in two different ways
  END_DOC
- integer         :: i,j
+ integer(size_t) :: i,j
  integer(size_t) :: k
  do i = 1, n_inact_orb
   j = list_inact(i) 
@@ -53,7 +53,7 @@ END_PROVIDER
  BEGIN_DOC
 ! all ACTIVE MOs on the grid points, arranged in two different ways
  END_DOC
- integer         :: i,j
+ integer(size_t) :: i,j
  integer(size_t) :: k
  do i = 1, n_act_orb
   j = list_act(i) 
@@ -77,7 +77,7 @@ END_PROVIDER
  BEGIN_DOC
 ! all VIRTUAL MOs on the grid points, arranged in two different ways
  END_DOC
- integer         :: i,j
+ integer(size_t) :: i,j
  integer(size_t) :: k
  do i = 1, n_virt_orb
   j = list_virt(i) 
@@ -101,7 +101,7 @@ END_PROVIDER
 ! all CORE, INACTIVE and ACTIVE MOs on the grid points,
 ! arranged in two different ways
  END_DOC
- integer         :: i,j
+ integer(size_t) :: i,j
  integer(size_t) :: k
  do i = 1, n_core_inact_act_orb
   j = list_core_inact_act(i) 
@@ -126,7 +126,8 @@ END_PROVIDER
 ! (l=1 x, 2 y, 3 z) of the gradient of the i-th MO (order of
 ! list_core_inact_act) at grid point k
  END_DOC
- integer         :: i,j,l
+ integer(size_t) :: i,j
+ integer         :: l
  integer(size_t) :: k
  do i = 1, n_core_inact_act_orb
   j = list_core_inact_act(i) 

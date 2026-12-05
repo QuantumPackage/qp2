@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# pre-commit -- keep docs/source in sync with the Fortran sources.
+#
+# Why: docs/source/modules, docs/source/programs and the provider index are
+# generated from the built tree. A Fortran change that adds or retypes a
+# provider (or moves the module graph) must carry the regenerated pages,
+# otherwise CI's "Documentation no-diff" step fails minutes after the push.
+# This hook runs that same gate locally, before the commit exists.
+#
+# Install once per clone:
+#     git config core.hooksPath scripts/git-hooks
+# Disable for this clone:
+#     git config --unset core.hooksPath
+# Skip for one commit (e.g. a change that cannot affect the docs):
+#     QP_SKIP_DOCS_HOOK=1 git commit ...
+#
+# The gate needs a fully built tree (auto_generate.py reads IRPF90_man) and
+# python3-docopt; when either is missing the hook says so and lets the commit
+# through, so a fresh checkout stays usable.
+set -u
+
+[ "${QP_SKIP_DOCS_HOOK:-0}" = "1" ] && exit 0
+
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$root" || exit 0
+
+# Any change under src/ can move the generated pages: a provider's type, the
+# module graph, a module README (its page is the README), an EZFIO keyword.
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -qE '^src/'; then
+    exit 0
+fi
+
+"$root/scripts/compilation/check_docs_sync.sh" -q
+rc=$?
+
+case $rc in
+    0) exit 0 ;;
+    1)
+        echo "" >&2
+        echo "pre-commit: commit blocked by the docs no-diff gate." >&2
+        echo "The regenerated pages are staged in your working tree:" >&2
+        echo "  git add docs/source && git commit" >&2
+        echo "Bypass once with QP_SKIP_DOCS_HOOK=1 if this change cannot" >&2
+        echo "affect the docs (the CI will check it anyway)." >&2
+        exit 1
+        ;;
+    *)
+        echo "pre-commit: docs no-diff gate skipped (tree not fully built," >&2
+        echo "python3-docopt missing, or generator failure); CI still checks it." >&2
+        exit 0
+        ;;
+esac

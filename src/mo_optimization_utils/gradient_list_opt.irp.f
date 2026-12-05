@@ -205,9 +205,9 @@ enddo
   enddo 
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   CALL wall_TIME(t4)
-  !$OMP END MASTER
+  !$OMP END MASKED
 
 !  call dgemm('N','N',mo_num,mo_num,mo_num,1d0,mo_one_e_integrals,&
 !  mo_num,one_e_dm_mo,mo_num,0d0,tmp_accu,mo_num)
@@ -222,11 +222,11 @@ enddo
 !  enddo 
 !  !$OMP END DO
   
-  !$OMP MASTER
+  !$OMP MASKED
   CALL wall_TIME(t5)
   t6 = t5-t4
   print*,'Gradient, first term (s) :', t6 
-  !$OMP END MASTER
+  !$OMP END MASKED
 
 ! Term 2
  
@@ -264,9 +264,9 @@ enddo
 ! Opt second term  
 !*****************
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER 
+!$OMP END MASKED
 
 !$OMP DO
 do t = 1, mo_num
@@ -309,11 +309,11 @@ do t = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6 = t5-t4
 print*,'Gradient second term (s) : ', t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Deallocation of private arrays
 

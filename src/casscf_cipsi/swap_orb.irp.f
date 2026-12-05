@@ -106,7 +106,8 @@ use sizet
  allocate(index_orb_swap_tmp(dim_n_max_overlap))
  index_orb_swap_tmp = index_orb_swap
  good_orb_rot = .True.
- integer :: icount,k
+ integer :: icount
+ integer(size_t) :: k
  do i = 1, n_orb_swap
   if(.not.good_orb_rot(i))cycle
   det_i = 0_bit_kind 

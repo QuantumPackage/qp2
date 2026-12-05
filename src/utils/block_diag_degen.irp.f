@@ -49,7 +49,7 @@ subroutine diag_mat_per_fock_degen(fock_diag, mat_ref, n, thr_d, thr_nd, thr_deg
   allocate(iorder(n_degen_list), list_degen_sorted(n_degen_list))
   do i = 1, n_degen_list
     n_degen = list_degen(i,0) 
-    list_degen_sorted(i) = n_degen
+    list_degen_sorted(i) = int(n_degen, 4)
     iorder(i) = i
   enddo
 

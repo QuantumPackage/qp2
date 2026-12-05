@@ -64,7 +64,8 @@ BEGIN_PROVIDER [ double precision, pg_col_diag, (mo_num,pg_n_col) ]
   ! MOs) from reaching any of this.
   END_DOC
   integer(size_t) :: i, j, ri, rj, kk
-  integer :: c, m, g, b
+  integer :: c, m, g
+  integer(size_t) :: b
   integer(size_t) :: parent(mo_num), isz(mo_num), root_of(mo_num)
   integer :: comp(mo_num)
   integer(size_t) :: blk_count(mo_num)

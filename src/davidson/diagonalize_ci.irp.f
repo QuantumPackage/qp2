@@ -22,14 +22,14 @@ BEGIN_PROVIDER [ double precision, CI_energy, (N_states_diag) ]
   ! has been built.
   nirr = min(N_det, N_states)
   allocate(irlab(nirr), irdom(nirr), irpur(nirr))
-  have_irr = pg_state_irreps_vec(nirr, CI_eigenvectors, &
-       size(CI_eigenvectors,1), irlab, irdom, irpur)
+  have_irr = pg_state_irreps_vec(int(nirr,4), CI_eigenvectors, &
+       int(size(CI_eigenvectors,1), size_t), irlab, irdom, irpur)
   do j=1,min(N_det,N_states)
     write(st,'(I4)') j
     call write_double(6,CI_energy(j),'Energy of state '//trim(st))
     call write_double(6,CI_s2(j),'S^2 of state '//trim(st))
     if (have_irr) then
-      call pg_write_state_irrep(6, j, irlab(j), irdom(j), irpur(j))
+      call pg_write_state_irrep(6, int(j,4), irlab(j), irdom(j), irpur(j))
     endif
   enddo
   deallocate(irlab, irdom, irpur)
@@ -96,13 +96,13 @@ END_PROVIDER
        call davidson_diag_H_csf(psi_det, CI_eigenvectors, &
                                 int(size(CI_eigenvectors,1),size_t), &
                                 CI_electronic_energy, N_det, N_csf, &
-                                min(N_det,N_states), min(N_det,N_states_diag), &
+                                int(min(N_det,N_states),4), int(min(N_det,N_states_diag),4), &
                                 N_int, 0, converged)
      else
        call davidson_diag_HS2(psi_det, CI_eigenvectors, CI_s2, &
                               int(size(CI_eigenvectors,1),size_t), &
                               CI_electronic_energy, N_det, &
-                              min(N_det,N_states), min(N_det,N_states_diag), &
+                              int(min(N_det,N_states),4), int(min(N_det,N_states_diag),4), &
                               N_int, 0, converged)
      endif
 
@@ -127,8 +127,8 @@ END_PROVIDER
           call davidson_diag_H_csf(psi_det, CI_eigenvectors_tmp, &
                                    int(size(CI_eigenvectors_tmp,1),size_t), &
                                    CI_electronic_energy_tmp, N_det, N_csf, &
-                                   min(N_det,N_states), &
-                                   min(N_det,N_states_diag), N_int, 0, &
+                                   int(min(N_det,N_states),4), &
+                                   int(min(N_det,N_states_diag),4), N_int, 0, &
                                    converged)
 
           CI_electronic_energy(1:N_states_diag_save) = CI_electronic_energy_tmp(1:N_states_diag_save)
@@ -150,8 +150,8 @@ END_PROVIDER
           call davidson_diag_HS2(psi_det, CI_eigenvectors_tmp, CI_s2_tmp, &
                                  int(size(CI_eigenvectors_tmp,1),size_t), &
                                  CI_electronic_energy_tmp, N_det, &
-                                 min(N_det,N_states), &
-                                 min(N_det,N_states_diag), N_int, 0, converged)
+                                 int(min(N_det,N_states),4), &
+                                 int(min(N_det,N_states_diag),4), N_int, 0, converged)
 
           CI_electronic_energy(1:N_states_diag_save) = CI_electronic_energy_tmp(1:N_states_diag_save)
           CI_eigenvectors(1:N_det,1:N_states_diag_save) = CI_eigenvectors_tmp(1:N_det,1:N_states_diag_save)
@@ -201,7 +201,7 @@ END_PROVIDER
 
        good_state_array = .False.
        call u_0_S2_u_0(s2_eigvalues,eigenvectors,N_det,psi_det,N_int,&
-         N_det,int(size(eigenvectors,1),size_t))
+         int(N_det,4),int(size(eigenvectors,1),size_t))
 
        if (state_following) then
          if (.not. only_expected_s2) then
@@ -348,7 +348,7 @@ END_PROVIDER
            H_matrix_all_dets,int(size(H_matrix_all_dets,1),size_t),N_det)
        CI_electronic_energy(:) = 0.d0
        call u_0_S2_u_0(CI_s2,eigenvectors,N_det,psi_det,N_int,       &
-           min(N_det,N_states_diag),int(size(eigenvectors,1),size_t))
+           int(min(N_det,N_states_diag),4),int(size(eigenvectors,1),size_t))
 
        ! Select the "N_states_diag" states of lowest energy
        do j=1,min(N_det,N_states_diag)
@@ -394,9 +394,9 @@ END_PROVIDER
        ! degenerate irrep is selected on its projector weight, not on a
        ! determinant sum that would answer 0 for it.
        call pg_state_labels_exact(N_det, CI_eigenvectors, &
-            int(size(CI_eigenvectors,1),size_t), nslot, lab, lab_dom, lab_pur)
+            int(size(CI_eigenvectors,1),size_t), int(nslot,4), lab, lab_dom, lab_pur)
        allowed(:) = .true.
-       call pg_state_apply(lab, nslot, allowed)
+       call pg_state_apply(lab, int(nslot,4), allowed)
        iord = 0
        do j = 1, nslot
          if (allowed(j)) then

@@ -1016,8 +1016,8 @@ subroutine lapack_diag_complex(eigvalues,eigvectors,H,nmax,n)
 
   A=H
   !lwork = 2*n*n + 6*n+ 1
-  lwork = 2*n - 1
-  lrwork = 3*n - 2
+  lwork = int(2*n - 1, 4)
+  lrwork = int(3*n - 2, 4)
   allocate (work(lwork),rwork(lrwork))
 
   lwork = -1
@@ -1542,8 +1542,8 @@ subroutine lapack_diagd(eigvalues,eigvectors,H,nmax,n)
     stop 2
   endif
   ! /!\ int(WORK(1)) becomes negative when WORK(1) > 2147483648
-  LWORK  = max(int(work(1)), 2*n*n + 6*n+ 1)
-  liwork = max(iwork(1), 5*n + 3)
+  LWORK  = int(max(int(work(1)), 2*n*n + 6*n+ 1), 4)
+  liwork = int(max(iwork(1), 5*n + 3), 4)
   deallocate (work,iwork)
 
   allocate (work(lwork),iwork(liwork))
@@ -1607,7 +1607,7 @@ subroutine lapack_diag(eigvalues,eigvectors,H,nmax,n)
     stop 2
   endif
   ! /!\ int(WORK(1)) becomes negative when WORK(1) > 2147483648
-  LWORK  = max(int(work(1)), 2*n*n + 6*n+ 1)
+  LWORK  = int(max(int(work(1)), 2*n*n + 6*n+ 1), 4)
   deallocate (work)
 
   allocate (work(lwork))

@@ -264,7 +264,7 @@ subroutine davidson_general(u_in,H_jj,energies,dim_in,sze,N_st,N_st_diag_in,conv
           do i=1,N_st
             if (overlap(i,k) > cmax) then
               cmax = overlap(i,k)
-              order(k) = i
+              order(k) = int(i,4)
             endif
           enddo
           do i=1,N_st_diag

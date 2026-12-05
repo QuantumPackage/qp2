@@ -285,7 +285,8 @@ contains
     logical, intent(in) :: cholesky
     double precision, intent(in) :: u_t(N_st, N_det)
     integer*8 :: cap_bytes, budget_bytes
-    integer :: n_sampled, r, i, n_threads
+    integer :: n_sampled, i, n_threads
+    integer(size_t) :: r
     double precision :: mean_deg
     double precision, allocatable :: v_e(:,:), s_e(:,:)
 
@@ -326,7 +327,7 @@ contains
     h_mode_i = HS_OFF
 
     ! (2) the budget gate
-    n_sampled = (N_det + 63) / 64
+    n_sampled = int((N_det + 63) / 64, 4)
     mean_deg = 0.d0
     do r = 1, N_det, 64
        mean_deg = mean_deg + dble(deg(r))
@@ -401,7 +402,8 @@ contains
     !   log "store_h: built nnz=<n> bytes=<GB> in <t> s"
     integer, intent(in) :: N_st
     integer(size_t), intent(in) :: N_det
-    integer :: b, e, r, c
+    integer :: b, e, c
+    integer(size_t) :: r
     integer*8 :: nnz, pos
     double precision :: t
 
@@ -506,8 +508,8 @@ contains
     if (hbuf(t)%count >= hbuf(t)%cap) call h_store_buf_grow(t)
     e = hbuf(t)%count + 1
     hbuf(t)%count = e
-    hbuf(t)%row(e) = row
-    hbuf(t)%col(e) = col
+    hbuf(t)%row(e) = int(row,4)
+    hbuf(t)%col(e) = int(col,4)
     hbuf(t)%val(e) = val
     hbuf(t)%sval(e) = sval
     !$OMP ATOMIC
@@ -577,13 +579,14 @@ contains
     integer(size_t), intent(in) :: sze, istart, iend
     double precision, intent(in) :: u_t(:,:)
     double precision, intent(out) :: v_t(:,:), s_t(:,:)
-    integer :: k_a, c, l, n_rows
+    integer :: c, l, n_rows
+    integer(size_t) :: k_a
     integer*8 :: kk
     double precision :: t0, t1
 
     if (h_state_i /= HS_STATE_READY) stop 1
 
-    n_rows = (iend - (istart+ishift))/istep + 1
+    n_rows = int((iend - (istart+ishift))/istep + 1, 4)
     t0 = omp_get_wtime()
     !$OMP PARALLEL DEFAULT(SHARED) PRIVATE(k_a, kk, c, l)
     !$OMP DO SCHEDULE(dynamic,64)

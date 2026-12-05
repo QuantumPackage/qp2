@@ -336,7 +336,7 @@ subroutine davidson_general_ext_rout_nonsym_b1space(u_in, H_jj, energies, sze, N
         lambda_tmp = 0.d0 
         do k = 1, N_st_diag
           if(overlap(k) .gt. lambda_tmp) then 
-            i_omax(l)  = k
+            i_omax(l)  = int(k,4)
             lambda_tmp = overlap(k)
           endif
         enddo
@@ -374,7 +374,7 @@ subroutine davidson_general_ext_rout_nonsym_b1space(u_in, H_jj, energies, sze, N
           U(i,shift2+k) = (lambda(k) * U(i,shift2+k) - W(i,shift2+k)) / max(H_jj(i)-lambda(k), 1.d-2)
         enddo
         if(k <= N_st) then
-          l = k
+          l = int(k,4)
           residual_norm(k) = u_dot_u(U(1,shift2+l), sze)
           to_print(1,k)    = lambda(l) 
           to_print(2,k)    = residual_norm(l)

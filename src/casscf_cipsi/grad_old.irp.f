@@ -39,8 +39,10 @@ subroutine calc_grad_elem(ihole,ipart,res)
   ! eq 18 of Siegbahn et al, Physica Scripta 1980
   ! we calculate 2 <Psi\| H E_pq \| Psi>, q=hole, p=particle
   END_DOC
+  use sizet
   implicit none
-  integer                        :: ihole,ipart,mu,iii,ispin,ierr,nu,istate
+  integer(size_t)                :: mu
+  integer                        :: ihole,ipart,iii,ispin,ierr,nu,istate
   real*8                         :: res
   integer(bit_kind), allocatable :: det_mu(:,:),det_mu_ex(:,:)
   real*8                         :: i_H_psi_array(N_states),phase
@@ -51,7 +53,7 @@ subroutine calc_grad_elem(ihole,ipart,res)
   
   do mu=1,n_det
     ! get the string of the determinant
-    call det_extract(det_mu,mu,int(N_int, 4))
+    call det_extract(det_mu,int(mu,4),int(N_int, 4))
     do ispin=1,2
       ! do the monoexcitation on it
       call det_copy(det_mu,det_mu_ex,int(N_int, 4))

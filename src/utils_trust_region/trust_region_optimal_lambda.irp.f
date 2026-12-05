@@ -542,10 +542,10 @@ function d1_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
       !$OMP tmp_accu1, tmp_accu2, tmp_wtg, accu1,accu2)  &
       !$OMP DEFAULT(NONE)
 
-  !$OMP MASTER
+  !$OMP MASKED
   accu1 = 0d0
   accu2 = 0d0
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -567,11 +567,11 @@ function d1_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
  
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n 
     accu1 = accu1 + tmp_accu1(i)
   enddo
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -581,11 +581,11 @@ function d1_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu2 = accu2 + tmp_accu2(i)
   enddo
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP END PARALLEL
 
@@ -684,11 +684,11 @@ function d2_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
 
   ! Initialization
 
-  !$OMP MASTER
+  !$OMP MASKED
   accu1 = 0d0
   accu2 = 0d0
   accu3 = 0d0 
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n 
@@ -717,11 +717,11 @@ function d2_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu1 = accu1 + tmp_accu1(i)
   enddo
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   ! accu2
   !$OMP DO
@@ -733,11 +733,11 @@ function d2_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   !$OMP END DO
  
   ! accu3
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu2 = accu2 + tmp_accu2(i)
   enddo
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -747,11 +747,11 @@ function d2_norm_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu3 = accu3 + tmp_accu3(i)
   enddo
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP END PARALLEL
 
@@ -829,9 +829,9 @@ function f_norm_trust_region_omp(n,e_val,tmp_wtg,lambda)
 
   ! Initialization
 
-  !$OMP MASTER
+  !$OMP MASKED
   f_norm_trust_region_omp = 0d0
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -848,11 +848,11 @@ function f_norm_trust_region_omp(n,e_val,tmp_wtg,lambda)
   enddo
   !$OMP END DO
   
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     f_norm_trust_region_omp =  f_norm_trust_region_omp + tmp_fN(i)
   enddo
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP END PARALLEL
 
@@ -1226,10 +1226,10 @@ function d1_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
       !$OMP tmp_accu1, tmp_accu2, tmp_wtg, accu1, accu2) &
       !$OMP DEFAULT(NONE)
   
-  !$OMP MASTER
+  !$OMP MASKED
   accu1 = 0d0
   accu2 = 0d0
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO 
   do i = 1, n
@@ -1243,13 +1243,13 @@ function d1_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-!  !$OMP MASTER
+!  !$OMP MASKED
 !  do i = 1, n
 !    if (ABS(e_val(i)+lambda) > 1d-12) then
 !      tmp_accu1(i) = tmp_wtg(i)**2 / (e_val(i) + lambda)**2
 !    endif
 !  enddo
-!  !$OMP END MASTER
+!  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -1259,19 +1259,19 @@ function d1_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu1 = accu1 + tmp_accu1(i)
   enddo  
-  !$OMP END MASTER
+  !$OMP END MASKED
 
-!  !$OMP MASTER
+!  !$OMP MASKED
 !  do i = 1, n
 !    if (ABS(e_val(i)+lambda) > 1d-12) then
 !      tmp_accu2(i) = tmp_wtg(i)**2 / (e_val(i) + lambda)**3
 !    endif
 !  enddo
-!  !$OMP END MASTER
+!  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -1281,11 +1281,11 @@ function d1_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu2 = accu2 + tmp_accu2(i)
   enddo  
-  !$OMP END MASTER
+  !$OMP END MASKED
   
   !$OMP END PARALLEL
 
@@ -1384,11 +1384,11 @@ function d2_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
       !$OMP accu1, accu2, accu3)                         &
       !$OMP DEFAULT(NONE)
   
-  !$OMP MASTER
+  !$OMP MASKED
   accu1 = 0d0
   accu2 = 0d0
   accu3 = 0d0
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO 
   do i = 1, n
@@ -1416,11 +1416,11 @@ function d2_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu1 = accu1 + tmp_accu1(i)
   enddo  
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -1430,11 +1430,11 @@ function d2_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu2 = accu2 + tmp_accu2(i)
   enddo  
-  !$OMP END MASTER
+  !$OMP END MASKED
 
   !$OMP DO
   do i = 1, n
@@ -1444,11 +1444,11 @@ function d2_norm_inverse_trust_region_omp(n,e_val,tmp_wtg,lambda,delta)
   enddo
   !$OMP END DO
 
-  !$OMP MASTER
+  !$OMP MASKED
   do i = 1, n
     accu3 = accu3 + tmp_accu3(i)
   enddo  
-  !$OMP END MASTER
+  !$OMP END MASKED
   
   !$OMP END PARALLEL
 

@@ -30,7 +30,7 @@ subroutine pt2_epstein_nesbet ($arguments)
                         int(psi_selectors_size,size_t), N_st, i_H_psi_array)
 
 
-  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Nint)
+  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,int(Nint,size_t))
   do i =1,N_st
     if(electronic_energy(i)>h.and.electronic_energy(i).ne.0.d0)then
       c_pert(i) = -1.d0
@@ -62,7 +62,8 @@ subroutine pt2_qdpt ($arguments)
   !
   END_DOC
 
-  integer                        :: i,j
+  integer                        :: i
+  integer(size_t)                :: j
   double precision               :: diag_H_mat_elem_fock, h, E, diag_H_mat_elem, hij
   double precision               :: i_H_psi_array(N_st)
   integer :: degree
@@ -78,15 +79,15 @@ subroutine pt2_qdpt ($arguments)
                         int(psi_selectors_size,size_t), N_st, i_H_psi_array)
 
 
-  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Nint)
+  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,int(Nint,size_t))
   c_pert = 0.d0
   do j=1,N_det_selectors
         call get_excitation_degree(det_ref, psi_selectors(1,1,j), degree, &
                                int(Nint,size_t))
     if (degree > 2) then
-      E = diag_H_mat_elem(psi_selectors(1,1,j),Nint)
+      E = diag_H_mat_elem(psi_selectors(1,1,j),int(Nint,size_t))
     else
-      E = diag_H_mat_elem_fock(det_ref,det_ref,fock_diag_tmp,Nint)
+      E = diag_H_mat_elem_fock(det_ref,det_ref,fock_diag_tmp,int(Nint,size_t))
     endif
     delta_E = E-h
 !    delta_E = electronic_energy(1) - h
@@ -132,7 +133,7 @@ subroutine pt2_epstein_nesbet_2x2 ($arguments)
                    int(psi_selectors_size,size_t), N_st, i_H_psi_array)
   !call i_H_psi_minilist(det_pert,minilist,idx_minilist,N_minilist,psi_selectors_coef,Nint,N_minilist,psi_selectors_size,N_st,i_H_psi_array)
 
-  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Nint)
+  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,int(Nint,size_t))
   do i =1,N_st
     if (i_H_psi_array(i) /= 0.d0) then
       delta_e = h - electronic_energy(i)
@@ -186,7 +187,7 @@ subroutine pt2_epstein_nesbet_2x2_no_ci_diag($arguments)
                    int(Nint,size_t), int(N_det_selectors,size_t), &
                    int(psi_selectors_size,size_t), N_st, i_H_psi_array)
 
-  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Nint)
+  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,int(Nint,size_t))
   do i =1,N_st
     if (i_H_psi_array(i) /= 0.d0) then
       delta_e = h - psi_energy(i)
@@ -234,18 +235,19 @@ subroutine pt2_moller_plesset ($arguments)
   integer                        :: degree
   double precision               :: phase,delta_e,h
   double precision               :: i_H_psi_array(N_st)
-  integer                        :: h1,h2,p1,p2,s1,s2
+  integer(size_t)                :: h1,h2,p1,p2
+  integer                        :: s1,s2
   ASSERT (Nint == N_int)
   ASSERT (Nint > 0)
   call get_excitation(ref_bitmask,det_pert,exc,degree,phase,int(Nint,size_t))
   if (degree == 2) then
-        call decode_exc(exc, degree, int(h1,size_t), int(p1,size_t), &
-                    int(h2,size_t), int(p2,size_t), s1, s2)
+        call decode_exc(exc, degree, h1, p1, &
+                    h2, p2, s1, s2)
     delta_e = (Fock_matrix_diag_mo(h1) - Fock_matrix_diag_mo(p1)) + &
               (Fock_matrix_diag_mo(h2) - Fock_matrix_diag_mo(p2))
   else if (degree == 1) then
-        call decode_exc(exc, degree, int(h1,size_t), int(p1,size_t), &
-                    int(h2,size_t), int(p2,size_t), s1, s2)
+        call decode_exc(exc, degree, h1, p1, &
+                    h2, p2, s1, s2)
     delta_e = Fock_matrix_diag_mo(h1) - Fock_matrix_diag_mo(p1)
   else
     delta_e = 0.d0
@@ -257,7 +259,7 @@ subroutine pt2_moller_plesset ($arguments)
                           int(N_minilist,size_t), psi_selectors_coef, &
                           int(Nint,size_t), int(N_minilist,size_t), &
                           int(psi_selectors_size,size_t), N_st, i_H_psi_array)
-    h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Nint)
+    h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,int(Nint,size_t))
   else
     i_H_psi_array(:) = 0.d0
     h = 0.d0
@@ -290,7 +292,7 @@ subroutine pt2_dummy ($arguments)
                         int(Nint,size_t), int(N_minilist,size_t), &
                         int(psi_selectors_size,size_t), N_st, i_H_psi_array)
 
-  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Nint)
+  h = diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,int(Nint,size_t))
   do i =1,N_st
     if (i_H_psi_array(i) /= 0.d0) then
      c_pert(i) = i_H_psi_array(i) / (electronic_energy(i) - h)

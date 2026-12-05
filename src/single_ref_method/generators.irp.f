@@ -1,7 +1,7 @@
 use sizet
 use bitmasks
 
-BEGIN_PROVIDER [ integer, N_det_generators ]
+BEGIN_PROVIDER [ integer(size_t), N_det_generators ]
  implicit none
  BEGIN_DOC
  ! For Single reference wave functions, the number of generators is 1 : the

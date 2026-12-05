@@ -12,7 +12,8 @@ use sizet
  integer(size_t), intent(in) :: ipoint
  integer, intent(in)         :: istate
  double precision :: phi_jkl,phi_ikl,phi_ijl,phi_ijk
- integer :: i,j,k,l,m
+ integer(size_t) :: i,j,k,l
+ integer :: m
  
  ontop_grad = 0.d0
  do l = 1, n_core_inact_act_orb

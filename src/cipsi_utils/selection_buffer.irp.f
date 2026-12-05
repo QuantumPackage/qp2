@@ -240,7 +240,7 @@ subroutine make_selection_buffer_s2(b)
       o(k,2,i) = iand(b%det(k,1,i), b%det(k,2,i))
     enddo
     iorder(i) = i
-    bit_tmp(i) = configuration_search_key(o(1,1,i),N_int)
+    bit_tmp(i) = configuration_search_key(o(1,1,i),int(N_int,4))
   enddo
 
   deallocate(b%det)
@@ -326,7 +326,7 @@ subroutine make_selection_buffer_s2(b)
   ! Create determinants
   n_d = 0
   do i=1,n_p
-    call configuration_to_dets_size(o(1,1,i),sze,elec_alpha_num,N_int)
+    call configuration_to_dets_size(o(1,1,i),sze,elec_alpha_num,int(N_int,4))
     n_d = n_d + sze
     if (n_d > b%cur) then
       exit
@@ -338,9 +338,9 @@ subroutine make_selection_buffer_s2(b)
   allocate(b%det(N_int,2,2*n_d), b%val(2*n_d))
   k=1
   do i=1,n_p
-    n=n_d
-    call configuration_to_dets_size(o(1,1,i),n,elec_alpha_num,N_int)
-    call configuration_to_dets(o(1,1,i),b%det(1,1,k),n,elec_alpha_num,N_int)
+    n=int(n_d, 4)
+    call configuration_to_dets_size(o(1,1,i),n,elec_alpha_num,int(N_int,4))
+    call configuration_to_dets(o(1,1,i),b%det(1,1,k),n,elec_alpha_num,int(N_int,4))
     do j=k,k+n-1
       b%val(j) = val(i)
     enddo

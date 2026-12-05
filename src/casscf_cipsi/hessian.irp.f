@@ -7,13 +7,15 @@ real*8 function hessmat_itju(i,t,j,u)
   !
   ! we assume natural orbitals
   END_DOC
+  use sizet
   implicit none
-  integer                        :: i,t,j,u,ii,tt,uu,v,vv,x,xx,y,jj
+  integer                        :: i,t,j,u,tt,uu,vv,xx
+  integer(size_t)                :: ii,v,x,y,jj
   real*8                         :: term,t2
   double precision :: bielec_pqxx_no,bielec_pxxq_no
 
   ii=list_core_inact(i)
-  tt=list_act(t)
+  tt=int(list_act(t),4)
   if (i.eq.j) then
     if (t.eq.u) then
       ! diagonal element
@@ -25,9 +27,9 @@ real*8 function hessmat_itju(i,t,j,u)
           -bielec_pqxx_no(tt,tt,i,i))
       term-=occnum(tt)*Fipq(tt,tt)
       do v=1,n_act_orb
-        vv=list_act(v)
+        vv=int(list_act(v),4)
         do x=1,n_act_orb
-          xx=list_act(x)
+          xx=int(list_act(x),4)
           term+=2.D0*(P0tuvx_no(t,t,v,x)*bielec_pqxx_no(vv,xx,i,i)      &
               +(P0tuvx_no(t,x,v,t)+P0tuvx_no(t,x,t,v))*              &
               bielec_pxxq_no(vv,i,i,xx))
@@ -38,7 +40,7 @@ real*8 function hessmat_itju(i,t,j,u)
       end do
     else
       ! it/iu, t != u
-      uu=list_act(u)
+      uu=int(list_act(u),4)
       term=2.D0*(Fipq(tt,uu)+Fapq(tt,uu))
       term+=2.D0*(4.D0*bielec_PxxQ_no(tt,i,j,uu)-bielec_PxxQ_no(uu,i,j,tt) &
           -bielec_PQxx_no(tt,uu,i,j))
@@ -46,10 +48,10 @@ real*8 function hessmat_itju(i,t,j,u)
       term-=(occnum(tt)+occnum(uu))                                  &
           *(3.D0*bielec_PxxQ_no(tt,i,i,uu)-bielec_PQxx_no(uu,tt,i,i))
       do v=1,n_act_orb
-        vv=list_act(v)
+        vv=int(list_act(v),4)
         !         term-=D0tu(u,v)*Fipq(tt,vv)   ! published, but inverting t and u seems more correct
         do x=1,n_act_orb
-          xx=list_act(x)
+          xx=int(list_act(x),4)
           term+=2.D0*(P0tuvx_no(u,t,v,x)*bielec_pqxx_no(vv,xx,i,i)      &
               +(P0tuvx_no(u,x,v,t)+P0tuvx_no(u,x,t,v))               &
               *bielec_pxxq_no(vv,i,i,xx))
@@ -62,7 +64,7 @@ real*8 function hessmat_itju(i,t,j,u)
   else
     ! it/ju
     jj=list_core_inact(j)
-    uu=list_act(u)
+    uu=int(list_act(u),4)
     if (t.eq.u) then
       term=occnum(tt)*Fipq(ii,jj)
       term-=2.D0*(Fipq(ii,jj)+Fapq(ii,jj))
@@ -75,9 +77,9 @@ real*8 function hessmat_itju(i,t,j,u)
         (4.D0*bielec_PxxQ_no(tt,i,j,uu)-bielec_PxxQ_no(uu,i,j,tt)          &
         -bielec_PQxx_no(uu,tt,i,j))
     do v=1,n_act_orb
-      vv=list_act(v)
+      vv=int(list_act(v),4)
       do x=1,n_act_orb
-        xx=list_act(x)
+        xx=int(list_act(x),4)
         term+=2.D0*(P0tuvx_no(u,t,v,x)*bielec_pqxx_no(vv,xx,i,j)        &
             +(P0tuvx_no(u,x,v,t)+P0tuvx_no(u,x,t,v))                 &
             *bielec_pxxq_no(vv,i,j,xx))
@@ -94,16 +96,18 @@ real*8 function hessmat_itja(i,t,j,a)
   BEGIN_DOC
   ! the orbital hessian for core/inactive -> active, core/inactive -> virtual
   END_DOC
+  use sizet
   implicit none
-  integer                        :: i,t,j,a,ii,tt,jj,aa,v,vv,x,y
+  integer                        :: i,t,j,a,tt,aa,vv
+  integer(size_t)                :: ii,jj,v,x,y
   real*8                         :: term
   double precision :: bielec_pqxx_no,bielec_pxxq_no
 
   ! it/ja
   ii=list_core_inact(i)
-  tt=list_act(t)
+  tt=int(list_act(t),4)
   jj=list_core_inact(j)
-  aa=list_virt(a)
+  aa=int(list_virt(a),4)
   term=2.D0*(4.D0*bielec_pxxq_no(aa,j,i,tt)                             &
       -bielec_pqxx_no(aa,tt,i,j) -bielec_pxxq_no(aa,i,j,tt))
   term-=occnum(tt)*(4.D0*bielec_pxxq_no(aa,j,i,tt)                      &
@@ -128,17 +132,19 @@ real*8 function hessmat_itua(i,t,u,a)
   BEGIN_DOC
   ! the orbital hessian for core/inactive -> active, active -> virtual
   END_DOC
+  use sizet
   implicit none
-  integer                        :: i,t,u,a,ii,tt,uu,aa,v,vv,x,xx,u3,t3,v3
+  integer                        :: i,t,u,a,ii,uu,aa,xx,u3,t3,v3
+  integer(size_t)                :: tt,v,vv,x
   real*8                         :: term
   double precision :: bielec_pqxx_no,bielec_pxxq_no
 
-  ii=list_core_inact(i)
+  ii=int(list_core_inact(i),4)
   tt=list_act(t)
-  t3=t+n_core_inact_orb
-  uu=list_act(u)
-  u3=u+n_core_inact_orb
-  aa=list_virt(a)
+  t3=int(t+n_core_inact_orb,4)
+  uu=int(list_act(u),4)
+  u3=int(u+n_core_inact_orb,4)
+  aa=int(list_virt(a),4)
   if (t.eq.u) then
     term=-occnum(tt)*Fipq(aa,ii)
   else
@@ -148,11 +154,11 @@ real*8 function hessmat_itua(i,t,u,a)
       +bielec_pxxq_no(aa,t3,u3,ii))
   do v=1,n_act_orb
     vv=list_act(v)
-    v3=v+n_core_inact_orb
+    v3=int(v+n_core_inact_orb,4)
     do x=1,n_act_orb
       integer                        :: x3
-      xx=list_act(x)
-      x3=x+n_core_inact_orb
+      xx=int(list_act(x),4)
+      x3=int(x+n_core_inact_orb,4)
       term-=2.D0*(P0tuvx_no(t,u,v,x)*bielec_pqxx_no(aa,ii,v3,x3)        &
           +(P0tuvx_no(t,v,u,x)+P0tuvx_no(t,v,x,u))                   &
           *bielec_pqxx_no(aa,xx,v3,i))
@@ -170,20 +176,22 @@ real*8 function hessmat_iajb(i,a,j,b)
   BEGIN_DOC
   ! the orbital hessian for core/inactive -> virtual, core/inactive -> virtual
   END_DOC
+  use sizet
   implicit none
-  integer                        :: i,a,j,b,ii,aa,jj,bb
+  integer                        :: i,a,j,b,aa,bb
+  integer(size_t)                :: ii,jj
   real*8                         :: term
   double precision :: bielec_pqxx_no,bielec_pxxq_no
 
   ii=list_core_inact(i)
-  aa=list_virt(a)
+  aa=int(list_virt(a),4)
   if (i.eq.j) then
     if (a.eq.b) then
       ! ia/ia
       term=2.D0*(Fipq(aa,aa)+Fapq(aa,aa)-Fipq(ii,ii)-Fapq(ii,ii))
       term+=2.D0*(3.D0*bielec_pxxq_no(aa,i,i,aa)-bielec_pqxx_no(aa,aa,i,i))
     else
-      bb=list_virt(b)
+      bb=int(list_virt(b),4)
       ! ia/ib
       term=2.D0*(Fipq(aa,bb)+Fapq(aa,bb))
       term+=2.D0*(3.D0*bielec_pxxq_no(aa,i,i,bb)-bielec_pqxx_no(aa,bb,i,i))
@@ -191,7 +199,7 @@ real*8 function hessmat_iajb(i,a,j,b)
   else
     ! ia/jb
     jj=list_core_inact(j)
-    bb=list_virt(b)
+    bb=int(list_virt(b),4)
     term=2.D0*(4.D0*bielec_pxxq_no(aa,i,j,bb)-bielec_pqxx_no(aa,bb,i,j)    &
         -bielec_pxxq_no(aa,j,i,bb))
     if (a.eq.b) then
@@ -207,16 +215,18 @@ real*8 function hessmat_iatb(i,a,t,b)
   BEGIN_DOC
   ! the orbital hessian for core/inactive -> virtual, active -> virtual
   END_DOC
+  use sizet
   implicit none
-  integer                        :: i,a,t,b,ii,aa,tt,bb,v,vv,x,y,v3,t3
+  integer                        :: i,a,t,b,aa,bb,vv,v3,t3
+  integer(size_t)                :: ii,tt,v,x,y
   real*8                         :: term
   double precision :: bielec_pqxx_no,bielec_pxxq_no
 
   ii=list_core_inact(i)
-  aa=list_virt(a)
+  aa=int(list_virt(a),4)
   tt=list_act(t)
-  bb=list_virt(b)
-  t3=t+n_core_inact_orb
+  bb=int(list_virt(b),4)
+  t3=int(t+n_core_inact_orb,4)
   term=occnum(tt)*(4.D0*bielec_pxxq_no(aa,i,t3,bb)-bielec_pxxq_no(aa,t3,i,bb)&
       -bielec_pqxx_no(aa,bb,i,t3))
   if (a.eq.b) then
@@ -239,9 +249,11 @@ real*8 function hessmat_taub(t,a,u,b)
   BEGIN_DOC
   ! the orbital hessian for act->virt,act->virt
   END_DOC
+  use sizet
   implicit none
-  integer                        :: t,a,u,b,tt,aa,uu,bb,v,vv,x,xx,y
-  integer                        :: v3,x3, ichol
+  integer                        :: t,a,u,b,vv
+  integer(size_t)                :: tt,aa,uu,bb,v,x,xx,y
+  integer(size_t)                :: v3,x3, ichol
   real*8                         :: term,t1,t2,t3, tmp
   double precision :: bielec_pqxx_no,bielec_pxxq_no
 
@@ -506,13 +518,13 @@ BEGIN_PROVIDER [double precision, hessmat, (nMonoEx,nMonoEx)]
   i    = list_idx_c_a(2,indx_tmp)
   t    = list_idx_c_a(3,indx_tmp)
   ! Core-active excitations
-  do j = i, n_core_inact_orb
+  do j = i, int(n_core_inact_orb,4)
    if (i.eq.j) then
      ustart=t
    else
      ustart=1
    end if
-   do u=ustart,n_act_orb
+   do u=ustart,int(n_act_orb,4)
     jndx = mat_idx_c_a(j,u)
     hessmat(jndx,indx) = hessmat_itju(i,t,j,u)
     hessmat(indx,jndx) = hessmat(jndx,indx)
@@ -582,13 +594,13 @@ BEGIN_PROVIDER [double precision, hessmat, (nMonoEx,nMonoEx)]
    i    = list_idx_c_v(2,indx_tmp)
    a    = list_idx_c_v(3,indx_tmp)
    ! Core-VIRTUAL excitations
-   do j = i, n_core_inact_orb
+   do j = i, int(n_core_inact_orb,4)
     if (i.eq.j) then
       bstart=a
     else
       bstart=1
     end if
-    do b=bstart,n_virt_orb
+    do b=bstart,int(n_virt_orb,4)
      jndx = mat_idx_c_v(j,b)
      hessmat(jndx,indx) = hessmat_iajb(i,a,j,b)
      hessmat(indx,jndx) = hessmat(jndx,indx)
@@ -636,13 +648,13 @@ BEGIN_PROVIDER [double precision, hessmat, (nMonoEx,nMonoEx)]
   t    = list_idx_a_v(2,indx_tmp)
   a    = list_idx_a_v(3,indx_tmp)
   ! Active-VIRTUAL excitations
-  do u=t,n_act_orb
+  do u=t,int(n_act_orb,4)
    if (t.eq.u) then
      bstart=a
    else
      bstart=1
    end if
-   do b=bstart,n_virt_orb
+   do b=bstart,int(n_virt_orb,4)
     jndx = mat_idx_a_v(u,b)
     hessmat(jndx,indx) = hessmat_taub(t,a,u,b)
     hessmat(indx,jndx) = hessmat(jndx,indx)

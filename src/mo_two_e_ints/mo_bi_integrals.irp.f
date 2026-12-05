@@ -295,7 +295,7 @@ subroutine add_integrals_to_map(mask_ijkl)
   call wall_time(wall_1)
 
   size_buffer = min(int(ao_num,size_t)*int(ao_num,size_t),8000000)
-  print*, 'Buffers : ', 8.*(mo_num*(n_j)*(n_k+1) + mo_num+&
+  print*, 'Buffers : ', 8.d0*(mo_num*(n_j)*(n_k+1) + mo_num+&
       ao_num+ao_num*ao_num+ size_buffer*3)/(1024*1024), 'MB / core'
 
   PROVIDE mo_coef mo_coef_transp

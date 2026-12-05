@@ -1,3 +1,4 @@
+use sizet
 use bitmasks
 
 BEGIN_PROVIDER [ double precision, threshold_selectors ]
@@ -8,13 +9,13 @@ BEGIN_PROVIDER [ double precision, threshold_selectors ]
  threshold_selectors = dsqrt(threshold_generators)
 END_PROVIDER
 
-BEGIN_PROVIDER [ integer, N_det_selectors]
+BEGIN_PROVIDER [ integer(size_t), N_det_selectors]
   implicit none
   BEGIN_DOC
   ! For Single reference wave functions, the number of selectors is 1 : the
   ! Hartree-Fock determinant
   END_DOC
-  integer                        :: i
+  integer(size_t)                :: i
   double precision               :: norm, norm_max
   call write_time(6)
   N_det_selectors = N_det
@@ -36,7 +37,8 @@ END_PROVIDER
   BEGIN_DOC
   ! Determinants on which we apply <i|H|psi> for perturbation.
   END_DOC
-  integer                        :: i,k
+  integer(size_t)                :: k
+  integer(size_t)                :: i
 
   do i=1,N_det_selectors
     do k=1,N_int

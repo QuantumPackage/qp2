@@ -48,7 +48,7 @@ subroutine select_singles(i_gen,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_dat
 
   do sp=1,2
     do i=1, N_holes(sp)
-      h1 = hole_list(i,sp)
+      h1 = int(hole_list(i,sp), 4)
       call apply_hole(psi_det_generators(1,1,i_gen), sp, int(h1,size_t), mask, &
                       ok, N_int)
       bannedOrb = .true.

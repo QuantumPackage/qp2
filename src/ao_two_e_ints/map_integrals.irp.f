@@ -226,7 +226,8 @@ subroutine ao_idx2_sq_rev(i,k,ik)
 !  endif
   integer(size_t), intent(in)   :: ik
   integer(size_t), intent(out)  :: i,k
-  integer                       :: pq(0:1),i1,i2
+  integer                       :: pq(0:1)
+  integer(size_t)               :: i1,i2
   pq(0) = ceiling(dsqrt(dble(ik)))
   pq(1) = ceiling(0.5d0*(dble(ik)-dble((pq(0)-1)*(pq(0)-1))))
   i1=mod(ik,2)
@@ -355,7 +356,7 @@ BEGIN_PROVIDER [ double precision, ao_integrals_cache, (0:64*64*64*64) ]
           call two_e_integrals_index(i,j,k,l,idx)
           !DIR$ FORCEINLINE
           call map_get(ao_integrals_map,idx,integral)
-          ii = l-ao_integrals_cache_min
+          ii = int(l-ao_integrals_cache_min,4)
           ii = ior( shiftl(ii,6), int(k-ao_integrals_cache_min,4))
           ii = ior( shiftl(ii,6), int(j-ao_integrals_cache_min,4))
           ii = ior( shiftl(ii,6), int(i-ao_integrals_cache_min,4))
@@ -389,7 +390,7 @@ double precision function get_ao_two_e_integral(i, j, k, l, map) result(result)
   if (ao_two_e_integral_zero(i,j,k,l)) then
     tmp = 0.d0
   else
-    ii = l-ao_integrals_cache_min
+    ii = int(l-ao_integrals_cache_min,4)
     ii = ior(ii, int(k-ao_integrals_cache_min,4))
     ii = ior(ii, int(j-ao_integrals_cache_min,4))
     ii = ior(ii, int(i-ao_integrals_cache_min,4))
@@ -399,7 +400,7 @@ double precision function get_ao_two_e_integral(i, j, k, l, map) result(result)
       !DIR$ FORCEINLINE
       call map_get(map,idx,tmp)
     else
-      ii = l-ao_integrals_cache_min
+      ii = int(l-ao_integrals_cache_min,4)
       ii = ior( shiftl(ii,6), int(k-ao_integrals_cache_min,4))
       ii = ior( shiftl(ii,6), int(j-ao_integrals_cache_min,4))
       ii = ior( shiftl(ii,6), int(i-ao_integrals_cache_min,4))
@@ -448,7 +449,7 @@ BEGIN_PROVIDER [ complex*16, ao_integrals_cache_periodic, (0:64*64*64*64) ]
            integral = dcmplx(tmp_re,tmp_im)
          endif
 
-         ii = l-ao_integrals_cache_min
+         ii = int(l-ao_integrals_cache_min,4)
          ii = ior( shiftl(ii,6), int(k-ao_integrals_cache_min,4))
          ii = ior( shiftl(ii,6), int(j-ao_integrals_cache_min,4))
          ii = ior( shiftl(ii,6), int(i-ao_integrals_cache_min,4))
@@ -482,7 +483,7 @@ complex*16 function get_ao_two_e_integral_periodic(i,j,k,l,map) result(result)
   if (ao_two_e_integral_zero(i,j,k,l)) then
     tmp = (0.d0,0.d0)
   else
-    ii = l-ao_integrals_cache_min
+    ii = int(l-ao_integrals_cache_min,4)
     ii = ior(ii, int(k-ao_integrals_cache_min,4))
     ii = ior(ii, int(j-ao_integrals_cache_min,4))
     ii = ior(ii, int(i-ao_integrals_cache_min,4))
@@ -507,7 +508,7 @@ complex*16 function get_ao_two_e_integral_periodic(i,j,k,l,map) result(result)
            tmp = dcmplx(tmp_re,tmp_im)
          endif
     else
-      ii = l-ao_integrals_cache_min
+      ii = int(l-ao_integrals_cache_min,4)
       ii = ior( shiftl(ii,6), int(k-ao_integrals_cache_min,4))
       ii = ior( shiftl(ii,6), int(j-ao_integrals_cache_min,4))
       ii = ior( shiftl(ii,6), int(i-ao_integrals_cache_min,4))

@@ -28,7 +28,7 @@ BEGIN_PROVIDER [double precision, one_e_dm_mo_alpha_for_dft, (mo_num,mo_num, N_s
  endif
  
  if(no_core_density)then
-  integer :: ii
+  integer(size_t) :: ii
  integer(size_t) :: i,j
   do ii = 1, n_core_orb
    i = list_core(ii)
@@ -89,7 +89,7 @@ BEGIN_PROVIDER [double precision, one_e_dm_mo_beta_for_dft, (mo_num,mo_num, N_st
 
 
  if(no_core_density)then
-  integer :: ii
+  integer(size_t) :: ii
  integer(size_t) :: i,j
   do ii = 1, n_core_orb
    i = list_core(ii)
@@ -224,7 +224,7 @@ BEGIN_PROVIDER [double precision, one_e_dm_mo_alpha_for_dft_no_core, (mo_num,mo_
  END_DOC
  one_e_dm_mo_alpha_for_dft_no_core = one_e_dm_mo_alpha_for_dft 
 
- integer :: ii
+ integer(size_t) :: ii
  integer(size_t) :: i,j
  do ii = 1, n_core_orb
   i = list_core(ii)
@@ -242,7 +242,7 @@ BEGIN_PROVIDER [double precision, one_e_dm_mo_beta_for_dft_no_core, (mo_num,mo_n
 ! density matrix for beta  electrons in the MO basis without the core orbitals 
  END_DOC
  one_e_dm_mo_beta_for_dft_no_core = one_e_dm_mo_beta_for_dft 
- integer :: ii
+ integer(size_t) :: ii
  integer(size_t) :: i,j
  do ii = 1, n_core_orb
   i = list_core(ii)

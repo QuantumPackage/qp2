@@ -6,7 +6,7 @@ use sizet
   ! MO occupation numbers
   END_DOC
   
-  integer :: i
+  integer(size_t) :: i
   occnum=0.D0
   do i=1,n_core_inact_orb
     occnum(list_core_inact(i))=2.D0
@@ -32,7 +32,7 @@ END_PROVIDER
  BEGIN_DOC
  ! Natural orbitals of CI
  END_DOC
- integer                        :: i, j
+ integer(size_t)                :: i, j
  double precision               :: Vt(n_act_orb,n_act_orb)
  
 ! call lapack_diag(occ_act,natorbsCI,D0tu,n_act_orb,n_act_orb)
@@ -46,7 +46,7 @@ END_PROVIDER
      write(6,*) i,occ_act(i)
    end do
  
-   integer                        :: nmx
+   integer(size_t)                :: nmx
    real*8                         :: xmx
    do i=1,n_act_orb
      ! largest element of the eigenvector should be positive
@@ -112,7 +112,7 @@ BEGIN_PROVIDER [real*8, one_ints_no, (mo_num,mo_num)]
   ! Transformed one-e integrals
   END_DOC
 
-  integer :: i, p, q
+  integer(size_t) :: i, p, q
   integer(size_t) :: j
   real*8 :: d(n_act_orb)
   one_ints_no(:,:)=mo_one_e_integrals(:,:)
@@ -150,7 +150,7 @@ BEGIN_PROVIDER [ double precision, NatOrbsCI_mos, (mo_num, mo_num) ]
   BEGIN_DOC
   ! Rotation matrix from current MOs to the CI natural MOs
   END_DOC
-  integer :: p
+  integer(size_t) :: p
   integer(size_t) :: q
 
   NatOrbsCI_mos(:,:) = 0.d0

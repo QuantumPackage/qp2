@@ -27,10 +27,10 @@ subroutine orb_range_2_rdm_state_av_openmp(big_array,dim1,norb,list_orb,state_we
    enddo
    call dtranspose(                                                  &
        u_0,                                                          &
-       size(u_0, 1),                                                 &
+       int(size(u_0, 1), size_t),                                    &
        u_t,                                                          &
-       size(u_t, 1),                                                 &
-       N_det, N_st)
+       int(size(u_t, 1), size_t),                                    &
+       N_det, int(N_st, size_t))
 
             call orb_range_2_rdm_state_av_openmp_work(big_array, dim1, norb, &
                                                 list_orb, state_weights, &
@@ -152,7 +152,7 @@ subroutine orb_range_2_rdm_state_av_openmp_work_$N_int(big_array,dim1,norb,list_
    sze_buff = 6 * norb + elec_alpha_num * elec_alpha_num * 60
    list_orb_reverse = -1000
    do i = 1, norb
-    list_orb_reverse(list_orb(i)) = i
+    list_orb_reverse(list_orb(i)) = int(i,4)
    enddo
    maxab = max(N_det_alpha_unique, N_det_beta_unique)+1
    allocate(idx0(maxab))

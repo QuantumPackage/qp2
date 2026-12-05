@@ -1,3 +1,5 @@
+use sizet
+
  BEGIN_PROVIDER [ double precision, lccsd_coef, (N_det, N_states)]
 &BEGIN_PROVIDER [ double precision, lccsd_energies, (N_states)]
  implicit none
@@ -11,7 +13,8 @@
  END_DOC
  double precision, allocatable :: Dress_jj(:), H_jj(:), u_in(:,:)
  double precision :: ebefore, eafter, ecorr, thresh
- integer :: i,it,degree
+ integer(size_t) :: i
+ integer :: it,degree
  logical :: converged
  external H_u_0_nstates_openmp
  allocate(Dress_jj(N_det),H_jj(N_det),u_in(N_det,N_states_diag))

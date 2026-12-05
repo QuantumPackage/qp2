@@ -118,7 +118,7 @@ subroutine diagonalization_hessian(n,H,e_val,w)
 
     ! Key list for dsort
     do i = 1, n 
-      key(i) = i
+      key(i) = int(i, 4)
     enddo
 
     ! Sort of the eigenvalues

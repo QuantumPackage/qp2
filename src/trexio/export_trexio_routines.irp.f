@@ -208,7 +208,7 @@ subroutine export_trexio_subroutine(update,full_path)
       do l=0,pseudo_lmax
         do k=1,pseudo_kmax
           if (pseudo_dz_kl_transp(k,l,i) /= 0.d0) then
-            lmax(i) = max(lmax(i), l)
+            lmax(i) = max(lmax(i), int(l,4))
           end if
         end do
       end do
@@ -220,7 +220,7 @@ subroutine export_trexio_subroutine(update,full_path)
         if (pseudo_dz_k_transp(k,i) /= 0.d0) then
           j = j+1
           ang_mom(j) = lmax(i)+1
-          nucleus_index(j) = i
+          nucleus_index(j) = int(i,4)
           exponent(j) = pseudo_dz_k_transp(k,i)
           coefficient(j) = pseudo_v_k_transp(k,i)
           power(j) = pseudo_n_k_transp(k,i)
@@ -231,8 +231,8 @@ subroutine export_trexio_subroutine(update,full_path)
         do k=1,pseudo_kmax
           if (pseudo_dz_kl_transp(k,l,i) /= 0.d0) then
             j = j+1
-            ang_mom(j) = l
-            nucleus_index(j) = i
+            ang_mom(j) = int(l,4)
+            nucleus_index(j) = int(i,4)
             exponent(j) = pseudo_dz_kl_transp(k,l,i)
             coefficient(j) = pseudo_v_kl_transp(k,l,i)
             power(j) = pseudo_n_kl_transp(k,l,i)
@@ -346,8 +346,9 @@ subroutine export_trexio_subroutine(update,full_path)
         do l_ao = l_first, l_first + n_cart - 1
           phi_l = ao_expo_phase(1,l_ao,j_in_shell) + ao_expo_phase(2,l_ao,j_in_shell) &
                 + ao_expo_phase(3,l_ao,j_in_shell)
-          if (dabs(ao_expo_im(l_ao,j_in_shell) - osc_arg(i)) > 1.d-14 * max(1.d0, dabs(osc_arg(i)))) &
+          if (dabs(ao_expo_im(l_ao,j_in_shell) - osc_arg(i)) > 1.d-14 * max(1.d0, dabs(osc_arg(i)))) then
             representable = .False.
+          endif
           if (dabs(phi_l - phi) > 1.d-12) representable = .False.
           do m = 1, 3
             if (ao_expo_pw(m,l_ao,j_in_shell) /= 0.d0) representable = .False.
@@ -533,10 +534,10 @@ subroutine export_trexio_subroutine(update,full_path)
             if (integral == 0.d0) cycle
             icount += 1_8
             eri_buffer(icount) = integral
-            eri_index(1,icount) = i
-            eri_index(2,icount) = j
-            eri_index(3,icount) = k
-            eri_index(4,icount) = l
+            eri_index(1,icount) = int(i,4)
+            eri_index(2,icount) = int(j,4)
+            eri_index(3,icount) = int(k,4)
+            eri_index(4,icount) = int(l,4)
             if (icount == BUFSIZE) then
               rc = trexio_write_ao_2e_int_eri(f(1), offset, icount, eri_index, eri_buffer)
       call trexio_assert(rc, TREXIO_SUCCESS)
@@ -575,9 +576,9 @@ subroutine export_trexio_subroutine(update,full_path)
          if (integral == 0.d0) cycle
          icount += 1_8
          chol_buffer(icount) = integral
-         chol_index(1,icount) = i
-         chol_index(2,icount) = j
-         chol_index(3,icount) = k
+         chol_index(1,icount) = int(i,4)
+         chol_index(2,icount) = int(j,4)
+         chol_index(3,icount) = int(k,4)
          if (icount == BUFSIZE) then
            rc = trexio_write_ao_2e_int_eri_cholesky(f(1), offset, icount, chol_index, chol_buffer)
            call trexio_assert(rc, TREXIO_SUCCESS)
@@ -677,10 +678,10 @@ subroutine export_trexio_subroutine(update,full_path)
             if (integral == 0.d0) cycle
             icount += 1_8
             eri_buffer(icount) = integral
-            eri_index(1,icount) = i
-            eri_index(2,icount) = j
-            eri_index(3,icount) = k
-            eri_index(4,icount) = l
+            eri_index(1,icount) = int(i,4)
+            eri_index(2,icount) = int(j,4)
+            eri_index(3,icount) = int(k,4)
+            eri_index(4,icount) = int(l,4)
             if (icount == BUFSIZE) then
               rc = trexio_write_mo_2e_int_eri(f(1), offset, icount, eri_index, eri_buffer)
       call trexio_assert(rc, TREXIO_SUCCESS)
@@ -720,9 +721,9 @@ subroutine export_trexio_subroutine(update,full_path)
          if (integral == 0.d0) cycle
          icount += 1_8
          chol_buffer(icount) = integral
-         chol_index(1,icount) = i
-         chol_index(2,icount) = j
-         chol_index(3,icount) = k
+         chol_index(1,icount) = int(i,4)
+         chol_index(2,icount) = int(j,4)
+         chol_index(3,icount) = int(k,4)
          if (icount == BUFSIZE) then
            rc = trexio_write_mo_2e_int_eri_cholesky(f(1), offset, icount, chol_index, chol_buffer)
            call trexio_assert(rc, TREXIO_SUCCESS)
@@ -772,10 +773,10 @@ subroutine export_trexio_subroutine(update,full_path)
             if (integral == 0.d0) cycle
             icount += 1_8
             eri_buffer(icount) = integral
-            eri_index(1,icount) = i
-            eri_index(2,icount) = j
-            eri_index(3,icount) = k
-            eri_index(4,icount) = l
+            eri_index(1,icount) = int(i,4)
+            eri_index(2,icount) = int(j,4)
+            eri_index(3,icount) = int(k,4)
+            eri_index(4,icount) = int(l,4)
             if (icount == BUFSIZE) then
               rc = trexio_write_rdm_2e(f(1), offset, icount, eri_index, eri_buffer)
         call trexio_assert(rc, TREXIO_SUCCESS)

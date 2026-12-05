@@ -95,11 +95,11 @@ subroutine extract_list_orb_spin(det,nO_m,nV_m,list_occ,list_vir)
             
       if (ok) then
         ! particle
-        list_occ(idx_o,si) = i
+        list_occ(idx_o,si) = int(i, 4)
         idx_o = idx_o + 1
       else
         ! hole
-        list_vir(idx_v,si) = i
+        list_vir(idx_v,si) = int(i, 4)
         idx_v = idx_v + 1
       endif
     enddo
@@ -154,11 +154,11 @@ subroutine extract_list_orb_space(det,nO,nV,list_occ,list_vir)
 
     if (ok) then
       ! particle
-      list_occ(idx_o) = i
+      list_occ(idx_o) = int(i, 4)
       idx_o = idx_o + 1
     else
       ! hole
-      list_vir(idx_v) = i
+      list_vir(idx_v) = int(i, 4)
       idx_v = idx_v + 1
     endif
   enddo
@@ -179,7 +179,7 @@ function is_core(i)
   integer(size_t), intent(in) :: i
   logical             :: is_core
 
-  integer             :: j
+  integer(size_t)     :: j
 
   ! Init
   is_core = .False.
@@ -208,7 +208,7 @@ function is_del(i)
   integer(size_t), intent(in) :: i
   logical             :: is_del
 
-  integer             :: j
+  integer(size_t)     :: j
 
   ! Init
   is_del = .False.
@@ -291,7 +291,7 @@ BEGIN_PROVIDER [integer, cc_list_gen, (cc_n_mo)]
     if (is_core(i)) cycle
     ! in del ?
     if (is_del(i)) cycle
-    cc_list_gen(j) = i
+    cc_list_gen(j) = int(i, 4)
     j = j+1
   enddo
 

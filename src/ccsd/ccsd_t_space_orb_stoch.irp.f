@@ -239,7 +239,7 @@ subroutine ccsd_par_t_space_stoch(nO,nV,t1,t2,f_o,f_v,v_vvvo,v_vvoo,v_vooo,energ
 
   do kiter=1,Nabc
 
-    !$OMP MASTER
+    !$OMP MASKED
     do while (imin <= Nabc)
       if (sampled(imin)>-1_8) then
         imin = imin+1
@@ -353,7 +353,7 @@ subroutine ccsd_par_t_space_stoch(nO,nV,t1,t2,f_o,f_v,v_vvvo,v_vvoo,v_vooo,energ
       print '(''   '',F20.8, ''   '', ES12.4,''   '', F8.2,''  '')', eccsd+energy, t_error, 100.*real(Ncomputed)/real(Nabc)
 
     endif
-    !$OMP END MASTER
+    !$OMP END MASKED
     if (t_error < cc_par_t_stop) exit
     if (imin > Nabc) exit
   enddo

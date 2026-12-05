@@ -77,7 +77,7 @@ Providers
 
         integer(size_t)	:: n_csf	
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
@@ -115,7 +115,7 @@ Providers
 
         integer(size_t)	:: n_csf	
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
@@ -315,7 +315,7 @@ Providers
 
         integer(size_t)	:: n_csf	
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
@@ -351,9 +351,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_det	(N_configuration)
-        integer, allocatable	:: psi_configuration_to_psi_det_data	(N_det)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
         integer	:: n_det_per_config_max	
 
 
@@ -536,7 +536,7 @@ Providers
 
         integer(size_t)	:: n_csf	
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
@@ -572,9 +572,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_det	(N_configuration)
-        integer, allocatable	:: psi_configuration_to_psi_det_data	(N_det)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
         integer	:: n_det_per_config_max	
 
 
@@ -697,7 +697,7 @@ Providers
 
         integer(size_t)	:: n_csf	
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_csf	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
         double precision, allocatable	:: csf_unique_vector_value	(csf_unique_vector_value_size)
 
@@ -733,9 +733,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_det	(N_configuration)
-        integer, allocatable	:: psi_configuration_to_psi_det_data	(N_det)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
         integer	:: n_det_per_config_max	
 
 
@@ -778,9 +778,9 @@ Providers
 
     .. code:: fortran
 
-        integer, allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
-        integer, allocatable	:: psi_configuration_n_det	(N_configuration)
-        integer, allocatable	:: psi_configuration_to_psi_det_data	(N_det)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
+        integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
         integer	:: n_det_per_config_max	
 
 

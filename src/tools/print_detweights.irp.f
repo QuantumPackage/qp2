@@ -46,7 +46,7 @@ subroutine main()
     call debug_det(psi_det(1,1,i), N_int)
     call get_excitation_degree(psi_det(1,1,i), psi_det(1,1,1), degree, N_int)
 
-    ii (i) = i
+    ii (i) = int(i, 4)
     deg(i) = degree
     c  (i) = dabs(psi_coef(i,1))
   enddo

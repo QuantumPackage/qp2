@@ -24,9 +24,11 @@ subroutine routine_bielec_PQxx_no
  ! with |reference| > 1.d-10 are printed, then the mean
  ! absolute difference.
  END_DOC
+  use sizet
  implicit none
- integer :: i_chol, i_act, ii_act, j_act, jj_act, i_core_inact, j_core_inact, ii_core_inact, jj_core_inact
+ integer :: i_chol, i_act, ii_act, j_act, jj_act
  integer :: i_virt, ii_virt, j_virt, jj_virt, i_mo, j_mo
+ integer(size_t) :: i_core_inact, j_core_inact, ii_core_inact, jj_core_inact
  double precision :: exact, new, error, accu, bielec_no_basis_chol
  double precision :: bielec_PQxx_no
  
@@ -38,7 +40,7 @@ subroutine routine_bielec_PQxx_no
    do i_mo = 1, mo_num
     do j_mo = 1, mo_num
      exact = bielec_PQxx_no_array(j_mo,i_mo, j_core_inact, i_core_inact) 
-     new   = bielec_PQxx_no(j_mo,i_mo, j_core_inact, i_core_inact) 
+     new   = bielec_PQxx_no(j_mo,i_mo, int(j_core_inact,4), int(i_core_inact,4))
      error = dabs(exact-new)
      if(dabs(exact).gt.1.d-10)then
       print*,exact,new,error
@@ -59,9 +61,11 @@ subroutine routine_bielec_PxxQ_no_array
  ! with |reference| > 1.d-10 are printed, then the mean
  ! absolute difference.
  END_DOC
+  use sizet
  implicit none
- integer :: i_chol, i_act, ii_act, j_act, jj_act, i_core_inact, j_core_inact, ii_core_inact, jj_core_inact
+ integer :: i_chol, i_act, ii_act, j_act, jj_act
  integer :: i_virt, ii_virt, j_virt, jj_virt, i_mo, j_mo
+ integer(size_t) :: i_core_inact, j_core_inact, ii_core_inact, jj_core_inact
  double precision :: exact, new, error, accu, bielec_no_basis_chol
  double precision :: bielec_PxxQ_no
  
@@ -74,7 +78,7 @@ subroutine routine_bielec_PxxQ_no_array
     do j_mo = 1, mo_num
      exact = bielec_PxxQ_no_array(j_mo, j_core_inact,  i_core_inact,i_mo) 
 !     new   = bielec_no_basis_chol(j_mo,i_mo, jj_core_inact, ii_core_inact) 
-     new   = bielec_PxxQ_no(j_mo, j_core_inact,  i_core_inact,i_mo) 
+     new   = bielec_PxxQ_no(j_mo, int(j_core_inact,4),  int(i_core_inact,4),i_mo)
      error = dabs(exact-new)
      accu += error
      if(dabs(exact).gt.1.d-10)then
@@ -96,8 +100,9 @@ subroutine test_bielec_PQxx(i_mo, j_mo, i_ca, j_ca)
  ! ignored. Entries with |reference| > 1.d-10 are printed,
  ! then the mean absolute difference.
  END_DOC
+  use sizet
  implicit none
- integer :: i_mo, j_mo, i_ca, j_ca 
+ integer(size_t) :: i_mo, j_mo, i_ca, j_ca
  double precision :: exact, new, error, accu
  double precision :: bielec_PQxx
  
@@ -107,7 +112,7 @@ subroutine test_bielec_PQxx(i_mo, j_mo, i_ca, j_ca)
    do j_mo = 1, mo_num
     do i_mo = 1, mo_num
      exact = bielec_PQxx_array(i_mo, j_mo, i_ca, j_ca)
-     new   = bielec_PQxx(i_mo, j_mo, i_ca, j_ca)
+     new   = bielec_PQxx(int(i_mo,4), int(j_mo,4), int(i_ca,4), int(j_ca,4))
      error = dabs(exact-new)
      accu += error
      if(dabs(exact).gt.1.d-10)then
@@ -129,8 +134,9 @@ subroutine test_bielec_PxxQ_chol(i_mo, i_ca, j_ca, j_mo)
  ! ignored. Entries with |reference| > 1.d-10 are printed,
  ! then the mean absolute difference.
  END_DOC
+  use sizet
  implicit none
- integer :: i_mo, i_ca, j_ca, j_mo
+ integer(size_t) :: i_mo, i_ca, j_ca, j_mo
  double precision :: exact, new, error, accu
  double precision :: bielec_PxxQ
  accu = 0.d0
@@ -139,7 +145,7 @@ subroutine test_bielec_PxxQ_chol(i_mo, i_ca, j_ca, j_mo)
    do i_ca =1, n_core_inact_act_orb
     do i_mo = 1, mo_num
      exact = bielec_PxxQ_array(i_mo, i_ca, j_ca, j_mo)
-     new   = bielec_PxxQ(i_mo, i_ca, j_ca, j_mo)
+     new   = bielec_PxxQ(int(i_mo,4), int(i_ca,4), int(j_ca,4), int(j_mo,4))
      error = dabs(exact-new)
      accu += error
      if(dabs(exact).gt.1.d-10)then

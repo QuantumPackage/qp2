@@ -45,7 +45,7 @@ subroutine reorder_core_orb
   iorb = list_core(i)
   do j = 1, mo_num
    accu(j) = 0.d0
-   iorder(j) = j
+   iorder(j) = int(j, 4)
    do k = 1, ao_num
     do l = 1, ao_num
      accu(j) += mo_coef_begin_iteration(k,iorb) * mo_coef(l,j) * ao_overlap(k,l)

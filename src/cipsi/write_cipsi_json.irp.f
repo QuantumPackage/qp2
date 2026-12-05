@@ -21,7 +21,7 @@ subroutine write_cipsi_json(pt2_data, pt2_data_err)
     integer :: n
     double precision :: wt, mem
 
-    n = min(N_states,N_det)
+    n = int(min(N_states,N_det), 4)
     if (n < 1) return
 
     if (nst /= n) then                 ! a different CI space: new series

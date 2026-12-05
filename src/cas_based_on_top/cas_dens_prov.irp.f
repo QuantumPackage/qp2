@@ -8,7 +8,8 @@ use sizet
  ! WARNING : if "no_core_density" == .True. then the core part of density is ignored 
  END_DOC
  integer(size_t) :: ipoint
- integer         :: i,j,istate
+ integer(size_t) :: i,j
+ integer         :: istate
  do istate = 1, N_states
   do ipoint = 1, n_points_final_grid
    one_e_cas_total_density(ipoint,istate)   = one_e_act_density_alpha(ipoint,istate) + one_e_act_density_beta(ipoint,istate) & 
@@ -27,7 +28,8 @@ use sizet
  END_DOC
  one_e_act_density_alpha = 0.d0
  integer(size_t) :: ipoint
- integer         :: i,j,istate
+ integer(size_t) :: i,j
+ integer         :: istate
  do istate = 1, N_states
   do ipoint = 1, n_points_final_grid
    do i = 1, n_act_orb
@@ -49,7 +51,8 @@ use sizet
  END_DOC
  one_e_act_density_beta = 0.d0
  integer(size_t) :: ipoint
- integer         :: i,j,istate
+ integer(size_t) :: i,j
+ integer         :: istate
  do istate = 1, N_states
   do ipoint = 1, n_points_final_grid
    do i = 1, n_act_orb
@@ -73,7 +76,7 @@ use sizet
 !            YOU MUST MULTIPLY BY TWO 
  END_DOC
  integer(size_t) :: i
- integer         :: j
+ integer(size_t) :: j
  inact_density = 0.d0
  do i = 1, n_points_final_grid
   do j = 1, n_inact_orb
@@ -93,7 +96,7 @@ END_PROVIDER
 !            YOU MUST MULTIPLY BY TWO 
  END_DOC
  integer(size_t) :: i
- integer         :: j
+ integer(size_t) :: j
  core_density = 0.d0
  do i = 1, n_points_final_grid
   do j = 1, n_core_orb

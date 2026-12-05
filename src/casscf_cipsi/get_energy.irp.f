@@ -38,8 +38,9 @@ subroutine routine
  ! commented out); kept because it may need to be reactivated for
  ! debugging (author, 2026-10-31).
  END_DOC
- integer :: i,j,k,l
- integer :: ii,jj,kk,ll
+ use sizet
+ integer(size_t) :: i,j,k,l
+ integer(size_t) :: ii,jj,kk,ll
  double precision :: accu(4),twodm,thr,act_twodm2,integral,get_two_e_integral
  thr = 1.d-10
 

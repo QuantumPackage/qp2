@@ -37,7 +37,8 @@ subroutine routine
  double precision :: hij,hii,coef_1,h00
  integer(size_t)  :: exc(0:2,2,2)
  double precision :: phase
- integer(size_t) :: h1,p1,h2,p2,s1,s2
+ integer(size_t) :: h1,p1,h2,p2
+ integer :: s1,s2
  double precision :: get_two_e_integral
  double precision :: norm_mono_a,norm_mono_b
  double precision :: norm_mono_a_2,norm_mono_b_2

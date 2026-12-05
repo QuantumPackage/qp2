@@ -362,10 +362,10 @@ subroutine ccsd_par_t_spin_v2(nO,nV,t1,t2,f_o,f_v,f_ov,v_ooov,v_vvoo,energy)
       enddo
       !$OMP END DO
     enddo
-    !$OMP MASTER
+    !$OMP MASKED
     call wall_time(tb)
     write(*,'(A1,F6.2,A5,F10.2,A2)') ' ', dble(c)/dble(nV)*100d0, '% in ', tb-ta, ' s'
-    !$OMP END MASTER
+    !$OMP END MASKED
   enddo
   !$OMP END PARALLEL
 

@@ -94,7 +94,8 @@ subroutine omp_selection(N_in, pt2_data)
   type(selection_buffer)              :: b
   type(selection_buffer), allocatable :: b_workers(:)
   integer(size_t)                :: i, j, N
-  integer                        :: k, l, nproc_target, ntask
+  integer(size_t)                :: k
+  integer                        :: l, nproc_target, ntask
   integer, parameter             :: window = 256
   integer(size_t), allocatable   :: tgen(:)
   integer, allocatable           :: tsub(:)
@@ -142,7 +143,7 @@ subroutine omp_selection(N_in, pt2_data)
   ! is the workers only, and its size is capped by nthreads_pt2
   ! (below).  The max is defensive, as in pt2_stochastic.
   if (N_det < 3*nproc) then
-    nproc_target = N_det/4
+    nproc_target = int(N_det/4, 4)
   else
     nproc_target = nthreads_pt2
   endif
@@ -169,7 +170,7 @@ subroutine omp_selection(N_in, pt2_data)
   if (.not.do_pt2) then
     double precision :: u_dot_u
     do k=1,min(N_det,N_states)
-      f(k) = 1.d0 / u_dot_u(psi_selectors_coef(1,k), N_det_selectors)
+      f(k) = 1.d0 / u_dot_u(psi_selectors_coef(1,k), int(N_det_selectors,size_t))
     enddo
   endif
 
@@ -216,7 +217,7 @@ subroutine omp_selection(N_in, pt2_data)
       do k = 1, pt2_F(j)
         ntask = ntask + 1
         tgen(ntask) = j
-        tsub(ntask) = k
+        tsub(ntask) = int(k,4)
       enddo
     enddo
     pt2_data % tasks = pt2_data % tasks + ntask
@@ -260,7 +261,7 @@ subroutine omp_selection(N_in, pt2_data)
       enddo
     enddo
   enddo
-  pt2_data % windows = (N_det_generators + window - 1) / window
+  pt2_data % windows = int((N_det_generators + window - 1) / window, 4)
 
   ! Task 3: one merge-serialization report per selection (the
   ! deterministic path selects for all states in one call; the

@@ -587,7 +587,8 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
   type(pt2_type)                 :: pt2_data_teeth
   integer(size_t)                :: n, i, p, c, t, U, pos, hi, g
   integer                        :: j
-  integer                        :: maxF, ntask, k, ioff, itask
+  integer                        :: maxF, ntask, k, itask
+  integer(size_t)                :: ioff
   double precision               :: v, avg, avg2, avg3(N_states), eqt, E0, v0, n0(N_states)
   double precision               :: eqta(N_states)
   double precision               :: time, time1, time0

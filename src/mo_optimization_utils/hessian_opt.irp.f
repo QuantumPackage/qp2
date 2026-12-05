@@ -145,21 +145,21 @@ subroutine hessian_opt(n,H,h_tmpr)
 
 ! Initialization of the arrays
 
-!$OMP MASTER
+!$OMP MASKED
 do q = 1, mo_num
   do p = 1, mo_num
     tmp_accu_shared(p,q) = 0d0
   enddo
 enddo
-!$OMP END MASTER
+!$OMP END MASKED
 
-!$OMP MASTER
+!$OMP MASKED
 do q = 1, mo_num
   do p = 1, mo_num
     tmp_accu_sym(p,q) = 0d0
   enddo
 enddo
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do s=1,mo_num
@@ -173,9 +173,9 @@ do s=1,mo_num
 enddo
 !$OMP ENDDO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t1)
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 1, term 1
    
@@ -205,9 +205,9 @@ CALL wall_TIME(t1)
 ! $$c_{p,s} = \sum_u a_{p,u} b_{u,s}$$
 
 
-!$OMP MASTER    
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 call dgemm('T','N', mo_num, mo_num, mo_num, 1d0, mo_one_e_integrals,&
            size(mo_one_e_integrals,1), one_e_dm_mo, size(one_e_dm_mo,1),&
@@ -235,11 +235,11 @@ do s = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6=t5-t4
 print*,'l1 1',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 1, term 2
 ! do p = 1, mo_num
@@ -265,9 +265,9 @@ print*,'l1 1',t6
 ! $$c_{r,q} = \sum_u a_{r,u} b_{u,q}$$
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 call dgemm('T','N', mo_num, mo_num, mo_num, 1d0, mo_one_e_integrals,&
            size(mo_one_e_integrals,1), one_e_dm_mo, size(one_e_dm_mo,1),&
@@ -281,7 +281,7 @@ do r = 1, mo_num
 
   enddo
 enddo
-!OMP END DO
+!$OMP END DO
 
 !$OMP DO
 do r = 1, mo_num
@@ -293,13 +293,13 @@ do r = 1, mo_num
     enddo
   enddo
 enddo
-!OMP END DO
+!$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6=t5-t4
 print*,'l1 2',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 1, term 3 
 
@@ -322,9 +322,9 @@ print*,'l1 2',t6
 ! We can just re-order the indexes
  
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do s = 1, mo_num
@@ -342,11 +342,11 @@ do s = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6=t5-t4
 print*,'l1 3',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 2, term 1
 
@@ -391,9 +391,9 @@ print*,'l1 3',t6
 ! terms like : hessian(p,r,r,s)
 
 
-!$OMP MASTER 
+!$OMP MASKED
 call wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do t = 1, mo_num
@@ -446,11 +446,11 @@ do t = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 call wall_TIME(t5)
 t6=t5-t4
 print*,'l2 1', t6 
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 2, term 2
 
@@ -497,9 +497,9 @@ print*,'l2 1', t6
 ! Opt Second line, second term
 !******************************
 
-!$OMP MASTER 
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do t = 1, mo_num
@@ -551,11 +551,11 @@ do t = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t5)
 t6=t5-t4
 print*,'l2 2',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 3, term 1
 
@@ -592,9 +592,9 @@ print*,'l2 2',t6
 
 ! Part 1
 
-!$OMP MASTER 
+!$OMP MASKED
 call wall_TIME(t4)
-!$OMP END MASTER 
+!$OMP END MASKED
 
 !--------
 ! part 1
@@ -701,11 +701,11 @@ do v = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 call wall_TIME(t5)
 t6 = t5 - t4
 print*,'l3 1', t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Line 3, term 2
 
@@ -742,9 +742,9 @@ print*,'l3 1', t6
 ! - get_two_e_integral(s,t,p,u,mo_integrals_map) * two_e_dm_mo(r,t,q,u)
 !--------
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4) 
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do q = 1, mo_num
@@ -957,17 +957,17 @@ do q = 1, mo_num
 enddo
 !$OMP END DO  
 
-!$OMP MASTER
+!$OMP MASKED
 call wall_TIME(t5)
 t6 = t5-t4
 print*,'l3 2',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t2)
 t3 = t2 -t1
 print*,'Time to compute the hessian : ', t3
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! Deallocation of private arrays
 ! In the omp section !
@@ -981,9 +981,9 @@ deallocate(tmp_bi_int_3, tmp_2rdm_3, tmp_accu, tmp_accu_sym, ind_3)
 ! => Hessian(p,q,r,s) = (p,q,r,s) - (q,p,r,s) - (p,q,s,r) + (q,p,s,r)
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do s = 1, mo_num
@@ -999,11 +999,11 @@ do s = 1, mo_num
 enddo
 !$OMP END DO
 
-!$OMP MASTER
+!$OMP MASKED
 call wall_TIME(t5)
 t6 = t5-t4
 print*,'Time for permutations :',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 ! 4D -> 2D matrix
 ! We need a 2D matrix for the Newton method's. Since the Hessian is
@@ -1012,9 +1012,9 @@ print*,'Time for permutations :',t6
 ! with p<q and r<s
 
 
-!$OMP MASTER
+!$OMP MASKED
 CALL wall_TIME(t4)
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP DO
 do rs = 1, n
@@ -1026,11 +1026,11 @@ do rs = 1, n
 enddo
 !$OMP END DO 
 
-!$OMP MASTER
+!$OMP MASKED
 call wall_TIME(t5)
 t6 = t5-t4
 print*,'4D -> 2D :',t6
-!$OMP END MASTER
+!$OMP END MASKED
 
 !$OMP END PARALLEL
 call omp_set_max_active_levels(4)

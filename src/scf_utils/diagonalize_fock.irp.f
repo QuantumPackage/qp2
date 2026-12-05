@@ -66,8 +66,8 @@ BEGIN_PROVIDER [ double precision, eigenvectors_Fock_matrix_mo, (ao_num,mo_num) 
    enddo
 
    n = mo_num
-   lwork = 1+6*n + 2*n*n
-   liwork = 3 + 5*n
+   lwork = int(1+6*n + 2*n*n, 4)
+   liwork = int(3 + 5*n, 4)
 
    allocate(work(lwork))
    allocate(iwork(liwork) )

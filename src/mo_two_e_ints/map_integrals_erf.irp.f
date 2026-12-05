@@ -112,7 +112,7 @@ BEGIN_PROVIDER [ double precision, mo_integrals_erf_cache, (0:64*64*64*64) ]
          call two_e_integrals_index(i,j,k,l,idx)
          !DIR$ FORCEINLINE
          call map_get(mo_integrals_erf_map,idx,integral)
-         ii = l-mo_integrals_erf_cache_min
+         ii = int(l-mo_integrals_erf_cache_min,4)
          ii = ior( ishft(ii,6), int(k-mo_integrals_erf_cache_min,4))
          ii = ior( ishft(ii,6), int(j-mo_integrals_erf_cache_min,4))
          ii = ior( ishft(ii,6), int(i-mo_integrals_erf_cache_min,4))
@@ -139,7 +139,7 @@ double precision function get_mo_two_e_integral_erf(i,j,k,l,map)
   type(map_type), intent(inout)  :: map
   real(integral_kind)            :: tmp
   PROVIDE mo_two_e_integrals_erf_in_map mo_integrals_erf_cache
-  ii = l-mo_integrals_erf_cache_min
+  ii = int(l-mo_integrals_erf_cache_min,4)
   ii = ior(ii, int(k-mo_integrals_erf_cache_min,4))
   ii = ior(ii, int(j-mo_integrals_erf_cache_min,4))
   ii = ior(ii, int(i-mo_integrals_erf_cache_min,4))
@@ -150,7 +150,7 @@ double precision function get_mo_two_e_integral_erf(i,j,k,l,map)
     call map_get(map,idx,tmp)
     get_mo_two_e_integral_erf = dble(tmp)
   else
-    ii = l-mo_integrals_erf_cache_min
+    ii = int(l-mo_integrals_erf_cache_min,4)
     ii = ior( ishft(ii,6), int(k-mo_integrals_erf_cache_min,4))
     ii = ior( ishft(ii,6), int(j-mo_integrals_erf_cache_min,4))
     ii = ior( ishft(ii,6), int(i-mo_integrals_erf_cache_min,4))
@@ -235,9 +235,9 @@ subroutine get_mo_two_e_integrals_erf_ij(k,l,sze,out_array,map)
     kk += 1
     !DIR$ FORCEINLINE
     call two_e_integrals_index(i,j,k,l,hash(kk))
-    pairs(1,kk) = i
-    pairs(2,kk) = j
-    iorder(kk) = kk
+    pairs(1,kk) = int(i,4)
+    pairs(2,kk) = int(j,4)
+    iorder(kk) = int(kk,4)
    enddo
   enddo
 
@@ -245,9 +245,9 @@ subroutine get_mo_two_e_integrals_erf_ij(k,l,sze,out_array,map)
   if (key_kind == 8) then
     call i8sort(hash,iorder,int(kk,4))
   else if (key_kind == 4) then
-    call isort(hash,iorder,int(kk,4))
+    call isort(int(hash(1:kk),4),iorder,int(kk,4))
   else if (key_kind == 2) then
-    call i2sort(hash,iorder,int(kk,4))
+    call i2sort(int(hash(1:kk),2),iorder,int(kk,4))
   endif
 
   call map_get_many(mo_integrals_erf_map, hash, tmp_val, kk)
@@ -292,9 +292,9 @@ subroutine get_mo_two_e_integrals_erf_i1j1(k,l,sze,out_array,map)
     kk += 1
     !DIR$ FORCEINLINE
     call two_e_integrals_index(i,k,j,l,hash(kk))
-    pairs(1,kk) = i
-    pairs(2,kk) = j
-    iorder(kk) = kk
+    pairs(1,kk) = int(i,4)
+    pairs(2,kk) = int(j,4)
+    iorder(kk) = int(kk,4)
    enddo
   enddo
 
@@ -302,9 +302,9 @@ subroutine get_mo_two_e_integrals_erf_i1j1(k,l,sze,out_array,map)
   if (key_kind == 8) then
     call i8sort(hash,iorder,int(kk,4))
   else if (key_kind == 4) then
-    call isort(hash,iorder,int(kk,4))
+    call isort(int(hash(1:kk),4),iorder,int(kk,4))
   else if (key_kind == 2) then
-    call i2sort(hash,iorder,int(kk,4))
+    call i2sort(int(hash(1:kk),2),iorder,int(kk,4))
   endif
 
   call map_get_many(mo_integrals_erf_map, hash, tmp_val, kk)

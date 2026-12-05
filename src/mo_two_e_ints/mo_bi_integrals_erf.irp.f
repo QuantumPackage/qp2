@@ -473,7 +473,7 @@ subroutine add_integrals_to_map_erf(mask_ijkl)
   size_buffer = min(int(ao_num,size_t)*int(ao_num,size_t)* &
       int(ao_num,size_t),16000000)
   print*, 'Providing the ERF molecular integrals '
-  print*, 'Buffers : ', 8.*(mo_num*(n_j)*(n_k+1) + mo_num+&
+  print*, 'Buffers : ', 8.d0*(mo_num*(n_j)*(n_k+1) + mo_num+&
       ao_num+ao_num*ao_num+ size_buffer*3)/(1024*1024), 'MB / core'
 
   call wall_time(wall_1)

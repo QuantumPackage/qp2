@@ -90,7 +90,7 @@ END_PROVIDER
          final_weight_at_r_vector_extra(i_count) = final_weight_at_r_extra(k,i,j)
          index_final_points_extra(1,i_count) = k
          index_final_points_extra(2,i_count) = i
-         index_final_points_extra(3,i_count) = j
+         index_final_points_extra(3,i_count) = int(j, 4)
          index_final_points_extra_reverse(k,i,j) = i_count
        enddo
      enddo

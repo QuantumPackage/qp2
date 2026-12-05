@@ -1,4 +1,5 @@
 subroutine give_cas_density_in_r(core_dens,inact_dens,act_dens,total_cas_dens,r)
+ use sizet
  implicit none
  BEGIN_DOC
  ! returns the different component of the density at grid point r(3) for a CAS wave function
@@ -20,7 +21,8 @@ subroutine give_cas_density_in_r(core_dens,inact_dens,act_dens,total_cas_dens,r)
  double precision, allocatable :: mos_array(:),act_mos(:)
  allocate(mos_array(mo_num))
  call give_all_mos_at_r(r,mos_array)
- integer :: i,iorb,j,jorb,istate
+ integer(size_t) :: i,iorb,j
+ integer :: jorb,istate
 
  ! core part of the density 
  core_dens = 0.d0

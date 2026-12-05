@@ -11,14 +11,15 @@ use bitmasks
  !
  ! n_double_selectors = number of double excitations in the selectors determinants
  END_DOC
- integer :: i,degree
+ integer :: degree
+ integer(size_t) :: i
  n_double_selectors = 0
  do i = 1, N_det_selectors
   call get_excitation_degree(psi_selectors(1,1,i),ref_bitmask,degree,N_int)
   exc_degree_per_selectors(i) = degree
   if(degree==2)then
    n_double_selectors += 1
-   double_index_selectors(n_double_selectors) =i
+   double_index_selectors(n_double_selectors) =int(i,4)
   endif
  enddo
 END_PROVIDER
@@ -43,7 +44,8 @@ END_PROVIDER
  ! coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
  END_DOC
  PROVIDE  ref_bitmask_energy psi_selectors ref_bitmask N_int psi_selectors
- integer :: i,degree
+ integer :: degree
+ integer(size_t) :: i
  double precision :: hij,diag_H_mat_elem
  E_corr_double_only = 0.d0
  E_corr_second_order = 0.d0

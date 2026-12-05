@@ -544,7 +544,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: psi_selectors_size	
+        integer(size_t)	:: psi_selectors_size	
 
 
     Number of determinants (selectors) in the wave function,

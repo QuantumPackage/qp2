@@ -103,7 +103,8 @@ subroutine a_operator_two_e(iorb,ispin,key,hjj,Nint,na,nb)
   integer(size_t)                :: occ(Nint*bit_kind_size,2)
   integer                        :: other_spin
   integer(size_t)                :: k
-  integer                        :: l,i
+  integer(size_t)                :: l
+  integer                        :: i
   integer                        :: tmp(2)
 
   ASSERT (iorb > 0)
@@ -150,7 +151,8 @@ subroutine ac_operator_two_e(iorb,ispin,key,hjj,Nint,na,nb)
   integer(size_t)                :: occ(Nint*bit_kind_size,2)
   integer                        :: other_spin
   integer(size_t)                :: k
-  integer                        :: l,i
+  integer(size_t)                :: l
+  integer                        :: i
 
   ASSERT (iorb > 0)
   ASSERT (ispin > 0)
@@ -220,7 +222,8 @@ double precision function diag_H_mat_elem_one_e(det_in,Nint)
 
   integer(bit_kind)              :: hole(Nint,2)
   integer(bit_kind)              :: particle(Nint,2)
-  integer                        :: i, nexc(2), ispin
+  integer(size_t)                :: i
+  integer                        :: nexc(2), ispin
   integer(size_t)                :: occ_particle(Nint*bit_kind_size,2)
   integer(size_t)                :: occ_hole(Nint*bit_kind_size,2)
   integer(bit_kind)              :: det_tmp(Nint,2)
