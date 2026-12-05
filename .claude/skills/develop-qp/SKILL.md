@@ -193,6 +193,25 @@ cd "$QP_ROOT"/docs/source && python3 auto_generate.py
   This reads every module's `IRPF90_man/`, so the tree must be **fully
   built** first: on a partial build it aborts with "you did not run ninja at
   the root".
+- **Before committing a change under `src/`, run the docs gate** — CI
+  regenerates these pages after the build and fails when they differ:
+
+```bash
+"$QP_ROOT"/scripts/compilation/check_docs_sync.sh
+```
+
+  Exit 0 in sync, 1 stale (it prints the diff and leaves the regenerated
+  pages in the working tree: `git add docs/source`), 2 could not run (tree
+  not built, `python3-docopt` missing). A change that adds or retypes a
+  provider, edits a module `README.rst` or moves the module graph always
+  needs it. Install it as a `pre-commit` hook once per clone:
+
+```bash
+cd "$QP_ROOT" && git config core.hooksPath scripts/git-hooks
+```
+
+  One commit can bypass it with `QP_SKIP_DOCS_HOOK=1 git commit ...`, but
+  the CI check still runs.
 
 ## References (for the linter)
 

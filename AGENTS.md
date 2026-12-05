@@ -401,7 +401,12 @@ generator: `rm src/*/ezfio_interface.irp.f && ninja` and run again.
   `qp_plugins install <name>` symlinks `plugins/<repo>/<name>` into `src/`.
   Never edit files through the symlink in `src/`.
 - **Docs**: module docs come from `README.rst`; the provider index is
-  regenerated with `cd docs/source && python3 auto_generate.py`. Building the
+  regenerated with `cd docs/source && python3 auto_generate.py`. Those pages
+  are gated: CI regenerates them after the build and fails when they differ
+  from the committed ones. Run `scripts/compilation/check_docs_sync.sh`
+  before pushing, or install the hook once per clone with
+  `git config core.hooksPath scripts/git-hooks` and it runs on every commit
+  that touches `src/` (§11). Building the
   docs is finicky: `auto_generate.py` reads every module's `IRPF90_man/`
   (built artifacts), so the tree must be fully `ninja`-built first — with only
   some built it aborts with "you did not run ninja at the root". Recent Sphinx
@@ -427,6 +432,17 @@ generator: `rm src/*/ezfio_interface.irp.f && ninja` and run again.
   make one exercising the default build; both run `qp_test -a`),
   `.github/workflows/configuration.yml` (exercises `./configure -i <pkg>` for
   each dependency on a bare ubuntu-24.04).
+- **Documentation no-diff gate.** `docs/source/modules`,
+  `docs/source/programs` and the provider index are generated from the built
+  tree, and CI fails if the committed pages differ from a fresh generation.
+  A change under `src/` that adds or retypes a provider, edits a module
+  `README.rst` or moves the module graph must carry its pages. The gate is
+  `scripts/compilation/check_docs_sync.sh` (exit 0 in sync, 1 stale with the
+  diff printed, 2 could not run — unbuilt tree or missing `python3-docopt`);
+  CI calls that same script, so a local pass means a green CI step. It is
+  opt-in per clone as a `pre-commit` hook:
+  `git config core.hooksPath scripts/git-hooks` (bypass one commit with
+  `QP_SKIP_DOCS_HOOK=1`). It needs a fully built tree and takes ~15 s.
 
 ## 12. Pitfalls checklist
 
