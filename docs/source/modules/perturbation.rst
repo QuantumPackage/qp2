@@ -719,7 +719,7 @@ Subroutines / functions
 .. c:function:: void pt2_dummy(void)
 
 
-    File : :file:`perturbation/pt2_equations.irp.f_template_330`
+    File : :file:`perturbation/pt2_equations.irp.f_template_332`
 
     .. code:: fortran
 
@@ -758,7 +758,7 @@ Subroutines / functions
 .. c:function:: void pt2_epstein_nesbet(void)
 
 
-    File : :file:`perturbation/pt2_equations.irp.f_template_330`
+    File : :file:`perturbation/pt2_equations.irp.f_template_332`
 
     .. code:: fortran
 
@@ -803,7 +803,7 @@ Subroutines / functions
 .. c:function:: void pt2_epstein_nesbet_2x2(void)
 
 
-    File : :file:`perturbation/pt2_equations.irp.f_template_330`
+    File : :file:`perturbation/pt2_equations.irp.f_template_332`
 
     .. code:: fortran
 
@@ -847,7 +847,7 @@ Subroutines / functions
 .. c:function:: void pt2_epstein_nesbet_2x2_no_ci_diag(void)
 
 
-    File : :file:`perturbation/pt2_equations.irp.f_template_330`
+    File : :file:`perturbation/pt2_equations.irp.f_template_332`
 
     .. code:: fortran
 
@@ -893,7 +893,7 @@ Subroutines / functions
 .. c:function:: void pt2_moller_plesset(void)
 
 
-    File : :file:`perturbation/pt2_equations.irp.f_template_330`
+    File : :file:`perturbation/pt2_equations.irp.f_template_332`
 
     .. code:: fortran
 
@@ -941,7 +941,7 @@ Subroutines / functions
 .. c:function:: void pt2_qdpt(void)
 
 
-    File : :file:`perturbation/pt2_equations.irp.f_template_330`
+    File : :file:`perturbation/pt2_equations.irp.f_template_332`
 
     .. code:: fortran
 

@@ -1392,7 +1392,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_det_qp_edit	
+        integer(size_t)	:: n_det_qp_edit	
 
 
     Number of determinants to print in qp_edit

@@ -34,7 +34,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_det_selectors	
+        integer(size_t)	:: n_det_selectors	
 
 
     For Single reference wave functions, the number of selectors is 1 : the

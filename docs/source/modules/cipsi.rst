@@ -262,7 +262,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_995`
+    File : :file:`cipsi/selection.irp.f_template_998`
 
     .. code:: fortran
 
@@ -334,7 +334,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_995`
+    File : :file:`cipsi/selection.irp.f_template_998`
 
     .. code:: fortran
 
