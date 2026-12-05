@@ -4,6 +4,9 @@
 !*/
 */*
 !*/*.*
+# IRPF90 writes the BEGIN_SHELL payload next to the module while it runs;
+# an interrupted build leaves it there under the old execute_shell naming.
+*/*_shell_*
 */.qp_make_steps.json
 */*.o
 */build.ninja
