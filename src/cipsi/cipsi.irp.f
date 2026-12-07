@@ -161,11 +161,7 @@ subroutine run_cipsi
     call print_mol_properties()
     call write_cipsi_json(pt2_data,pt2_data_err)
   endif
-  if (N_states == 1) then
-    write(6,'(A)') repeat('-',54)
-  else
-    write(6,'(A)') repeat('-',57)
-  endif
+  call print_cipsi_rule(N_states)
   call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, int(N_det,4))
   call pt2_dealloc(pt2_data)
   call pt2_dealloc(pt2_data_err)

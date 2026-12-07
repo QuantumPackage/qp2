@@ -46,6 +46,10 @@
   - The standard output of the programs launched by ~qp_run~ is now a
     short human summary: a one-line banner, the SCF table, the CIPSI
     table, the extrapolation tables and a final box with the energies.
+    The CIPSI table gained a ~E_var~ column (the variational energy of
+    the row's ~E+PT2~) and, when several states are computed, a blank
+    line between the blocks of consecutive iterations.  Single-state
+    runs keep the compact table.
     The legacy provenance dump (time stamps, memory figures, integral
     and Davidson traces) is suppressed by a single ~human_quiet~ gate
     and restored by ~QP_VERBOSE=1~.  A machine-readable line

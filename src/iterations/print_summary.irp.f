@@ -13,9 +13,14 @@ subroutine print_summary(e_,pt2_data,pt2_data_err,n_det_,n_configuration_,n_st,s
   ! extra-iteration block, which runs after the rolling window `N_iter` is
   ! full (N_iter stops at N_iter_max = 8).
   !
+  ! E_var is the variational energy of the state, the E term of E+PT2.
   ! dE+PT2 is the difference with the same state at the previous call, `--`
   ! when there is none. t(s) is the elapsed wall time of the run, printed on
   ! the state-1 row only.
+  !
+  ! With several states a blank line separates the blocks of consecutive
+  ! iterations, so one iteration reads as one group; single-state runs have
+  ! one row per iteration and stay packed.
   END_DOC
 
   integer, intent(in)            :: n_det_, n_configuration_, n_st
@@ -46,14 +51,20 @@ subroutine print_summary(e_,pt2_data,pt2_data_err,n_det_,n_configuration_,n_st,s
   endif
 
   if (it == 1) then
+    if (n_st > 1) write(6,'(A)') ''
     write(6,'(A)') '  CIPSI'
     if (n_st > 1) then
-      write(6,'(A)') '    it  S    N_det           E+PT2        dE+PT2     t(s)'
-      write(6,'(A)') repeat('-',57)
+      write(6,'(A)') '    it  S    N_det           E_var' //      &
+                     '           E+PT2        dE+PT2     t(s)'
     else
-      write(6,'(A)') '    it    N_det           E+PT2        dE+PT2     t(s)'
-      write(6,'(A)') repeat('-',54)
+      write(6,'(A)') '    it    N_det           E_var' //      &
+                     '           E+PT2        dE+PT2     t(s)'
     endif
+    call print_cipsi_rule(n_st)
+  else
+    ! One blank line between the state blocks of consecutive iterations,
+    ! so a multi-state table reads as groups. Single-state runs stay packed.
+    if (n_st > 1) write(6,'(A)') ''
   endif
 
   call wall_time(wt)
@@ -74,13 +85,34 @@ subroutine print_summary(e_,pt2_data,pt2_data_err,n_det_,n_configuration_,n_st,s
     endif
 
     if (n_st > 1) then
-      write(6,'(1X,I5,I3,I9,F16.8,A,A)') it, k, n_det_, ept2, de14, t9
+      write(6,'(1X,I5,I3,I9,F16.8,F16.8,A,A)') it, k, n_det_, e_(k), &
+        ept2, de14, t9
     else
-      write(6,'(1X,I5,I9,F16.8,A,A)') it, n_det_, ept2, de14, t9
+      write(6,'(1X,I5,I9,F16.8,F16.8,A,A)') it, n_det_, e_(k), ept2, &
+        de14, t9
     endif
 
     ept2_prev(k) = ept2
     prev_ok(k) = .true.
   enddo
+
+end subroutine
+
+subroutine print_cipsi_rule(n_st)
+  implicit none
+  BEGIN_DOC
+  ! Rule of the CIPSI table of the summary stream.
+  !
+  ! The header rule and the rule that closes the table have the width of one
+  ! row of :c:func:`print_summary`, so the two cannot drift apart.
+  END_DOC
+  integer, intent(in) :: n_st
+  integer, parameter :: w_multi = 73, w_single = 70
+
+  if (n_st > 1) then
+    write(6,'(A)') repeat('-',w_multi)
+  else
+    write(6,'(A)') repeat('-',w_single)
+  endif
 
 end subroutine
