@@ -98,6 +98,7 @@ END_PROVIDER
 
    if (read_ao_cholesky) then
      print *,  'Reading Cholesky AO vectors from disk...'
+     print *,  ''
      iunit = getUnitAndOpen(trim(ezfio_work_dir)//'cholesky_ao', 'R')
      read(iunit) rank_io
      rank = int(rank_io, size_t)

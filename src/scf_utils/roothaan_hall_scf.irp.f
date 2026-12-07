@@ -383,7 +383,7 @@ END_DOC
 ! error vector produced it.
 
   do ks=1,dim_DIIS
-    slot_DIIS(ks) = mod(index_dim_DIIS-ks,max_dim_diis)+1
+    slot_DIIS(ks) = modulo(index_dim_DIIS-ks,max_dim_diis)+1
   enddo
 
   ! Compute the matrices B and X
