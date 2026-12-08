@@ -25,11 +25,11 @@ use anyhow::{Result, anyhow, bail};
 use qp_ezfio::{Array, EzFio};
 
 pub mod ao_basis;
-mod ao_extra_basis;
-mod determinants_by_hand;
+pub mod ao_extra_basis;
+pub mod determinants_by_hand;
 mod electrons;
 pub mod mo_basis;
-mod nuclei_by_hand;
+pub mod nuclei_by_hand;
 mod qptypes;
 
 /// One handler's `of_rst` result (wave S2.4: the OCaml `string -> t option`

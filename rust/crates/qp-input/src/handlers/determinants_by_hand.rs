@@ -87,7 +87,7 @@ const FIELDS: [&str; 10] = [
 /// rather than their words so that `write` and the sexp builder share one
 /// representation.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct DeterminantsByHand {
+pub struct DeterminantsByHand {
     /// Number of 64-bit words per spin string (`N_int_number`).
     pub n_int: i64,
     /// Bytes per Fortran integer, always 8 (`Bit_kind`).

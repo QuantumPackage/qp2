@@ -48,15 +48,15 @@ const GROUP: &str = "nuclei";
 /// The four vectors are parallel and all have length `nucl_num`; that is the
 /// only invariant, and every constructor in this module establishes it.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct NucleiByHand {
+pub struct NucleiByHand {
     /// Number of nuclei (`>= 1`; a `Nucl_number`).
-    pub(crate) nucl_num: i64,
+    pub nucl_num: i64,
     /// Element of each nucleus, in file order.
-    pub(crate) nucl_label: Vec<Element>,
+    pub nucl_label: Vec<Element>,
     /// Nuclear charge of each nucleus, in units of the elementary charge.
-    pub(crate) nucl_charge: Vec<Charge>,
+    pub nucl_charge: Vec<Charge>,
     /// Position of each nucleus, in **bohr**.
-    pub(crate) nucl_coord: Vec<Point3d>,
+    pub nucl_coord: Vec<Point3d>,
 }
 
 /// `read_nucl_num`: the stored count, validated against itself.

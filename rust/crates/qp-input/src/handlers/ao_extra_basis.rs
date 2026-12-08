@@ -72,29 +72,29 @@ const MODULE: &str = "ao_extra_basis";
 
 /// One auxiliary basis, in the field order of the OCaml record.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct AoExtraBasis {
+pub struct AoExtraBasis {
     /// Basis-set name stored in `ao_extra_basis/ao_extra_basis`.
-    pub(crate) ao_extra_basis: String,
+    pub ao_extra_basis: String,
     /// Number of Cartesian functions.
-    pub(crate) ao_extra_num: i64,
+    pub ao_extra_num: i64,
     /// Number of primitives of each Cartesian function.
-    pub(crate) ao_extra_prim_num: Vec<i64>,
+    pub ao_extra_prim_num: Vec<i64>,
     /// `max(ao_extra_prim_num)`, or 0 when the array is absent.
-    pub(crate) ao_extra_prim_num_max: i64,
+    pub ao_extra_prim_num_max: i64,
     /// Nucleus index of each Cartesian function (1-based).
-    pub(crate) ao_extra_nucl: Vec<i64>,
+    pub ao_extra_nucl: Vec<i64>,
     /// Cartesian monomial of each function.
-    pub(crate) ao_extra_power: Vec<AngmomXyz>,
+    pub ao_extra_power: Vec<AngmomXyz>,
     /// Contraction coefficients, column major.
-    pub(crate) ao_extra_coef: Vec<f64>,
+    pub ao_extra_coef: Vec<f64>,
     /// Exponents, same layout as `ao_extra_coef`.
-    pub(crate) ao_extra_expo: Vec<f64>,
+    pub ao_extra_expo: Vec<f64>,
     /// Whether the basis uses Cartesian functions.
-    pub(crate) ao_extra_cartesian: bool,
+    pub ao_extra_cartesian: bool,
     /// Whether the contracted basis functions are normalised.
-    pub(crate) ao_extra_normalized: bool,
+    pub ao_extra_normalized: bool,
     /// Whether the primitive functions are normalised.
-    pub(crate) primitives_normalized_extra: bool,
+    pub primitives_normalized_extra: bool,
 }
 
 impl Shells for AoExtraBasis {
