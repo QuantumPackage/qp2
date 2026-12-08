@@ -20,7 +20,9 @@ corpus:
      The -I paths are resolved to absolute directories through the
      build's own build_symlink targets: a module directory's dependency
      symlinks are generated build state and can be stale (they may still
-     point at a previous QP_ROOT), so they are not trusted;
+     point at a previous QP_ROOT), so they are not trusted; the dump's
+     `include_dirs` map then brings the names irpf90 gives those
+     directories back to their build alias;
   4. merges the per-module views into one tree-wide model (list fields
      are sorted unions, the view-dependent touched/freed/read/written
      flags are OR-merged, the identity fields must agree across views
@@ -398,12 +400,29 @@ def run_module(irpf90, edge, flags, env):
 
 
 def _unalias_dump(d, edge):
-    """Rewrite the absolute dependency paths of one dump to the
-    '<alias>/<file>' form: longest -I prefix first, and the first alias
-    wins when two aliases name the same directory (that is the order
-    irpf90 itself searches in)."""
+    """Rewrite the dependency paths of one dump to the '<alias>/<file>'
+    form. Two spellings occur and both are undone: the logical name
+    irpf90 reports for a file of an include dir (since 2.3.6 an
+    out-of-tree -I dir is named 'irp_ext_<crc32>/<dir>/', an in-tree one
+    '<alias>/'; the (logical, source) map is in the dump), and the
+    absolute path of an -I directory (irpf90 before that rename). The
+    longest prefix goes first, and the first alias wins when two aliases
+    name the same directory (the order irpf90 searches in)."""
+    by_source = {}
+    for alias, tree_dir in edge["dirs"]:
+        real = os.path.realpath(str(QP_ROOT / tree_dir))
+        by_source.setdefault(real, alias + "/")
     prefixes = []
     seen = set()
+    for logical, source in d.get("include_dirs") or []:
+        alias = by_source.get(os.path.realpath(source))
+        if alias is None:
+            die("module %s: irpf90 reports include dir %r, which is not "
+                "one of the module's -I directories"
+                % (edge["key"], source))
+        if logical not in seen:
+            seen.add(logical)
+            prefixes.append((logical, alias))
     for alias, tree_dir in edge["dirs"]:
         pref = str(QP_ROOT / tree_dir) + "/"
         if pref not in seen:
@@ -412,11 +431,16 @@ def _unalias_dump(d, edge):
     prefixes.sort(key=lambda x: -len(x[0]))
 
     def fix(path):
-        if not path.startswith("/"):
-            return path
         for pref, alias in prefixes:
             if path.startswith(pref):
                 return alias + path[len(pref):]
+        if path.startswith("irp_ext_"):
+            die("module %s: dependency %r is an out-of-tree mirror name "
+                "that no -I directory explains: this irpf90 binary has no "
+                "'include_dirs' dump field; bump external/irpf90 (the qp3 "
+                "pin) or set RAG_IRPF90" % (edge["key"], path))
+        if not path.startswith("/"):
+            return path
         die("module %s: dependency file %r lies under none of its -I "
             "directories (stale symlinks in the module dir?)"
             % (edge["key"], path))

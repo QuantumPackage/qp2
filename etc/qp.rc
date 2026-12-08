@@ -51,7 +51,8 @@ Usage:
 
   RAG (code-model corpus, see share/rag):
 
-    qp rag build                    Rebuild the corpus (== ninja rag at the root).
+    qp rag build                    Rebuild the corpus (== make rag at the
+                                    root; ninja rag in a ninja tree).
     qp rag query "<text>" [-k N]    BM25 search over entities and routines.
     qp rag graph <entity> [--depth N]
                                     What an entity depends on / what breaks

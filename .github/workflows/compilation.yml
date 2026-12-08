@@ -223,3 +223,15 @@ jobs:
        - name: Compilation
          run: |
               bash -c "source quantum_package.rc ; exec make"
+       - name: Code-model RAG (make rag)
+         # The only step that runs `irpf90 -J` in every module with
+         # out-of-tree -I directories (the RAG's own contract), merges
+         # the dumps and builds the FTS5 index; ~30 s. That path has no
+         # other CI coverage and broke on the irpf90 include-dir rework
+         # (2026-12-08, irpf90 BUGS.md #30: BEGIN_SHELL under a mirrored
+         # name, then the dump's mirrored paths), so the command a user
+         # types gets its own gate. Plugin edges are not covered here
+         # (no `qp plugins install` in this job); the code path is the
+         # same and is exercised by the ninja job's plugin closure.
+         run: |
+              bash -c "source quantum_package.rc ; exec make rag"

@@ -544,14 +544,15 @@ def create_make_global(l_module, d_genealogy_path, d_irp, l_util,
                  "",
                  "rag:",
                  # The verbatim command of the ninja rag rule (root
-                 # build.ninja), run under bash: under make's /bin/sh
-                 # (POSIX mode) a missing file inside `source
-                 # etc/paths.rc` aborts the sourced file and the &&
-                 # chain dies, where bash keeps going.
+                 # build.ninja). etc/paths.rc needs no second source:
+                 # quantum_package.rc already sources every etc/*.rc from
+                 # the etc directory, and sourcing it again from the root
+                 # resolves its bare-name 'source ezfio.rc' against the
+                 # wrong directory and prints two 'No such file or
+                 # directory' lines that read like a rag failure.
                  "\tcd \"{0}\""
                  " && bash -c 'source quantum_package.rc &&"
-                 " source etc/paths.rc && python3 scripts/rag/qp_rag.py"
-                 " build'".format(QP_ROOT),
+                 " python3 scripts/rag/qp_rag.py build'".format(QP_ROOT),
                  ""]
 
     # ~#~#~#~#~#~ #
@@ -1528,7 +1529,7 @@ def create_build_ninja_global(l_rag_inputs):
     l_rag_out = comp_path(join(QP_ROOT, "share", "rag", "qp2.json"))
     l_string += ["rule rag",
                  "  command = bash -c \"cd $QP_ROOT && source quantum_package.rc"
-                 " && source etc/paths.rc && python3 scripts/rag/qp_rag.py build\"",
+                 " && python3 scripts/rag/qp_rag.py build\"",
                  "  pool = console",
                  "  description = Building the RAG code-model corpus"
                  " (25 irpf90 -J dumps + FTS5 index)",

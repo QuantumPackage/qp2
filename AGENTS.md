@@ -479,13 +479,15 @@ SQLite FTS5/BM25 index. It lands in
 `qp2.json` (merged model), `qp2_rag.db` (index), `merge-report.json`
 (counts, collisions, applied renames). It is not part of the default
 build; the build tool rebuilds it automatically when any module source
-or the tool changes, and a rebuild takes a few minutes.
+or the tool changes, and a rebuild takes about half a minute on a built
+tree (25 `irpf90 -J` dumps + the index).
 
-Requirement: an irpf90 with `-J` (≥ 2.3.3) — the in-tree
-`external/irpf90` pin carries it (it is on `$PATH` through
-`etc/irpf90.rc`, so `make rag` just works). `RAG_IRPF90=/path/to/bin/irpf90`
-is a dev override to run the RAG against a different irpf90; with an
-irpf90 that lacks `-J` the target fails with a clear error.
+Requirement: an irpf90 with `-J` (≥ 2.3.3) and the `include_dirs` field
+in its dump — the in-tree `external/irpf90` pin carries both (it is on
+`$PATH` through `etc/irpf90.rc`, so `make rag` just works).
+`RAG_IRPF90=/path/to/bin/irpf90` is a dev override to run the RAG
+against a different irpf90; with an irpf90 that lacks either, the target
+fails with a clear error.
 
 Interrogation (read-only, works in a `qpsh` shell):
 
