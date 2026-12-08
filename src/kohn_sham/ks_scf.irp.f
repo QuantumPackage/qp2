@@ -68,7 +68,7 @@ subroutine create_guess
       mo_label = 'Guess'
       call mo_as_eigvectors_of_mo_matrix( &
          mo_one_e_integrals, int(size(mo_one_e_integrals,1),size_t), &
-         int(size(mo_one_e_integrals,2),size_t), mo_label, .false.)
+         int(size(mo_one_e_integrals,2),size_t), mo_label, 1, .false.)
       SOFT_TOUCH mo_coef mo_label
     else if (mo_guess_type == "Huckel") then
       call huckel_guess

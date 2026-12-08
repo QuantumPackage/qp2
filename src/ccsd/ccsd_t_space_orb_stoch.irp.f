@@ -175,7 +175,12 @@ subroutine ccsd_par_t_space_stoch(nO,nV,t1,t2,f_o,f_v,v_vvvo,v_vvoo,v_vooo,energ
     Pabc(i8) = Pabc(i8) * norm
   enddo
 
-  call i8set_order_big(abc, iorder, Nabc)
+  ! abc is integer*2 (4 indices per triplet), iorder/Nabc are integer*8:
+  ! the _big suffix makes the INDICES int8, the element type comes from
+  ! the template instantiation. i8set_order_big is the integer*8 ELEMENT
+  ! version: with an implicit interface it re-read the int2 storage as
+  ! 8-byte elements (4x over the end of abc).
+  call i2set_order_big(abc, iorder, Nabc)
 
   ! Cumulative distribution for sampling
   waccu(Nabc) = 0.d0

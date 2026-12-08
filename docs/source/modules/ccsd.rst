@@ -188,7 +188,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`dsort_big`
-       * :c:func:`i8set_order_big`
+       * :c:func:`i2set_order_big`
        * :c:func:`random_number`
        * :c:func:`wall_time`
 

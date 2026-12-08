@@ -166,7 +166,10 @@ subroutine trust_region_optimal_lambda(n,e_val,tmp_wtg,delta,lambda)
   
   ! in
   integer(size_t), intent(in)     :: n
-  double precision, intent(inout) :: e_val(n)
+  ! e_val is only READ here (it is forwarded to f_norm/d1/d2_* which all
+  ! declare it intent(in)); intent(inout) was too strong and made
+  ! trust_region_step's own intent(in) e_val an INTENT violation.
+  double precision, intent(in)    :: e_val(n)
   double precision, intent(in)    :: delta
   double precision, intent(in)    :: tmp_wtg(n)
 
