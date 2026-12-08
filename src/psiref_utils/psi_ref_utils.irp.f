@@ -8,10 +8,18 @@ use bitmasks
  ! Reference determinants sorted to accelerate the search of a random determinant in the wave
  ! function.
  END_DOC
+ ! The sorted order of the reference determinants is not needed here:
+ ! iorder_tmp is a throwaway (the call used to omit both sze and iorder,
+ ! so every actual after the third was in the wrong slot).
+ integer(size_t), allocatable   :: iorder_tmp(:)
+ allocate(iorder_tmp(size(psi_ref_coef,1)))
  call sort_dets_by_det_search_key(N_det_ref, psi_ref, psi_ref_coef, &
-     psi_ref_sorted_bit, psi_ref_coef_sorted_bit, N_states)
+     int(size(psi_ref_coef,1),size_t), &
+     psi_ref_sorted_bit, psi_ref_coef_sorted_bit, iorder_tmp, N_states)
+ deallocate(iorder_tmp)
 
 END_PROVIDER
+
 
 
 BEGIN_PROVIDER [ double precision, psi_ref_coef_transp, (n_states,psi_det_size) ]
@@ -151,10 +159,18 @@ END_PROVIDER
  ! Reference determinants sorted to accelerate the search of a random determinant in the wave
  ! function.
  END_DOC
- call sort_dets_by_det_search_key(N_det_ref, psi_non_ref, psi_non_ref_coef, size(psi_non_ref_coef,1), &
-     psi_non_ref_sorted_bit, psi_non_ref_coef_sorted_bit, N_states)
+ ! Throwaway iorder (see psi_ref_sorted_bit above): the sorted order is
+ ! not needed here.
+ integer(size_t), allocatable   :: iorder_tmp(:)
+ allocate(iorder_tmp(size(psi_non_ref_coef,1)))
+ call sort_dets_by_det_search_key(N_det_ref, psi_non_ref, psi_non_ref_coef, &
+     int(size(psi_non_ref_coef,1), size_t), &
+     psi_non_ref_sorted_bit, psi_non_ref_coef_sorted_bit, &
+     iorder_tmp, N_states)
+ deallocate(iorder_tmp)
 
 END_PROVIDER
+
 
 
 BEGIN_PROVIDER [double precision, H_matrix_ref, (N_det_ref,N_det_ref)]
