@@ -833,6 +833,7 @@ Subroutines / functions
        * :c:func:`json_add`
        * :c:func:`make_s2_eigenfunction`
        * :c:func:`omp_selection`
+       * :c:func:`print_cipsi_rule`
        * :c:func:`print_extrapolated_energy`
        * :c:func:`print_mol_properties`
        * :c:func:`print_summary`
@@ -936,6 +937,7 @@ Subroutines / functions
        * :c:func:`increment_n_iter`
        * :c:func:`json_add`
        * :c:func:`make_s2_eigenfunction`
+       * :c:func:`print_cipsi_rule`
        * :c:func:`print_extrapolated_energy`
        * :c:func:`print_mol_properties`
        * :c:func:`print_summary`

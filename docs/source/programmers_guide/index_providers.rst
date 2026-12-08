@@ -2259,6 +2259,7 @@ Index of Subroutines/Functions
     * :c:func:`primitive_value` 
     * :c:func:`primitive_value_explicit` 
     * :c:func:`print_ci_vectors` 
+    * :c:func:`print_cipsi_rule` 
     * :c:func:`print_det` 
     * :c:func:`print_det_one_dimension` 
     * :c:func:`print_detweights` 

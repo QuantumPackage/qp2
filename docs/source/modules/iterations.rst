@@ -179,6 +179,31 @@ Subroutines / functions
        * :c:func:`extrapolate_data`
 
  
+.. c:function:: void print_cipsi_rule(void)
+
+
+    File : :file:`iterations/print_summary.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_cipsi_rule(n_st)
+
+
+    Rule of the CIPSI table of the summary stream.
+    
+    The header rule and the rule that closes the table have the width of one
+    row of :c:func:`print_summary`, so the two cannot drift apart.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_summary`
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+ 
 .. c:function:: void print_extrapolated_energy(void)
 
 
@@ -250,9 +275,14 @@ Subroutines / functions
     extra-iteration block, which runs after the rolling window `N_iter` is
     full (N_iter stops at N_iter_max = 8).
     
+    E_var is the variational energy of the state, the E term of E+PT2.
     dE+PT2 is the difference with the same state at the previous call, `--`
     when there is none. t(s) is the elapsed wall time of the run, printed on
     the state-1 row only.
+    
+    With several states a blank line separates the blocks of consecutive
+    iterations, so one iteration reads as one group; single-state runs have
+    one row per iteration and stay packed.
 
     Needs:
 
@@ -274,6 +304,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`print_cipsi_rule`
        * :c:func:`wall_time`
 
  
