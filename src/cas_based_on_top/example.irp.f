@@ -4,13 +4,16 @@ subroutine write_on_top_in_real_space
  BEGIN_DOC
 ! This routines is a simple example of how to plot the on-top pair density on a simple 1D grid 
  END_DOC
- double precision :: zmax,dz,r(3),on_top_in_r,total_density,zcenter,dist
+ double precision :: zmax,dz,r(3),on_top_in_r,zcenter,dist
  double precision :: core_dens, inact_dens,act_dens(2,1)
+ double precision :: total_density(N_states)
 
  integer :: nz,i,istate
  character*(128)                :: output
  integer                        :: i_unit_output,getUnitAndOpen
  PROVIDE ezfio_filename
+ PROVIDE N_states
+ ASSERT (N_states == 1)
  output=trim(ezfio_filename)//'.on_top'
  print*,'output = ',trim(output)
  i_unit_output = getUnitAndOpen(output,'w')
@@ -35,7 +38,7 @@ subroutine write_on_top_in_real_space
  do i = 1, nz
   call give_on_top_in_r_one_state(r,istate,on_top_in_r)
   call give_cas_density_in_r(core_dens,inact_dens,act_dens,total_density,r)
-  write(i_unit_output,*)r(3),on_top_in_r,total_density
+  write(i_unit_output,*)r(3),on_top_in_r,total_density(1)
   r(3) += dz
  enddo
 

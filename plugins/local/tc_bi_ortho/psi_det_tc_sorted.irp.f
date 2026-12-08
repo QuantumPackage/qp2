@@ -105,9 +105,15 @@ END_PROVIDER
    ! function.
    END_DOC
 
+   ! Throwaway iorder: the sorted order of the TC determinants is not
+   ! needed here (sort_dets_by_det_search_key requires an iorder argument
+   ! of size sze, the call used to omit it).
+   integer(size_t), allocatable   :: iorder_tmp(:)
+   allocate(iorder_tmp(size(psi_coef,1)))
    call sort_dets_by_det_search_key(N_det, psi_det, psi_coef, &
        int(size(psi_coef,1),size_t), psi_det_sorted_tc_bit, &
-       psi_coef_sorted_tc_bit, N_states)
+       psi_coef_sorted_tc_bit, iorder_tmp, N_states)
+   deallocate(iorder_tmp)
 
 END_PROVIDER
 
