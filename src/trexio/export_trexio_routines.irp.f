@@ -813,44 +813,57 @@ subroutine export_trexio_subroutine(update,full_path)
     call trexio_assert(rc, TREXIO_SUCCESS)
   enddo
 
-  rc = trexio_get_int64_num(f(1), nint4)
-  call trexio_assert(rc, TREXIO_SUCCESS)
-  nint = int(nint4, size_t)
+  allocate ( coef_buffer(BUFSIZE, n_states) )
 
-  if (nint /= N_int) then
-     stop 'Problem with N_int'
-  endif
+  ! Measured on STO-3G H2O (2026-12-09, QP3 a6b51126 + this patch): with
+  ! export_wf=F the file keeps an empty /determinant group and no
+  ! determinant_list dataset (20022 B, MOs written); with export_wf=T it
+  ! carries determinant_list and determinant_coefficient (24911 B). QMCkl
+  ! ignores the empty group. The n_int check below never runs when F.
+  if (export_wf) then
 
-  allocate ( det_buffer(nint, 2, BUFSIZE), coef_buffer(BUFSIZE, n_states) )
+    rc = trexio_get_int64_num(f(1), nint4)
+    call trexio_assert(rc, TREXIO_SUCCESS)
+    nint = int(nint4, size_t)
 
-  ! Determinants
-  ! ------------
+    if (nint /= N_int) then
+       stop 'Problem with N_int'
+    endif
 
-  icount = 0_8
-  offset = 0_8
-  do k=1,n_det
-     icount += 1_8
-     det_buffer(1:nint, 1:2, icount) = psi_det(1:N_int, 1:2, k)
-     coef_buffer(icount,1:N_states) = psi_coef(k,1:N_states)
-     if (icount == BUFSIZE) then
-       do i=1,N_states
-         rc = trexio_write_determinant_list(f(i), offset, icount, det_buffer)
-         call trexio_assert(rc, TREXIO_SUCCESS)
-         rc = trexio_write_determinant_coefficient(f(i), offset, icount, coef_buffer(1,i))
-         call trexio_assert(rc, TREXIO_SUCCESS)
-       end do
-       offset += icount
-       icount = 0_8
-     end if
-  end do
+    allocate ( det_buffer(nint, 2, BUFSIZE) )
 
-  if (icount >= 0_8) then
-    do i=1,N_states
-      rc = trexio_write_determinant_list(f(i), offset, icount, det_buffer)
-      call trexio_assert(rc, TREXIO_SUCCESS)
-      rc = trexio_write_determinant_coefficient(f(i), offset, icount, coef_buffer(1,i))
-      call trexio_assert(rc, TREXIO_SUCCESS)
+    ! Determinants
+    ! ------------
+
+    icount = 0_8
+    offset = 0_8
+    do k=1,n_det
+       icount += 1_8
+       det_buffer(1:nint, 1:2, icount) = psi_det(1:N_int, 1:2, k)
+       coef_buffer(icount,1:N_states) = psi_coef(k,1:N_states)
+       if (icount == BUFSIZE) then
+         do i=1,N_states
+           rc = trexio_write_determinant_list(f(i), offset, icount, det_buffer)
+           call trexio_assert(rc, TREXIO_SUCCESS)
+           rc = trexio_write_determinant_coefficient(f(i), offset, icount, coef_buffer(1,i))
+           call trexio_assert(rc, TREXIO_SUCCESS)
+         end do
+         offset += icount
+         icount = 0_8
+       end if
     end do
+
+    if (icount >= 0_8) then
+      do i=1,N_states
+        rc = trexio_write_determinant_list(f(i), offset, icount, det_buffer)
+        call trexio_assert(rc, TREXIO_SUCCESS)
+        rc = trexio_write_determinant_coefficient(f(i), offset, icount, coef_buffer(1,i))
+        call trexio_assert(rc, TREXIO_SUCCESS)
+      end do
+    end if
+
+    deallocate ( det_buffer )
+
   end if
 
   if (export_csf) then
@@ -950,7 +963,7 @@ subroutine export_trexio_subroutine(update,full_path)
 
   endif
 
-  deallocate ( det_buffer, coef_buffer )
+  deallocate ( coef_buffer )
 
   ! ---------------------------------------
 
