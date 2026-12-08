@@ -105,6 +105,7 @@ END_PROVIDER
    ! Throwaway iorder: the sorted order of the TC determinants is not
    ! needed here (sort_dets_by_det_search_key requires an iorder argument
    ! of size sze, the call used to omit it).
+   integer, parameter :: size_t = 4
    integer(size_t), allocatable   :: iorder_tmp(:)
    allocate(iorder_tmp(size(psi_coef,1)))
    call sort_dets_by_det_search_key(N_det, psi_det, psi_coef, &

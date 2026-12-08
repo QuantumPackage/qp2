@@ -54,6 +54,7 @@ END_PROVIDER
   ! iorder_tmp is a throwaway: the sorted order of the CAS determinants
   ! is not needed here (sort_dets_by_det_search_key requires an iorder
   ! argument of size sze, the call used to omit it).
+  integer, parameter :: size_t = 4
   integer(size_t), allocatable   :: iorder_tmp(:)
   allocate(iorder_tmp(size(psi_cas_coef,1)))
   call sort_dets_by_det_search_key(N_det_cas, psi_cas, psi_cas_coef, &
@@ -115,6 +116,7 @@ END_PROVIDER
  END_DOC
   ! Throwaway iorder (see psi_cas_sorted_bit above): the sorted order is
   ! not needed here.
+  integer, parameter :: size_t = 4
   integer(size_t), allocatable   :: iorder_tmp(:)
   allocate(iorder_tmp(size(psi_non_cas_coef,1)))
   call sort_dets_by_det_search_key(N_det_cas, psi_non_cas, psi_non_cas_coef, &

@@ -11,6 +11,7 @@ use bitmasks
  ! The sorted order of the reference determinants is not needed here:
  ! iorder_tmp is a throwaway (the call used to omit both sze and iorder,
  ! so every actual after the third was in the wrong slot).
+ integer, parameter :: size_t = 4
  integer(size_t), allocatable   :: iorder_tmp(:)
  allocate(iorder_tmp(size(psi_ref_coef,1)))
  call sort_dets_by_det_search_key(N_det_ref, psi_ref, psi_ref_coef, &
@@ -161,6 +162,7 @@ END_PROVIDER
  END_DOC
  ! Throwaway iorder (see psi_ref_sorted_bit above): the sorted order is
  ! not needed here.
+ integer, parameter :: size_t = 4
  integer(size_t), allocatable   :: iorder_tmp(:)
  allocate(iorder_tmp(size(psi_non_ref_coef,1)))
  call sort_dets_by_det_search_key(N_det_ref, psi_non_ref, psi_non_ref_coef, &
