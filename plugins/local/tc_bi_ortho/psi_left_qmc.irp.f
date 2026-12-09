@@ -37,7 +37,7 @@ BEGIN_PROVIDER  [ double precision, psi_bitcleft_bilinear_matrix_values, (N_det,
 
     PROVIDE psi_bilinear_matrix_order
     do l = 1, N_states
-      call dset_order(psi_bitcleft_bilinear_matrix_values(1,l), psi_bilinear_matrix_order, N_det)
+      call dset_order_big(psi_bitcleft_bilinear_matrix_values(1,l), psi_bilinear_matrix_order, N_det)
     enddo
 
   endif

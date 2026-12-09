@@ -1400,6 +1400,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`ezfio_filename`
+       * :c:data:`n_states`
        * :c:data:`nucl_coord`
 
     Calls:

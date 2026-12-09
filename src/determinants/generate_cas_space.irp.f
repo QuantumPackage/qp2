@@ -59,7 +59,12 @@ subroutine generate_cas_space
   k = 0
   do while (u < shiftl(one,n_act_orb))
     k += 1
-    call bitstring_to_list(u, mo_list, m4, int(1,size_t))
+    ! u is ONE bit_kind word (the combinations are enumerated inside it)
+    ! and bitstring_to_list wants a rank-1 string(Nint) with Nint=1: the
+    ! scalar was passed as a sequence-association head, which an explicit
+    ! interface rejects ("Rank mismatch ... rank-1 and scalar"). The
+    ! one-element array keeps the exact same value and shape.
+    call bitstring_to_list((/ u /), mo_list, m4, int(1,size_t))
     do i=1,m4
       mo_list(i) = list_act( mo_list(i) )
     enddo
@@ -80,7 +85,12 @@ subroutine generate_cas_space
   k = 0
   do while (u < shiftl(one,n_act_orb))
     k += 1
-    call bitstring_to_list(u, mo_list, m4, int(1,size_t))
+    ! u is ONE bit_kind word (the combinations are enumerated inside it)
+    ! and bitstring_to_list wants a rank-1 string(Nint) with Nint=1: the
+    ! scalar was passed as a sequence-association head, which an explicit
+    ! interface rejects ("Rank mismatch ... rank-1 and scalar"). The
+    ! one-element array keeps the exact same value and shape.
+    call bitstring_to_list((/ u /), mo_list, m4, int(1,size_t))
     do i=1,m4
       mo_list(i) = list_act( mo_list(i) )
     enddo

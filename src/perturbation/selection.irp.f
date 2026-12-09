@@ -9,7 +9,12 @@ subroutine fill_H_apply_buffer_selection(n_selected,det_buffer,e_2_pert_buffer,c
   END_DOC
 
   integer(size_t), intent(in)    :: n_selected
-  integer, intent(in)            :: Nint, N_st, iproc
+  ! Nint is the number of bit_kind words per determinant: every caller
+  ! (the generated H_apply_* routines, scripts/generate_h_apply.py) passes
+  ! N_int, which is integer(size_t). N_st and iproc stay default INTEGER
+  ! (their callers pass int4).
+  integer(size_t), intent(in)    :: Nint
+  integer, intent(in)            :: N_st, iproc
   integer(bit_kind), intent(in)  :: det_buffer(Nint,2,n_selected)
   double precision, intent(in)   :: e_2_pert_buffer(N_st,n_selected)
   double precision, intent(in)   :: coef_pert_buffer(N_st,n_selected)

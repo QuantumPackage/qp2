@@ -49,7 +49,7 @@ subroutine run
   if (rc == TREXIO_SUCCESS) then
     rc = trexio_read_state_num(f, nstates)
     call trexio_assert(rc, TREXIO_SUCCESS)
-    call qp_bug(irp_here, 'Not implemented for multiple states', nstates)
+    call qp_bug(irp_here, nstates, 'Not implemented for multiple states')
   else
     nstates = 1
   endif

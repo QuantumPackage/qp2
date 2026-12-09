@@ -52,13 +52,17 @@ BEGIN_PROVIDER [double precision, mu_rsc_of_r, (n_points_final_grid)]
  ! dft_utils_func/mu_of_r_dft.irp.f.
  END_DOC
  integer(size_t) :: i
- double precision :: mu_rs_c,rho,r(3), dm_a, dm_b
+ ! dm_dft_alpha_beta_at_r returns one density PER STATE
+ ! (dm_a(N_states)); only the single-state density is defined here.
+ double precision :: mu_rs_c,rho,r(3), dm_a(N_states), dm_b(N_states)
+ PROVIDE N_states
+ ASSERT (N_states == 1)
  do i = 1, n_points_final_grid
   r(1) = final_grid_points(1,i)
   r(2) = final_grid_points(2,i)
   r(3) = final_grid_points(3,i)
   call dm_dft_alpha_beta_at_r(r,dm_a,dm_b)
-  rho = dm_a + dm_b
+  rho = dm_a(1) + dm_b(1)
   mu_rsc_of_r(i) = mu_rs_c(rho)
  enddo
 END_PROVIDER
@@ -94,14 +98,18 @@ BEGIN_PROVIDER [double precision, mu_of_r_dft_average]
  ! mu_of_r_dft (author, 2026-10-31).
  END_DOC
  integer(size_t) :: i
- double precision :: mu_rs_c,rho,r(3), dm_a, dm_b
+ ! dm_dft_alpha_beta_at_r returns one density PER STATE
+ ! (dm_a(N_states)); only the single-state density is defined here.
+ double precision :: mu_rs_c,rho,r(3), dm_a(N_states), dm_b(N_states)
+ PROVIDE N_states
+ ASSERT (N_states == 1)
  mu_of_r_dft_average = 0.d0
  do i = 1, n_points_final_grid
   r(1) = final_grid_points(1,i)
   r(2) = final_grid_points(2,i)
   r(3) = final_grid_points(3,i)
   call dm_dft_alpha_beta_at_r(r,dm_a,dm_b)
-  rho = dm_a + dm_b
+  rho = dm_a(1) + dm_b(1)
   if(mu_of_r_dft(i).gt.1.d+3)cycle
   mu_of_r_dft_average += rho * mu_of_r_dft(i) * final_weight_at_r_vector(i)
  enddo

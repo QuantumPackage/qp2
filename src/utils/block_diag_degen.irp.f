@@ -28,7 +28,8 @@ subroutine diag_mat_per_fock_degen(fock_diag, mat_ref, n, thr_d, thr_nd, thr_deg
 
   integer(size_t)               :: n_degen_list, n_degen,size_mat
   integer(size_t)               :: i, j, k, icount, m, index_degen
-  integer(size_t)               :: ii, jj, i_good, j_good, n_real
+  integer(size_t)               :: ii, jj, i_good, j_good
+  integer                       :: n_real
   integer(size_t)               :: icount_eigval
   logical,          allocatable :: is_ok(:)
   integer(size_t),  allocatable :: list_degen(:,:), list_same_degen(:)
@@ -109,7 +110,7 @@ subroutine diag_mat_per_fock_degen(fock_diag, mat_ref, n, thr_d, thr_nd, thr_deg
       enddo
     enddo
 
-    call non_hrmt_bieig( size_mat, mat_tmp, thr_d, thr_nd &
+    call non_hrmt_bieig( int(size_mat,4), mat_tmp, thr_d, thr_nd &
                        , leigvec_tmp, reigvec_tmp         & 
                        , n_real, eigval_tmp )
 

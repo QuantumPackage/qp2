@@ -53,10 +53,16 @@ END_PROVIDER
  ! |CAS| determinants sorted to accelerate the search of a random determinant in the wave
  ! function.
  END_DOC
+  ! iorder_tmp is a throwaway: the sorted order of the CAS determinants
+  ! is not needed here (sort_dets_by_det_search_key requires an iorder
+  ! argument of size sze, the call used to omit it).
+  integer(size_t), allocatable   :: iorder_tmp(:)
+  allocate(iorder_tmp(size(psi_cas_coef,1)))
   call sort_dets_by_det_search_key(N_det_cas, psi_cas, psi_cas_coef, &
                                   int(size(psi_cas_coef,1),size_t), &
                                   psi_cas_sorted_bit, psi_cas_coef_sorted_bit, &
-                                  N_states)
+                                  iorder_tmp, N_states)
+  deallocate(iorder_tmp)
 
 END_PROVIDER
 
@@ -108,10 +114,16 @@ END_PROVIDER
  ! |CAS| determinants sorted to accelerate the search of a random determinant in the wave
  ! function.
  END_DOC
+  ! Throwaway iorder (see psi_cas_sorted_bit above): the sorted order is
+  ! not needed here.
+  integer(size_t), allocatable   :: iorder_tmp(:)
+  allocate(iorder_tmp(size(psi_non_cas_coef,1)))
   call sort_dets_by_det_search_key(N_det_cas, psi_non_cas, psi_non_cas_coef, &
                                   int(size(psi_non_cas_coef,1),size_t), &
                                   psi_non_cas_sorted_bit, &
-                                  psi_non_cas_coef_sorted_bit, N_states)
+                                  psi_non_cas_coef_sorted_bit, &
+                                  iorder_tmp, N_states)
+  deallocate(iorder_tmp)
 
 END_PROVIDER
 

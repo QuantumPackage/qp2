@@ -10,7 +10,7 @@ END_PROVIDER
 &BEGIN_PROVIDER [ double precision, reigvec_ht, (n_mat, n_mat)]
 &BEGIN_PROVIDER [ double precision, leigvec_ht, (n_mat, n_mat)]
 &BEGIN_PROVIDER [ double precision, eigval_ht, (n_mat)]
-&BEGIN_PROVIDER [ integer, n_real_ht, (n_mat)]
+&BEGIN_PROVIDER [ integer, n_real_ht]
  implicit none
  integer :: i,j
  do i = 1, n_mat

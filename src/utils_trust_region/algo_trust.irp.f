@@ -148,7 +148,11 @@ subroutine trust_region_step_w_expected_e(n,n2,H,W,e_val,v_grad,prev_criterion,r
 
   ! in
   integer(size_t), intent(in)     :: n,n2
-  integer, intent(in)             :: nb_iter
+  ! trust_region_step declares nb_iter INTENT(INOUT) and updates it (the
+  ! iteration counter can be reset when the first step is cancelled), so
+  ! it must be inout here too. The caller (run_orb_opt_trust_v2) passes a
+  ! local.
+  integer, intent(inout)          :: nb_iter
   double precision, intent(in)    :: H(n,n2), W(n,n2), v_grad(n)
   double precision, intent(in)    :: rho, prev_criterion
 
@@ -221,7 +225,11 @@ subroutine trust_region_is_step_cancelled(nb_iter,prev_criterion, criterion, cri
   implicit none
  
   ! in
-  double precision, intent(in)  :: prev_criterion, criterion, criterion_model
+  ! trust_region_rho declares its first argument INTENT(INOUT) and sets
+  ! it to the new energy when the step is accepted, so prev_criterion
+  ! must be inout here too (the caller passes a local).
+  double precision, intent(inout) :: prev_criterion
+  double precision, intent(in)  :: criterion, criterion_model
   
   ! inout
   integer, intent(inout)        :: nb_iter

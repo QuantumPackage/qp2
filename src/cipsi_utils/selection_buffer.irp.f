@@ -340,7 +340,13 @@ subroutine make_selection_buffer_s2(b)
   do i=1,n_p
     n=int(n_d, 4)
     call configuration_to_dets_size(o(1,1,i),n,elec_alpha_num,int(N_int,4))
-    call configuration_to_dets(o(1,1,i),b%det(1,1,k),n,elec_alpha_num,int(N_int,4))
+    ! b%det is a POINTER component: an ELEMENT of it cannot be passed to
+    ! an array dummy (gfortran: "Element of assumed-shape or pointer
+    ! array passed to array dummy argument"). The section below has the
+    ! same shape (N_int,2,n) as d(Nint,2,sze), so the call is unchanged;
+    ! a pointer section is written through, not copied to a temporary.
+    call configuration_to_dets(o(1,1,i),b%det(:,:,k:k+n-1),n, &
+        elec_alpha_num,int(N_int,4))
     do j=k,k+n-1
       b%val(j) = val(i)
     enddo

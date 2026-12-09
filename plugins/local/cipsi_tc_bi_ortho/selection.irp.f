@@ -763,6 +763,7 @@ subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_d
   integer                               :: info
   integer(bit_kind)                     :: occ(N_int,2), n
   integer(bit_kind)                     :: mask(N_int, 2), det(N_int, 2)
+  integer                               :: n_occ
   logical                               :: do_cycle, ok, do_diag
   double precision                      :: delta_E, val, Hii, w, tmp, alpha_h_psi
   double precision                      :: E_shift
@@ -989,9 +990,9 @@ subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_d
           occ(k,1) = ieor(det(k,1), det(k,2))
           occ(k,2) = iand(det(k,1), det(k,2))
         enddo
-        call configuration_to_dets_size(occ, int(n,4), &
+        call configuration_to_dets_size(occ, n_occ, &
              elec_alpha_num, int(N_int,4))
-        n = max(n,1)
+        n = max(n_occ,1)
         w *= dsqrt(dble(n))
       endif
 

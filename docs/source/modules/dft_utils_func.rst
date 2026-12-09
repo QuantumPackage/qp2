@@ -1111,6 +1111,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`mu_erf`
+       * :c:data:`n_states`
 
     Calls:
 

@@ -108,7 +108,11 @@ program debug_hessian_opt
   elseif (optimization_method == 'diag') then
 
     print*, 'Use the diagonal hessian matrix'
-    call diag_hessian_opt(n,H,h_f)
+    ! diag_hessian_opt no longer has its third (h_tmpr) argument: the
+    ! 4-D hessian is gone from that routine, so h_f is NOT filled here
+    ! (the h_f - h_f2 comparison below only exercises the 'first_'
+    ! implementation).
+    call diag_hessian_opt(n,H)
     call first_diag_hessian_opt(n,H2,h_f2)
 
     h_f = h_f - h_f2

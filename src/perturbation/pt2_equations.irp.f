@@ -313,7 +313,7 @@ SUBST [ arguments, declarations ]
 
 electronic_energy,det_ref,det_pert,fock_diag_tmp,c_pert,e_2_pert,H_pert_diag,Nint,ndet,N_st,minilist,idx_minilist,N_minilist ;
 
-    integer, intent(in)             :: Nint
+    integer(size_t), intent(in)     :: Nint
     integer, intent(in)             :: ndet
     integer, intent(in)             :: N_st
     integer, intent(in)             :: N_minilist

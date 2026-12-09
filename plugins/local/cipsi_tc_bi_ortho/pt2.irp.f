@@ -17,7 +17,8 @@ subroutine tc_pt2
 
   double precision :: rss
   double precision, external :: memory_of_double
-  double precision :: correlation_energy_ratio,E_denom,E_tc,norm
+  double precision :: correlation_energy_ratio
+  double precision :: E_denom(N_states), E_tc(N_states), norm(N_states)
   double precision, allocatable :: ept2(:), pt1(:),extrap_energy(:)
   PROVIDE H_apply_buffer_allocated distributed_davidson 
 
@@ -53,7 +54,7 @@ subroutine tc_pt2
 !    call make_s2_eigenfunction
 !  endif
   print_pt2 = .False.
-  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm,pt2_data,print_pt2)
+  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
 !  call routine_save_right
 
 
@@ -75,7 +76,7 @@ subroutine tc_pt2
   call provide_for_tc_pt2
   call pt2_stochastic(E_tc, pt2_data, pt2_data_err, &
        relative_error, int(0, size_t)) ! Stochastic PT2 and selection
-  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm,pt2_data,print_pt2)
+  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
   call print_summary_tc(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
        int(N_det,4), int(N_configuration,4), N_states, psi_s2)
 
