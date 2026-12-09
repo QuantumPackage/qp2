@@ -18,8 +18,8 @@ function run_Ne() {
   qp set jastrow env_expo "[1.5]"
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-128.552134
-  energy="$(qp get tc_scf bitc_energy)"
+  eref=-128.552172718688
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -42,8 +42,8 @@ function run_C() {
   qp set jastrow env_expo "[1.5]"
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-37.691254356408791
-  energy="$(qp get tc_scf bitc_energy)"
+  eref=-37.691251454597
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -67,8 +67,8 @@ function run_O() {
   qp set hamiltonian mu_erf 0.87
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-74.814687229354590
-  energy="$(qp get tc_scf bitc_energy)"
+  eref=-74.814695221100
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -93,8 +93,8 @@ function run_ch2() {
   qp set hamiltonian mu_erf 0.87
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-38.903247818077737
-  energy="$(qp get tc_scf bitc_energy)"
+  eref=-38.903238089847
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 

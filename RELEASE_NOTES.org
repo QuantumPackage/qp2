@@ -4,6 +4,8 @@
 
 ** Changes
 
+  - TC-SCF: the three-electron term enters both the energy and the Fock
+    matrix whenever it is in the Hamiltonian (also with normal ordering)
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml
   - Configure adapted for ARM
