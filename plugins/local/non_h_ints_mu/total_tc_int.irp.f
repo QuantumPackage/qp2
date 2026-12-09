@@ -315,7 +315,7 @@ BEGIN_PROVIDER [double precision, ao_two_e_tc_tot, (ao_num, ao_num, ao_num, ao_n
 !      FREE ao_integrals_map
     endif
 
-    if((tc_integ_type .eq. "numeric") .and. (.not. tc_save_mem)) then
+    if((tc_integ_type .eq. "numeric") .and. (.not. tc_integ_num_seq)) then
       FREE int2_grad1_u12_ao_num int2_grad1_u12_square_ao_num
     endif
 

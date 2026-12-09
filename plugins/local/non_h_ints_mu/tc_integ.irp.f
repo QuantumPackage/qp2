@@ -1,3 +1,28 @@
+BEGIN_PROVIDER [logical, tc_integ_num_seq]
+
+  BEGIN_DOC
+  ! If |true|, the numeric TC integrals int2_grad1_u12_ao and
+  ! int2_grad1_u12_square_ao are built point by point
+  ! (get_grad1_u12_withsq_r1_seq), else in one shot from grad1_u12_num.
+  ! The one-shot path gives $\nabla_2 J(r_2,r_1)$, which is
+  ! $-\nabla_1 J(r_1,r_2)$ (the TC Hamiltonian of $-J$, same spectrum)
+  ! only when J depends on $r_{12}$ alone, and has no one-body term:
+  ! the point-by-point path is used whenever |tc_save_mem| is true, the
+  ! two-body Jastrow depends on the positions (Mur, Murgauss), or a
+  ! one-body Jastrow is present.
+  END_DOC
+
+  implicit none
+
+  tc_integ_num_seq = tc_save_mem                     &
+                .or. (j2e_type .eq. "Mur")           &
+                .or. (j2e_type .eq. "Murgauss")      &
+                .or. (j1e_type .ne. "None")
+
+END_PROVIDER
+
+! ---
+
 
 BEGIN_PROVIDER [double precision, int2_grad1_u12_ao, (ao_num, ao_num, n_points_final_grid, 3)]
 
@@ -45,7 +70,7 @@ BEGIN_PROVIDER [double precision, int2_grad1_u12_ao, (ao_num, ao_num, n_points_f
 
       print *, ' Numerical integration over r1 and r2 will be performed'
 
-      if(tc_save_mem) then
+      if(tc_integ_num_seq) then
         PROVIDE int2_grad1_u12_ao_num
         int2_grad1_u12_ao = int2_grad1_u12_ao_num
       else
@@ -177,7 +202,7 @@ BEGIN_PROVIDER [double precision, int2_grad1_u12_square_ao, (ao_num, ao_num, n_p
 
     print *, ' Numerical integration over r1 and r2 will be performed'
   
-    if(tc_save_mem) then
+    if(tc_integ_num_seq) then
       PROVIDE int2_grad1_u12_square_ao_num
       int2_grad1_u12_square_ao = int2_grad1_u12_square_ao_num
     else
