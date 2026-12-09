@@ -662,6 +662,19 @@ subroutine j12_r1_seq(r1, n_grid2, res)
       res(jpoint) = 0.5d0 * r12 / (1.d0 + a_boys * r12)
     enddo
 
+  elseif(j2e_type .eq. "Mur") then
+
+    ! j(mu(r1,r2),r12), mu(r1,r2) combined according to murho_type
+
+    do jpoint = 1, n_points_extra_final_grid ! r2
+
+      r2(1) = final_grid_points_extra(1,jpoint)
+      r2(2) = final_grid_points_extra(2,jpoint)
+      r2(3) = final_grid_points_extra(3,jpoint)
+
+      call get_j_sum_mu_of_r(r1, r2, res(jpoint))
+    enddo
+
   else
 
     print *, ' Error in j12_r1_seq: Unknown j2e_type = ', j2e_type
