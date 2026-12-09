@@ -41,7 +41,7 @@ subroutine get_inv_half_svd(matrix, n, matrix_inv_half)
 
   allocate(U(LDC,n), Vt(LDA,n), D(n))
 
-  call svd(matrix, int(LDA, size_t), U, int(LDC, size_t), D, Vt, int(LDA, size_t), n, n)
+  call svd(matrix, int(LDA, size_t), U, int(LDC, size_t), D, Vt, int(LDA, size_t), int(n,size_t), int(n,size_t))
   double precision, allocatable :: tmp1(:,:),tmp2(:,:),D_mat(:,:)
   allocate(tmp1(n,n),tmp2(n,n),D_mat(n,n),matrix_half(n,n),D_half(n))
   D_mat = 0.d0
@@ -124,7 +124,7 @@ subroutine get_inv_half_svd(matrix, n, matrix_inv_half)
 
   double precision, allocatable :: pseudo_inverse(:,:),identity(:,:)
   allocate( pseudo_inverse(n,n),identity(n,n))
-  call get_pseudo_inverse(matrix,n,n,n,pseudo_inverse,n,threshold)
+  call get_pseudo_inverse(matrix, int(n,size_t), int(n,size_t), int(n,size_t), pseudo_inverse, int(n,size_t), threshold)
  
   ! S^-1 X S = 1
 !  identity = 0.d0
@@ -225,7 +225,7 @@ subroutine get_inv_half_nonsymmat_diago(matrix, n, matrix_inv_half, complex_root
   call lapack_diag_non_sym(n, matrix, WR, WI, VL, VR)
 
   allocate(S(n,n))
-  call check_biorthog(n, n, VL, VR, accu_d, accu_nd, S)
+  call check_biorthog(n, n, VL, VR, accu_d, accu_nd, S, 1.d-10, 1.d-10, .false.)
   print*,'accu_nd S^{-1/2}',accu_nd
   if(accu_nd.gt.1.d-10) then
     complex_root = .True. ! if vectors are not bi-orthogonal return 
@@ -316,7 +316,7 @@ subroutine bi_ortho_s_inv_half(n,leigvec,reigvec,S_nh_inv_half)
  double precision :: accu_d, accu_nd
  double precision,allocatable :: S(:,:) 
  allocate(S(n,n)) 
- call check_biorthog(n, n, leigvec, reigvec, accu_d, accu_nd, S)
+ call check_biorthog(n, n, leigvec, reigvec, accu_d, accu_nd, S, 1.d-10, 1.d-8, .false.)
  if(dabs(accu_d - n).gt.1.d-10 .or. accu_nd .gt.1.d-8 )then
   print*,'Pb in bi_ortho_s_inv_half !!'
   print*,'accu_d =',accu_d

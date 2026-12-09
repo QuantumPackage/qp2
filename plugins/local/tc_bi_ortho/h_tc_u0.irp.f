@@ -103,7 +103,7 @@ subroutine H_tc_u_0_nstates_openmp(v_0,u_0,N_st,sze, do_right)
   !DIR$ ATTRIBUTES ALIGN : $IRP_ALIGN :: u_t
   allocate(u_t(N_st,N_det),v_t(N_st,N_det))
   do k=1,N_st
-    call dset_order(u_0(1,k),psi_bilinear_matrix_order,N_det)
+    call dset_order_big(u_0(1,k),psi_bilinear_matrix_order,N_det)
   enddo
   v_t = 0.d0
   call dtranspose(                                                   &
@@ -125,8 +125,8 @@ subroutine H_tc_u_0_nstates_openmp(v_0,u_0,N_st,sze, do_right)
   deallocate(v_t)
 
   do k=1,N_st
-    call dset_order(v_0(1,k),psi_bilinear_matrix_order_reverse,N_det)
-    call dset_order(u_0(1,k),psi_bilinear_matrix_order_reverse,N_det)
+    call dset_order_big(v_0(1,k),psi_bilinear_matrix_order_reverse,N_det)
+    call dset_order_big(u_0(1,k),psi_bilinear_matrix_order_reverse,N_det)
   enddo
 
 end

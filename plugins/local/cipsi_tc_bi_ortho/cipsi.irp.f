@@ -22,7 +22,8 @@ subroutine run_cipsi
   double precision :: threshold_generators_save
   double precision :: rss
   double precision, external :: memory_of_double
-  double precision :: correlation_energy_ratio,E_denom,E_tc,norm
+  double precision :: correlation_energy_ratio
+  double precision :: E_denom(N_states), E_tc(N_states), norm(N_states)
 
   PROVIDE H_apply_buffer_allocated distributed_davidson
 
@@ -58,7 +59,7 @@ subroutine run_cipsi
     call make_s2_eigenfunction
   endif
   print_pt2 = .False.
-  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm,pt2_data,print_pt2)
+  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
 
   call ezfio_has_hartree_fock_energy(has)
   if (has) then
@@ -76,7 +77,7 @@ subroutine run_cipsi
       call make_s2_eigenfunction
     endif
     print_pt2 = .False.
-    call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm,pt2_data,print_pt2)
+    call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
 !    call routine_save_right
   endif
 
@@ -128,7 +129,7 @@ subroutine run_cipsi
     PROVIDE  psi_det
     PROVIDE  psi_det_sorted_tc
 
-    call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm,pt2_data,print_pt2)
+    call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
     if (qp_stop()) exit
   enddo
 
@@ -139,6 +140,6 @@ subroutine run_cipsi
   call provide_for_tc_pt2
   call pt2_stochastic(E_tc, pt2_data, pt2_data_err, &
        relative_error, int(0, size_t)) ! Stochastic PT2 and selection
-  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm,pt2_data,print_pt2)
+  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
 
 end

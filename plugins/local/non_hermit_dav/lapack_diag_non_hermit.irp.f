@@ -2518,6 +2518,7 @@ end
 
 subroutine impose_biorthog_inverse(n, m, L, R)
 
+  use sizet
   implicit none
 
   integer,          intent(in)    :: n, m
@@ -2537,7 +2538,7 @@ subroutine impose_biorthog_inverse(n, m, L, R)
     write(*, '(1000(F16.10,X))') S(i,:)
   enddo
 
-  call get_pseudo_inverse(R,n,n,m,Lt,m,1.d-6)
+  call get_pseudo_inverse(R, int(n,size_t), int(n,size_t), int(m,size_t), Lt, int(m,size_t), 1.d-6)
   do i = 1, m
    do j = 1, n
     L(j,i) = Lt(i,j)

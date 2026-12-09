@@ -138,7 +138,7 @@ subroutine run_stochastic_cipsi
     call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
 
     call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
-    call print_extrapolated_energy()
+    call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, int(N_det,4))
 !    call print_mol_properties()
     call write_cipsi_json(pt2_data,pt2_data_err)
 
