@@ -50,6 +50,8 @@ subroutine main()
   print *, ' j1e_type   = ', j1e_type
   print *, ' env_type   = ', env_type
   print *, ' core_tc_op = ',core_tc_op
+  print *, ' three-e term in TC-SCF (tc_scf_three_e) = ', tc_scf_three_e
+  call check_tc_three_e_keywords()
 
   call json_init('tc_scf')
 
