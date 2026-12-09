@@ -142,12 +142,14 @@ subroutine run_stochastic_cipsi_status(status, reason)
     call pt2_stochastic(E_tc, pt2_data, pt2_data_err, relative_error,to_select) ! Stochastic PT2 and selection
 !    stop
 
-    call print_summary_tc(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
-         int(N_det,4), int(N_configuration,4), N_states, psi_s2)
+    ! E_tc = TC eigenvalue (with the nuclear repulsion) of the current
+    ! wave function. psi_energy_with_nucl_rep is not used: psi_energy may
+    ! be re-provided (non-TC expectation value) after diagonalize_CI_tc.
+    call print_summary_tc(E_tc, pt2_data, pt2_data_err, N_det, N_configuration, N_states, psi_s2)
 
-    call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
+    call save_energy(E_tc, pt2_data % pt2)
 
-    call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+    call increment_n_iter(E_tc, pt2_data)
     call print_extrapolated_energy()
 !    call print_mol_properties()
     converged = maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max
@@ -184,9 +186,11 @@ subroutine run_stochastic_cipsi_status(status, reason)
   call provide_for_tc_pt2
   call pt2_stochastic(E_tc, pt2_data, pt2_data_err, &
        relative_error, int(0, size_t)) ! Stochastic PT2 and selection
-  call print_summary_tc(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
-       int(N_det,4), int(N_configuration,4), N_states, psi_s2)
-  call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+  ! E_tc = TC eigenvalue (with the nuclear repulsion) of the current
+  ! wave function: psi_energy_with_nucl_rep may be re-provided (non-TC
+  ! expectation value) after diagonalize_CI_tc.
+  call print_summary_tc(E_tc, pt2_data, pt2_data_err, N_det, N_configuration, N_states, psi_s2)
+  call increment_n_iter(E_tc, pt2_data)
   call print_extrapolated_energy()
   converged = maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max
   call cipsi_tc_json_iteration('stochastic', pt2_data, pt2_data_err, converged, json_status)
