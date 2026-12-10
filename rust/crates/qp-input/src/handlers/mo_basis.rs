@@ -106,7 +106,7 @@ impl MoClass {
     /// There is no `trim`: EZFIO character arrays are padded, but the crate's
     /// `Element for String` already strips the padding when it reads a field,
     /// so a direct call with a padded string fails here, as it does in OCaml.
-    pub(crate) fn of_string(s: &str) -> Result<MoClass> {
+    pub fn of_string(s: &str) -> Result<MoClass> {
         match s.to_lowercase().as_str() {
             "core" => Ok(MoClass::Core(Vec::new())),
             "inactive" => Ok(MoClass::Inactive(Vec::new())),
@@ -135,6 +135,77 @@ pub struct MoBasis {
     pub(crate) mo_coef_imag: Option<Vec<Vec<f64>>>,
     /// Digest of the AO basis these MOs were computed with.
     pub(crate) ao_md5: String,
+}
+
+impl MoBasis {
+    /// How the orbitals were produced (`mo_basis/mo_label`).
+    pub fn mo_label(&self) -> MoLabel {
+        self.mo_label
+    }
+
+    /// One occupation per MO (`mo_basis/mo_occ`), electrons per MO in `[0, 2]`.
+    pub fn mo_occ(&self) -> &[f64] {
+        &self.mo_occ
+    }
+
+    /// `mo_num` rows of `ao_num` coefficients, in MO order
+    /// (`mo_basis/mo_coef`, column major on disk).
+    pub fn mo_coef(&self) -> &[Vec<f64>] {
+        &self.mo_coef
+    }
+
+    /// Digest of the AO basis these MOs were computed with
+    /// (`mo_basis/ao_md5`).
+    pub fn ao_md5(&self) -> &str {
+        &self.ao_md5
+    }
+}
+
+/// `mo_basis/mo_energy`: one orbital energy per MO, in hartree.
+///
+/// Free function, not a [`MoBasis`] field, because no handler reads it: the
+/// OCaml `Input_mo_basis.t` has no such field either (the energies are a
+/// produced quantity, not an input the editor renders).  The key is therefore
+/// read directly, and a set of MOs whose energies were never written is an
+/// error rather than an invented default.
+///
+/// # Errors
+///
+/// `"mo_basis/mo_energy is not set"` when the key is absent, and any EZFIO
+/// read failure (a malformed payload, a shape the registry rejects).
+pub fn mo_energy(ezfio: &EzFio) -> Result<Vec<f64>> {
+    if !ezfio.has(GROUP, "mo_energy")? {
+        bail!("mo_basis/mo_energy is not set");
+    }
+    Ok(ezfio.get_array::<f64>(GROUP, "mo_energy")?.into_data())
+}
+
+/// `write_mo_class`: replace `mo_basis/mo_class` and **nothing else**.
+///
+/// [`write`] rewrites the whole record (label, classes, occupations,
+/// coefficients, imaginary coefficients, digest), which is right for
+/// `qp_edit`'s reorder path and wrong for an editor that only changed the
+/// classes: re-stamping `mo_coef` there means re-serialising a large array
+/// for no reason, and re-stamping `ao_md5` would assert a provenance the
+/// caller never rechecked.  This function writes the one array, in the same
+/// printed form (`MoClass::to_string`) and the same flat layout as
+/// [`write`], so the value it stores is byte-identical to the one `write`
+/// would store.
+///
+/// That printed form is the padded `"Core     : (1, 2)"` for a class that
+/// carries indices; `write` stores it too, but [`MoClass::of_string`] accepts
+/// the bare keyword only, so a caller that wants a value the handler can read
+/// back must pass classes built by [`MoClass::of_string`].
+///
+/// # Errors
+///
+/// A write failure (including a registry shape check).
+pub fn write_mo_class(ezfio: &EzFio, classes: &[MoClass]) -> Result<()> {
+    let len = classes.len();
+    let data = classes.iter().map(MoClass::to_string).collect::<Vec<_>>();
+    let array = super::ezfio_array_of_list(vec![len], data)?;
+    ezfio.set_array::<String>(GROUP, "mo_class", &array)?;
+    Ok(())
 }
 
 /// `read_mo_num`: the MO count, checked against the alpha-electron count and
@@ -685,5 +756,87 @@ mod tests {
         record.mo_coef.clear();
         let error = write(&ezfio, &record).expect_err("empty");
         assert_eq!(error.to_string(), "Invalid_argument: index out of bounds");
+    }
+
+    /// Every payload of a group, with its bytes, sorted by key.
+    ///
+    /// Arrays live in `<key>.gz`, so a key is looked for in both forms; the
+    /// `.version` marker is not a payload and is skipped by [`EzFio::keys`].
+    fn group_snapshot(ezfio: &EzFio, group: &str) -> Vec<(String, Vec<u8>)> {
+        let dir = ezfio.root().join(group);
+        let mut out = Vec::new();
+        for key in ezfio.keys(group).expect("list the group") {
+            let gzipped = dir.join(format!("{key}.gz"));
+            let path = if gzipped.is_file() {
+                gzipped
+            } else {
+                dir.join(&key)
+            };
+            out.push((key, std::fs::read(&path).expect("read a payload")));
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        out
+    }
+
+    /// `write_mo_class` replaces `mo_basis/mo_class` and leaves every other
+    /// `mo_basis/*` payload byte for byte as it was: re-stamping `mo_coef`
+    /// (a large array), `ao_md5` (a provenance claim) or the occupations is
+    /// exactly what an editor that only changed a class must not do.
+    #[test]
+    fn write_mo_class_rewrites_only_the_class_array() {
+        let (_dir, ezfio) = hcn_ezfio();
+        let record = read(&ezfio).expect("read").expect("some");
+        let before = group_snapshot(&ezfio, GROUP);
+        assert!(
+            before.iter().any(|(key, _)| key == "mo_class"),
+            "{before:?}"
+        );
+
+        let mut classes = record.mo_class.clone();
+        classes[0] = MoClass::Core(Vec::new());
+        classes[1] = MoClass::Deleted(Vec::new());
+        write_mo_class(&ezfio, &classes).expect("write the classes");
+
+        let after = group_snapshot(&ezfio, GROUP);
+        assert_eq!(
+            before.iter().map(|(key, _)| key).collect::<Vec<_>>(),
+            after.iter().map(|(key, _)| key).collect::<Vec<_>>(),
+            "the set of mo_basis keys changed"
+        );
+        let mut changed = Vec::new();
+        for ((before_key, before_bytes), (after_key, after_bytes)) in before.iter().zip(&after) {
+            if before_bytes != after_bytes {
+                changed.push((before_key.clone(), after_key.clone()));
+            }
+        }
+        assert_eq!(
+            changed,
+            vec![("mo_class".to_string(), "mo_class".to_string())]
+        );
+
+        // The stored value is the one `write` would store, and it reads back
+        // as the classes we asked for.
+        let again = read(&ezfio).expect("read").expect("some");
+        assert_eq!(again.mo_class, classes);
+        assert_eq!(again.mo_num, record.mo_num);
+        assert_eq!(again.mo_label(), record.mo_label());
+        assert_eq!(again.mo_occ(), record.mo_occ());
+        assert_eq!(again.mo_coef(), record.mo_coef());
+        assert_eq!(again.ao_md5(), record.ao_md5());
+    }
+
+    /// `mo_energy` is read straight from the group; an MO set without the key
+    /// is an error, not a default.
+    #[test]
+    fn mo_energy_reads_the_array_and_reports_an_absent_one() {
+        let (_dir, ezfio) = hcn_ezfio();
+        let energies = super::super::ezfio_array_of_list(vec![2], vec![-0.5, 0.3]).expect("array");
+        ezfio
+            .set_array::<f64>(GROUP, "mo_energy", &energies)
+            .expect("write the energies");
+        assert_eq!(mo_energy(&ezfio).expect("read"), vec![-0.5, 0.3]);
+        ezfio.remove(GROUP, "mo_energy").expect("remove");
+        let error = mo_energy(&ezfio).expect_err("absent");
+        assert_eq!(error.to_string(), "mo_basis/mo_energy is not set");
     }
 }

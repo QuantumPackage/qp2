@@ -505,6 +505,36 @@ pub(crate) fn materialise_when_absent<T>(
     read()
 }
 
+/// The default value of `field`, parsed but **not written**.
+///
+/// Factored out of [`materialise_default`] so that the non-materialising
+/// [`ensure_default`] and the writing path share one rule and one set of
+/// messages.
+fn default_value(module: &ModuleConfig, field: &Field, spec: &TypeSpec) -> Result<Value> {
+    if field.default_is_formula {
+        bail!(
+            "field `{}` has a Fortran-formula default that the editor cannot evaluate",
+            field.provider
+        );
+    }
+    let runtime = crate::defaults::lookup(&module.name, &field.provider);
+    let default = runtime
+        .as_deref()
+        .or(field.default.as_deref())
+        .ok_or_else(|| {
+            anyhow::anyhow!(
+                "field `{}` is absent from EZFIO and has no default",
+                field.provider
+            )
+        })?;
+    spec.parse_scalar(default).with_context(|| {
+        format!(
+            "invalid default {:?} for field `{}`",
+            default, field.provider
+        )
+    })
+}
+
 /// Write the default of an absent key, the way `read_<f>` does:
 /// `get_default "<name>" |> <low-level of_string> |> Ezfio.set_<dir>_<name>`.
 ///
@@ -525,28 +555,7 @@ fn materialise_default(
     field: &Field,
     spec: &TypeSpec,
 ) -> Result<()> {
-    if field.default_is_formula {
-        bail!(
-            "field `{}` has a Fortran-formula default that the editor cannot evaluate",
-            field.provider
-        );
-    }
-    let runtime = crate::defaults::lookup(&module.name, &field.provider);
-    let default = runtime
-        .as_deref()
-        .or(field.default.as_deref())
-        .ok_or_else(|| {
-            anyhow::anyhow!(
-                "field `{}` is absent from EZFIO and has no default",
-                field.provider
-            )
-        })?;
-    let value = spec.parse_scalar(default).with_context(|| {
-        format!(
-            "invalid default {:?} for field `{}`",
-            default, field.provider
-        )
-    })?;
+    let value = default_value(module, field, spec)?;
     write_value(ezfio, dir, field, spec, &value)
 }
 
@@ -589,6 +598,127 @@ fn write_value(
         }
     };
     result.with_context(|| format!("writing EZFIO attribute {dir}/{key}"))
+}
+
+// ---------------------------------------------------------------------
+// Scalar access for a form that must not write (the section-editor API)
+// ---------------------------------------------------------------------
+//
+// `Engine::get` is a *write*: it materialises the default of every absent
+// key, which is what `qp_edit` wants but not what a GUI tab that merely opens
+// a section may do.  The four free functions below are that read/write pair
+// without the side effect.  They take the module and the field explicitly
+// rather than a section name so that a caller which already walked the
+// configuration does not walk it again, and they go through the same private
+// `ezfio_dir`/`spec_of`/`read_value`/`write_value` helpers as `get`/`set`, so
+// the two paths cannot disagree about a type, a key or an error message.
+
+/// Reject an array field: these functions are the scalar half of the API.
+///
+/// Arrays are out of scope on purpose.  Their payload is the handler's own
+/// business (`mo_coef` is column major, `psi_det` is packed 64-bit words) and
+/// a generic reader would have to reimplement each shape; a section form
+/// shows a rank-≥1 field as a read-only summary, not as an editable value.
+fn reject_array(field: &Field, what: &str) -> Result<()> {
+    if field.is_array() {
+        bail!(
+            "{what} reads scalars only: field `{}` is an array of size {}",
+            field.provider,
+            field.size
+        );
+    }
+    Ok(())
+}
+
+/// Read one scalar field of `module` **without writing anything**.
+///
+/// `Ok(None)` means the key is absent from EZFIO; `Ok(Some(value))` is the
+/// stored value, validated by the declared type exactly as
+/// [`Engine::get`] validates it.  Nothing is materialised: no default is
+/// computed, no EZFIO key and no group directory is created (the presence
+/// test is a single `stat`, so an absent key stays absent).  No handler code
+/// runs either — for every handler-owned module the scalar providers live in
+/// the module's own EZFIO group under their provider name, which is the same
+/// rule the generic path uses.
+///
+/// # Errors
+///
+/// A rank-≥1 field ([`Field::is_array`]), a module without exactly one EZFIO
+/// directory, an unknown declared type, an unreadable payload, or a value the
+/// declared type rejects.
+pub fn peek_field(ezfio: &EzFio, module: &ModuleConfig, field: &Field) -> Result<Option<Value>> {
+    reject_array(field, "peek_field")?;
+    let dir = ezfio_dir(module)?;
+    let spec = spec_of(field)?;
+    if !ezfio.has(dir, field.ezfio_name.as_str())? {
+        return Ok(None);
+    }
+    read_value(ezfio, dir, field, spec).map(Some)
+}
+
+/// The default of `field`, materialised in EZFIO and returned.
+///
+/// This is the write half of [`peek_field`]: when the key is present its
+/// stored value is returned unchanged and nothing is written; when it is
+/// absent the default is resolved the way the generated `read_<f>` does
+/// (run time `$QP_ROOT/data/ezfio_defaults` first, then `EZFIO.cfg`'s
+/// `default:`), written as that one key, and returned.  A formula default is
+/// an error: the editor cannot evaluate Fortran.
+///
+/// # Errors
+///
+/// The same rejections as [`peek_field`], plus a formula default, an absent
+/// field without any default, an invalid default, or a write failure.
+pub fn ensure_default(ezfio: &EzFio, module: &ModuleConfig, field: &Field) -> Result<Value> {
+    reject_array(field, "ensure_default")?;
+    let dir = ezfio_dir(module)?;
+    let spec = spec_of(field)?;
+    if ezfio.has(dir, field.ezfio_name.as_str())? {
+        return read_value(ezfio, dir, field, spec);
+    }
+    let value = default_value(module, field, spec)?;
+    write_value(ezfio, dir, field, spec, &value)?;
+    Ok(value)
+}
+
+/// The value of `field`: [`peek_field`] when the key is present, its
+/// materialised default ([`ensure_default`]) when it is not.
+///
+/// This is the only one of the four that may write, and it writes at most
+/// that one key.  Use [`peek_field`] when a missing value must be *reported*
+/// rather than filled in.
+///
+/// # Errors
+///
+/// Every [`peek_field`] error, and every [`ensure_default`] error on the
+/// absent path.
+pub fn read_field(ezfio: &EzFio, module: &ModuleConfig, field: &Field) -> Result<Value> {
+    match peek_field(ezfio, module, field)? {
+        Some(value) => Ok(value),
+        None => ensure_default(ezfio, module, field),
+    }
+}
+
+/// Write one scalar field, touching exactly one EZFIO key.
+///
+/// The value goes through the declared type's `to_*` conversion (a choice is
+/// stored in its canonical spelling) and only `ezfio_dir(module)/ezfio_name`
+/// is created or replaced: no sibling key, no derived stamp, no default.  The
+/// group directory is created only if the write needs it.
+///
+/// # Errors
+///
+/// The same rejections as [`peek_field`], plus a write failure.
+pub fn write_field(
+    ezfio: &EzFio,
+    module: &ModuleConfig,
+    field: &Field,
+    value: &Value,
+) -> Result<()> {
+    reject_array(field, "write_field")?;
+    let dir = ezfio_dir(module)?;
+    let spec = spec_of(field)?;
+    write_value(ezfio, dir, field, spec, value)
 }
 
 /// Parse a section body into `(field, value)` pairs in record order.
@@ -1180,5 +1310,285 @@ mod tests {
         let engine = Engine::new(named_config(&[("aaa", true), ("derived", false)]));
         let canonical = ["aaa"];
         assert_eq!(engine.visit_order(&canonical), vec!["aaa"]);
+    }
+
+    // ------------------------------------------------------------------
+    // peek_field / read_field / ensure_default / write_field
+    // ------------------------------------------------------------------
+
+    /// Every file under `root`, with its bytes, in a stable order.
+    ///
+    /// The section-editor contract is about the *filesystem*: a read that
+    /// creates a directory, a `.version` stamp or an attribute must fail these
+    /// tests, and a byte comparison is stricter than a digest.
+    fn snapshot(root: &std::path::Path) -> Vec<(String, Vec<u8>)> {
+        fn walk(base: &std::path::Path, dir: &std::path::Path, out: &mut Vec<(String, Vec<u8>)>) {
+            for entry in std::fs::read_dir(dir).expect("read a directory") {
+                let entry = entry.expect("read a directory entry");
+                let path = entry.path();
+                if entry.file_type().expect("entry type").is_dir() {
+                    walk(base, &path, out);
+                } else {
+                    let relative = path
+                        .strip_prefix(base)
+                        .expect("path under the root")
+                        .to_string_lossy()
+                        .into_owned();
+                    out.push((relative, std::fs::read(&path).expect("read a file")));
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(root, root, &mut out);
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        out
+    }
+
+    /// A one-module configuration with the given fields.
+    fn module_config(name: &str, fields: Vec<Field>) -> ModuleConfig {
+        ModuleConfig {
+            schema_version: crate::SCHEMA_VERSION,
+            name: name.to_string(),
+            title: name.to_string(),
+            section: true,
+            handler: None,
+            source_cfg: format!("src/{name}/EZFIO.cfg"),
+            ezfio_dir: vec![name.to_string()],
+            fields,
+        }
+    }
+
+    #[test]
+    fn peek_of_an_absent_key_is_none_and_creates_nothing() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let module = module_config(
+            "alpha",
+            vec![ocaml_field("n", "integer", "Count", Some("7"))],
+        );
+        let before = snapshot(ezfio.root());
+
+        assert_eq!(
+            peek_field(&ezfio, &module, &module.fields[0]).expect("peek"),
+            None
+        );
+
+        assert!(!ezfio.has("alpha", "n").expect("has"), "peek wrote the key");
+        assert_eq!(snapshot(ezfio.root()), before, "peek changed the tree");
+        assert_eq!(ezfio.groups().expect("groups"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn peek_of_a_present_key_returns_the_stored_value() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let module = module_config(
+            "alpha",
+            vec![
+                ocaml_field("n", "integer", "Count", Some("7")),
+                ocaml_field("mode", "Disk_access", "Disk mode", Some("read")),
+                ocaml_field("flag", "logical", "Enable", Some("true")),
+            ],
+        );
+        ezfio.set::<i64>("alpha", "n", &42).expect("set n");
+        ezfio
+            .set::<String>("alpha", "mode", &"Write".to_owned())
+            .expect("set mode");
+        ezfio
+            .set::<bool>("alpha", "flag", &false)
+            .expect("set flag");
+        let before = snapshot(ezfio.root());
+
+        assert_eq!(
+            peek_field(&ezfio, &module, &module.fields[0]).expect("peek"),
+            Some(Value::Int(42))
+        );
+        // `peek_field` validates but never re-spells: a stored string comes
+        // back exactly as EZFIO holds it (canonicalising a choice is the
+        // renderer's and the writer's job, not the reader's).
+        assert_eq!(
+            peek_field(&ezfio, &module, &module.fields[1]).expect("peek"),
+            Some(Value::Str("Write".to_owned()))
+        );
+        assert_eq!(
+            peek_field(&ezfio, &module, &module.fields[2]).expect("peek"),
+            Some(Value::Bool(false))
+        );
+        assert_eq!(snapshot(ezfio.root()), before, "a peek wrote something");
+    }
+
+    #[test]
+    fn the_field_functions_reject_arrays() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let mut array = ocaml_field("coef", "double precision", "Coefficients", None);
+        array.size = "(3)".to_string();
+        let module = module_config("alpha", vec![array]);
+        let field = &module.fields[0];
+
+        for error in [
+            peek_field(&ezfio, &module, field).expect_err("peek"),
+            read_field(&ezfio, &module, field).expect_err("read"),
+            ensure_default(&ezfio, &module, field).expect_err("default"),
+            write_field(&ezfio, &module, field, &Value::Int(1)).expect_err("write"),
+        ] {
+            let message = error.to_string();
+            assert!(message.contains("array"), "{message}");
+            assert!(message.contains("coef"), "{message}");
+        }
+    }
+
+    #[test]
+    fn a_module_with_two_ezfio_directories_is_rejected() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let mut module = module_config("alpha", vec![ocaml_field("n", "integer", "N", Some("1"))]);
+        module.ezfio_dir = vec!["alpha".to_string(), "beta".to_string()];
+        let error = peek_field(&ezfio, &module, &module.fields[0]).expect_err("two dirs");
+        assert_eq!(
+            error.to_string(),
+            "module `alpha` declares 2 EZFIO directories; the generic engine needs exactly one"
+        );
+    }
+
+    #[test]
+    fn write_field_creates_exactly_one_key() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let module = module_config(
+            "alpha",
+            vec![
+                ocaml_field("n", "integer", "Count", Some("7")),
+                ocaml_field("x", "double precision", "Tolerance", Some("1.e-15")),
+            ],
+        );
+        let before = snapshot(ezfio.root());
+
+        write_field(&ezfio, &module, &module.fields[0], &Value::Int(42)).expect("write");
+        assert_eq!(ezfio.get::<i64>("alpha", "n").expect("n"), 42);
+        assert!(
+            !ezfio.has("alpha", "x").expect("has x"),
+            "a sibling was written"
+        );
+        // Two files were added and nothing else moved: the group's own
+        // `.version` marker (the write creates the group) and the key.
+        let after = snapshot(ezfio.root());
+        let before_names: Vec<&String> = before.iter().map(|(name, _)| name).collect();
+        let mut added: Vec<&String> = after
+            .iter()
+            .map(|(name, _)| name)
+            .filter(|name| !before_names.contains(name))
+            .collect();
+        added.sort();
+        assert_eq!(added.len(), 2, "{after:?}");
+        assert!(
+            added[0].starts_with("alpha") && added[0].ends_with(".version"),
+            "{after:?}"
+        );
+        assert_eq!(added[1], "alpha/n", "{after:?}");
+        assert_eq!(
+            before.iter().map(|(name, _)| name).collect::<Vec<_>>(),
+            after
+                .iter()
+                .map(|(name, _)| name)
+                .filter(|name| !added.contains(name))
+                .collect::<Vec<_>>(),
+            "a file that already existed changed"
+        );
+
+        // A second write replaces the same key in place.
+        write_field(&ezfio, &module, &module.fields[0], &Value::Int(7)).expect("rewrite");
+        assert_eq!(ezfio.get::<i64>("alpha", "n").expect("n"), 7);
+        assert_eq!(snapshot(ezfio.root()).len(), after.len());
+    }
+
+    #[test]
+    fn read_field_materialises_the_default_of_an_absent_key() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let module = module_config(
+            "alpha",
+            vec![ocaml_field("n", "integer", "Count", Some("7"))],
+        );
+        assert!(!ezfio.has("alpha", "n").expect("has"));
+
+        assert_eq!(
+            read_field(&ezfio, &module, &module.fields[0]).expect("default"),
+            Value::Int(7)
+        );
+        assert_eq!(ezfio.get::<i64>("alpha", "n").expect("n"), 7);
+        // Idempotent: the key is now present and wins over the default.
+        assert_eq!(
+            read_field(&ezfio, &module, &module.fields[0]).expect("stored"),
+            Value::Int(7)
+        );
+    }
+
+    #[test]
+    fn read_field_reports_a_formula_default_or_a_missing_one() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let ezfio = EzFio::create(dir.path().join("ezfio")).expect("create EZFIO");
+        let mut formula = ocaml_field("n", "integer", "Count", Some("=n_ao"));
+        formula.default_is_formula = true;
+        let no_default = ocaml_field("m", "integer", "Other", None);
+        let module = module_config("alpha", vec![formula, no_default]);
+
+        let message = read_field(&ezfio, &module, &module.fields[0])
+            .expect_err("formula")
+            .to_string();
+        assert!(message.contains("Fortran-formula"), "{message}");
+        let message = read_field(&ezfio, &module, &module.fields[1])
+            .expect_err("no default")
+            .to_string();
+        assert!(message.contains("has no default"), "{message}");
+        assert!(!ezfio.has("alpha", "n").expect("has"));
+        assert!(!ezfio.has("alpha", "m").expect("has"));
+    }
+
+    /// The invariant `peek_field` relies on, checked against the real
+    /// generated configuration when it is present (it is a build artifact,
+    /// `data/qp_edit_config`, so a bare source checkout skips this test).
+    ///
+    /// Two properties: every section module declares exactly one EZFIO
+    /// directory (the generic engine and `peek_field` both need it), and in a
+    /// handler-owned module every scalar provider is stored under its own
+    /// name in that directory (which is why a handler needs no `peek` of its
+    /// own: `peek_field` reaches the same bytes the handler reads).
+    #[test]
+    fn handler_modules_have_one_directory_and_scalar_keys_named_like_providers() {
+        let root =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/qp_edit_config");
+        let Ok(config) = crate::loader::load(&root) else {
+            return;
+        };
+        let mut handlers = 0;
+        for module in config.modules() {
+            if !module.section {
+                continue;
+            }
+            assert_eq!(
+                module.ezfio_dir.len(),
+                1,
+                "module `{}` must own exactly one EZFIO group",
+                module.name
+            );
+            if module.handler.is_none() {
+                continue;
+            }
+            handlers += 1;
+            for field in &module.fields {
+                if field.is_array() {
+                    continue;
+                }
+                assert_eq!(
+                    field.ezfio_name, field.provider,
+                    "handler module `{}`: key {} differs from provider {}",
+                    module.name, field.ezfio_name, field.provider
+                );
+            }
+        }
+        if config.modules().iter().any(|m| m.handler.is_some()) {
+            assert_eq!(handlers, 6, "expected the six handler sections");
+        }
     }
 }
