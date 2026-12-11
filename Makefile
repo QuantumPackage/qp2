@@ -6,6 +6,9 @@ SHELL := /bin/bash
 endif
 
 QP_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+# The default build is `all` below: the tree, then the material the AI
+# agents read (the code-model RAG index) and run (`qp_mcp`).
+.DEFAULT_GOAL := all
 # Total job budget of the build: the user's top-level -jN when given,
 # else nproc; an env/command-line QP_BUILD_JOBS keeps overriding the
 # nproc default (as before).
@@ -38,8 +41,8 @@ ifneq ($(wildcard $(QP_ROOT)/config/Makefile),)
 # QP environment for the include dirs (CPATH/C_INCLUDE_PATH ->
 # $QP_ROOT/include, see etc/paths.rc), for PYTHONPATH (irpf90 ! shell
 # blocks) and for the rest of the QP paths.
-.PHONY: rust_target all clean tidy rag update
-rust_target all clean tidy rag: update
+.PHONY: rust_target clean tidy rag update
+rust_target clean tidy rag: update
 	+cd $(QP_ROOT) && bash -c 'source quantum_package.rc && exec make $(JFLAGS) -f config/Makefile QP_BUILD_JOBS=$(QP_BUILD_JOBS) $@'
 module_%: update
 	+cd $(QP_ROOT) && bash -c 'source quantum_package.rc && exec make $(JFLAGS) -f config/Makefile QP_BUILD_JOBS=$(QP_BUILD_JOBS) $@'
@@ -47,16 +50,33 @@ update:
 	cd $(QP_ROOT) && bash -c 'source quantum_package.rc && exec scripts/compilation/qp_create_ninja update'
 else
 # ---- ninja build system (or not configured) ----
-.PHONY: rust_target all clean tidy rag
-rust_target all clean tidy rag:
+.PHONY: rust_target clean tidy rag
+rust_target clean tidy rag:
 	cd $(QP_ROOT) && bash -c '[ -f config/build.ninja ] || { echo "QP is not configured yet. Please run ./configure -c config/<config_file>" ; exit 1 ; } ; source quantum_package.rc ; exec ninja $@'
 module_%:
 	cd $(QP_ROOT) && bash -c 'source quantum_package.rc ; exec ninja -f config/build.ninja $@'
 endif
 
-# The MCP server is opt-in (ai/mcp.md §2): `default-members` keeps it out of
-# the build the six tool binaries come from. This target builds it alone, into
-# the same rust/target/release/ (on PATH through etc/paths.rc).
+# The default build is agent-ready: the code-model RAG index (read by
+# `qp rag` and by `qp_mcp`'s qp_rag) and the MCP server binary come with
+# the tree. The order matters -- `rust_target` writes the manifest `rag`
+# reads and builds the Rust toolchain `mcp` uses -- and both steps are
+# incremental: `qp_rag.py build` stops when the index is newer than its
+# inputs, and cargo is a no-op when the binary is up to date. A failure
+# here fails the build: a half-ready tree is worse than an error.
+# What stays opt-in is *use*: without --allow-write / --allow-run the
+# server changes nothing and runs nothing (ai/mcp.md section 2).
+.PHONY: all
+all: rust_target
+	+$(MAKE) rag
+	+$(MAKE) mcp
+
+# The MCP server binary, alone and on demand. `make all` already builds it
+# (it is part of the default tree, ai/mcp.md section 2); this target is for
+# rebuilding it by itself, into the same rust/target/release/ that
+# etc/paths.rc puts on PATH. `default-members` keeps it out of the
+# tool-layer build (scripts/compilation/build_rust_tools.sh), so a
+# module-level `make` still pulls no rmcp/tokio.
 .PHONY: mcp
 mcp:
 	cd $(QP_ROOT)/rust && cargo build -p qp_mcp --release --target-dir $(QP_ROOT)/rust/target

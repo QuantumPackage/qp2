@@ -25,7 +25,7 @@ Start here; the canonical instructions for the code remain `AGENTS.md`.
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md` | native instruction file | open the repo in VS Code or on GitHub |
 | Cursor | `AGENTS.md`, `.claude/skills/` | `.claude/skills/` as a documented compatibility location | open the checkout at the repo root |
 | Aider | `AGENTS.md` and this file, through `.aider.conf.yml` | native (`read:`) | run `aider` at the repo root |
-| any MCP client | `qp_mcp` over stdio, built by `make mcp` | opt-in (`ai/mcp.md`); no config is committed | register the server in your own client config, see `ai/mcp.md` §9 |
+| any MCP client | `qp_mcp` over stdio, built by the default `make` (`make mcp` rebuilds it alone) | opt-in at use (`ai/mcp.md`); no config is committed | register the server in your own client config, see `ai/mcp.md` §9 |
 | any other agent | `AGENTS.md` | — | point it at `AGENTS.md`, then at this file |
 
 A skill fires on its `description`; see Troubleshooting if one does not.

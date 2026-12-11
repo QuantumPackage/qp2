@@ -12,7 +12,10 @@ harness config is a decision, never an edit), `rust/CONTRACTS.md` §2 and
 
 ## 1. Decision
 
-One opt-in Rust binary, `qp_mcp`, speaking MCP over stdio. It exposes the
+One Rust binary, `qp_mcp`, speaking MCP over stdio, built by the default
+`make` (`make all`, §2). What stays opt-in is what it may *do*: the write and
+run tools answer `gate_closed` until the command line says `--allow-write` /
+`--allow-run`. It exposes the
 contracts the tree already has — the EZFIO state, the `<EZFIO>/json/NNNNN.json`
 records, the `data/executables` table, the shipped doc and code indexes —
 and renders shell scripts for machines that have no MCP client. It parses
@@ -44,13 +47,15 @@ tests run without a QP3 build.
 dispatcher onto the protocol's `tools` list and call methods; it
 contains no QP3 logic.
 
-The workspace lists `members = ["crates/*", "bins/*"]`, so the opt-in is
-enforced by `[workspace] default-members`, which names the four existing
-crates and the six tool binaries and neither MCP package.
-`scripts/compilation/build_rust_tools.sh` runs `cargo build --release` and
-therefore keeps building exactly what it built before, with no new
-dependency for an offline machine to download; the Fortran build is
-unchanged. Build the server with:
+The workspace lists `members = ["crates/*", "bins/*"]`; `[workspace]
+default-members` names the four existing crates and the six tool binaries
+and neither MCP package, so `scripts/compilation/build_rust_tools.sh`
+(`cargo build --release`) keeps building exactly what it built before — a
+module-level `make` pulls no rmcp/tokio, and a machine that builds one
+module downloads nothing new. The root `make` is where the server is
+built: its `all` target runs `make rag` then `make mcp` after the tree
+(AGENTS.md §3), so a normal build produces `rust/target/release/qp_mcp`
+and `make mcp` alone rebuilds it:
 
 ```
 make mcp
