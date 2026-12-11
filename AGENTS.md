@@ -443,6 +443,13 @@ generator: `rm src/*/ezfio_interface.irp.f && ninja` and run again.
   opt-in per clone as a `pre-commit` hook:
   `git config core.hooksPath scripts/git-hooks` (bypass one commit with
   `QP_SKIP_DOCS_HOOK=1`). It needs a fully built tree and takes ~15 s.
+- **Rust tests pass on a bare clone, with no environment and a
+  case-sensitive file system.** The `ai.yml` job runs
+  `cargo test --workspace --exclude qp_edit` on a fresh checkout: no
+  `$QP_ROOT`, no `$HOME/qp2`, no build. Anchor a fixture in a temporary
+  `$QP_ROOT` (`data/executables`, `data/basis`, `data/pseudo`) rather than
+  in an absolute path, and remember that `tempfile` names carry uppercase
+  letters — a fixture that only works on macOS fails there (2026-12-11).
 
 ## 12. Pitfalls checklist
 
