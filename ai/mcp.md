@@ -63,7 +63,7 @@ make mcp
 ```
 
 The binary lands in `rust/target/release/`, already on `PATH` through
-`etc/paths.rc`, so a harness can be pointed at `qp_mcp` after `make mcp`.
+`etc/paths.rc`, so a harness can be pointed at `qp_mcp` after a plain `make`.
 
 Consequence to accept: `Cargo.lock` pins `rmcp`, `tokio`, the streamable-HTTP
 stack (`axum`, `hyper`, `sse-stream`) and their dependencies for the whole
@@ -447,7 +447,8 @@ belongs with task 5.
 
 No harness configuration is committed: write it in your own checkout or home
 directory, never at the repository root (`AGENTS.md` §14). The four stanzas
-below launch the same binary — the release `qp_mcp` that `make mcp` builds,
+below launch the same binary — the release `qp_mcp` that the default `make`
+builds (`make mcp` alone rebuilds it),
 on `PATH` through `etc/paths.rc` — with the `serve` subcommand; use an
 absolute path in a config file, because a harness does not start in your
 shell. All four receive the five instructions of §5 verbatim in the

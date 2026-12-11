@@ -45,7 +45,9 @@ qp rag query "PT2 selection" -k 5
 qp rag graph n_det --depth 3
 ```
 
-  The corpus lives in `share/rag/` and is rebuilt by `make rag`. The `file`
+  The corpus lives in `share/rag/` and comes with the build (`make`, which
+  runs `make rag`; that target stops when the index is fresh, `--force`
+  rebuilds it). The `file`
   field of a record is the ground truth for where an entity lives.
 - **Documentation question** → `ai/docs/INDEX.md`, then
   `python3 ai/bin/qp_docs.py search "<terms>"`.
