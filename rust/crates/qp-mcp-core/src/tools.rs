@@ -12,7 +12,7 @@
 //! server calls it from `tools/call`, and nothing else calls it, so a tool has
 //! exactly one implementation.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
@@ -20,12 +20,13 @@ use crate::env::Env;
 use crate::error::{Error, Result};
 use crate::read::{self, Gates};
 use crate::scripts::{self, PlanParams};
+use crate::write::{self, CreateParams};
 
 /// Version of the tool surface, reported by `qp_env`.
 ///
 /// It changes when [`TOOLS`], a description or the instructions change, so a
 /// harness can tell two surfaces apart without diffing the schemas.
-pub const SURFACE_VERSION: &str = "qp-mcp/1";
+pub const SURFACE_VERSION: &str = "qp-mcp/2";
 
 /// The five lines every client receives at `initialize` (`ai/mcp.md` §5).
 pub const INSTRUCTIONS: &str = "\
@@ -136,18 +137,18 @@ pub const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "qp_create",
-        description: "Create an EZFIO database from an xyz file with qp_create_ezfio. Not \
-                      implemented in this build: the write gate lands in phase 2, so the call \
-                      returns not_available.",
-        schema: r#"{"type":"object","properties":{"xyz":{"type":"string","description":"Geometry file, Angstrom unless cartesian is true."},"ezfio":{"type":"string","description":"EZFIO directory to create; it must not exist."},"basis":{"type":"string","description":"Basis name, or Elem:basis to override one element."},"charge":{"type":"integer","default":0},"multiplicity":{"type":"integer","default":1},"cartesian":{"type":"boolean","default":false,"description":"Input geometry is in bohr and the basis is Cartesian (6d)."}},"required":["xyz","ezfio","basis"],"additionalProperties":false}"#,
+        description: "Create an EZFIO database from an xyz file with qp_create_ezfio, and report \
+                      the tree it built. The target directory must not exist.",
+        schema: r#"{"type":"object","properties":{"xyz":{"type":"string","description":"Geometry file, Angstrom unless cartesian is true."},"ezfio":{"type":"string","description":"EZFIO directory to create; it must not exist."},"basis":{"type":"string","description":"Basis name, or Elem:basis to override one element."},"charge":{"type":"integer","default":0},"multiplicity":{"type":"integer","minimum":1,"default":1},"cartesian":{"type":"boolean","default":false,"description":"Input geometry is in bohr and the basis is Cartesian (6d)."}},"required":["xyz","ezfio","basis"],"additionalProperties":false}"#,
         gate: Gate::Write,
     },
     Tool {
         name: "qp_set",
         description: "Validate, back up and write a batch of EZFIO inputs, then read them back. \
-                      Not implemented in this build: the write gate lands in phase 2, so the call \
-                      returns not_available.",
-        schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."},"values":{"type":"object","description":"Map of group/name to value, all validated before anything is written.","additionalProperties":true}},"required":["ezfio","values"],"additionalProperties":false}"#,
+                      The whole batch is checked against the registry before anything is written; \
+                      the answer holds the stored values, a failed element restores the backup, \
+                      and the call is refused while a run is live.",
+        schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."},"values":{"type":"object","description":"Map of group/name to value, all validated before anything is written. A scalar is a JSON scalar; an array is a list (rank 1) or {\"dims\": [...], \"value\": [...]} in Fortran order. mo_basis/mo_class takes one class name per orbital and is written through qp_set_mo_class. A bare name is resolved when the registry declares it in one group only.","additionalProperties":true},"allow_plugin_keys":{"type":"boolean","default":false,"description":"Write a scalar key the registry does not declare (plugin attributes)."}},"required":["ezfio","values"],"additionalProperties":false}"#,
         gate: Gate::Write,
     },
     Tool {
@@ -193,10 +194,10 @@ pub const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "qp_ingest_result",
-        description: "Validate a result document produced elsewhere: it must declare schema qp3/1, \
-                      and with a script the script hash is verified so the record is tied to the \
-                      script that produced it.",
-        schema: r#"{"type":"object","properties":{"document":{"type":"string","description":"Result document (NNNNN.json) to validate."},"script":{"type":"string","description":"Rendered script whose header must hash to its body."}},"required":["document"],"additionalProperties":false}"#,
+        description: "Validate a result document produced elsewhere (schema qp3/1, and the script \
+                      hash when a script is given) and, with into, install it as the next \
+                      json/NNNNN.json of an EZFIO without overwriting a record.",
+        schema: r#"{"type":"object","properties":{"document":{"type":"string","description":"Result document (NNNNN.json) to validate."},"script":{"type":"string","description":"Rendered script whose header must hash to its body."},"into":{"type":"string","description":"EZFIO directory to install the document into; needs --allow-write."}},"required":["document"],"additionalProperties":false}"#,
         gate: Gate::Read,
     },
 ];
@@ -290,16 +291,59 @@ pub fn dispatch(env: &Env, gates: Gates, name: &str, args: &Value) -> Result<Val
             let params = plan_params(env, args)?;
             Ok(json!(scripts::render_local(&params)))
         }
-        "qp_ingest_result" => scripts::ingest(
-            env,
-            Path::new(required_str(args, "document")?),
-            optional_str(args, "script")?.map(Path::new),
-        ),
-        "qp_create" | "qp_set" | "qp_run" | "qp_status" | "qp_cancel" => Err(Error::NotAvailable {
+        "qp_ingest_result" => {
+            let document = Path::new(required_str(args, "document")?);
+            let script = optional_str(args, "script")?.map(Path::new);
+            match optional_str(args, "into")? {
+                Some(ezfio) => {
+                    if !gates.write {
+                        return Err(Error::GateClosed {
+                            tool: "qp_ingest_result --into".to_string(),
+                            flag: "--allow-write",
+                        });
+                    }
+                    write::install(env, Path::new(ezfio), document, script)
+                }
+                None => scripts::ingest(env, document, script),
+            }
+        }
+        "qp_create" => write::create(env, &create_params(args)?),
+        "qp_set" => {
+            let values = args
+                .get("values")
+                .and_then(Value::as_object)
+                .ok_or_else(|| Error::bad_request("missing object argument values"))?;
+            let allow_plugin_keys = args
+                .get("allow_plugin_keys")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            write::set(
+                env,
+                Path::new(required_str(args, "ezfio")?),
+                values,
+                allow_plugin_keys,
+            )
+        }
+        "qp_run" | "qp_status" | "qp_cancel" => Err(Error::NotAvailable {
             tool: name.to_string(),
         }),
         other => Err(Error::bad_request(format!("unknown tool {other}"))),
     }
+}
+
+/// The parameters of `qp_create`.
+fn create_params(args: &Value) -> Result<CreateParams> {
+    Ok(CreateParams {
+        xyz: PathBuf::from(required_str(args, "xyz")?),
+        ezfio: PathBuf::from(required_str(args, "ezfio")?),
+        basis: required_str(args, "basis")?.to_string(),
+        charge: opt_i64(args, "charge")?.unwrap_or(0),
+        multiplicity: opt_i64(args, "multiplicity")?.unwrap_or(1),
+        cartesian: args
+            .get("cartesian")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+    })
 }
 
 /// Build the plan parameters of the two script tools.
@@ -361,6 +405,17 @@ fn opt_u32(args: &Value, name: &str) -> Result<Option<u32>> {
                 .map(Some)
                 .map_err(|_| Error::bad_request(format!("argument {name} is too large")))
         }
+    }
+}
+
+/// An optional `i64` argument.
+fn opt_i64(args: &Value, name: &str) -> Result<Option<i64>> {
+    match args.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(value) => value
+            .as_i64()
+            .map(Some)
+            .ok_or_else(|| Error::bad_request(format!("argument {name} must be an integer"))),
     }
 }
 
@@ -432,8 +487,22 @@ mod tests {
             write: true,
             run: true,
         };
-        let error = dispatch(&env, open, "qp_set", &json!({})).expect_err("phase");
+        // The write tools are implemented: an empty call is a caller error,
+        // and the run tools are still of a later phase.
+        let error = dispatch(&env, open, "qp_set", &json!({})).expect_err("arguments");
+        assert_eq!(error.code(), "bad_request");
+        let error = dispatch(&env, open, "qp_run", &json!({})).expect_err("phase");
         assert_eq!(error.code(), "not_available");
+        // `into` is the write path of a read-gated tool: it names the flag.
+        let error = dispatch(
+            &env,
+            Gates::default(),
+            "qp_ingest_result",
+            &json!({"document": "/x", "into": "/y"}),
+        )
+        .expect_err("gate");
+        assert_eq!(error.code(), "gate_closed");
+        assert!(error.to_string().contains("--allow-write"));
 
         let error = dispatch(&env, Gates::default(), "qp_get", &json!({"ezfio": "/x"}))
             .expect_err("argument");

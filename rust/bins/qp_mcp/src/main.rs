@@ -9,6 +9,11 @@
 //!   subcommands and the MCP tools call the same functions, so there is one
 //!   implementation per tool.
 //!
+//! The `--allow-write` and `--allow-run` gates protect a *harness* that drives
+//! the server: they are enforced on the MCP `tools/call` path. A one-shot
+//! subcommand is a command a human typed, so it goes through the same tool
+//! function with the gates open (`ai/mcp.md` §3).
+//!
 //! Design and layout: `ai/mcp.md`. The rules that shape this file:
 //!
 //! * **No shell.** Nothing here starts a `/bin/sh`, and no argument string is
@@ -35,7 +40,7 @@ use std::process::{Command, ExitCode};
 
 use clap::{Parser, Subcommand};
 use qp_mcp_core::read::Gates;
-use qp_mcp_core::{Env, Result, VERSION, read, scripts, tools};
+use qp_mcp_core::{Env, Result, VERSION, read, scripts, tools, write};
 use serde_json::Value;
 
 /// The MCP server of Quantum Package 3.
@@ -55,11 +60,13 @@ struct Cli {
     #[arg(long, global = true, value_name = "FILE")]
     audit: Option<PathBuf>,
 
-    /// Unlock the EZFIO-mutating tools.
+    /// Unlock the EZFIO-mutating tools (gates `serve`; a one-shot subcommand
+    /// is typed by a human and is not gated).
     #[arg(long, global = true)]
     allow_write: bool,
 
-    /// Unlock the job tools.
+    /// Unlock the job tools (gates `serve`; a one-shot subcommand is typed by
+    /// a human and is not gated).
     #[arg(long, global = true)]
     allow_run: bool,
 
@@ -183,6 +190,48 @@ enum Action {
         /// Rendered script whose header must hash to its body.
         #[arg(long)]
         script: Option<PathBuf>,
+        /// Install the document as the next json/NNNNN.json of this EZFIO.
+        #[arg(long, value_name = "EZFIO")]
+        into: Option<PathBuf>,
+    },
+
+    /// Create an EZFIO database from a geometry file.
+    Create {
+        /// Geometry file.
+        xyz: PathBuf,
+        /// EZFIO directory to create; it must not exist.
+        #[arg(long)]
+        ezfio: PathBuf,
+        /// Basis name, or Elem:basis.
+        #[arg(long)]
+        basis: String,
+        /// Total charge.
+        #[arg(long, default_value_t = 0)]
+        charge: i64,
+        /// Spin multiplicity 2S+1.
+        #[arg(long, default_value_t = 1)]
+        multiplicity: i64,
+        /// The geometry is in bohr and the basis is Cartesian (6d).
+        #[arg(long)]
+        cartesian: bool,
+    },
+
+    /// Validate, back up and write EZFIO inputs, then read them back.
+    ///
+    /// Each argument is KEY=VALUE, KEY being group/name. VALUE is read as JSON
+    /// when it parses (12, 1.5, true, [1,2] or {"dims":[2],"value":[1,2]}) and
+    /// as a string otherwise; quote a string that looks like JSON
+    /// (`mo_label='"12"'`).
+    Set {
+        /// EZFIO database directory.
+        #[arg(long)]
+        ezfio: PathBuf,
+        /// One or more group/name=value pairs.
+        #[arg(required = true, value_name = "KEY=VALUE")]
+        values: Vec<String>,
+        /// Write a scalar key the registry does not declare.
+        #[arg(long)]
+        allow_plugin_keys: bool,
     },
 }
 
@@ -292,13 +341,73 @@ fn run() -> Result<ExitCode> {
             print!("{}", scripts::render_local(&params));
             Ok(ExitCode::SUCCESS)
         }
-        Action::Ingest { document, script } => {
+        Action::Ingest {
+            document,
+            script,
+            into,
+        } => {
             let env = environment(root.as_deref(), audit.as_deref())?;
-            let receipt = scripts::ingest(&env, &document, script.as_deref())?;
+            let receipt = match into {
+                Some(ezfio) => {
+                    write::install(&env, &ezfio, &document, script.as_deref())?
+                }
+                None => scripts::ingest(&env, &document, script.as_deref())?,
+            };
             println!("{}", pretty(&receipt));
             Ok(ExitCode::SUCCESS)
         }
+        Action::Create {
+            xyz,
+            ezfio,
+            basis,
+            charge,
+            multiplicity,
+            cartesian,
+        } => {
+            let env = environment(root.as_deref(), audit.as_deref())?;
+            let params = write::CreateParams {
+                xyz,
+                ezfio,
+                basis,
+                charge,
+                multiplicity,
+                cartesian,
+            };
+            println!("{}", pretty(&write::create(&env, &params)?));
+            Ok(ExitCode::SUCCESS)
+        }
+        Action::Set {
+            ezfio,
+            values,
+            allow_plugin_keys,
+        } => {
+            let env = environment(root.as_deref(), audit.as_deref())?;
+            let posted = parse_pairs(&values)?;
+            let report = write::set(&env, &ezfio, &posted, allow_plugin_keys)?;
+            println!("{}", pretty(&report));
+            Ok(ExitCode::SUCCESS)
+        }
     }
+}
+
+/// Parse `KEY=VALUE` arguments: VALUE as JSON when it parses, as a string
+/// otherwise.
+fn parse_pairs(pairs: &[String]) -> Result<serde_json::Map<String, Value>> {
+    let mut map = serde_json::Map::new();
+    for pair in pairs {
+        let (key, text) = pair.split_once('=').ok_or_else(|| {
+            qp_mcp_core::Error::bad_request(format!("{pair} is not KEY=VALUE"))
+        })?;
+        if key.trim().is_empty() {
+            return Err(qp_mcp_core::Error::bad_request(format!(
+                "{pair} has an empty key"
+            )));
+        }
+        let value = serde_json::from_str(text)
+            .unwrap_or_else(|_| Value::String(text.to_string()));
+        map.insert(key.trim().to_string(), value);
+    }
+    Ok(map)
 }
 
 /// The tree the command serves, with the flags applied.

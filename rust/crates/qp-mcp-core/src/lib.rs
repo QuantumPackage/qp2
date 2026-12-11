@@ -12,6 +12,11 @@
 //!   `--root` confinement and the optional `--audit` log.
 //! * [`read`] — the seven read tools: a typed EZFIO attribute, the result
 //!   document, the program descriptions, and the two shipped search indexes.
+//! * [`write`] — the write gate: `qp_create`, `qp_set` and
+//!   `qp_ingest_result --into`, validated before anything is written and read
+//!   back afterwards.
+//! * [`run`] — the run gate: one detached job per EZFIO, a persisted record,
+//!   a lock, the `qp_stop` file protocol and the JSON success criterion.
 //! * [`scripts`] — the three pure tools: the Slurm and local scripts and the
 //!   validation of a returned result.
 //! * [`tools`] — the frozen tool table, the instructions string and the
@@ -34,8 +39,11 @@ pub mod env;
 pub mod error;
 pub mod json;
 pub mod read;
+pub mod run;
 pub mod scripts;
+pub mod state;
 pub mod tools;
+pub mod write;
 
 pub use env::Env;
 pub use error::{Error, Result};

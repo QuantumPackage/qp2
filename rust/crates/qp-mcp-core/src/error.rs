@@ -121,6 +121,114 @@ pub enum Error {
         ezfio: PathBuf,
     },
 
+    /// A write names an attribute the registry does not declare.
+    ///
+    /// `suggestion` is either the `Possible keys:` line built from the close
+    /// matches of [`crate::env::close_matches`], or the one sentence that
+    /// names the escape hatch (`--allow-plugin-keys`), so the caller always
+    /// learns what to do next.
+    #[error("unknown EZFIO key {key}\n{suggestion}")]
+    UnknownKey {
+        /// The `group/name` the caller sent.
+        key: String,
+        /// What to suggest instead: close matches, or the escape hatch.
+        suggestion: String,
+    },
+
+    /// A posted value does not fit the declared type, length or shape.
+    #[error("{key}: {detail}")]
+    InvalidValue {
+        /// The `group/name` being written.
+        key: String,
+        /// What is wrong with the posted value.
+        detail: String,
+    },
+
+    /// One element of a batch failed after the write started.
+    ///
+    /// The batch is all-or-nothing: the backup is restored before this error
+    /// is returned, and `key` names the element that failed, because a
+    /// half-applied batch with no culprit is the worst answer a write tool can
+    /// give.
+    #[error(
+        "cannot write {key}: {detail}\nthe previous state {}",
+        if *restored { "was restored" } else { "could NOT be restored" }
+    )]
+    WriteFailed {
+        /// The `group/name` whose write failed.
+        key: String,
+        /// What the write path reported.
+        detail: String,
+        /// Whether the backup was put back.
+        restored: bool,
+    },
+
+    /// `qp_create` was asked to build an EZFIO directory that already exists.
+    #[error("the EZFIO directory already exists: {}", path.display())]
+    EzfioExists {
+        /// Directory the caller named.
+        path: PathBuf,
+    },
+
+    /// A write was refused because a run is live on the EZFIO.
+    ///
+    /// Changing inputs under a running program is how a run reads half a
+    /// value; the write tools wait for the run to end.
+    #[error(
+        "a run is live on {}: inputs cannot be changed while a program reads them (qp_cancel first)",
+        ezfio.display()
+    )]
+    RunLive {
+        /// EZFIO directory that has a live run.
+        ezfio: PathBuf,
+    },
+
+    /// A second `qp_run` on the same EZFIO (`ai/mcp.md` D4).
+    #[error(
+        "a run is already live on this EZFIO: job {job} (pid {pid}); one run per EZFIO"
+    )]
+    RunAlreadyLive {
+        /// Identifier of the live job.
+        job: String,
+        /// Process id recorded for it.
+        pid: u32,
+    },
+
+    /// A program of `data/executables` has no binary in the tree.
+    ///
+    /// Distinct from [`Error::ProgramUnknown`]: the name is right and the
+    /// build is incomplete, which is a different fix.
+    #[error(
+        "program {program} is listed in data/executables but its binary does not exist: {}",
+        path.display()
+    )]
+    ProgramBinaryMissing {
+        /// Program name from the table.
+        program: String,
+        /// Path the table declares.
+        path: PathBuf,
+    },
+
+    /// A tool of the tree (`qp_edit`, `qp_set_mo_class`, `qp_create_ezfio`)
+    /// is not built.
+    #[error(
+        "the tree tool {tool} is missing (looked in {}); build it with the Rust tool target",
+        tried.iter().map(|path| path.display().to_string()).collect::<Vec<_>>().join(", ")
+    )]
+    ToolMissing {
+        /// Base name of the tool.
+        tool: &'static str,
+        /// Paths that were probed.
+        tried: Vec<PathBuf>,
+    },
+
+    /// `qp_status` or `qp_cancel` was called on an EZFIO with no run record.
+    #[error("no run is recorded for {}: start one with qp_run", ezfio.display())]
+    NoRun {
+        /// EZFIO directory that was read.
+        ezfio: PathBuf,
+    },
+
     /// A JSON document declares another schema.
     #[error("unsupported schema: {found}; this server reads \"qp3/1\" only")]
     UnsupportedSchema {
@@ -224,6 +332,15 @@ impl Error {
             Self::OutsideRoot { .. } => "path_outside_root",
             Self::Missing { .. } => "missing_path",
             Self::NoJsonRecord { .. } => "no_json_record",
+            Self::UnknownKey { .. } => "unknown_key",
+            Self::InvalidValue { .. } => "invalid_value",
+            Self::WriteFailed { .. } => "write_failed",
+            Self::EzfioExists { .. } => "ezfio_exists",
+            Self::RunLive { .. } => "run_live",
+            Self::RunAlreadyLive { .. } => "run_already_live",
+            Self::ProgramBinaryMissing { .. } => "program_binary_missing",
+            Self::ToolMissing { .. } => "tool_missing",
+            Self::NoRun { .. } => "no_run",
             Self::UnsupportedSchema { .. } => "unsupported_schema",
             Self::ScriptHash { .. } => "script_hash_mismatch",
             Self::GateClosed { .. } => "gate_closed",
@@ -260,6 +377,55 @@ impl Error {
     #[must_use]
     pub fn bad_request(message: impl Into<String>) -> Self {
         Self::BadRequest(message.into())
+    }
+
+    /// The unknown-key refusal of the write tools.
+    #[must_use]
+    pub fn unknown_key(key: impl Into<String>, suggestion: impl Into<String>) -> Self {
+        Self::UnknownKey {
+            key: key.into(),
+            suggestion: suggestion.into(),
+        }
+    }
+
+    /// The invalid-value refusal of the write tools.
+    #[must_use]
+    pub fn invalid_value(key: impl Into<String>, detail: impl Into<String>) -> Self {
+        Self::InvalidValue {
+            key: key.into(),
+            detail: detail.into(),
+        }
+    }
+
+    /// Whether this failure refused the call before changing anything.
+    ///
+    /// The audit log records a refusal as `refused` and everything else as
+    /// `failed`, which is the distinction a reviewer reads a trace for.
+    #[must_use]
+    pub fn is_refusal(&self) -> bool {
+        matches!(
+            self,
+            Self::BadRequest(_)
+                | Self::GateClosed { .. }
+                | Self::NotAvailable { .. }
+                | Self::UnknownKey { .. }
+                | Self::InvalidValue { .. }
+                | Self::EzfioExists { .. }
+                | Self::RunLive { .. }
+                | Self::RunAlreadyLive { .. }
+                | Self::NoRun { .. }
+                | Self::ProgramUnknown { .. }
+                | Self::ProgramBinaryMissing { .. }
+                | Self::ToolMissing { .. }
+                | Self::Missing { .. }
+                | Self::EzfioMissing { .. }
+                | Self::NotEzfio { .. }
+                | Self::OutsideRoot { .. }
+                | Self::UnsupportedSchema { .. }
+                | Self::ScriptHash { .. }
+                | Self::NoJsonRecord { .. }
+                | Self::InputInconsistent { .. }
+        )
     }
 
     /// Wrap an I/O error with the path it happened on.
@@ -317,6 +483,37 @@ mod tests {
         );
     }
 
+    /// The write refusals name the key, what is wrong, and — for a failure
+    /// after the write started — whether the state came back.
+    #[test]
+    fn write_refusal_texts() {
+        let error = Error::unknown_key("nope/key", "Possible keys: electrons/elec_alpha_num");
+        assert_eq!(
+            error.to_string(),
+            "unknown EZFIO key nope/key\nPossible keys: electrons/elec_alpha_num"
+        );
+        assert_eq!(error.code(), "unknown_key");
+
+        let error = Error::invalid_value("mo_num", "expected an integer, found a string");
+        assert_eq!(error.to_string(), "mo_num: expected an integer, found a string");
+
+        let restored = Error::WriteFailed {
+            key: "mo_basis/mo_num".to_string(),
+            detail: "disk full".to_string(),
+            restored: true,
+        };
+        assert!(restored.to_string().ends_with("was restored"));
+        let lost = Error::WriteFailed {
+            key: "mo_basis/mo_num".to_string(),
+            detail: "disk full".to_string(),
+            restored: false,
+        };
+        assert!(lost.to_string().ends_with("could NOT be restored"));
+
+        assert!(Error::invalid_value("k", "d").is_refusal());
+        assert!(!Error::program_failed("fci", 1).is_refusal());
+    }
+
     /// A missing record names the schema it looked for, never an empty
     /// success.
     #[test]
@@ -368,6 +565,34 @@ mod tests {
             },
             Error::NotAvailable {
                 tool: "qp_set".to_string(),
+            },
+            Error::unknown_key("nope/key", "Possible keys: electron/elec_alpha_num"),
+            Error::invalid_value("mo_num", "expected an integer"),
+            Error::WriteFailed {
+                key: "mo_num".to_string(),
+                detail: "boom".to_string(),
+                restored: true,
+            },
+            Error::EzfioExists {
+                path: PathBuf::from("/x"),
+            },
+            Error::RunLive {
+                ezfio: PathBuf::from("/x"),
+            },
+            Error::RunAlreadyLive {
+                job: "j".to_string(),
+                pid: 7,
+            },
+            Error::ProgramBinaryMissing {
+                program: "scf".to_string(),
+                path: PathBuf::from("/x"),
+            },
+            Error::ToolMissing {
+                tool: "qp_edit",
+                tried: vec![PathBuf::from("/x")],
+            },
+            Error::NoRun {
+                ezfio: PathBuf::from("/x"),
             },
             Error::bad_request("x"),
         ];

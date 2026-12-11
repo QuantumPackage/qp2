@@ -258,7 +258,7 @@ pub fn rag(env: &Env, query: &str, k: usize, kind: Option<&str>) -> Result<Value
 }
 
 /// `group/name` of an EZFIO key.
-fn split_key(key: &str) -> Result<(&str, &str)> {
+pub(crate) fn split_key(key: &str) -> Result<(&str, &str)> {
     match key.split_once('/') {
         Some((group, name)) if !group.is_empty() && !name.is_empty() && !name.contains('/') => {
             Ok((group, name))

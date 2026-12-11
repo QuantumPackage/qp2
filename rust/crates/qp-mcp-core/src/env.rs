@@ -183,6 +183,35 @@ impl Env {
             })
     }
 
+    /// The path of one of the tree's own tools (`qp_edit`,
+    /// `qp_set_mo_class`, `qp_create_ezfio`).
+    ///
+    /// They are build products of the Rust tool layer, not entries of
+    /// `data/executables` (that table is the Fortran programs), so they are
+    /// resolved by path and never through `PATH`: a `PATH` search would let
+    /// the environment choose the binary the server runs, which is the hole
+    /// `ai/mcp.md` D6 closes. The two directories are the ones
+    /// `etc/paths.rc` puts on `PATH` for a human shell.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::ToolMissing`] listing both probed paths.
+    pub fn tool(&self, tool: &'static str) -> Result<PathBuf> {
+        let tried = [
+            self.root.join("rust").join("target").join("release").join(tool),
+            self.root.join("bin").join(tool),
+        ];
+        for path in &tried {
+            if path.is_file() {
+                return Ok(path.clone());
+            }
+        }
+        Err(Error::ToolMissing {
+            tool,
+            tried: tried.to_vec(),
+        })
+    }
+
     /// The suggestions printed after `program not found`.
     fn choices(&self, program: &str) -> Vec<String> {
         let visible: Vec<String> = self.programs.visible().map(str::to_string).collect();

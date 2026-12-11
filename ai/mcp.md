@@ -81,15 +81,22 @@ built. Resolution is offline from the lock file; only someone building
   never interpreted as instructions.
 - **Gates.** `--allow-write` unlocks the tools that change an EZFIO,
   `--allow-run` the job tools. A gated tool called without its flag is a
-  tool error (`gate_closed`), never a silent no-op.
+  tool error (`gate_closed`), never a silent no-op. They are enforced on the
+  MCP call path, which is what a harness drives; a one-shot
+  subcommand (`qp_mcp set …`) is a command a human typed and runs with the
+  gates open. `qp_ingest_result` is read-gated as a whole, and its `into`
+  argument is the one write path: it needs `--allow-write` and answers
+  `gate_closed` naming it.
 - **Audit.** `--audit FILE` appends one JSON line per mutating call
   (timestamp, tool, parameters, outcome). Nothing is written without the
-  flag.
+  flag. A log that cannot be written is an error even when the mutation was
+  applied: the trace is part of the contract, so a call must not look
+  reproduced when no record of it exists.
 
 ## 4. Tool surface
 
-Fifteen tools. The read gate is live; the write and run gates are
-advertised and refuse with `not_available` until tasks 5 and 6 land.
+Fifteen tools. The read and write gates are live; the run gate is advertised
+and refuses with `not_available` until task 6 lands.
 
 | tool | gate | what it does |
 |---|---|---|
@@ -120,6 +127,40 @@ The three script tools are read-gated: they render text and touch nothing,
 so `pure` in the table describes the effect, not a fourth flag. A gated
 tool called without its flag answers `gate_closed`; a tool of a later
 phase answers `not_available`. Neither is ever a silent no-op.
+
+### Writes (task 5)
+
+`qp_set` validates the **whole batch before writing anything**: every key is
+resolved in the `qp-ezfio` registry (a bare name is accepted when exactly one
+group declares it, so `mo_num` means the orbital count of group `mo_basis`),
+the posted JSON value is converted to the declared storage class with its
+character length enforced, and the declared dimensions are evaluated against
+the current database, so a shape the registry contradicts is refused before a
+byte moves. An unknown key is `unknown_key` with the `Possible keys:` list of
+its group, the way an unknown program lists its choices; `--allow-plugin-keys`
+writes a scalar key the registry does not know (a plugin attribute) and still
+refuses an array, because nothing says what its element type would be. A batch
+that changes the orbital count `mo_num` together with the class array
+`mo_class` is refused: the class tool reads the stored count, so the two
+belong to two calls. The files the batch will replace are copied to
+`<ezfio>/.qp_mcp/backup/<stamp>/` with a manifest; the writes go through
+`qp-ezfio` (or through `qp_set_mo_class` for `mo_class`, whose five ranges are
+derived from the requested class list), the values are read back through the
+same path as `qp_get`, and the answer carries the **stored** values, never the
+posted text. A failure of any element restores the backup and answers
+`write_failed` naming that element. `qp_set` and `qp_create` refuse with
+`run_live` while a run is live on the database: a program reads its inputs
+over the whole run, so a write under it is a torn read. `qp_create` runs the
+tree's `qp_create_ezfio` with an argv array, refuses an existing target
+(`ezfio_exists`) and reports a missing tool (`tool_missing`).
+`qp_ingest_result --into` validates a returned document with the same rules as
+the read-only form and installs it, byte for byte, as the next free record of
+the `json` directory; an existing document is never overwritten.
+
+Every one of those calls appends an audit line when `--audit` names a file.
+
+New error codes of this phase: `unknown_key`, `invalid_value`,
+`write_failed`, `ezfio_exists`, `run_live`, `tool_missing`.
 
 Tool descriptions and input schemas are the contract a model sees. They
 are frozen in `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, and the

@@ -93,6 +93,41 @@ fn now() -> u64 {
         .map_or(0, |elapsed| elapsed.as_secs())
 }
 
+/// Append the outcome of one mutating call, then return its result.
+///
+/// `outcome` is derived from the result: `ok`, `refused` for a failure that
+/// changed nothing ([`Error::is_refusal`]), `failed` otherwise. With no audit
+/// log configured this is the identity, so a read-only session writes nothing.
+///
+/// A log that cannot be written is an error only when the call itself
+/// succeeded: the mutation happened and no trace exists, which the operator
+/// has to see. When the call already failed, its own error is the one worth
+/// returning.
+///
+/// # Errors
+///
+/// [`Error::Audit`] from the append, or the call's own failure.
+pub fn audit_result<T>(
+    log: Option<&AuditLog>,
+    tool: &str,
+    params: &serde_json::Value,
+    result: Result<T>,
+) -> Result<T> {
+    let Some(log) = log else {
+        return result;
+    };
+    let outcome = match &result {
+        Ok(_) => "ok",
+        Err(error) if error.is_refusal() => "refused",
+        Err(_) => "failed",
+    };
+    match (log.record(tool, outcome, params), result) {
+        (Ok(()), result) => result,
+        (Err(error), Ok(_)) => Err(error),
+        (Err(_), Err(inner)) => Err(inner),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -136,5 +171,53 @@ mod tests {
                 .count(),
             2
         );
+    }
+
+    /// `audit_result` derives the outcome, is the identity without a log, and
+    /// keeps the call's own error when both fail.
+    #[test]
+    fn outcomes_are_derived_and_logged() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("audit.jsonl");
+        let log = AuditLog::new(path.clone());
+
+        let ok: Result<u8> = Ok(1);
+        assert_eq!(
+            audit_result(Some(&log), "qp_set", &serde_json::json!({"k": 1}), ok).expect("ok"),
+            1
+        );
+        let refused: Result<u8> = Err(Error::bad_request("x"));
+        assert!(audit_result(Some(&log), "qp_set", &serde_json::json!({}), refused).is_err());
+        let failed: Result<u8> = Err(Error::program_failed("scf", 1));
+        assert!(audit_result(Some(&log), "qp_run", &serde_json::json!({}), failed).is_err());
+
+        let text = std::fs::read_to_string(&path).expect("read");
+        let outcomes: Vec<String> = text
+            .lines()
+            .map(|line| {
+                serde_json::from_str::<serde_json::Value>(line).expect("json")["outcome"]
+                    .as_str()
+                    .expect("outcome")
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(outcomes, ["ok", "refused", "failed"]);
+
+        // No log: the result passes through untouched.
+        let ok: Result<u8> = Ok(2);
+        assert_eq!(audit_result(None, "qp_set", &serde_json::json!({}), ok).expect("ok"), 2);
+
+        // A log that cannot be written is reported when the call succeeded...
+        let blocked = dir.path().join("audit.jsonl").join("nested");
+        let unwritable = AuditLog::new(blocked);
+        let ok: Result<u8> = Ok(3);
+        let error = audit_result(Some(&unwritable), "qp_set", &serde_json::json!({}), ok)
+            .expect_err("audit");
+        assert_eq!(error.code(), "audit_failed");
+        // ... and ignored in favour of the call's error when that one failed.
+        let inner: Result<u8> = Err(Error::bad_request("caller error"));
+        let error = audit_result(Some(&unwritable), "qp_set", &serde_json::json!({}), inner)
+            .expect_err("inner");
+        assert_eq!(error.code(), "bad_request");
     }
 }

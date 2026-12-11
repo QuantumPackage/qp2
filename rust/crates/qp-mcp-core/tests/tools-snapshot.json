@@ -1,6 +1,6 @@
 {
   "instructions": "QP3 state is the EZFIO directory named by ezfio; every tool takes it.\nCall qp_describe before changing inputs: it names the module and its source.\nRead results with qp_results (json/NNNNN.json), never from stdout.\nRun one program per EZFIO at a time; qp_run returns a job handle.\nEnergies are in hartree, lengths in bohr, times in seconds.\n",
-  "surface": "qp-mcp/1",
+  "surface": "qp-mcp/2",
   "tools": [
     {
       "description": "Report the QP3 tree this server serves: QP_ROOT, the git stamp, the tool surface version and the JSON schema. Call it once to know where you are.",
@@ -133,7 +133,7 @@
       "name": "qp_rag"
     },
     {
-      "description": "Create an EZFIO database from an xyz file with qp_create_ezfio. Not implemented in this build: the write gate lands in phase 2, so the call returns not_available.",
+      "description": "Create an EZFIO database from an xyz file with qp_create_ezfio, and report the tree it built. The target directory must not exist.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -156,6 +156,7 @@
           },
           "multiplicity": {
             "default": 1,
+            "minimum": 1,
             "type": "integer"
           },
           "xyz": {
@@ -173,17 +174,22 @@
       "name": "qp_create"
     },
     {
-      "description": "Validate, back up and write a batch of EZFIO inputs, then read them back. Not implemented in this build: the write gate lands in phase 2, so the call returns not_available.",
+      "description": "Validate, back up and write a batch of EZFIO inputs, then read them back. The whole batch is checked against the registry before anything is written; the answer holds the stored values, a failed element restores the backup, and the call is refused while a run is live.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "allow_plugin_keys": {
+            "default": false,
+            "description": "Write a scalar key the registry does not declare (plugin attributes).",
+            "type": "boolean"
+          },
           "ezfio": {
             "description": "EZFIO database directory.",
             "type": "string"
           },
           "values": {
             "additionalProperties": true,
-            "description": "Map of group/name to value, all validated before anything is written.",
+            "description": "Map of group/name to value, all validated before anything is written. A scalar is a JSON scalar; an array is a list (rank 1) or {\"dims\": [...], \"value\": [...]} in Fortran order. mo_basis/mo_class takes one class name per orbital and is written through qp_set_mo_class. A bare name is resolved when the registry declares it in one group only.",
             "type": "object"
           }
         },
@@ -326,12 +332,16 @@
       "name": "qp_plan_local"
     },
     {
-      "description": "Validate a result document produced elsewhere: it must declare schema qp3/1, and with a script the script hash is verified so the record is tied to the script that produced it.",
+      "description": "Validate a result document produced elsewhere (schema qp3/1, and the script hash when a script is given) and, with into, install it as the next json/NNNNN.json of an EZFIO without overwriting a record.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "document": {
             "description": "Result document (NNNNN.json) to validate.",
+            "type": "string"
+          },
+          "into": {
+            "description": "EZFIO directory to install the document into; needs --allow-write.",
             "type": "string"
           },
           "script": {
