@@ -65,6 +65,14 @@ dependencies for the whole workspace even when the MCP target is not
 built. Resolution is offline from the lock file; only someone building
 `-p qp_mcp` downloads anything.
 
+One shared-crate change comes with the run gate: `qp-cli`'s `ffi` module gains
+`send_signal` / `Signal`, a third documented `unsafe` block next to
+`localtime_r` and `sigaction`. `std` can only send `SIGKILL`, through
+`std::process::Child::kill`, and only with the `Child` in hand; the supervisor
+holds a pid (the job must survive a server restart) and needs `TERM` first.
+The call refuses any argument that is not a positive process id, because
+`kill(-1, …)` would signal the whole session.
+
 ## 3. Transport and safety
 
 - **stdio by default**, one client per process. HTTP on loopback with a
@@ -95,8 +103,7 @@ built. Resolution is offline from the lock file; only someone building
 
 ## 4. Tool surface
 
-Fifteen tools. The read and write gates are live; the run gate is advertised
-and refuses with `not_available` until task 6 lands.
+Fifteen tools, and all three gates are live.
 
 | tool | gate | what it does |
 |---|---|---|
@@ -159,8 +166,67 @@ the `json` directory; an existing document is never overwritten.
 
 Every one of those calls appends an audit line when `--audit` names a file.
 
-New error codes of this phase: `unknown_key`, `invalid_value`,
+New error codes of the write gate: `unknown_key`, `invalid_value`,
 `write_failed`, `ezfio_exists`, `run_live`, `tool_missing`.
+
+### Runs (task 6)
+
+`qp_run` returns a handle, never a blocking call. It refuses a program that
+`data/executables` does not list (`program_unknown`) and, separately, one it
+lists whose binary is absent (`program_binary_missing`): the first is a typo,
+the second an incomplete build, and they have different fixes. It takes the
+per-EZFIO lock, clears any `qpkill`/`qpstop` marker a previous run left, runs
+the tree's `qp_edit -c` (a rejected input is `input_inconsistent` and nothing
+starts), then spawns the binary with an argv array, its own process group,
+`EZFIO_FILE` pointing at the canonical database, a private `TMPDIR` under the
+server's state directory, and stdin closed. The preflight is also given
+`QP_EDIT_CONFIG` when the environment has none: `etc/paths.rc` exports it, a
+harness-launched server has not sourced that file, and `qp_edit` would
+otherwise look for the tree's configuration next to a binary that lives under
+`rust/target/release`. `EZFIO_FILE` and the private `TMPDIR` are not cosmetic:
+an unset variable breaks non-interactive shells, and the `mmap` fallback to a
+shared `tmpfile` is the QP2 Cholesky collision. The child's stdout and stderr
+go to one log file, and a reaper thread in the server records the exit code
+when it arrives. The job is recorded in `<ezfio>/.qp_mcp/run.json` with its id,
+canonical database, program, argv, pid, process start time, state, log, JSON
+directory and the document names that already existed. `process_group(0)` is
+what detaches it: a terminal signals only its foreground process group, so the
+program never sees the shell's `SIGHUP`, and it is reparented to init when the
+server exits. `setsid(2)` would add a session without a controlling terminal,
+has no `std` wrapper, and this crate forbids `unsafe`; a QP3 program never
+opens a terminal, so it would buy nothing.
+
+One live run per EZFIO is enforced by `<ezfio>/work/qp_mcp.lock`, created with
+`O_EXCL` and left in place while the job runs; a second call answers
+`run_already_live` naming the live job. The file records who holds it, so a
+crash leaves only a stale file: the next call checks the recorded process
+against its start time (`ps -o lstart=`), removes the lock when that process is
+gone, and never signals what it cannot identify. **The record is the registry**
+— there is no in-memory job table — so a restarted server reattaches to a live
+job by reading the file, or reports it `lost` once the process has been gone
+for two seconds (the window in which the reaper of the same server finalises
+it), and a lost job is not killed.
+
+`qp_status` reports the state, the exit code when something observed it, the
+run's result document and a labelled log tail. The document is the highest
+valid `NNNNN.json` that was not there when the run started, never a merge of
+history, and it is the success criterion: `success` is true exactly when one
+exists, false for a terminal job without one, and null while the job runs.
+`json/` is not re-read more often than `QP_JSON_MIN_INTERVAL` seconds — the
+Fortran side rewrites its record on that clock — except for the first poll of a
+job that has just exited, so the final document is never hidden by the cache.
+
+`qp_cancel` writes the `qp_stop` **file protocol** first: `<ezfio>/work/qpkill`
+for a hard stop, `<ezfio>/work/qpstop` with `soft`, which the program deletes
+itself when it stops at the end of its current step. The file gets a grace
+period (ten seconds by default, `grace_s`); only then is `TERM` sent to the
+recorded pid, and `KILL` two seconds later. Nothing is signalled through a
+shell, nothing is signalled before the grace, and a process whose start time
+does not match the record is never signalled at all. The answer names the
+protocol file used and the signals that were needed.
+
+New error codes of the run gate: `program_binary_missing`,
+`run_already_live`, `no_run`.
 
 Tool descriptions and input schemas are the contract a model sees. They
 are frozen in `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, and the
@@ -193,15 +259,21 @@ one with its file name. Files are never merged (`src/json/README.rst`,
 "Reading several files"). An EZFIO with no valid record is the
 `no_json_record` error, not an empty answer.
 
-## 7. Jobs (task 6, designed here)
+## 7. Jobs
 
 `qp_run` returns a handle, never a blocking call. The child is detached
-(`setsid`, own process group) with `EZFIO_FILE` pointing at the canonical
-EZFIO and a private `TMPDIR`, and is recorded as (id, EZFIO, program, argv,
-pid and start time, state, log path, JSON path). One live run per EZFIO,
-enforced by a lock file under `<EZFIO>/work/`. `qp_status` polls the record
-and the log tail; `qp_cancel` uses the `qp_stop` file protocol and escalates
-to TERM then KILL. MCP Tasks are optional sugar: polling has to work alone.
+(own process group) with `EZFIO_FILE` pointing at the canonical EZFIO and a
+private `TMPDIR`, and is recorded as (id, EZFIO, program, argv, pid and start
+time, state, log path, JSON path). One live run per EZFIO, enforced by a lock
+file under `<EZFIO>/work/`. `qp_status` polls the record and the log tail;
+`qp_cancel` uses the `qp_stop` file protocol and escalates to TERM then KILL.
+MCP Tasks are optional sugar: polling has to work alone.
+
+Details that are part of the contract are in §4 ("Runs"); the two that a
+reader of this section needs are that the record file *is* the registry (a
+restart reattaches by pid and start time, or marks the job lost without
+killing it) and that the child's binary is resolved through
+`data/executables`, never through `PATH`.
 
 ## 8. Scripts as artifacts (task 7)
 
@@ -292,9 +364,19 @@ rust/target/release/qp_mcp selftest
 rust/target/release/qp_mcp tools --json | jq 'length'
 rust/target/release/qp_mcp describe scf --json | jq -r '.name'
 rust/target/release/qp_mcp get --ezfio /tmp/h2.ezfio electrons/elec_alpha_num
+rust/target/release/qp_mcp set --ezfio /tmp/h2.ezfio nope/key=1
+rust/target/release/qp_mcp set --ezfio /tmp/h2.ezfio mo_num=abc
 rust/target/release/qp_mcp plan-slurm --ezfio /tmp/h2.ezfio --program fci --cpus 32 > /tmp/a.slurm
 bash -n /tmp/a.slurm
 ```
+
+The job layer cannot be checked that way on a machine without a Fortran build:
+`qp_run scf` fails at the preflight with `program_binary_missing`, which is the
+honest answer. `rust/crates/qp-mcp-core/tests/run.rs` drives the same supervisor with
+stub programs (handle, state transitions, JSON as the success criterion, cancel
+through the file protocol and through TERM/KILL, second-run refusal, restart
+reattach), and `rust/bins/qp_mcp/tests/run_preflight.rs` checks the CLI codes and
+that a job started by one process is found and stopped by the next one.
 
 `rust/target/release/qp_mcp --help` names no command that runs a shell or
 a remote command, and `qp_mcp tools --json` must match the committed
@@ -303,11 +385,13 @@ it prints (the test in that crate does it for CI).
 
 ## 11. Phases and open questions
 
-Phase 1 (this change) is tasks 1-4 and 7: the ADR, the build target, the
-core crate, the read tools, the instructions and the snapshot, and the
-three script tools. Phase 2 is the write gate (task 5) and the run gate
-(task 6). Phase 3 is hardening, harness docs and the usability evaluation
-(tasks 8-10).
+Phase 1 (tasks 1-4 and 7) is the ADR, the build target, the core crate, the
+read tools, the instructions and the snapshot, and the three script tools.
+Phase 2 (tasks 5 and 6) is the write gate — validated batches, backups,
+read-back, `mo_class` through `qp_set_mo_class`, audited — and the run gate —
+detached jobs, the record as registry, the per-EZFIO lock, the file protocol
+and the JSON success criterion. Phase 3 is hardening, harness docs and the
+usability evaluation (tasks 8-10).
 
 Open, and not decided here: whether maintainers accept `tokio` + `rmcp` in
 tree behind an opt-in target; whether `EZFIO_FILE` alone removes the
