@@ -12,7 +12,7 @@
       "name": "qp_env"
     },
     {
-      "description": "List the programs the build declared in data/executables, with the module each lives in and whether it writes a qp3/1 result record.",
+      "description": "List the programs the build declared in data/executables, with the module each lives in and whether it writes a qp3/1 result record. The test_* and debug_* helpers stay hidden, as in qp run.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},

@@ -70,6 +70,8 @@ fn ezfio(dir: &Path) -> PathBuf {
 const STUB_WAIT: &str = "#!/bin/sh\n\
      printf '%s' \"$EZFIO_FILE\" > \"$EZFIO_FILE/env.txt\"\n\
      printf '%s' \"$TMPDIR\" > \"$EZFIO_FILE/tmpdir.txt\"\n\
+     printf '%s' \"${LD_LIBRARY_PATH:-unset}\" > \"$EZFIO_FILE/libpath.txt\"\n\
+     printf '%s' \"${DYLD_LIBRARY_PATH:-unset}\" > \"$EZFIO_FILE/dyldpath.txt\"\n\
      i=0\n\
      while [ \"$i\" -lt 600 ]; do\n\
        [ -f \"$EZFIO_FILE/release\" ] && exit 0\n\
@@ -190,6 +192,25 @@ fn run_returns_a_handle_and_feeds_the_child() {
     let expected = state::tmp_dir(&canonical, &job.job);
     assert_eq!(Path::new(&temporary), expected);
     assert!(expected.is_dir());
+
+    // The loader path: `etc/paths.rc` exports it and a harness has not
+    // sourced it, so the supervisor prepends the tree's two directories
+    // (exit 127 `cannot open shared object file` otherwise).
+    let (name, file) = if cfg!(target_os = "macos") {
+        ("DYLD_LIBRARY_PATH", "dyldpath.txt")
+    } else {
+        ("LD_LIBRARY_PATH", "libpath.txt")
+    };
+    let recorded = wait_for(&canonical.join(file));
+    let prefix = format!(
+        "{}:{}",
+        env.root().join("lib").display(),
+        env.root().join("lib64").display()
+    );
+    assert!(
+        recorded.starts_with(&prefix),
+        "{name} = {recorded:?}, expected it to start with {prefix:?}"
+    );
 
     run::cancel(&env, &canonical, false, Duration::from_secs(5)).expect("cancel");
 }

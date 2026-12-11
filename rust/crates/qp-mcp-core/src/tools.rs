@@ -97,7 +97,8 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "qp_programs",
         description: "List the programs the build declared in data/executables, with the module \
-                      each lives in and whether it writes a qp3/1 result record.",
+                      each lives in and whether it writes a qp3/1 result record. The test_* and \
+                      debug_* helpers stay hidden, as in qp run.",
         schema: r#"{"type":"object","properties":{},"additionalProperties":false}"#,
         gate: Gate::Read,
     },

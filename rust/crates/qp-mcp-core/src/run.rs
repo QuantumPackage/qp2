@@ -378,6 +378,34 @@ fn login_allowed_by_env(value: Option<&str>) -> bool {
     value == Some("1")
 }
 
+/// The loader variable and value that `etc/paths.rc` exports on this
+/// platform, for a program linked against the tree's shared libraries
+/// (`libsimple_gpu`, libcint, ...).
+///
+/// A server a harness launched has not sourced `paths.rc`, so its children
+/// would die with exit 127 `cannot open shared object file` — `etc/paths.rc`
+/// prepends `$QP_ROOT/lib:$QP_ROOT/lib64` for exactly that reason. The tree's
+/// two directories come first and an inherited value is kept after them, so a
+/// user override still applies (the `QP_EDIT_CONFIG` rule).
+fn loader_path(root: &Path) -> (&'static str, std::ffi::OsString) {
+    let name = if cfg!(target_os = "macos") {
+        "DYLD_LIBRARY_PATH"
+    } else {
+        "LD_LIBRARY_PATH"
+    };
+    let mut value = std::ffi::OsString::new();
+    value.push(root.join("lib"));
+    value.push(":");
+    value.push(root.join("lib64"));
+    if let Some(inherited) = std::env::var_os(name)
+        && !inherited.is_empty()
+    {
+        value.push(":");
+        value.push(inherited);
+    }
+    (name, value)
+}
+
 /// The body of [`start`], without the audit line.
 fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
     let database = env.ezfio(ezfio)?;
@@ -430,12 +458,14 @@ fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
 
     let stdout = File::create(&log).map_err(|source| Error::io(&log, source))?;
     let stderr = stdout.try_clone().map_err(|source| Error::io(&log, source))?;
+    let (loader, loader_value) = loader_path(env.root());
     let mut command = Command::new(&binary);
     command
         .arg(&ezfio)
         .env("EZFIO_FILE", &ezfio)
         .env("TMPDIR", &temporary)
         .env("QP_ROOT", env.root())
+        .env(loader, loader_value)
         .envs(qp_cli::launch::JOB_ENV)
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))

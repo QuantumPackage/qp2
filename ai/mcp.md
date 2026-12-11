@@ -235,7 +235,13 @@ server's state directory, and stdin closed. The preflight is also given
 `QP_EDIT_CONFIG` when the environment has none: `etc/paths.rc` exports it, a
 harness-launched server has not sourced that file, and `qp_edit` would
 otherwise look for the tree's configuration next to a binary that lives under
-`rust/target/release`. `EZFIO_FILE` and the private `TMPDIR` are not cosmetic:
+`rust/target/release`. The child also gets the loader path `etc/paths.rc`
+exports — `$QP_ROOT/lib:$QP_ROOT/lib64` in `LD_LIBRARY_PATH`, or
+`DYLD_LIBRARY_PATH` on macOS — with any inherited value kept after it: without
+it a program linked against the tree's shared libraries (`libsimple_gpu`,
+libcint) dies with exit 127 `cannot open shared object file`, which is what the
+first real run through a harness showed (2026-12-11). `EZFIO_FILE` and the
+private `TMPDIR` are not cosmetic:
 an unset variable breaks non-interactive shells, and the `mmap` fallback to a
 shared `tmpfile` is the QP2 Cholesky collision. The child's stdout and stderr
 go to one log file, and a reaper thread in the server records the exit code
@@ -517,12 +523,14 @@ stanza above needs it.
 
 ## 10. Known limits
 
-- **The job layer is Linux end to end.** A QP3 program reads
-  `/proc/meminfo`; on macOS it dies at start with `Fortran runtime error:
-  Cannot open file '/proc/meminfo'`. The supervisor, the record, the lock and
-  the JSON criterion are validated on macOS with stub programs, but a real
-  run needs a Linux host (the dell laptop or Ampere). The one real CIPSI job
-  that closes this is task 11 of the spec, not done here.
+- **The job layer has one real run.** A real `scf` (H2/STO-3G, Cholesky on)
+  through OpenCode on the dell laptop closed the stub-only validation on
+  2026-12-11: `qp_create`, `qp_set`, `qp_run`, `qp_status` and the `qp3/1`
+  document, end to end. The `Fortran runtime error: Cannot open file
+  '/proc/meminfo'` that stopped a macOS run is gone since qp3 `f894ec3f`
+  (`qp_avail_mem_bytes`), so the layer is no longer Linux-only; a real macOS
+  run still needs a built tree on the Mini (disk), and a CIPSI job on Ampere
+  remains the load check (task 11 of the spec).
 - **A one-shot `qp_mcp run` has no reaper.** The subcommand starts the
   child, prints the handle and exits; the child is reparented to init and
   nobody observes its exit code. The job then reads `running` until the
