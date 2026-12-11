@@ -324,9 +324,10 @@ descriptions of `qp_get`, `qp_results`, `qp_docs`, `qp_rag` and `qp_status`
 gained the data-not-instructions sentence, `qp_status` gained the
 `human_text` label, and `qp_run` names the login-node refusal. A harness
 that cached qp-mcp/3 must re-read the descriptions. The new codes are
-`login_node` and `bind_refused`; both are refusals (nothing changed), so the
-audit log would record them as `refused` if they ever reached it, which they
-do not because they happen before the mutating call.
+`login_node` and `bind_refused`; both are refusals (nothing changed). A
+login-node refusal is `qp_run`'s own answer, so with `--audit` it is recorded
+as `refused`; `bind_refused` is decided before any tool runs, so it writes no
+line.
 
 Tool descriptions and input schemas are the contract a model sees. They
 are frozen in `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, and the
@@ -464,8 +465,8 @@ claude mcp add qp3 -- /path/to/qp3/rust/target/release/qp_mcp serve --root /path
 
 `--scope user` makes the server available in every project; the default is
 the current project. `claude mcp list` reports the connection and `/mcp`
-shows the tool list. Pass `-e QP_ROOT=/path/to/qp3` if the shell the client
-inherits has not sourced `quantum_package.rc`.
+shows the tool list. Pass `--env QP_ROOT=/path/to/qp3` if the shell the
+client inherits has not sourced `quantum_package.rc`.
 
 ### VS Code (Copilot)
 
