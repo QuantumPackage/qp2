@@ -1,6 +1,9 @@
 use sizet
 
 BEGIN_PROVIDER [ integer, qp_max_mem ]
+IRP_IF MACOS
+ use c_functions
+IRP_ENDIF
  implicit none
  BEGIN_DOC
  ! Maximum memory in Gb
@@ -26,9 +29,16 @@ BEGIN_PROVIDER [ integer, qp_max_mem ]
  ! body that references qp_max_mem called from this provider closes
  ! a self-cycle (Cyclic dependencies: ['qp_max_mem']).  The cap is
  ! therefore passed as an argument (see qp_mem_budget below).
+IRP_IF MACOS
+ ! No commit accounting on Darwin: available memory is the only term, and
+ ! qp_mem_budget carries the 0.8 co-tenancy headroom.
+ write(6,'(A,F14.3)') '  MemAvailable (GiB)    :', dble(max(qp_avail_mem_bytes(),0_8))/(1024.d0*1024.d0*1024.d0)
+ write(6,'(A,F14.3)') '  qp_mem_budget (GiB)   :', dble(qp_mem_budget(int8(qp_max_mem) * 1073741824_8))/(1024.d0*1024.d0*1024.d0)
+IRP_ELSE
  write(6,'(A,F14.3,A)') '  MemAvailable (GiB)    :', dble(max(read_meminfo_kb('MemAvailable:'),0_8)*1024_8)/(1024.d0*1024.d0*1024.d0)
  write(6,'(A,F14.3,A)') '  Commit budget (GiB)   :', dble(max(read_meminfo_kb('CommitLimit:') - read_meminfo_kb('Committed_AS:'),0_8)*1024_8)/(1024.d0*1024.d0*1024.d0)
  write(6,'(A,F14.3,A)') '  qp_mem_budget (GiB)   :', dble(qp_mem_budget(int8(qp_max_mem) * 1073741824_8))/(1024.d0*1024.d0*1024.d0)
+IRP_ENDIF
 
 END_PROVIDER
 
@@ -38,7 +48,11 @@ BEGIN_PROVIDER [ integer*8, mem_available_bytes ]
   integer*8, external :: read_meminfo_kb
 IRP_IF MACOS
   use c_functions
-  mem_available_bytes = qp_phys_mem_bytes()
+  ! Available, not installed: the Mach probe mirrors Linux's MemAvailable.
+  ! Fall back to the installed size only when the probe fails (-1).
+  mem_available_bytes = qp_avail_mem_bytes()
+  if (mem_available_bytes < 0_8) mem_available_bytes = qp_phys_mem_bytes()
+  if (mem_available_bytes < 0_8) mem_available_bytes = 0_8
 IRP_ELSE
   kb = read_meminfo_kb('MemAvailable:')
   mem_available_bytes = max(kb, 0_8) * 1024_8
@@ -50,7 +64,9 @@ BEGIN_PROVIDER [ integer*8, mem_commit_budget_bytes ]
   integer*8 :: kl, ku
   integer*8, external :: read_meminfo_kb
 IRP_IF MACOS
-  mem_commit_budget_bytes = 0_8   ! no commit concept
+  ! Darwin has no CommitLimit/Committed_AS: the term is absent from
+  ! qp_mem_budget's min, which keeps the available-memory term alone.
+  mem_commit_budget_bytes = 0_8
 IRP_ELSE
   kl = read_meminfo_kb('CommitLimit:')
   ku = read_meminfo_kb('Committed_AS:')
@@ -246,16 +262,19 @@ integer*8 function read_meminfo_kb(key)
   implicit none
   character*(*) :: key
   character(len=128) :: line
-  integer :: iunit, i
+  integer :: iunit, i, ios
   integer*8 :: kb_read
-  integer, external :: getUnitAndOpen
 
   ! Reads one /proc/meminfo entry "<key>: <value> kB" and returns
-  ! the value in kB (-1 if the key is absent).  Same getUnitAndOpen /
-  ! line-scan idiom as get_total_available_memory.
+  ! the value in kB (-1 if the key is absent).  A missing or unreadable
+  ! /proc (macOS, a masked container) is -1 too, never a runtime abort:
+  ! getUnitAndOpen would try to *create* the file (status='NEW') before
+  ! opening it for reading, and an OPEN without iostat= is fatal.
   i = len_trim(key)
   read_meminfo_kb = -1_8
-  iunit = getUnitAndOpen('/proc/meminfo','r')
+  open(newunit=iunit, file='/proc/meminfo', status='old', action='read', &
+       form='formatted', iostat=ios)
+  if (ios /= 0) return
   do
     read(iunit, '(A)', END=10) line
     if (line(1:i) == key) then
@@ -291,7 +310,12 @@ IRP_ENDIF
   ! dependencies, so this body must NOT reference qp_max_mem
   ! directly or every caller gets a provider edge back to it.
 IRP_IF MACOS
-  cap = int(qp_phys_mem_bytes(), 8)
+  ! Same formula as the Linux branch, minus the commit term (Darwin has
+  ! none): 0.8 * min(cap_bytes, available).  A failed probe (-1) falls
+  ! back to the installed size, the pre-2026-12-11 behaviour.
+  cap = qp_avail_mem_bytes()
+  if (cap < 0_8) cap = int(qp_phys_mem_bytes(), 8)
+  cap = max(cap, 0_8)
   cap = min(cap, cap_bytes)
   qp_mem_budget = int(dble(cap) * 0.8d0, 8)
   return

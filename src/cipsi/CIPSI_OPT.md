@@ -251,6 +251,17 @@ three GiB lines added to the `qp_max_mem` start print; MACOS keeps
 the physical-memory branch. Infrastructure only — no physics path
 touched.
 
+**Update 2026-12-11 (`f894ec3f`)** — the macOS branch was wrong in two
+ways: `qp_max_mem`'s three diagnostic writes called `read_meminfo_kb`
+outside `IRP_IF MACOS`, so a real run died with `Fortran runtime error:
+Cannot open file '/proc/meminfo'`; and `qp_mem_budget` there used the
+*installed* size, not the available one. `qp_avail_mem_bytes()` (Mach
+`HOST_VM_INFO64`: free + inactive + speculative pages × page size) is
+the `MemAvailable` analogue, `qp_mem_budget` = 0.8 × min(cap, available)
+with the commit term absent (Darwin has none), and `read_meminfo_kb`
+answers -1 when `/proc` cannot be opened — no path aborts. Linux output
+unchanged (the three lines, verbatim).
+
 * Anchor gate (cnzen3-6, 1 thr, jobs 363328/363329): E =
   −7.882324392913225 = G0 digit-exact (both runs, 69 dets,
   Sigma+); the 3 budget lines present and consistent with the

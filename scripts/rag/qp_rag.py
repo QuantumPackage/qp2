@@ -724,7 +724,64 @@ def merge_models(modules, docs, version, dirmap):
     return doc, report
 
 
-def cmd_build(no_plugins=False):
+# Inputs of the index: everything `build` reads. Coarse on purpose -- a
+# change anywhere under these trees rebuilds -- because the exact input
+# list lives in the generated manifest while the walk below is 10^4 stats
+# (~0.1 s) against 30-60 s for a rebuild.
+INPUT_ROOTS = ("src", "plugins", "scripts/rag", "etc")
+INPUT_SUFFIXES = (".irp.f", ".f90", ".f", ".F90", ".c", ".h", ".rst")
+# Generated trees: their files are build output (rewritten by every
+# build), so they would both slow the walk and make the index look stale.
+INPUT_PRUNE = ("IRPF90_temp", "__pycache__", ".git")
+
+
+def newest_input_mtime():
+    """Newest mtime among the files the dump and the merge read.
+
+    The build manifests are deliberately absent: `qp_create_ninja update`
+    rewrites them on every `make` (no write-if-changed), so their mtime
+    says nothing about the sources. A graph change that matters (a module
+    added or removed, a plugin installed) moves a source mtime anyway.
+    """
+    newest = 0.0
+    try:
+        newest = (QP_ROOT / "quantum_package.rc").stat().st_mtime
+    except OSError:
+        pass
+    for root in INPUT_ROOTS:
+        base = QP_ROOT / root
+        if not base.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = [d for d in dirnames if d not in INPUT_PRUNE]
+            for name in filenames:
+                if not name.endswith(INPUT_SUFFIXES):
+                    continue
+                try:
+                    mtime = os.stat(os.path.join(dirpath, name)).st_mtime
+                except OSError:
+                    continue
+                if mtime > newest:
+                    newest = mtime
+    return newest
+
+
+def up_to_date():
+    """True when the index is newer than every input the build reads.
+
+    `make rag` is part of the default build (`make all`), so the rebuild
+    must be skipped when nothing moved; the ninja rule is already a file
+    target, and this guard costs it one walk.
+    """
+    if not DB.is_file():
+        return False
+    return DB.stat().st_mtime >= newest_input_mtime()
+
+
+def cmd_build(no_plugins=False, force=False):
+    if not force and up_to_date():
+        print("rag: up to date (%s)" % DB)
+        return
     # share/rag is a pure derived artifact: wipe and recreate
     if RAGDIR.exists():
         shutil.rmtree(RAGDIR)
@@ -1046,6 +1103,8 @@ def main():
                        help="wipe and rebuild the RAG corpus in share/rag")
     p.add_argument("--no-plugins", action="store_true",
                    help="core src/ modules only (reference corpus)")
+    p.add_argument("--force", action="store_true",
+                   help="rebuild even when the index is newer than its inputs")
     p = sub.add_parser("query",
                        help="BM25 full-text search over the indexed corpus")
     p.add_argument("text")
@@ -1064,7 +1123,7 @@ def main():
                    help="counts, doc coverage, external API surface")
     a = ap.parse_args()
     if a.cmd == "build":
-        cmd_build(no_plugins=a.no_plugins)
+        cmd_build(no_plugins=a.no_plugins, force=a.force)
     elif a.cmd == "query":
         cmd_query(a.text, a.k, a.kind, a.json)
     elif a.cmd == "graph":

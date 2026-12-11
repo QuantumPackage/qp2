@@ -196,7 +196,12 @@ END_PROVIDER
   compilation config has `--assert`); otherwise it is silently dropped.
 - `IRP_IF MACOS` is the conditional block in use (older branches also use
   `IRP_IF SET_NESTED`; the MPI conditional blocks existed until the
-  2026-11 single-node cleanup).
+  2026-11 single-node cleanup). Keep every `/proc` read inside the Linux
+  branch: `/proc` does not exist on macOS, and a Fortran `open` without
+  `iostat=` aborts the whole run (that is how `qp_max_mem`'s start print
+  died, fixed in `f894ec3f`). The portable probes are in
+  `src/utils/c_funcs.c`: `qp_phys_mem_bytes`, `qp_avail_mem_bytes` (the
+  macOS analogue of `MemAvailable`) and the RSS/VSZ pair.
 - `BEGIN_TEMPLATE … SUBST [ A, B ]` + `a1; b1 ;;` lines + `END_TEMPLATE`
   unrolls a block with `$A`/`$B` substituted (see `src/cipsi/selection.irp.f`).
   Separately, a `*.template.f` file is a codelet template whose `$subroutine`

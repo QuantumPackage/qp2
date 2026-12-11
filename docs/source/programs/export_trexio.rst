@@ -16,6 +16,7 @@ export_trexio
  .. hlist:: 
     :columns: 3 
  
+    * :c:data:`export_wf` 
     * :c:data:`read_wf` 
  
  Calls: 
