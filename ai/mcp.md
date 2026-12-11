@@ -525,7 +525,7 @@ stanza above needs it.
 
 - **The job layer has one real run.** A real `scf` (H2/STO-3G, Cholesky on)
   through OpenCode on the dell laptop closed the stub-only validation on
-  2026-12-11: `qp_create`, `qp_set`, `qp_run`, `qp_status` and the `qp3/1`
+  2026-12-11: `qp_create`, `qp_set`, `qp_run`, `qp_status` and the `"qp3/1"`
   document, end to end. The `Fortran runtime error: Cannot open file
   '/proc/meminfo'` that stopped a macOS run is gone since qp3 `f894ec3f`
   (`qp_avail_mem_bytes`), so the layer is no longer Linux-only; a real macOS
