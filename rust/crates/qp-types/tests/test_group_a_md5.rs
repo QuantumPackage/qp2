@@ -16,7 +16,8 @@
 //!
 //! # Locating the basis library
 //!
-//! `$QP_BASIS_DIR`, else `$QP_ROOT/data/basis`, else `$HOME/qp2/data/basis`.
+//! `$QP_BASIS_DIR`, else `$QP_ROOT/data/basis`, else the checkout's own
+//! `data/basis`, else `$HOME/qp2/data/basis`.
 //! When none exists the tests fail with the list of paths they tried: a
 //! missing basis library must not turn into a green run.
 //!
@@ -52,6 +53,10 @@ fn basis_dir() -> PathBuf {
     if let Some(root) = std::env::var_os("QP_ROOT") {
         candidates.push(PathBuf::from(root).join("data").join("basis"));
     }
+    // The checkout's own copy: `data/basis` is tracked, so a bare
+    // `cargo test` in a fresh clone (the CI runner has no installed tree
+    // and no `$HOME/qp2`) finds it.
+    candidates.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/basis"));
     if let Some(home) = std::env::var_os("HOME") {
         candidates.push(PathBuf::from(home).join("qp2").join("data").join("basis"));
     }
