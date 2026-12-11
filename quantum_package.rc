@@ -15,6 +15,13 @@ esac
 
 export QP_ROOT="$( cd $QP_ROOT ; pwd -P )"
 
+# pkg-config finds the libraries QP installs (TREXIO, QMCkl) so that a Rust
+# consumer of $QP_ROOT -- qp-gui, for one -- needs no QMCKL_DIR of its own.
+case ":${PKG_CONFIG_PATH:-}:" in
+  *":${QP_ROOT}/lib/pkgconfig:"*) ;;
+  *) export PKG_CONFIG_PATH="${QP_ROOT}/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}" ;;
+esac
+
 
 
 WD=$PWD

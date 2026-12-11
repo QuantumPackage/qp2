@@ -10,7 +10,7 @@ unset CC
 unset CCXX
 
 TREXIO_VERSION=2.6.1
-QMCKL_VERSION=1.1.0
+QMCKL_VERSION=1.2.0
 
 # Force GCC instead of ICC for dependencies
 export CC=gcc
@@ -302,10 +302,20 @@ EOF
             VERSION=$QMCKL_VERSION
             execute << EOF
               cd "\${QP_ROOT}"/external
-              wget https://github.com/TREX-CoE/qmckl/releases/download/v${VERSION}/qmckl-${VERSION}.tar.gz
+              # QMCkl 1.2.0 is a git tag with no GitHub release, so the source
+              # comes from the tag archive rather than releases/download/. That
+              # archive carries configure.ac and no generated configure, hence
+              # autogen.sh.
+              wget https://github.com/TREX-CoE/qmckl/archive/refs/tags/v${VERSION}.tar.gz \
+                -O qmckl-${VERSION}.tar.gz
               rm -rf qmckl-${VERSION}
               tar -zxf qmckl-${VERSION}.tar.gz && rm qmckl-${VERSION}.tar.gz
               cd qmckl-${VERSION}
+              [ -x configure ] || sh autogen.sh
+              # TREXIO is already installed under \${QP_ROOT} at this point, but
+              # its pkg-config file is not on the default search path.
+              PKG_CONFIG_PATH="\${QP_ROOT}/lib/pkgconfig" \
+              CPPFLAGS="-I\${QP_ROOT}/include" LDFLAGS="-L\${QP_ROOT}/lib" \
               ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc CFLAGS='-g'
               (make -j 8 || make) && make check && make install
 EOF
