@@ -27,9 +27,11 @@
 //!
 //! # `unsafe`
 //!
-//! Two OS calls have no `std` equivalent and are the only `unsafe` code in
-//! the workspace: `localtime_r` and `sigaction`. They live in [`ffi`], one
-//! `// SAFETY:`-documented block each (PI decision, wave 3).
+//! Three OS calls have no `std` equivalent and are the only `unsafe` code in
+//! the workspace: `localtime_r`, `sigaction` and `kill`. They live in [`ffi`],
+//! one `// SAFETY:`-documented block each (PI decision, wave 3; `kill` added
+//! by the MCP job supervisor, which escalates `TERM` → `KILL` and has no
+//! `std` way to send `TERM`).
 
 #![deny(missing_docs)]
 

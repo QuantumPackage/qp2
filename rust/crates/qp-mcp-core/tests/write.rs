@@ -434,6 +434,7 @@ fn writes_are_refused_while_a_run_is_live() {
         json: None,
         json_checked_at: 0,
         created: state::epoch(),
+        last_seen: state::epoch(),
         cancelled_by: None,
     };
     run::write_record(&job).expect("record");

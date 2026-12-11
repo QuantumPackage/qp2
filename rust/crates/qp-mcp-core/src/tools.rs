@@ -13,12 +13,14 @@
 //! exactly one implementation.
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde_json::{Value, json};
 
 use crate::env::Env;
 use crate::error::{Error, Result};
 use crate::read::{self, Gates};
+use crate::run;
 use crate::scripts::{self, PlanParams};
 use crate::write::{self, CreateParams};
 
@@ -26,7 +28,7 @@ use crate::write::{self, CreateParams};
 ///
 /// It changes when [`TOOLS`], a description or the instructions change, so a
 /// harness can tell two surfaces apart without diffing the schemas.
-pub const SURFACE_VERSION: &str = "qp-mcp/2";
+pub const SURFACE_VERSION: &str = "qp-mcp/3";
 
 /// The five lines every client receives at `initialize` (`ai/mcp.md` §5).
 pub const INSTRUCTIONS: &str = "\
@@ -153,27 +155,26 @@ pub const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "qp_run",
-        description: "Start one program on one EZFIO and return a job handle. The child is \
-                      detached, the run is recorded, and a second run on the same EZFIO is \
-                      refused. Not implemented in this build: the run gate lands in phase 2, so \
-                      the call returns not_available.",
+        description: "Start one program on one EZFIO and return a job handle. qp_edit -c runs \
+                      first, the child is detached with EZFIO_FILE and a private TMPDIR, the run \
+                      is recorded, and a second run on the same EZFIO is refused.",
         schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."},"program":{"type":"string","description":"Program name from data/executables."}},"required":["ezfio","program"],"additionalProperties":false}"#,
         gate: Gate::Run,
     },
     Tool {
         name: "qp_status",
-        description: "Report the state of the run of an EZFIO: the result record it wrote and a \
-                      labelled tail of its log. Not implemented in this build: the run gate lands \
-                      in phase 2, so the call returns not_available.",
-        schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."}},"required":["ezfio"],"additionalProperties":false}"#,
+        description: "Report the state of the run of an EZFIO: running, done, failed, cancelled or \
+                      lost, the exit code, the JSON document it wrote (the success criterion, \
+                      re-read at most every QP_JSON_MIN_INTERVAL) and a labelled tail of its log.",
+        schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."},"tail":{"type":"integer","minimum":1,"default":40,"description":"Log lines to return."}},"required":["ezfio"],"additionalProperties":false}"#,
         gate: Gate::Run,
     },
     Tool {
         name: "qp_cancel",
-        description: "Ask the run of an EZFIO to stop through the qp_stop file protocol, then \
-                      escalate to TERM and KILL. Not implemented in this build: the run gate \
-                      lands in phase 2, so the call returns not_available.",
-        schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."}},"required":["ezfio"],"additionalProperties":false}"#,
+        description: "Ask the run of an EZFIO to stop through the qp_stop file protocol \
+                      (work/qpkill, or work/qpstop with soft), then escalate to TERM and KILL \
+                      after a grace period. Nothing is signalled before the grace.",
+        schema: r#"{"type":"object","properties":{"ezfio":{"type":"string","description":"EZFIO database directory."},"soft":{"type":"boolean","default":false,"description":"Stop at the end of the current step (work/qpstop) instead of at the next check (work/qpkill)."},"grace_s":{"type":"integer","minimum":0,"default":10,"description":"Seconds the file protocol gets before TERM."}},"required":["ezfio"],"additionalProperties":false}"#,
         gate: Gate::Run,
     },
     Tool {
@@ -324,11 +325,36 @@ pub fn dispatch(env: &Env, gates: Gates, name: &str, args: &Value) -> Result<Val
                 allow_plugin_keys,
             )
         }
-        "qp_run" | "qp_status" | "qp_cancel" => Err(Error::NotAvailable {
-            tool: name.to_string(),
-        }),
+        "qp_run" => run::start(env, Path::new(required_str(args, "ezfio")?), required_str(args, "program")?),
+        "qp_status" => run::status(
+            env,
+            Path::new(required_str(args, "ezfio")?),
+            opt_count(args, "tail", run::LOG_TAIL)?,
+            json_min_interval(),
+        ),
+        "qp_cancel" => run::cancel(
+            env,
+            Path::new(required_str(args, "ezfio")?),
+            args.get("soft").and_then(Value::as_bool).unwrap_or(false),
+            Duration::from_secs(u64::from(
+                opt_u32(args, "grace_s")?.unwrap_or(run::CANCEL_GRACE_DEFAULT.as_secs() as u32),
+            )),
+        ),
         other => Err(Error::bad_request(format!("unknown tool {other}"))),
     }
+}
+
+/// `QP_JSON_MIN_INTERVAL`, in seconds: the shortest interval between two reads
+/// of the `json/` directory of a running job.
+///
+/// The Fortran side rewrites its document on that clock, so polling faster
+/// cannot find anything new. A malformed value falls back to the default
+/// rather than failing a status call.
+fn json_min_interval() -> Duration {
+    std::env::var("QP_JSON_MIN_INTERVAL")
+        .ok()
+        .and_then(|value| value.trim().parse::<u64>().ok())
+        .map_or(run::JSON_MIN_INTERVAL_DEFAULT, Duration::from_secs)
 }
 
 /// The parameters of `qp_create`.
@@ -419,6 +445,19 @@ fn opt_i64(args: &Value, name: &str) -> Result<Option<i64>> {
     }
 }
 
+/// An optional count argument with a default, clamped to at least 1.
+fn opt_count(args: &Value, name: &str, default: usize) -> Result<usize> {
+    match args.get(name) {
+        None | Some(Value::Null) => Ok(default),
+        Some(value) => {
+            let number = value
+                .as_u64()
+                .ok_or_else(|| Error::bad_request(format!("argument {name} must be an integer")))?;
+            Ok(usize::try_from(number).unwrap_or(usize::MAX).max(1))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -487,12 +526,27 @@ mod tests {
             write: true,
             run: true,
         };
-        // The write tools are implemented: an empty call is a caller error,
-        // and the run tools are still of a later phase.
+        // The write and run tools are implemented: an empty call is a caller
+        // error, and no tool answers `not_available` any more.
         let error = dispatch(&env, open, "qp_set", &json!({})).expect_err("arguments");
         assert_eq!(error.code(), "bad_request");
-        let error = dispatch(&env, open, "qp_run", &json!({})).expect_err("phase");
-        assert_eq!(error.code(), "not_available");
+        let error = dispatch(&env, open, "qp_run", &json!({})).expect_err("arguments");
+        assert_eq!(error.code(), "bad_request");
+        let error = dispatch(&env, open, "qp_status", &json!({})).expect_err("arguments");
+        assert_eq!(error.code(), "bad_request");
+        assert_eq!(
+            TOOLS.iter().filter(|tool| tool.gate == Gate::Read).count(),
+            10,
+            "seven read tools and three pure ones"
+        );
+        assert_eq!(
+            TOOLS.iter().filter(|tool| tool.gate == Gate::Write).count(),
+            2
+        );
+        assert_eq!(
+            TOOLS.iter().filter(|tool| tool.gate == Gate::Run).count(),
+            3
+        );
         // `into` is the write path of a read-gated tool: it names the flag.
         let error = dispatch(
             &env,

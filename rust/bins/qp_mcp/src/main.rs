@@ -37,10 +37,11 @@ mod server;
 
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
+use std::time::Duration;
 
 use clap::{Parser, Subcommand};
 use qp_mcp_core::read::Gates;
-use qp_mcp_core::{Env, Result, VERSION, read, scripts, tools, write};
+use qp_mcp_core::{Env, Result, VERSION, read, run, scripts, tools, write};
 use serde_json::Value;
 
 /// The MCP server of Quantum Package 3.
@@ -233,6 +234,39 @@ enum Action {
         #[arg(long)]
         allow_plugin_keys: bool,
     },
+
+    /// Start one program on one EZFIO and print its job handle.
+    Run {
+        /// EZFIO database directory.
+        #[arg(long)]
+        ezfio: PathBuf,
+        /// Program name, as listed by tools.
+        #[arg(long)]
+        program: String,
+    },
+
+    /// Report the state of the run of an EZFIO.
+    Status {
+        /// EZFIO database directory.
+        #[arg(long)]
+        ezfio: PathBuf,
+        /// Log lines to return.
+        #[arg(long, default_value_t = 40)]
+        tail: usize,
+    },
+
+    /// Stop the run of an EZFIO (file protocol, then TERM, then KILL).
+    Cancel {
+        /// EZFIO database directory.
+        #[arg(long)]
+        ezfio: PathBuf,
+        /// Stop at the end of the current step (work/qpstop).
+        #[arg(long)]
+        soft: bool,
+        /// Seconds the file protocol gets before TERM.
+        #[arg(long, default_value_t = 10)]
+        grace_s: u32,
+    },
 }
 
 fn main() -> ExitCode {
@@ -384,6 +418,30 @@ fn run() -> Result<ExitCode> {
             let env = environment(root.as_deref(), audit.as_deref())?;
             let posted = parse_pairs(&values)?;
             let report = write::set(&env, &ezfio, &posted, allow_plugin_keys)?;
+            println!("{}", pretty(&report));
+            Ok(ExitCode::SUCCESS)
+        }
+        Action::Run { ezfio, program } => {
+            let env = environment(root.as_deref(), audit.as_deref())?;
+            println!("{}", pretty(&run::start(&env, &ezfio, &program)?));
+            Ok(ExitCode::SUCCESS)
+        }
+        Action::Status { ezfio, tail } => {
+            let env = environment(root.as_deref(), audit.as_deref())?;
+            let interval = std::env::var("QP_JSON_MIN_INTERVAL")
+                .ok()
+                .and_then(|value| value.trim().parse::<u64>().ok())
+                .map_or(run::JSON_MIN_INTERVAL_DEFAULT, Duration::from_secs);
+            println!("{}", pretty(&run::status(&env, &ezfio, tail, interval)?));
+            Ok(ExitCode::SUCCESS)
+        }
+        Action::Cancel {
+            ezfio,
+            soft,
+            grace_s,
+        } => {
+            let env = environment(root.as_deref(), audit.as_deref())?;
+            let report = run::cancel(&env, &ezfio, soft, Duration::from_secs(u64::from(grace_s)))?;
             println!("{}", pretty(&report));
             Ok(ExitCode::SUCCESS)
         }

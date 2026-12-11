@@ -13,7 +13,7 @@
 //!   restarted server reattaches to a live job by reading the file and asking
 //!   the kernel whether the recorded pid is still that process — the start
 //!   time defeats pid reuse. A record whose process is gone is reported as
-//!   lost, and the server never kills a process it cannot identify.
+//!   lost, and the server never signals a process it cannot identify.
 //! * **The lock is `<ezfio>/work/qp_mcp.lock`,** created with `O_EXCL` around
 //!   the launch and left in place while the job runs, so a second `qp_run`
 //!   finds it. A lock whose recorded process is gone is stale and is removed;
@@ -34,23 +34,79 @@
 //! `work/qpkill`/`work/qpstop` markers first: a stop request survives in the
 //! database and would end the new run at its first iteration.
 //!
-//! # What the supervisor is not
+//! # Why `process_group` and not `setsid`
 //!
-//! It is not `qp_run(1)`. The wrapper runs `qp_edit -c` and then blocks with a
-//! SIGUSR1 handler; the tool runs the same `qp_edit -c` preflight, then starts
-//! the program directly, which is what lets it detach. Nothing here parses
-//! stdout.
+//! The child gets its own process group with
+//! [`std::os::unix::process::CommandExt::process_group`]. A terminal signals
+//! only its foreground *process group*, so a program in a fresh group never
+//! receives the `SIGHUP` of the shell that started the server, and it is
+//! reparented to init when the server exits: that is the detachment this tool
+//! needs. `setsid(2)` would additionally make it a session leader without a
+//! controlling terminal; it has no `std` wrapper, this crate forbids `unsafe`,
+//! and a QP3 program never opens a terminal, so the extra syscall would buy
+//! nothing.
+//!
+//! # Why the supervisor is not `qp_run(1)`
+//!
+//! The wrapper runs `qp_edit -c` and then blocks with a SIGUSR1 handler; the
+//! tool runs the same `qp_edit -c` preflight, then starts the program
+//! directly, which is what lets it detach. Nothing here parses stdout.
+//!
+//! # Testing the supervisor without a QP3 build
+//!
+//! The binary comes from `data/executables` and the tools from
+//! [`Env::tool`], so a temporary tree with stub programs drives the *same*
+//! code path: there is no test-only hook, and none can be reached from the
+//! MCP surface. `crates/qp-mcp-core/tests/run.rs` does exactly that.
 
-use std::fs;
-use std::path::Path;
-use std::process::Command;
+use std::fs::{self, File, OpenOptions};
+use std::io::Write;
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Stdio};
 use std::time::Duration;
 
+use qp_cli::ffi::{self, Signal};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::env::Env;
 use crate::error::{Error, Result};
+use crate::json as documents;
+use crate::read::tail;
 use crate::state;
+
+/// Default of `QP_JSON_MIN_INTERVAL`: the shortest interval between two
+/// reads of the `json/` directory while a job runs.
+pub const JSON_MIN_INTERVAL_DEFAULT: Duration = Duration::from_secs(30);
+
+/// Default grace of `qp_cancel`: how long the file protocol gets before
+/// `TERM`.
+pub const CANCEL_GRACE_DEFAULT: Duration = Duration::from_secs(10);
+
+/// How long `TERM` gets before `KILL`.
+const TERM_WAIT: Duration = Duration::from_secs(2);
+
+/// How long `KILL` gets before the answer says the process did not die.
+const KILL_WAIT: Duration = Duration::from_secs(1);
+
+/// Poll interval while waiting for a process to disappear.
+const STOP_POLL: Duration = Duration::from_millis(50);
+
+/// How long a job whose process is gone may still be "being reaped".
+///
+/// The supervisor's reaper thread observes the exit and writes the terminal
+/// state; a `qp_status` that runs in between sees a dead pid and cannot know
+/// the exit code. Reporting it lost immediately would be wrong for the server
+/// that is finalising the job, so a record is only declared lost once the
+/// process has been gone for this long.
+const LOST_GRACE: Duration = Duration::from_secs(2);
+
+/// Log lines `qp_status` returns when the caller does not say.
+pub const LOG_TAIL: usize = 40;
+
+/// How long to keep polling for the process to appear in `ps` after a spawn.
+const START_POLL: Duration = Duration::from_millis(20);
 
 /// The life cycle of a job.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -125,6 +181,9 @@ pub struct Job {
     pub json_checked_at: u64,
     /// Launch time (epoch seconds).
     pub created: u64,
+    /// Last time the process was observed alive (epoch seconds).
+    #[serde(default)]
+    pub last_seen: u64,
     /// Who asked for the stop, when one was asked.
     #[serde(default)]
     pub cancelled_by: Option<String>,
@@ -152,6 +211,12 @@ impl Job {
     #[must_use]
     pub fn is_alive(&self) -> bool {
         alive(self.pid, &self.start)
+    }
+
+    /// Whether the process has been gone long enough to be declared lost.
+    fn may_be_lost(&self, now: u64) -> bool {
+        let seen = self.last_seen.max(self.created);
+        now.saturating_sub(seen) >= LOST_GRACE.as_secs()
     }
 }
 
@@ -201,6 +266,416 @@ pub fn live_job(ezfio: &Path) -> Result<Option<Job>> {
     }))
 }
 
+/// `qp_run`: launch one program on one EZFIO and return its handle.
+///
+/// # Errors
+///
+/// [`Error::ProgramUnknown`], [`Error::ProgramBinaryMissing`],
+/// [`Error::RunAlreadyLive`], [`Error::InputInconsistent`],
+/// [`Error::ToolMissing`] for `qp_edit`, [`Error::HelperFailed`] when the
+/// child cannot be started, plus the path and audit errors.
+pub fn start(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
+    let audit = json!({
+        "ezfio": ezfio.display().to_string(),
+        "program": program,
+    });
+    let result = start_inner(env, ezfio, program);
+    crate::audit::audit_result(env.audit(), "qp_run", &audit, result)
+}
+
+/// The body of [`start`], without the audit line.
+fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
+    let database = env.ezfio(ezfio)?;
+    let ezfio = database.root().to_path_buf();
+    let binary = env.program(program)?;
+    let path = PathBuf::from(&binary);
+    if !path.is_file() {
+        return Err(Error::ProgramBinaryMissing {
+            program: program.to_string(),
+            path,
+        });
+    }
+
+    // The lock is the one-live-run guard: it is taken before the preflight so
+    // that two launches on the same database cannot interleave their checks.
+    let mut lock = Lock::acquire(&ezfio)?;
+
+    clear_stop_markers(&ezfio)?;
+    let editor = env.tool("qp_edit")?;
+    let mut preflight = Command::new(&editor);
+    preflight
+        .arg("-c")
+        .arg(&ezfio)
+        .env("QP_ROOT", env.root());
+    // `etc/paths.rc` exports `QP_EDIT_CONFIG`; a server a harness launched
+    // has not sourced it, and `qp_edit` then looks in `<exe_dir>/../data`,
+    // which is not the tree for a binary built under `rust/target/release`.
+    // An inherited value wins, so a user override is never overridden.
+    if std::env::var_os("QP_EDIT_CONFIG").is_none() {
+        preflight.env("QP_EDIT_CONFIG", env.root().join("data").join("qp_edit_config"));
+    }
+    let output = preflight.output().map_err(|source| Error::HelperFailed {
+        tool: "qp_edit",
+        status: "not started".to_string(),
+        stderr: source.to_string(),
+    })?;
+    if !output.status.success() {
+        return Err(Error::input_inconsistent(ezfio));
+    }
+
+    let created = state::epoch();
+    let job_id = job_id(created);
+    let log = state::log_file(&ezfio, &job_id);
+    let temporary = state::tmp_dir(&ezfio, &job_id);
+    if let Some(parent) = log.parent() {
+        fs::create_dir_all(parent).map_err(|source| Error::io(parent, source))?;
+    }
+    fs::create_dir_all(&temporary).map_err(|source| Error::io(&temporary, source))?;
+    let json_before = documents::names(&ezfio)?;
+
+    let stdout = File::create(&log).map_err(|source| Error::io(&log, source))?;
+    let stderr = stdout.try_clone().map_err(|source| Error::io(&log, source))?;
+    let mut command = Command::new(&binary);
+    command
+        .arg(&ezfio)
+        .env("EZFIO_FILE", &ezfio)
+        .env("TMPDIR", &temporary)
+        .env("QP_ROOT", env.root())
+        .envs(qp_cli::launch::JOB_ENV)
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(stdout))
+        .stderr(Stdio::from(stderr))
+        // Own process group: the terminal's SIGHUP misses it, and it outlives
+        // the server (see the module note on `setsid`).
+        .process_group(0);
+    let mut child = command.spawn().map_err(|source| Error::HelperFailed {
+        tool: "the program",
+        status: "not started".to_string(),
+        stderr: source.to_string(),
+    })?;
+    let pid = child.id();
+    let start = wait_for_start(pid);
+    let argv = vec![binary, ezfio.display().to_string()];
+
+    let job = Job {
+        job: job_id.clone(),
+        ezfio: ezfio.display().to_string(),
+        program: program.to_string(),
+        argv,
+        pid,
+        start: start.clone(),
+        state: JobState::Running,
+        exit: None,
+        log: log.display().to_string(),
+        json_dir: ezfio.join("json").display().to_string(),
+        json_before,
+        json: None,
+        json_checked_at: 0,
+        created,
+        last_seen: created,
+        cancelled_by: None,
+    };
+    write_record(&job)?;
+    lock.publish(&json!({
+        "job": job_id,
+        "child_pid": pid,
+        "child_start": start,
+        "server_pid": std::process::id(),
+        "server_start": process_start(std::process::id()).unwrap_or_default(),
+        "state": "running",
+    }))?;
+    // The lock now belongs to the job, not to this call: the reaper removes it
+    // when the child exits, and a crash leaves it for the liveness check.
+    lock.keep();
+
+    let reaper_root = ezfio.clone();
+    let reaper_job = job_id.clone();
+    std::thread::spawn(move || {
+        let status = child.wait();
+        if let Err(error) = finish(&reaper_root, &reaper_job, status) {
+            eprintln!("qp_mcp: warning: cannot finalise job {reaper_job}: {error}");
+        }
+    });
+
+    Ok(json!({
+        "job": job.job,
+        "state": job.state.as_str(),
+        "ezfio": job.ezfio,
+        "program": job.program,
+        "pid": job.pid,
+        "argv": job.argv,
+        "log": job.log,
+        "json": job.json_dir,
+        "poll_after_ms": 1000,
+    }))
+}
+
+/// Finalise a job whose child has exited (the reaper thread).
+fn finish(ezfio: &Path, job_id: &str, status: std::io::Result<ExitStatus>) -> Result<()> {
+    let Some(mut job) = read_record(ezfio)? else {
+        return Ok(());
+    };
+    if job.job != job_id {
+        return Ok(());
+    }
+    job.exit = status.ok().and_then(|status| status.code());
+    if job.state != JobState::Cancelled {
+        job.state = if job.exit == Some(0) {
+            JobState::Done
+        } else {
+            JobState::Failed
+        };
+    }
+    if let Some(name) = document_of(ezfio, &job) {
+        job.json = Some(name);
+        job.json_checked_at = state::epoch();
+    }
+    write_record(&job)?;
+    release_lock(ezfio, job_id);
+    Ok(())
+}
+
+/// `qp_status`: the state of the run of an EZFIO, its record and a log tail.
+///
+/// `min_interval` is `QP_JSON_MIN_INTERVAL`: while a job runs, the `json/`
+/// directory is not re-read more often than that, because the program rewrites
+/// its document on the same clock. A job that has just exited is always read
+/// once more, so its final record is never hidden by the cache.
+///
+/// # Errors
+///
+/// [`Error::NoRun`] when no run is recorded, plus the path errors of
+/// [`Env::ezfio`].
+pub fn status(
+    env: &Env,
+    ezfio: &Path,
+    tail_lines: usize,
+    min_interval: Duration,
+) -> Result<Value> {
+    let database = env.ezfio(ezfio)?;
+    let ezfio = database.root().to_path_buf();
+    let mut job = read_record(&ezfio)?.ok_or_else(|| Error::NoRun {
+        ezfio: ezfio.clone(),
+    })?;
+
+    let now = state::epoch();
+    let live = job.is_alive();
+    let mut dirty = false;
+    if live {
+        if job.last_seen != now {
+            job.last_seen = now;
+            dirty = true;
+        }
+    } else if job.state == JobState::Running && job.may_be_lost(now) {
+        job.state = JobState::Lost;
+        dirty = true;
+    }
+
+    let due = now.saturating_sub(job.json_checked_at) >= min_interval.as_secs();
+    let cached = live && !due;
+    if !cached {
+        if let Some(name) = document_of(&ezfio, &job)
+            && job.json.as_deref() != Some(name.as_str())
+        {
+            job.json = Some(name);
+            dirty = true;
+        }
+        if job.json_checked_at != now {
+            job.json_checked_at = now;
+            dirty = true;
+        }
+    }
+    if dirty {
+        write_record(&job)?;
+    }
+    if !live && job.state != JobState::Running {
+        release_lock(&ezfio, &job.job);
+    }
+
+    let record = job
+        .json
+        .as_deref()
+        .and_then(|name| documents::load_named(&ezfio, name).ok())
+        .map(|record| record.to_json());
+    let success = if job.state == JobState::Running {
+        Value::Null
+    } else {
+        json!(job.json.is_some())
+    };
+    let log = Path::new(&job.log);
+    let text = fs::read_to_string(log).unwrap_or_default();
+    Ok(json!({
+        "job": job.job,
+        "ezfio": job.ezfio,
+        "program": job.program,
+        "pid": job.pid,
+        "state": job.state.as_str(),
+        "exit": job.exit,
+        "success": success,
+        "record": record,
+        "json": job.json,
+        "json_min_interval_s": min_interval.as_secs(),
+        "json_cached": cached,
+        "created": job.created,
+        "cancelled_by": job.cancelled_by,
+        "log": {
+            "path": job.log,
+            "lines": tail_lines,
+            "missing": !log.is_file(),
+            "tail": tail(&text, tail_lines),
+        },
+    }))
+}
+
+/// `qp_cancel`: stop the run of an EZFIO.
+///
+/// The `qp_stop` **file protocol is the source of truth**
+/// (`src/ezfio_files/qp_stop.irp.f`): `work/qpkill` for a hard stop, or
+/// `work/qpstop` when `soft` is set, which the program removes itself when it
+/// stops at the end of its current step. The file gets `grace` to work; only
+/// afterwards is `TERM` sent to the recorded pid, and `KILL` after
+/// [`TERM_WAIT`]. Nothing is ever signalled through a shell, and a process
+/// whose start time does not match the record is never signalled at all.
+///
+/// # Errors
+///
+/// [`Error::NoRun`] when no run is recorded, plus the path and audit errors.
+pub fn cancel(env: &Env, ezfio: &Path, soft: bool, grace: Duration) -> Result<Value> {
+    let audit = json!({
+        "ezfio": ezfio.display().to_string(),
+        "soft": soft,
+    });
+    let result = cancel_inner(env, ezfio, soft, grace);
+    crate::audit::audit_result(env.audit(), "qp_cancel", &audit, result)
+}
+
+/// The body of [`cancel`], without the audit line.
+fn cancel_inner(env: &Env, ezfio: &Path, soft: bool, grace: Duration) -> Result<Value> {
+    let database = env.ezfio(ezfio)?;
+    let ezfio = database.root().to_path_buf();
+    let mut job = read_record(&ezfio)?.ok_or_else(|| Error::NoRun {
+        ezfio: ezfio.clone(),
+    })?;
+
+    if !job.is_alive() {
+        if job.state == JobState::Running {
+            job.state = JobState::Lost;
+            write_record(&job)?;
+        }
+        release_lock(&ezfio, &job.job);
+        return Ok(json!({
+            "job": job.job,
+            "ezfio": job.ezfio,
+            "state": job.state.as_str(),
+            "cancelled": false,
+            "protocol": Value::Null,
+            "escalated": [],
+            "reason": "the process is already gone",
+        }));
+    }
+
+    let marker = if soft {
+        state::stop_files(&ezfio)[1].clone()
+    } else {
+        state::stop_files(&ezfio)[0].clone()
+    };
+    if let Some(parent) = marker.parent() {
+        fs::create_dir_all(parent).map_err(|source| Error::io(parent, source))?;
+    }
+    File::create(&marker).map_err(|source| Error::io(&marker, source))?;
+    let protocol = marker
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+
+    let mut escalated: Vec<&str> = Vec::new();
+    let mut gone = wait_for_exit(&job, grace);
+    if !gone {
+        ffi::send_signal(job.pid, Signal::Term)
+            .map_err(|error| Error::Cli(qp_cli::Error::Os(error)))?;
+        escalated.push("term");
+        gone = wait_for_exit(&job, TERM_WAIT);
+    }
+    if !gone {
+        ffi::send_signal(job.pid, Signal::Kill)
+            .map_err(|error| Error::Cli(qp_cli::Error::Os(error)))?;
+        escalated.push("kill");
+        gone = wait_for_exit(&job, KILL_WAIT);
+    }
+
+    if gone {
+        job.state = JobState::Cancelled;
+        job.cancelled_by = Some("qp_cancel".to_string());
+        write_record(&job)?;
+        release_lock(&ezfio, &job.job);
+    }
+    Ok(json!({
+        "job": job.job,
+        "ezfio": job.ezfio,
+        "state": job.state.as_str(),
+        "cancelled": gone,
+        "protocol": protocol,
+        "escalated": escalated,
+        "reason": if gone { Value::Null } else { json!("the process ignored the file protocol, TERM and KILL") },
+    }))
+}
+
+/// Wait until the job's process is gone, up to `timeout`.
+fn wait_for_exit(job: &Job, timeout: Duration) -> bool {
+    let deadline = std::time::Instant::now() + timeout;
+    loop {
+        if !job.is_alive() {
+            return true;
+        }
+        if std::time::Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(STOP_POLL);
+    }
+}
+
+/// The document this run wrote: the highest valid one that was not there when
+/// it started (never a merge of history).
+fn document_of(ezfio: &Path, job: &Job) -> Option<String> {
+    let names = documents::names(ezfio).ok()?;
+    names
+        .iter()
+        .rev()
+        .filter(|name| !job.json_before.contains(name))
+        .find(|name| documents::load_named(ezfio, name).is_ok())
+        .cloned()
+}
+
+/// Remove the stop markers a previous run left in the database.
+///
+/// `qp_edit -c` does this too (it is its second step), but the preflight is a
+/// separate binary: doing it here keeps the guarantee when the tree's
+/// `qp_edit` changes.
+fn clear_stop_markers(ezfio: &Path) -> Result<()> {
+    for marker in state::stop_files(ezfio) {
+        match fs::remove_file(&marker) {
+            Ok(()) => {}
+            Err(source) if source.kind() == std::io::ErrorKind::NotFound => {}
+            Err(source) => return Err(Error::io(&marker, source)),
+        }
+    }
+    Ok(())
+}
+
+/// The identifier of a job launched at `epoch`: `YYYYmmdd-HHMMSS-<pid>`.
+fn job_id(epoch: u64) -> String {
+    let stamp = qp_cli::ffi::local_time(i64::try_from(epoch).unwrap_or(0)).map_or_else(
+        |_| epoch.to_string(),
+        |time| {
+            format!(
+                "{:04}{:02}{:02}-{:02}{:02}{:02}",
+                time.year, time.mon, time.mday, time.hour, time.min, time.sec
+            )
+        },
+    );
+    format!("{stamp}-{}", std::process::id())
+}
+
 /// The start time of `pid`, as `ps` reports it, `None` when it is gone.
 ///
 /// `ps -o lstart=` is the one portable clock both platforms report for a
@@ -232,9 +707,6 @@ pub fn alive(pid: u32, start: &str) -> bool {
     }
 }
 
-/// How long to keep polling for the process to appear in `ps` after a spawn.
-const START_POLL: Duration = Duration::from_millis(20);
-
 /// The start time of a freshly spawned child.
 ///
 /// A child exists as soon as `spawn` returns, but `ps` can briefly not see it;
@@ -249,6 +721,135 @@ pub fn wait_for_start(pid: u32) -> String {
         std::thread::sleep(START_POLL);
     }
     String::new()
+}
+
+/// The one-live-run marker of an EZFIO, `<ezfio>/work/qp_mcp.lock`.
+///
+/// Created with `O_EXCL`, so two supervisors cannot both believe they hold it.
+/// The file records who holds it (the server while it prepares the launch, the
+/// child once it runs); the holder is checked by liveness, so a crash leaves a
+/// file that the next call removes.
+#[derive(Debug)]
+struct Lock {
+    /// The lock file.
+    path: PathBuf,
+    /// Whether `Drop` removes it.
+    held: bool,
+}
+
+impl Lock {
+    /// Take the lock of `ezfio`, or refuse because a run is live.
+    fn acquire(ezfio: &Path) -> Result<Self> {
+        let path = state::lock_file(ezfio);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|source| Error::io(parent, source))?;
+        }
+        let server_start = process_start(std::process::id()).unwrap_or_default();
+        let holder = json!({
+            "server_pid": std::process::id(),
+            "server_start": server_start,
+            "job": format!("preparing-{}", std::process::id()),
+            "state": "preparing",
+        });
+        for _ in 0..2 {
+            match OpenOptions::new().write(true).create_new(true).open(&path) {
+                Ok(mut file) => {
+                    let mut text = holder.to_string();
+                    text.push('\n');
+                    file.write_all(text.as_bytes())
+                        .map_err(|source| Error::io(&path, source))?;
+                    return Ok(Self { path, held: true });
+                }
+                Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+                    if let Some(job) = live_job(ezfio)? {
+                        return Err(Error::RunAlreadyLive {
+                            job: job.job,
+                            pid: job.pid,
+                        });
+                    }
+                    if let Some(holder) = read_holder(&path)
+                        && alive(holder.pid, &holder.start)
+                    {
+                        return Err(Error::RunAlreadyLive {
+                            job: holder.job,
+                            pid: holder.pid,
+                        });
+                    }
+                    match fs::remove_file(&path) {
+                        Ok(()) => {}
+                        Err(source) if source.kind() == std::io::ErrorKind::NotFound => {}
+                        Err(source) => return Err(Error::io(&path, source)),
+                    }
+                }
+                Err(source) => return Err(Error::io(&path, source)),
+            }
+        }
+        Err(Error::io(
+            &path,
+            std::io::Error::other("the run lock stayed busy after a stale removal"),
+        ))
+    }
+
+    /// Rewrite the lock so that it names the child instead of the server.
+    fn publish(&mut self, payload: &Value) -> Result<()> {
+        let mut text = payload.to_string();
+        text.push('\n');
+        fs::write(&self.path, text).map_err(|source| Error::io(&self.path, source))
+    }
+
+    /// Leave the file behind (`Drop` would remove it).
+    fn keep(mut self) {
+        self.held = false;
+    }
+}
+
+impl Drop for Lock {
+    fn drop(&mut self) {
+        if self.held {
+            let _ = fs::remove_file(&self.path);
+        }
+    }
+}
+
+/// Who a lock file names.
+struct Holder {
+    /// Process the lock names (the server while preparing, the child after).
+    pid: u32,
+    /// Its start time.
+    start: String,
+    /// The job, when the lock names one.
+    job: String,
+}
+
+/// Read a lock file, `None` when it is empty or unreadable.
+fn read_holder(path: &Path) -> Option<Holder> {
+    let text = fs::read_to_string(path).ok()?;
+    let value: Value = serde_json::from_str(&text).ok()?;
+    let pid = value
+        .get("child_pid")
+        .or_else(|| value.get("server_pid"))
+        .and_then(Value::as_u64)
+        .and_then(|pid| u32::try_from(pid).ok())?;
+    let start = value
+        .get("child_start")
+        .or_else(|| value.get("server_start"))
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let job = value
+        .get("job")
+        .and_then(Value::as_str)
+        .unwrap_or("an unknown job")
+        .to_string();
+    Some(Holder { pid, start, job })
+}
+
+/// Remove the lock of `ezfio` when it names `job`.
+fn release_lock(ezfio: &Path, job: &str) {
+    let path = state::lock_file(ezfio);
+    if read_holder(&path).is_some_and(|holder| holder.job == job) {
+        let _ = fs::remove_file(&path);
+    }
 }
 
 #[cfg(test)]
@@ -270,7 +871,7 @@ mod tests {
             !alive(pid, "Thu Jan  1 00:00:00 1970"),
             "a different start time is a different process"
         );
-        assert!(!alive(u32::MAX, &start), "no such pid");
+        assert!(!alive(i32::MAX as u32 - 1, &start), "no such pid");
     }
 
     /// A record round-trips through the file, and a live record is what
@@ -297,6 +898,7 @@ mod tests {
             json: None,
             json_checked_at: 0,
             created: state::epoch(),
+            last_seen: state::epoch(),
             cancelled_by: None,
         };
         write_record(&job).expect("write");
@@ -327,5 +929,43 @@ mod tests {
         assert_eq!(JobState::Running.as_str(), "running");
         assert!(JobState::Done.is_terminal());
         assert!(!JobState::Running.is_terminal());
+    }
+
+    /// The job identifier is unique per launch and carries the stamp.
+    #[test]
+    fn job_ids_carry_the_stamp() {
+        let first = job_id(1_762_300_800);
+        let second = job_id(1_762_300_801);
+        assert_ne!(first, second);
+        assert!(first.ends_with(&format!("-{}", std::process::id())), "{first}");
+        assert!(first.len() > 15, "{first}");
+    }
+
+    /// A lock is exclusive, a stale one is removed, and a live holder refuses.
+    #[test]
+    fn the_lock_is_exclusive_and_recovers() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let ezfio = dir.path();
+        let lock = Lock::acquire(ezfio).expect("take");
+        // A second acquisition by this process is refused: the holder is a
+        // live process (this one).
+        let error = Lock::acquire(ezfio).expect_err("busy");
+        assert_eq!(error.code(), "run_already_live");
+        lock.keep();
+        assert!(state::lock_file(ezfio).is_file(), "kept for the job");
+
+        // A lock naming a process that is gone is stale and is replaced.
+        fs::write(
+            state::lock_file(ezfio),
+            json!({"server_pid": 1, "server_start": "Thu Jan  1 00:00:00 1970", "job": "old"})
+                .to_string(),
+        )
+        .expect("write");
+        let fresh = Lock::acquire(ezfio).expect("stale is recovered");
+        drop(fresh);
+        assert!(
+            !state::lock_file(ezfio).is_file(),
+            "a dropped lock is removed"
+        );
     }
 }

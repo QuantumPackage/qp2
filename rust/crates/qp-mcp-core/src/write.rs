@@ -134,7 +134,7 @@ fn create_inner(env: &Env, params: &CreateParams) -> Result<Value> {
         return Err(Error::HelperFailed {
             tool: "qp_create_ezfio",
             status: status_text(output.status.code()),
-            stderr: tail(&String::from_utf8_lossy(&output.stderr), 4),
+            stderr: read::tail(&String::from_utf8_lossy(&output.stderr), 4),
         });
     }
     if !EzFio::is_ezfio_dir(&target) {
@@ -900,7 +900,7 @@ fn write_mo_class(env: &Env, ezfio: &Path, classes: &[String]) -> Result<()> {
         return Err(Error::HelperFailed {
             tool: "qp_set_mo_class",
             status: status_text(output.status.code()),
-            stderr: tail(&String::from_utf8_lossy(&output.stderr), 4),
+            stderr: read::tail(&String::from_utf8_lossy(&output.stderr), 4),
         });
     }
     Ok(())
@@ -1078,14 +1078,6 @@ fn status_text(code: Option<i32>) -> String {
         Some(code) => format!("exit {code}"),
         None => "signalled".to_string(),
     }
-}
-
-/// The last `lines` non-empty lines of `text`, joined by `\n`.
-fn tail(text: &str, lines: usize) -> String {
-    let mut kept: Vec<&str> = text.lines().filter(|line| !line.trim().is_empty()).collect();
-    let start = kept.len().saturating_sub(lines);
-    kept.drain(..start);
-    kept.join("\n")
 }
 
 #[cfg(test)]

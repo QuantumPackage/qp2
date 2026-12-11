@@ -413,7 +413,7 @@ pub fn python() -> String {
 }
 
 /// The last `lines` non-empty lines of `text`, joined by `\n`.
-fn tail(text: &str, lines: usize) -> String {
+pub(crate) fn tail(text: &str, lines: usize) -> String {
     let mut kept: Vec<&str> = text
         .lines()
         .filter(|line| !line.trim().is_empty())
