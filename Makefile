@@ -53,3 +53,10 @@ rust_target all clean tidy rag:
 module_%:
 	cd $(QP_ROOT) && bash -c 'source quantum_package.rc ; exec ninja -f config/build.ninja $@'
 endif
+
+# The MCP server is opt-in (ai/mcp.md §2): `default-members` keeps it out of
+# the build the six tool binaries come from. This target builds it alone, into
+# the same rust/target/release/ (on PATH through etc/paths.rc).
+.PHONY: mcp
+mcp:
+	cd $(QP_ROOT)/rust && cargo build -p qp_mcp --release --target-dir $(QP_ROOT)/rust/target
