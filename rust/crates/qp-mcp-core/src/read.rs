@@ -22,14 +22,17 @@ use crate::json;
 pub const JSON_SCHEMA: &str = json::SCHEMA;
 
 /// The gates the caller opened on the command line (`--allow-write`,
-/// `--allow-run`). They are reported by `qp_env` and enforced by the tools of
-/// phases 2 and 3.
+/// `--allow-run`, `--allow-login-node`). They are reported by `qp_env` and
+/// enforced by the tools of phases 2 and 3.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Gates {
     /// `--allow-write`: the EZFIO-mutating tools are unlocked.
     pub write: bool,
     /// `--allow-run`: the job tools are unlocked.
     pub run: bool,
+    /// `--allow-login-node`: `qp_run` may start a program on a Slurm login
+    /// node (decision D8). It gates no tool of its own.
+    pub login_node: bool,
 }
 
 /// `qp_env`: what tree the server serves and which gates are open.
@@ -55,7 +58,7 @@ pub fn env_report(env: &Env, gates: Gates) -> Result<Value> {
         },
         "json_schema": JSON_SCHEMA,
         "programs": env.programs().len(),
-        "gates": { "write": gates.write, "run": gates.run },
+        "gates": { "write": gates.write, "run": gates.run, "login_node": gates.login_node },
         "audit": env.audit().map(|log| log.path().display().to_string()),
     }))
 }
@@ -484,6 +487,7 @@ mod tests {
         let report = env_report(&env, Gates::default()).expect("env");
         assert_eq!(report["gates"]["write"], false);
         assert_eq!(report["gates"]["run"], false);
+        assert_eq!(report["gates"]["login_node"], false);
         assert_eq!(report["json_schema"], "qp3/1");
         assert_eq!(report["programs"], 2);
         assert_eq!(report["audit"], Value::Null);
@@ -492,11 +496,13 @@ mod tests {
             &env,
             Gates {
                 write: true,
-                run: false,
+                login_node: true,
+                ..Gates::default()
             },
         )
         .expect("env");
         assert_eq!(report["gates"]["write"], true);
+        assert_eq!(report["gates"]["login_node"], true);
     }
 
     /// `qp_programs` lists the visible programs only and flags the JSON ones.

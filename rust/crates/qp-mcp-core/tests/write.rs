@@ -560,7 +560,10 @@ fn bare_names_resolve_to_the_canonical_key() {
     );
 }
 
-/// Every mutating call appends one line to the audit log when one is set.
+/// Every mutating call appends one line to the audit log when one is set:
+/// `qp_set`, `qp_create` and `qp_ingest_result --into`. A call refused before
+/// it changed anything is recorded as `refused`, which is what a reviewer
+/// reads the trace for.
 #[test]
 fn mutations_are_audited() {
     let (dir, env) = tree();
@@ -572,15 +575,59 @@ fn mutations_are_audited() {
     write::set(&env, &path, &values(json!({"electrons/elec_alpha_num": 2})), false)
         .expect("set");
     let _ = write::set(&env, &path, &values(json!({"nope/key": 1})), false);
+
+    stub_tool(
+        &env,
+        "qp_create_ezfio",
+        "#!/bin/sh\n\
+         while [ $# -gt 0 ]; do\n\
+           case \"$1\" in -o) out=\"$2\"; shift 2;; *) shift;; esac\n\
+         done\n\
+         mkdir -p \"$out\"\n\
+         printf '2.0.8\\n' > \"$out/.version\"\n",
+    );
+    let xyz = dir.path().join("h2.xyz");
+    fs::write(&xyz, "2\nh2\nH 0 0 0\nH 0 0 0.74\n").expect("write");
+    write::create(
+        &env,
+        &write::CreateParams {
+            xyz,
+            ezfio: dir.path().join("new.ezfio"),
+            basis: "sto-3g".to_string(),
+            charge: 0,
+            multiplicity: 1,
+            cartesian: false,
+        },
+    )
+    .expect("create");
+
+    let document = dir.path().join("result.json");
+    fs::write(&document, r#"{"schema":"qp3/1","run":{"kind":"scf"}}"#).expect("write");
+    write::install(&env, &path, &document, None).expect("install");
+
     let lines: Vec<Value> = fs::read_to_string(&log)
         .expect("log")
         .lines()
         .map(|line| serde_json::from_str(line).expect("json"))
         .collect();
-    assert_eq!(lines.len(), 2);
-    assert_eq!(lines[0]["tool"], "qp_set");
+    let tools: Vec<&str> = lines
+        .iter()
+        .map(|line| line["tool"].as_str().expect("tool"))
+        .collect();
+    assert_eq!(
+        tools,
+        ["qp_set", "qp_set", "qp_create", "qp_ingest_result"],
+        "one line per mutating call: {lines:?}"
+    );
     assert_eq!(lines[0]["outcome"], "ok");
     assert_eq!(lines[0]["params"]["keys"], json!(["electrons/elec_alpha_num"]));
     assert_eq!(lines[1]["outcome"], "refused");
+    assert_eq!(lines[2]["outcome"], "ok");
+    assert!(
+        lines[3]["params"]["document"]
+            .as_str()
+            .expect("document")
+            .ends_with("result.json")
+    );
     assert!(lines[0]["ts"].is_u64());
 }

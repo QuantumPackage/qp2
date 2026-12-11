@@ -39,9 +39,13 @@ ezfio-core = { path = "../external/ezfio/crates/ezfio-core" }
 flate2 = "1"
 md5 = "0.7"
 libc = "0.2"
-# MCP server (`bins/qp_mcp`): the reference Rust SDK, stdio transport, no
-# macros (the tool table is data) and no HTTP features yet (ai/mcp.md §3).
-rmcp = { version = "3.13.0", default-features = false, features = ["server", "transport-io"] }
+# MCP server (`bins/qp_mcp`): the reference Rust SDK. stdio is the default
+# transport; streamable HTTP (`--http`) is opt-in, loopback only and behind a
+# bearer token (ai/mcp.md §3).
+rmcp = { version = "3.13.0", default-features = false, features = ["server", "transport-io", "transport-streamable-http-server"] }
+# The HTTP transport of rmcp is a tower service; its reference host is an axum
+# router. Only the two features the server uses: no JSON extractor, no forms.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # `sha2` fingerprints the EZFIO state and the rendered script bodies

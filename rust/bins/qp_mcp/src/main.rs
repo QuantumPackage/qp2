@@ -71,6 +71,11 @@ struct Cli {
     #[arg(long, global = true)]
     allow_run: bool,
 
+    /// Allow `qp_run` on a Slurm login node (squeue on PATH, SLURM_JOB_ID
+    /// unset). QP_MCP_ALLOW_LOGIN=1 does the same.
+    #[arg(long, global = true)]
+    allow_login_node: bool,
+
     #[command(subcommand)]
     command: Action,
 }
@@ -79,7 +84,15 @@ struct Cli {
 #[derive(Subcommand, Debug)]
 enum Action {
     /// Speak MCP over stdio; a client launches this.
-    Serve,
+    Serve {
+        /// Speak streamable HTTP on this loopback address instead of stdio.
+        #[arg(long, value_name = "IP:PORT")]
+        http: Option<String>,
+        /// Bearer token for --http (the QP_MCP_HTTP_TOKEN variable is
+        /// preferred: a command line is visible in ps).
+        #[arg(long, value_name = "TOKEN")]
+        token: Option<String>,
+    },
 
     /// Check the tree, the helpers and the tool surface; print what is wrong.
     Selftest,
@@ -286,11 +299,13 @@ fn run() -> Result<ExitCode> {
         audit,
         allow_write,
         allow_run,
+        allow_login_node,
         command,
     } = Cli::parse();
     let gates = Gates {
         write: allow_write,
         run: allow_run,
+        login_node: allow_login_node,
     };
     match command {
         // The snapshot and the descriptions do not need a tree.
@@ -306,7 +321,24 @@ fn run() -> Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Action::Serve => server::serve(environment(root.as_deref(), audit.as_deref())?, gates),
+        Action::Serve { http, token } => {
+            let env = environment(root.as_deref(), audit.as_deref())?;
+            match http {
+                Some(address) => {
+                    let token = token.or_else(|| std::env::var(server::TOKEN_ENV).ok());
+                    let (address, token) = server::http_plan(&address, token.as_deref())?;
+                    server::serve(env, gates, server::Transport::Http { address, token })
+                }
+                None => {
+                    if token.is_some() {
+                        return Err(qp_mcp_core::Error::bad_request(
+                            "--token is only meaningful with --http",
+                        ));
+                    }
+                    server::serve(env, gates, server::Transport::Stdio)
+                }
+            }
+        }
         Action::Selftest => selftest(&environment(root.as_deref(), audit.as_deref())?),
         Action::Describe { program, json } => {
             let env = environment(root.as_deref(), audit.as_deref())?;
@@ -423,7 +455,10 @@ fn run() -> Result<ExitCode> {
         }
         Action::Run { ezfio, program } => {
             let env = environment(root.as_deref(), audit.as_deref())?;
-            println!("{}", pretty(&run::start(&env, &ezfio, &program)?));
+            println!(
+                "{}",
+                pretty(&run::start(&env, &ezfio, &program, allow_login_node)?)
+            );
             Ok(ExitCode::SUCCESS)
         }
         Action::Status { ezfio, tail } => {

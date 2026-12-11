@@ -60,10 +60,12 @@ make mcp
 The binary lands in `rust/target/release/`, already on `PATH` through
 `etc/paths.rc`, so a harness can be pointed at `qp_mcp` after `make mcp`.
 
-Consequence to accept: `Cargo.lock` pins `rmcp`, `tokio` and their
-dependencies for the whole workspace even when the MCP target is not
-built. Resolution is offline from the lock file; only someone building
-`-p qp_mcp` downloads anything.
+Consequence to accept: `Cargo.lock` pins `rmcp`, `tokio`, the streamable-HTTP
+stack (`axum`, `hyper`, `sse-stream`) and their dependencies for the whole
+workspace even when the MCP target is not built. Resolution is offline from
+the lock file; only someone building `-p qp_mcp` downloads anything, and
+`scripts/compilation/build_rust_tools.sh` — a bare `cargo build --release`
+over `default-members` — still downloads nothing new.
 
 One shared-crate change comes with the run gate: `qp-cli`'s `ffi` module gains
 `send_signal` / `Signal`, a third documented `unsafe` block next to
@@ -75,8 +77,23 @@ The call refuses any argument that is not a positive process id, because
 
 ## 3. Transport and safety
 
-- **stdio by default**, one client per process. HTTP on loopback with a
-  token is a later addition (task 8) and never a default.
+- **stdio by default**, one client per process, and the only transport a
+  normal session uses. A harness launches the binary and speaks the protocol
+  on its standard streams.
+- **Streamable HTTP is opt-in and local.** `qp_mcp serve --http IP:PORT`
+  serves `/mcp`; the address must be a numeric loopback one
+  (`127.0.0.1:8765`, `[::1]:8765`), and a name such as `localhost` is
+  refused instead of resolved, because resolving it is how a bind ends up
+  somewhere nobody intended. A token is mandatory (`--token`, or
+  `QP_MCP_HTTP_TOKEN`, which is preferred: an argument is visible in `ps`);
+  every request must carry `Authorization: Bearer <token>` or receives a 401
+  before it reaches the protocol service. Both refusals — a non-loopback
+  address and a missing token — are `bind_refused` and are decided before a
+  socket exists, so they hold for a server started by a harness. rmcp's
+  `allowed_hosts` default already rejects a non-loopback `Host` header, so a
+  loopback listener is not a DNS-rebinding hole. `--token` without `--http`
+  is a caller error. HTTP adds `axum` (the reference host of rmcp's
+  `StreamableHttpService`) to the opt-in target only.
 - **No shell, anywhere.** Binaries are located through `data/executables`
   and launched with an argv array; the two shipped Python helpers
   (`ai/bin/qp_docs.py`, `scripts/rag/qp_rag.py`) are spawned the same way.
@@ -85,21 +102,45 @@ The call refuses any argument that is not a positive process id, because
   `realpath`) inside `DIR`; a path that escapes is refused with
   `path_outside_root`. Without `--root` the server accepts the paths it is
   given, which is what a local harness and the acceptance commands need.
-  Result and log contents are data: they are returned to the caller and
-  never interpreted as instructions.
-- **Gates.** `--allow-write` unlocks the tools that change an EZFIO,
-  `--allow-run` the job tools. A gated tool called without its flag is a
-  tool error (`gate_closed`), never a silent no-op. They are enforced on the
-  MCP call path, which is what a harness drives; a one-shot
+- **Gates are decided before the request is parsed.** `dispatch` resolves
+  the gate from the tool name and, for `qp_ingest_result`, from the presence
+  of `into`, all before it reads an argument. Without `--allow-write` a
+  write call therefore costs one table lookup and one `Option` test: no
+  document is validated, no path is probed, no audit line is written, and
+  the answer is `gate_closed` naming the flag. `--allow-write` unlocks the
+  tools that change an EZFIO, `--allow-run` the job tools; a gated tool
+  called without its flag is a tool error, never a silent no-op. They are
+  enforced on the MCP call path, which is what a harness drives; a one-shot
   subcommand (`qp_mcp set …`) is a command a human typed and runs with the
   gates open. `qp_ingest_result` is read-gated as a whole, and its `into`
   argument is the one write path: it needs `--allow-write` and answers
   `gate_closed` naming it.
+- **The login-node guard is a policy, not a tool gate.** `qp_run` is
+  refused with `login_node` when `squeue` is on `PATH` and `SLURM_JOB_ID` is
+  unset — what a Slurm login node looks like, and the one place where a QP3
+  program competes with every job of the cluster. `--allow-login-node`, or
+  `QP_MCP_ALLOW_LOGIN=1`, says the run belongs there anyway; that is the
+  variable the rendered local script already honours, so the two paths have
+  one name. The guard is in `run::start`, which both the server and the
+  one-shot `qp_mcp run` call, so a harness cannot walk around it and a
+  compute node of a Slurm job is never affected (`SLURM_JOB_ID` is set
+  there).
 - **Audit.** `--audit FILE` appends one JSON line per mutating call
-  (timestamp, tool, parameters, outcome). Nothing is written without the
-  flag. A log that cannot be written is an error even when the mutation was
-  applied: the trace is part of the contract, so a call must not look
-  reproduced when no record of it exists.
+  (timestamp, tool, parameters, outcome). The mutating calls are
+  `qp_create`, `qp_set`, `qp_ingest_result --into`, `qp_run` and `qp_cancel`;
+  `qp_status` is not one (it refreshes the job record, never the EZFIO).
+  Nothing is written without the flag. A log that cannot be written is an
+  error even when the mutation was applied: the trace is part of the
+  contract, so a call must not look reproduced when no record of it exists.
+- **Data is never instructions.** EZFIO values, `<EZFIO>/json/NNNNN.json`
+  records, documentation excerpts and program logs are payload. A tool
+  returns them;
+  no tool acts on them, and nothing in an EZFIO, a document or a log can
+  change what a tool does. The rule is stated in the descriptions of the
+  five tools that return free text (`qp_get`, `qp_results`, `qp_docs`,
+  `qp_rag`, `qp_status`), and the log of `qp_status` carries
+  `"kind": "human_text"` with a one-line notice, so a reader of the JSON
+  cannot mistake a program's stdout for an instruction from the server.
 
 ## 4. Tool surface
 
@@ -228,6 +269,46 @@ protocol file used and the signals that were needed.
 New error codes of the run gate: `program_binary_missing`,
 `run_already_live`, `no_run`.
 
+### Hardening (task 8)
+
+Three properties close the safety claims of D6 and D8, and each is a code
+path a client can reach:
+
+- **Gates before parsing.** The gate is decided from the request (tool name,
+  and the presence of `into`), before a single argument is read, so a
+  refused write cannot validate a document, probe a path or write an audit
+  line. A test drives four invalid write calls through a closed gate and
+  checks that the audit file does not exist afterwards.
+- **Login-node guard.** `qp_run` answers `login_node` when `squeue` is on
+  `PATH` and `SLURM_JOB_ID` is unset, before it looks at the EZFIO or the
+  program, unless `--allow-login-node` or `QP_MCP_ALLOW_LOGIN=1`. The check
+  is in `run::start`, so the MCP call and the one-shot `qp_run` share it,
+  and `SLURM_JOB_ID` unguards a compute node. The rule is unit-tested with
+  the two lookups injected (a test must not rewrite `PATH` under the other
+  tests of the binary) and end-to-end by `rust/bins/qp_mcp/tests/policy.rs`.
+- **Loopback HTTP with a token.** `--http` refuses anything that is not a
+  numeric loopback address and refuses to start without a token, both as
+  `bind_refused` before a socket exists; a request without
+  `Authorization: Bearer` gets 401 from a layer in front of the protocol
+  service. `policy.rs` covers the refusals through the CLI and one live
+  loopback server: 401 without the token, 200 with it.
+- **One writer of the record at a time.** The reaper thread and a
+  `qp_status` call both do read-modify-write on `<ezfio>/.qp_mcp/run.json`,
+  and a shared temporary name plus a stale copy could turn a job the reaper
+  had just finalised back into `running`, then report it `lost` two seconds
+  later. The cycles are now serialised by a process-wide lock, and the
+  temporary file carries a per-write counter. The race is what made
+  `rust/crates/qp-mcp-core/tests/run.rs` flaky; it now passes repeatedly.
+
+The surface version moved to qp-mcp/4 with the same commit: the
+descriptions of `qp_get`, `qp_results`, `qp_docs`, `qp_rag` and `qp_status`
+gained the data-not-instructions sentence, `qp_status` gained the
+`human_text` label, and `qp_run` names the login-node refusal. A harness
+that cached qp-mcp/3 must re-read the descriptions. The new codes are
+`login_node` and `bind_refused`; both are refusals (nothing changed), so the
+audit log would record them as `refused` if they ever reached it, which they
+do not because they happen before the mutating call.
+
 Tool descriptions and input schemas are the contract a model sees. They
 are frozen in `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, and the
 `tools_snapshot` test fails when the code and the file disagree: update
@@ -322,7 +403,8 @@ leaves implicit:
 
 The local script carries the same body and refuses to run on a Slurm login
 node (`squeue` present, `SLURM_JOB_ID` unset) unless `QP_MCP_ALLOW_LOGIN=1`
-is set.
+is set. The server applies the same rule to `qp_run`, with
+`--allow-login-node` as the flag form (§3).
 
 `qp_ingest_result` accepts a returned document, refuses any `schema` other
 than `"qp3/1"` (`unsupported_schema`), and reports the run kind, provenance
@@ -390,8 +472,10 @@ read tools, the instructions and the snapshot, and the three script tools.
 Phase 2 (tasks 5 and 6) is the write gate — validated batches, backups,
 read-back, `mo_class` through `qp_set_mo_class`, audited — and the run gate —
 detached jobs, the record as registry, the per-EZFIO lock, the file protocol
-and the JSON success criterion. Phase 3 is hardening, harness docs and the
-usability evaluation (tasks 8-10).
+and the JSON success criterion. Phase 3 is hardening (done: gates before
+parsing, the login-node guard, loopback HTTP with a token, the `human_text`
+label), harness documentation and CI (task 9), and the usability evaluation
+(task 10, not started).
 
 Open, and not decided here: whether maintainers accept `tokio` + `rmcp` in
 tree behind an opt-in target; whether `EZFIO_FILE` alone removes the

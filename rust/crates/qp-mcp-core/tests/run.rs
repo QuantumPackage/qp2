@@ -10,6 +10,12 @@
 //! The stubs are POSIX shell scripts because that is what a program is to the
 //! kernel: a file with a shebang. The supervisor still never runs a shell
 //! itself; it starts the file with an argv array.
+//!
+//! Every call passes `allow_login_node = true`: these tests exercise the
+//! supervisor, and whether the machine that runs them is a Slurm login node
+//! (`run::is_login_node`, decision D8) must not change their outcome. The
+//! guard itself is tested by `bins/qp_mcp/tests/policy.rs` and by the unit
+//! tests of `run`.
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -159,7 +165,7 @@ fn run_returns_a_handle_and_feeds_the_child() {
     let ezfio = ezfio(dir.path());
     let canonical = fs::canonicalize(&ezfio).expect("canonical");
 
-    let handle = run::start(&env, &ezfio, "stub_wait").expect("start");
+    let handle = run::start(&env, &ezfio, "stub_wait", true).expect("start");
     assert_eq!(handle["state"], "running");
     assert_eq!(handle["program"], "stub_wait");
     let pid = u32::try_from(handle["pid"].as_u64().expect("pid")).expect("fits");
@@ -196,8 +202,8 @@ fn a_second_run_is_refused() {
     stubs(&env);
     let ezfio = ezfio(dir.path());
 
-    let first = run::start(&env, &ezfio, "stub_wait").expect("first");
-    let error = run::start(&env, &ezfio, "stub_json").expect_err("second");
+    let first = run::start(&env, &ezfio, "stub_wait", true).expect("first");
+    let error = run::start(&env, &ezfio, "stub_json", true).expect_err("second");
     assert_eq!(error.code(), "run_already_live");
     assert!(
         error.to_string().contains(first["job"].as_str().expect("job")),
@@ -218,7 +224,7 @@ fn json_is_the_success_criterion() {
     stubs(&env);
     let ezfio = ezfio(dir.path());
 
-    run::start(&env, &ezfio, "stub_json").expect("start");
+    run::start(&env, &ezfio, "stub_json", true).expect("start");
     let report = wait_terminal(&env, &ezfio);
     assert_eq!(report["state"], "done");
     assert_eq!(report["exit"], 0);
@@ -237,7 +243,7 @@ fn a_failing_program_is_reported() {
     stubs(&env);
     let ezfio = ezfio(dir.path());
 
-    run::start(&env, &ezfio, "stub_fail").expect("start");
+    run::start(&env, &ezfio, "stub_fail", true).expect("start");
     let report = wait_terminal(&env, &ezfio);
     assert_eq!(report["state"], "failed");
     assert_eq!(report["exit"], 3);
@@ -253,7 +259,7 @@ fn a_restarted_server_reattaches() {
     let (dir, env) = tree();
     stubs(&env);
     let ezfio = ezfio(dir.path());
-    let handle = run::start(&env, &ezfio, "stub_wait").expect("start");
+    let handle = run::start(&env, &ezfio, "stub_wait", true).expect("start");
 
     // A different server instance: a fresh environment, no shared state.
     let restarted = Env::new(env.root()).expect("env");
@@ -282,7 +288,7 @@ fn a_lost_job_is_never_killed() {
     let (dir, env) = tree();
     stubs(&env);
     let ezfio = ezfio(dir.path());
-    let handle = run::start(&env, &ezfio, "stub_wait").expect("start");
+    let handle = run::start(&env, &ezfio, "stub_wait", true).expect("start");
     let pid = u32::try_from(handle["pid"].as_u64().expect("pid")).expect("fits");
     let start = run::process_start(pid).expect("start time");
 
@@ -323,7 +329,7 @@ fn cancel_uses_the_file_protocol() {
     stubs(&env);
     let ezfio = ezfio(dir.path());
 
-    run::start(&env, &ezfio, "stub_wait").expect("start");
+    run::start(&env, &ezfio, "stub_wait", true).expect("start");
     let report = run::cancel(&env, &ezfio, true, Duration::from_secs(5)).expect("soft");
     assert_eq!(report["protocol"], "qpstop");
     assert_eq!(report["cancelled"], true);
@@ -334,7 +340,7 @@ fn cancel_uses_the_file_protocol() {
     assert_eq!(report["state"], "cancelled");
 
     // A new run clears the markers the previous one left.
-    run::start(&env, &ezfio, "stub_wait").expect("second run");
+    run::start(&env, &ezfio, "stub_wait", true).expect("second run");
     assert!(
         !ezfio.join("work/qpstop").exists(),
         "a stale marker would stop the new run at its first iteration"
@@ -349,7 +355,7 @@ fn cancel_escalates_to_term_then_kill() {
     stubs(&env);
     let ezfio = ezfio(dir.path());
 
-    let handle = run::start(&env, &ezfio, "stub_stubborn").expect("start");
+    let handle = run::start(&env, &ezfio, "stub_stubborn", true).expect("start");
     let pid = u32::try_from(handle["pid"].as_u64().expect("pid")).expect("fits");
     let report = run::cancel(&env, &ezfio, false, Duration::from_millis(200)).expect("cancel");
     assert_eq!(report["cancelled"], true);
@@ -371,7 +377,7 @@ fn the_input_check_runs_first() {
         "#!/bin/sh\nprintf '%s' \"$QP_EDIT_CONFIG\" > \"$2/editor_config.txt\"\nexit 1\n",
     );
 
-    let error = run::start(&env, &ezfio, "stub_wait").expect_err("inconsistent");
+    let error = run::start(&env, &ezfio, "stub_wait", true).expect_err("inconsistent");
     assert_eq!(error.code(), "input_inconsistent");
 
     // The checker was pointed at the tree's configuration, because a server a
@@ -397,7 +403,7 @@ fn the_input_check_runs_first() {
 
     // The same call succeeds once the tree's checker accepts the input.
     tool_stub(&env, "qp_edit", "#!/bin/sh\nexit 0\n");
-    run::start(&env, &ezfio, "stub_wait").expect("start");
+    run::start(&env, &ezfio, "stub_wait", true).expect("start");
     run::cancel(&env, &ezfio, false, Duration::from_secs(5)).expect("cancel");
 }
 
@@ -408,11 +414,11 @@ fn the_preflight_distinguishes_unknown_from_missing() {
     stubs(&env);
     let ezfio = ezfio(dir.path());
 
-    let error = run::start(&env, &ezfio, "nope").expect_err("unknown");
+    let error = run::start(&env, &ezfio, "nope", true).expect_err("unknown");
     assert_eq!(error.code(), "program_unknown");
     assert!(error.to_string().contains("Possible choices"), "{error}");
 
-    let error = run::start(&env, &ezfio, "stub_ghost").expect_err("missing");
+    let error = run::start(&env, &ezfio, "stub_ghost", true).expect_err("missing");
     assert_eq!(error.code(), "program_binary_missing");
     assert!(error.to_string().contains("stub_ghost"), "{error}");
     assert!(
@@ -428,7 +434,7 @@ fn json_reads_respect_the_min_interval() {
     let (dir, env) = tree();
     stubs(&env);
     let ezfio = ezfio(dir.path());
-    run::start(&env, &ezfio, "stub_late").expect("start");
+    run::start(&env, &ezfio, "stub_late", true).expect("start");
 
     // Wait until the stub's document is seen (a zero interval always reads).
     let deadline = Instant::now() + Duration::from_secs(8);
@@ -490,7 +496,7 @@ fn run_calls_are_audited() {
     let log = dir.path().join("logs/audit.jsonl");
     let env = env.with_audit(&log);
 
-    run::start(&env, &ezfio, "stub_wait").expect("start");
+    run::start(&env, &ezfio, "stub_wait", true).expect("start");
     run::status(&env, &ezfio, 5, Duration::ZERO).expect("status");
     run::cancel(&env, &ezfio, false, Duration::from_secs(5)).expect("cancel");
 

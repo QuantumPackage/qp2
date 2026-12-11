@@ -9,6 +9,7 @@ name = "qp_mcp"
 path = "src/main.rs"
 
 [dependencies]
+axum = { workspace = true }
 clap = { workspace = true }
 qp-mcp-core = { path = "../../crates/qp-mcp-core" }
 rmcp = { workspace = true }

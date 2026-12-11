@@ -265,6 +265,34 @@ pub enum Error {
         tool: String,
     },
 
+    /// A local run was refused on a Slurm login node (decision D8).
+    ///
+    /// `squeue` on `PATH` with `SLURM_JOB_ID` unset is what a login node looks
+    /// like, and a program started there competes with every job of the
+    /// cluster. Its own code, because the fix is neither a missing binary nor
+    /// a bad input: it is to submit the Slurm plan, or to say that this really
+    /// is where the run belongs.
+    #[error(
+        "refusing to run {program} here: squeue is on PATH and SLURM_JOB_ID is unset, so this looks like a Slurm login node (submit qp_plan_slurm, or pass --allow-login-node / set QP_MCP_ALLOW_LOGIN=1)"
+    )]
+    LoginNode {
+        /// Program the caller asked to run.
+        program: String,
+    },
+
+    /// The HTTP listener was asked for an address the server refuses.
+    ///
+    /// The streamable-HTTP transport is opt-in and local (decision D6): a
+    /// non-loopback bind would expose the tool surface to the network, and a
+    /// loopback bind without a token would expose it to every local process.
+    #[error("refusing to serve HTTP on {address}: {reason}")]
+    BindRefused {
+        /// Address the caller asked for.
+        address: String,
+        /// Why it is refused.
+        reason: &'static str,
+    },
+
     /// A shipped helper (a Python script of the tree) failed.
     #[error("{tool} failed ({status}): {stderr}")]
     HelperFailed {
@@ -345,6 +373,8 @@ impl Error {
             Self::ScriptHash { .. } => "script_hash_mismatch",
             Self::GateClosed { .. } => "gate_closed",
             Self::NotAvailable { .. } => "not_available",
+            Self::LoginNode { .. } => "login_node",
+            Self::BindRefused { .. } => "bind_refused",
             Self::HelperFailed { .. } => "helper_failed",
             Self::Audit { .. } => "audit_failed",
             Self::Transport(_) => "transport_error",
@@ -408,6 +438,8 @@ impl Error {
             Self::BadRequest(_)
                 | Self::GateClosed { .. }
                 | Self::NotAvailable { .. }
+                | Self::LoginNode { .. }
+                | Self::BindRefused { .. }
                 | Self::UnknownKey { .. }
                 | Self::InvalidValue { .. }
                 | Self::EzfioExists { .. }
@@ -565,6 +597,13 @@ mod tests {
             },
             Error::NotAvailable {
                 tool: "qp_set".to_string(),
+            },
+            Error::LoginNode {
+                program: "fci".to_string(),
+            },
+            Error::BindRefused {
+                address: "0.0.0.0:8765".to_string(),
+                reason: "not a loopback address",
             },
             Error::unknown_key("nope/key", "Possible keys: electron/elec_alpha_num"),
             Error::invalid_value("mo_num", "expected an integer"),
