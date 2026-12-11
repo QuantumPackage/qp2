@@ -116,6 +116,11 @@ check would only add a way to disagree. The spec's own numbers disagree
 fifteen is the count that satisfies the range without dropping a
 capability.
 
+The three script tools are read-gated: they render text and touch nothing,
+so `pure` in the table describes the effect, not a fourth flag. A gated
+tool called without its flag answers `gate_closed`; a tool of a later
+phase answers `not_available`. Neither is ever a silent no-op.
+
 Tool descriptions and input schemas are the contract a model sees. They
 are frozen in `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, and the
 `tools_snapshot` test fails when the code and the file disagree: update
