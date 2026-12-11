@@ -736,14 +736,18 @@ INPUT_PRUNE = ("IRPF90_temp", "__pycache__", ".git")
 
 
 def newest_input_mtime():
-    """Newest mtime among the files the dump and the merge read."""
+    """Newest mtime among the files the dump and the merge read.
+
+    The build manifests are deliberately absent: `qp_create_ninja update`
+    rewrites them on every `make` (no write-if-changed), so their mtime
+    says nothing about the sources. A graph change that matters (a module
+    added or removed, a plugin installed) moves a source mtime anyway.
+    """
     newest = 0.0
-    for name in ("config/build.ninja", "config/Makefile",
-                 "quantum_package.rc"):
-        try:
-            newest = max(newest, (QP_ROOT / name).stat().st_mtime)
-        except OSError:
-            pass
+    try:
+        newest = (QP_ROOT / "quantum_package.rc").stat().st_mtime
+    except OSError:
+        pass
     for root in INPUT_ROOTS:
         base = QP_ROOT / root
         if not base.is_dir():
