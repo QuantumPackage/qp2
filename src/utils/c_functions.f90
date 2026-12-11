@@ -85,6 +85,12 @@ interface
     end function
   end interface
 
+interface
+    integer(c_long_long) function qp_avail_mem_bytes() bind(C)
+      use iso_c_binding
+    end function
+  end interface
+
 ! Return large malloc chunks to the OS (glibc; no-op elsewhere,
 ! see c_funcs.c).
 interface

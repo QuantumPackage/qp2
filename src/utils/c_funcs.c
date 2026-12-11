@@ -118,7 +118,10 @@ void sscanf_sd_c(const char* str, char* s1, int* i)
 
 #ifdef __APPLE__
 #include <sys/sysctl.h>
+#include <stdint.h>
 #include <mach/mach.h>
+#include <mach/mach_host.h>
+#include <mach/vm_statistics.h>
 
 /* Total physical memory of the host, in bytes (macOS). */
 long long qp_phys_mem_bytes(void)
@@ -152,6 +155,32 @@ long long qp_rss_bytes(void)
 long long qp_vsize_bytes(void)
 {
   return (long long) qp_task_basic().virtual_size;
+}
+
+/* Memory the host can hand to a new allocation without swapping, in
+ * bytes: the macOS analogue of Linux's MemAvailable.  The sum is
+ * free + inactive + speculative pages -- macOS keeps most of its file
+ * cache in the inactive list, which the kernel reclaims on demand.
+ * Purgeable pages are counted inside active/inactive, so they are
+ * deliberately not added again: the figure is conservative.  Measured
+ * against `vm_stat` (M1 mini, 2026-12-11: page 16384, 8 GiB installed,
+ * 3.67 GB available).  Returns -1 when the Mach query fails. */
+long long qp_avail_mem_bytes(void)
+{
+  static mach_port_t host = MACH_PORT_NULL;
+  vm_size_t page_size = 0;
+  vm_statistics64_data_t vm;
+  mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
+
+  if (host == MACH_PORT_NULL) host = mach_host_self();
+  if (host_page_size(host, &page_size) != KERN_SUCCESS) return -1;
+  if (host_statistics64(host, HOST_VM_INFO64, (host_info64_t)&vm, &count)
+      != KERN_SUCCESS)
+    return -1;
+  return (long long)(((uint64_t)vm.free_count
+                    + (uint64_t)vm.inactive_count
+                    + (uint64_t)vm.speculative_count)
+                   * (uint64_t)page_size);
 }
 #endif
 
