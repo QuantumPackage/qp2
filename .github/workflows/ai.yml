@@ -42,3 +42,30 @@ jobs:
         run: python3 ai/bin/check_ai.py stale --strict
       - name: Unit tests
         run: python3 -m unittest discover -s ai/tests -t .
+
+      # The MCP server is an opt-in workspace target (ai/mcp.md §2): a bare
+      # `cargo build --release` over default-members does not see it, so the
+      # package is named. The workspace flag is what reaches both MCP crates
+      # in the test and clippy steps; a bare `cargo clippy` would skip them.
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          cargo --version
+      # qp-ezfio links the ezfio-core crate of this submodule; the AI job does
+      # not build the Fortran tree, so only that one submodule is fetched.
+      - name: Rust dependencies (ezfio-core submodule)
+        run: git submodule update --init external/ezfio
+      - name: MCP server (opt-in target)
+        working-directory: rust
+        run: cargo build -p qp_mcp --release
+      # qp_edit is excluded: its integration tests load data/qp_edit_config, a
+      # gitignored artifact of the Fortran configure that this job does not
+      # build, so they cannot start on a fresh checkout (ai/mcp.md §11). The
+      # MCP crates and the rest of the workspace do run here.
+      - name: Rust tests (workspace, qp_edit excluded)
+        working-directory: rust
+        run: cargo test --workspace --exclude qp_edit --no-fail-fast
+      - name: Rust clippy (workspace, all targets)
+        working-directory: rust
+        run: cargo clippy --workspace --all-targets -- -D warnings

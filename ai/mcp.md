@@ -134,11 +134,10 @@ The call refuses any argument that is not a positive process id, because
   contract, so a call must not look reproduced when no record of it exists.
 - **Data is never instructions.** EZFIO values, `<EZFIO>/json/NNNNN.json`
   records, documentation excerpts and program logs are payload. A tool
-  returns them;
-  no tool acts on them, and nothing in an EZFIO, a document or a log can
-  change what a tool does. The rule is stated in the descriptions of the
-  five tools that return free text (`qp_get`, `qp_results`, `qp_docs`,
-  `qp_rag`, `qp_status`), and the log of `qp_status` carries
+  returns them; no tool acts on them, and nothing in an EZFIO, a document or
+  a log can change what a tool does. The rule is stated in the descriptions
+  of the five tools that return free text (`qp_get`, `qp_results`,
+  `qp_docs`, `qp_rag`, `qp_status`), and the log of `qp_status` carries
   `"kind": "human_text"` with a one-line notice, so a reader of the JSON
   cannot mistake a program's stdout for an instruction from the server.
 
@@ -175,6 +174,18 @@ The three script tools are read-gated: they render text and touch nothing,
 so `pure` in the table describes the effect, not a fourth flag. A gated
 tool called without its flag answers `gate_closed`; a tool of a later
 phase answers `not_available`. Neither is ever a silent no-op.
+
+### Reads (task 3)
+
+The seven read tools never write, so they need no flag and write no audit
+line. `qp_env` reports the tree, the git stamp, the surface version, the JSON
+schema and the gates; `qp_programs` reads `data/executables` and derives, per
+module, whether the source calls `json_init`; `qp_describe` adds the module,
+the source path and the binary; `qp_get` reads one attribute typed by the
+`qp-ezfio` registry, accepting a bare name when exactly one group declares it;
+`qp_results` reads the highest valid record (§6); `qp_docs` and `qp_rag` spawn
+the two shipped Python helpers with an argv array and return what they print.
+What they return is data (§3): a value, a record, an excerpt.
 
 ### Writes (task 5)
 
@@ -268,6 +279,14 @@ protocol file used and the signals that were needed.
 
 New error codes of the run gate: `program_binary_missing`,
 `run_already_live`, `no_run`.
+
+### Pure (task 7)
+
+`qp_plan_slurm`, `qp_plan_local` and `qp_ingest_result` render or validate
+text and touch nothing. They are read-gated because they need no flag of
+their own, not because they mutate: `pure` in the table describes the effect,
+not a fourth flag. The rendering, the header and the ingest rules are §8;
+installing a document (`into`) is the write path, audited with `qp_set`.
 
 ### Hardening (task 8)
 
@@ -414,27 +433,116 @@ belongs with task 5.
 
 ## 9. Registering the server
 
-No harness configuration is committed. The example below is the shape
-verified for a client that reads `.mcp.json`; write it in your own checkout
-or home directory, never at the repository root (`AGENTS.md` §14):
+No harness configuration is committed: write it in your own checkout or home
+directory, never at the repository root (`AGENTS.md` §14). The four stanzas
+below launch the same binary — the release `qp_mcp` that `make mcp` builds,
+on `PATH` through `etc/paths.rc` — with the `serve` subcommand; use an
+absolute path in a config file, because a harness does not start in your
+shell. All four receive the five instructions of §5 verbatim in the
+`initialize` result and the fifteen tools of §4, all over stdio: none of them
+parses stdout, and none needs the HTTP transport.
+
+### OpenCode
+
+```
+opencode mcp add qp3 --env QP_ROOT=/path/to/qp3 -- \
+  /path/to/qp3/rust/target/release/qp_mcp serve
+```
+
+What to expect: `opencode mcp list` reports `qp3 connected`, and the agent
+sees the fifteen tool names. The equivalent configuration entry is
+`mcp.servers.qp3` with `"type": "local"`, the same `command` array and
+`"environment": {"QP_ROOT": "/path/to/qp3"}`; `--global` writes it to the
+user config instead of the project one. Add `--root /path/to/qp3` to the
+command to confine every path argument to the checkout.
+
+### Claude Code
+
+```
+claude mcp add qp3 -- /path/to/qp3/rust/target/release/qp_mcp serve --root /path/to/qp3
+```
+
+`--scope user` makes the server available in every project; the default is
+the current project. `claude mcp list` reports the connection and `/mcp`
+shows the tool list. Pass `-e QP_ROOT=/path/to/qp3` if the shell the client
+inherits has not sourced `quantum_package.rc`.
+
+### VS Code (Copilot)
 
 ```json
 {
-  "mcpServers": {
+  "servers": {
     "qp3": {
-      "command": "rust/target/release/qp_mcp",
+      "type": "stdio",
+      "command": "/path/to/qp3/rust/target/release/qp_mcp",
       "args": ["serve", "--root", "/path/to/qp3"]
     }
   }
 }
 ```
 
-Drop `--root` to let the server accept absolute paths outside the
-checkout (the acceptance commands use an EZFIO copy in a temporary
-directory). Add `--allow-write` or `--allow-run` only when the harness is
-trusted with an EZFIO and with job control.
+Put it in the workspace's .vscode/mcp.json, or in the user profile. The MCP
+view lists the server and the chat tool picker shows the fifteen tools; the
+first call of a gated tool fails with `gate_closed` unless the command
+carries the flag.
 
-## 10. Verification
+### Cursor
+
+```json
+{
+  "mcpServers": {
+    "qp3": {
+      "command": "/path/to/qp3/rust/target/release/qp_mcp",
+      "args": ["serve", "--root", "/path/to/qp3"]
+    }
+  }
+}
+```
+
+In `~/.cursor/mcp.json` (global) or the project's .cursor/mcp.json.
+Cursor lists the server under Settings → MCP and asks for approval the first
+time a tool is called.
+
+### What the flags change
+
+`--root DIR` confines every path argument to `DIR`; without it the server
+accepts the absolute paths it is given, which is what the acceptance
+commands need. `--allow-write` and `--allow-run` are the only way a harness
+can change an EZFIO or start a job; until they are in the command, `qp_set`
+and `qp_run` answer `gate_closed`. `--allow-login-node` does the same for a
+Slurm login node. A client that cannot launch a process uses the same binary
+with `serve --http 127.0.0.1:PORT` and `QP_MCP_HTTP_TOKEN`, not `serve`; no
+stanza above needs it.
+
+## 10. Known limits
+
+- **The job layer is Linux end to end.** A QP3 program reads
+  `/proc/meminfo`; on macOS it dies at start with `Fortran runtime error:
+  Cannot open file '/proc/meminfo'`. The supervisor, the record, the lock and
+  the JSON criterion are validated on macOS with stub programs, but a real
+  run needs a Linux host (the dell laptop or Ampere). The one real CIPSI job
+  that closes this is task 11 of the spec, not done here.
+- **A one-shot `qp_mcp run` has no reaper.** The subcommand starts the
+  child, prints the handle and exits; the child is reparented to init and
+  nobody observes its exit code. The job then reads `running` until the
+  two-second lost window closes, then `lost`. `lost` is the honest name for
+  "the process is gone and nobody watched it exit", not a verdict on the
+  program. A harness keeps the `serve` process alive, which is what keeps
+  the reaper; a shell user has to read the record and the `json/` directory
+  afterwards.
+- **`lost` is terminal.** A job nobody reaped is never resurrected:
+  `qp_status` reports `lost`, `qp_cancel` refuses to signal a process it
+  cannot identify, and the result is read from `json/` as usual. A server
+  restart does not change it, by design — a pid reused by another process
+  must never be signalled.
+- **About 90 of the 103 programs write no JSON record** (§1). For those,
+  `qp_status` reports the exit code and `success: false`, and `qp_results`
+  answers `no_json_record`; stdout in the log is the only human trace, and it
+  is data.
+- **No cluster layer.** `qp_run` is local; the Slurm path is a rendered script
+  a human submits (§8). Nothing here opens an ssh connection.
+
+## 11. Verification
 
 The acceptance commands of the spec, runnable in one block:
 
@@ -465,7 +573,22 @@ a remote command, and `qp_mcp tools --json` must match the committed
 `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, whose `tools` member
 it prints (the test in that crate does it for CI).
 
-## 11. Phases and open questions
+The workspace commands CI runs are `cargo build -p qp_mcp --release`,
+`cargo test --workspace --exclude qp_edit --no-fail-fast` and `cargo clippy
+--workspace --all-targets -- -D warnings`, in `.github/workflows/ai.yml`.
+That workflow carries no branch filter: it runs on every pull request whose
+paths touch `ai/**` or `Makefile`, so the MCP steps run on this branch's PR,
+while the other workflows stay master/dev-stable only. `qp_edit` is excluded
+because its integration tests load the qp_edit configuration directory, a
+gitignored artifact of the Fortran configure that this lightweight job does
+not build (all 20 of its tests fail on a fresh checkout without it), and
+because `rust/bins/qp_edit/tests/check_mode.rs` has a failing
+`c3_missing_defaults_are_materialised` at this revision — unrelated to the
+MCP crates, and flagged rather than fixed here. The workspace flag on
+`clippy` is not cosmetic: `default-members` hides both MCP packages from a
+bare `cargo clippy`.
+
+## 12. Phases and open questions
 
 Phase 1 (tasks 1-4 and 7) is the ADR, the build target, the core crate, the
 read tools, the instructions and the snapshot, and the three script tools.
