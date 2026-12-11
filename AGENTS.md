@@ -78,10 +78,20 @@ external/              git submodules: ezfio, irpf90, qp2-dependencies
 
 ```bash
 source quantum_package.rc      # or: ./bin/qpsh   (interactive QP shell)
-make                           # root: build every module, then the Rust tool layer
+make                           # root: modules, Rust tools, RAG index, qp_mcp
 make                           # inside a module dir: build that module + Rust tool layer
 make -f $QP_ROOT/config/Makefile module_<name>   # build one module from anywhere
 ```
+
+The root `make` is `make all`: after the tree and the Rust tool layer it
+builds the code-model RAG index (`share/rag`, §13) and the MCP server
+(`rust/target/release/qp_mcp`, `ai/mcp.md`), so a fresh build is usable by
+an agent with no extra step. Both are incremental — `rag` stops when the
+index is newer than its inputs, cargo when the binary is up to date — and
+each stays callable alone (`make rag`, `make mcp`). A failure of either
+fails the build; what stays opt-in is the server's *use*, not its build:
+without `--allow-write` / `--allow-run` it changes nothing and runs
+nothing.
 
 The build system is GNU make by default. The opt-in ninja alternative is
 `./configure -c config/<cfg> -b ninja`; from then on the same three
@@ -448,6 +458,13 @@ generator: `rm src/*/ezfio_interface.irp.f && ninja` and run again.
   opt-in per clone as a `pre-commit` hook:
   `git config core.hooksPath scripts/git-hooks` (bypass one commit with
   `QP_SKIP_DOCS_HOOK=1`). It needs a fully built tree and takes ~15 s.
+- **Rust tests pass on a bare clone, with no environment and a
+  case-sensitive file system.** The `ai.yml` job runs
+  `cargo test --workspace --exclude qp_edit` on a fresh checkout: no
+  `$QP_ROOT`, no `$HOME/qp2`, no build. Anchor a fixture in a temporary
+  `$QP_ROOT` (`data/executables`, `data/basis`, `data/pseudo`) rather than
+  in an absolute path, and remember that `tempfile` names carry uppercase
+  letters — a fixture that only works on macOS fails there (2026-12-11).
 
 ## 12. Pitfalls checklist
 
@@ -479,13 +496,15 @@ machine-readable model of the whole source tree — one `irpf90 -J` dump
 per build edge of the configured build manifest (`config/Makefile` in
 make mode, `config/build.ninja` in ninja mode; 25 modules, run with the
 exact `$IRPF90_FLAGS` of the build) — merged into one corpus with a
-SQLite FTS5/BM25 index. It lands in
+SQLite FTS5/BM25 index. It is part of the default build (§3) and stops
+with `rag: up to date` when `share/rag/qp2_rag.db` is newer than its
+inputs; `--force` (`python3 scripts/rag/qp_rag.py build --force`)
+rebuilds unconditionally. It lands in
 `$QP_ROOT/share/rag/` (gitignored): `per-module/<M>.json` × 25,
 `qp2.json` (merged model), `qp2_rag.db` (index), `merge-report.json`
-(counts, collisions, applied renames). It is not part of the default
-build; the build tool rebuilds it automatically when any module source
-or the tool changes, and a rebuild takes about half a minute on a built
-tree (25 `irpf90 -J` dumps + the index).
+(counts, collisions, applied renames). A rebuild takes about half a
+minute on a built tree (25 `irpf90 -J` dumps + the index); the freshness
+guard above keeps it off the critical path of an unchanged tree.
 
 Requirement: an irpf90 with `-J` (≥ 2.3.3) and the `include_dirs` field
 in its dump — the in-tree `external/irpf90` pin carries both (it is on

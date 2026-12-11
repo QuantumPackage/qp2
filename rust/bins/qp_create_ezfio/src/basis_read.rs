@@ -897,13 +897,20 @@ mod tests {
 
     #[test]
     fn auxiliary_pseudo_names_are_lowercased() {
-        let (_dir, path) = scratch("bfd.pseudo", "H GEN 1 0\n0\n\n");
-        // The file on disk is lowercase; the spec is not.
-        let upper = path.parent().expect("parent").join("BFD.PSEUDO");
-        fs::rename(&path, &upper).expect("rename fixture");
-        let spec = format!("H:{}", upper.display());
-        let table = read_pseudo(Some(&spec), &atoms(&["H"]), Path::new("")).expect("lowercase");
+        // The library on disk is lowercase, the spec is not. Anchored in a
+        // fake `$QP_ROOT` so the assertion holds on a case-sensitive file
+        // system too, where `BFD` names nothing.
+        let (_dir, root) = fake_root("pseudo", "bfd", "H GEN 1 0\n0\n\n");
+        let table = read_pseudo(Some("H:BFD"), &atoms(&["H"]), &root).expect("lowercase");
         assert!(table.text(Element::H).is_some());
+        // The error text carries the lowercased name; this holds on a
+        // case-insensitive file system as well, where the line above passes
+        // either way.
+        let error = read_pseudo(Some("H:ZZZ"), &atoms(&["H"]), &root).expect_err("missing");
+        assert_eq!(
+            error.to_string(),
+            "qp_create_ezfio: Pseudo file zzz not found."
+        );
     }
 
     #[test]
@@ -925,10 +932,14 @@ mod tests {
 
     #[test]
     fn the_leftmost_pseudo_spec_wins() {
-        let (_a, a) = scratch("a.pseudo", "H GEN 1 0\n0\n\n");
-        let (_b, b) = scratch("b.pseudo", "H GEN 2 0\n0\n\n");
-        let spec = format!("H:{}|H:{}", a.display(), b.display());
-        let table = read_pseudo(Some(&spec), &atoms(&["H"]), Path::new("")).expect("first");
+        // Two library names in one fake `$QP_ROOT`: the entries are read
+        // right to left, so only a leftmost-wins table ends on `a`.
+        let dir = tempdir().expect("tempdir");
+        let data = dir.path().join("data").join("pseudo");
+        fs::create_dir_all(&data).expect("create data dir");
+        fs::write(data.join("a"), "H GEN 1 0\n0\n\n").expect("write a");
+        fs::write(data.join("b"), "H GEN 2 0\n0\n\n").expect("write b");
+        let table = read_pseudo(Some("H:a|H:b"), &atoms(&["H"]), dir.path()).expect("first");
         assert_eq!(table.text(Element::H), Some("H GEN 1 0\n0\n\n"));
     }
 

@@ -45,13 +45,22 @@ qp rag query "PT2 selection" -k 5
 qp rag graph n_det --depth 3
 ```
 
-  The corpus lives in `share/rag/` and is rebuilt by `make rag`. The `file`
+  The corpus lives in `share/rag/` and comes with the build (`make`, which
+  runs `make rag`; that target stops when the index is fresh, `--force`
+  rebuilds it). The `file`
   field of a record is the ground truth for where an entity lives.
 - **Documentation question** → `ai/docs/INDEX.md`, then
   `python3 ai/bin/qp_docs.py search "<terms>"`.
 - **Exact string** → `git grep -n '<string>'`. Never a plain
   `grep -r src/`: a module directory contains symlinks to the modules it
   NEEDs, so a plain grep reports code that is not in that module.
+
+If the session has a `qp_mcp` server configured (`ai/mcp.md`), ask it rather
+than the shell: `qp_rag` for the code model, `qp_docs` for the pages,
+`qp_describe` for a program's module and source, `qp_get` for one EZFIO key,
+`qp_set` for a validated write. Its answers are JSON and its tools never run
+a shell; never parse a program's stdout, which is a human summary
+(AGENTS.md §9).
 
 ## Module anatomy
 

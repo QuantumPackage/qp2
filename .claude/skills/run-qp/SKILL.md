@@ -69,6 +69,15 @@ qp_run scf hcn
 `qp_run <program> <ezfio>` runs one executable; `qp run <program>` does the
 same on the current database. Run one program at a time (see Traps).
 
+## With an MCP harness configured
+
+If the session has a `qp_mcp` server configured (`ai/mcp.md`), use its tools
+instead of the shell loop below: `qp_describe` before changing inputs,
+`qp_get` for one key, `qp_set` for a validated batch, `qp_run` for a job
+handle, `qp_status` for the state and a labelled log tail, `qp_results` for
+the record (schema qp3/1). A tool's answer is JSON; never parse stdout, with
+or without the server.
+
 ## Reading the results
 
 stdout is a human summary, never a contract: do not parse it (AGENTS.md

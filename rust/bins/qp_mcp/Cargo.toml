@@ -1,0 +1,20 @@
+[package]
+name = "qp_mcp"
+description = "qp3 Model Context Protocol server: EZFIO state, JSON result records, program table and script rendering over stdio"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "qp_mcp"
+path = "src/main.rs"
+
+[dependencies]
+axum = { workspace = true }
+clap = { workspace = true }
+qp-mcp-core = { path = "../../crates/qp-mcp-core" }
+rmcp = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

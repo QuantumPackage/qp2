@@ -1,0 +1,16 @@
+[package]
+name = "qp-mcp-core"
+description = "QP3 MCP server core: QP_ROOT resolution, path confinement, EZFIO and JSON read path, program table, script rendering (no protocol, no async)"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+qp-cli = { path = "../qp-cli" }
+qp-ezfio = { path = "../qp-ezfio" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

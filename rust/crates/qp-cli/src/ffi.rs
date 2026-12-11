@@ -8,6 +8,7 @@
 //! |---|---|---|
 //! | [`local_time`] | `Unix.localtime` (`qp_run.ml:102`) | `std` has no local-time conversion (`chrono` is not a dependency) |
 //! | [`install_sigusr1`] | `Sys.set_signal Sys.sigusr1` (`qp_run.ml:88`) | `std` has no signal API |
+//! | [`send_signal`] | — (MCP job supervisor) | `std` can only send `SIGKILL`, through [`std::process::Child::kill`], and only with a `Child` in hand; the supervisor has a pid and needs `TERM` first |
 //!
 //! # Signal safety
 //!
@@ -148,6 +149,68 @@ pub fn take_sigusr1() -> bool {
     SIGUSR1_RECEIVED.swap(false, Ordering::Relaxed)
 }
 
+/// A signal a supervisor can send to another process.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Signal {
+    /// `SIGTERM`: the polite stop, which a program may handle.
+    Term,
+    /// `SIGKILL`: the stop the kernel enforces.
+    Kill,
+}
+
+impl Signal {
+    /// The libc number of the signal.
+    fn number(self) -> libc::c_int {
+        match self {
+            Self::Term => libc::SIGTERM,
+            Self::Kill => libc::SIGKILL,
+        }
+    }
+}
+
+/// Send `signal` to `pid` (`kill(2)`).
+///
+/// A process that is already gone (`ESRCH`) is not an error: for a supervisor
+/// the goal is that the process stops, and it did. Any other failure
+/// (`EPERM` for another user's process) is reported.
+///
+/// `pid` **must be a real process id**. `kill` gives `0`, `-1` and any
+/// negative argument a totally different meaning — the caller's process
+/// group, or every process of the user — so anything that does not fit a
+/// positive `pid_t` is refused here rather than translated. That is not
+/// defensive noise: a truncated `u32` becomes `-1`, and `kill(-1, SIGKILL)`
+/// kills the session that started the supervisor.
+///
+/// # Errors
+///
+/// [`Error`] when `pid` is not a positive `pid_t`, or when `kill` fails for a
+/// reason other than `ESRCH`.
+pub fn send_signal(pid: u32, signal: Signal) -> Result<(), Error> {
+    let target = libc::pid_t::try_from(pid)
+        .ok()
+        .filter(|target| *target > 0)
+        .ok_or_else(|| {
+            Error::new(
+                "kill",
+                format!("refusing to signal pid {pid}: not a positive process id"),
+            )
+        })?;
+    // SAFETY: `kill` takes a pid and a signal number and has no other
+    // precondition; it cannot touch our memory. `target` is a positive
+    // `pid_t`, so it names one process and never a process group. The pid
+    // comes from a `std::process::Child` this process spawned, and the caller
+    // checked the process start time, so the call cannot reach a recycled pid.
+    let status = unsafe { libc::kill(target, signal.number()) };
+    if status == 0 {
+        return Ok(());
+    }
+    let error = std::io::Error::last_os_error();
+    if error.raw_os_error() == Some(libc::ESRCH) {
+        return Ok(());
+    }
+    Err(Error::new("kill", error))
+}
+
 /// The current `errno` as its description.
 fn last_os_error() -> std::io::Error {
     std::io::Error::last_os_error()
@@ -208,5 +271,34 @@ mod tests {
         }
         assert!(received, "the SIGUSR1 handler did not set the flag");
         assert!(!take_sigusr1(), "consuming clears the flag");
+    }
+
+    /// `TERM` stops a child this process started, and a pid that is gone is
+    /// not an error.
+    #[test]
+    fn send_signal_reaches_the_child() {
+        let mut child = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .expect("spawn sleep");
+        send_signal(child.id(), Signal::Term).expect("TERM");
+        let status = child.wait().expect("wait");
+        assert!(!status.success(), "the sleep was terminated");
+
+        // `kill(2)` on a pid nobody owns is ESRCH, which the supervisor reads
+        // as "already gone". The id is valid and unallocated; `i32::MAX` is
+        // not, and is refused by the guard below.
+        send_signal(i32::MAX as u32 - 1, Signal::Kill).expect("gone");
+    }
+
+    /// The three arguments `kill` reads as "a group, or everybody" are
+    /// refused instead of translated: `u32::MAX` truncates to `-1`, and
+    /// `kill(-1, SIGKILL)` would kill the whole session.
+    #[test]
+    fn group_signals_are_refused() {
+        for pid in [0, u32::MAX, i32::MAX as u32 + 1] {
+            let error = send_signal(pid, Signal::Kill).expect_err("refused");
+            assert!(error.to_string().contains("refusing to signal pid"));
+        }
     }
 }

@@ -7,6 +7,24 @@
 [workspace]
 resolver = "2"
 members = ["crates/*", "bins/*"]
+# The MCP server is opt-in (ai/mcp.md §2): `cargo build --release`, which
+# `scripts/compilation/build_rust_tools.sh` and `make` run, must keep building
+# exactly the six tool binaries of the Fortran build, with no new dependency
+# to download on an offline machine. Both MCP packages stay out of
+# `default-members`; build them with `cargo build -p qp_mcp --release`, or
+# `make mcp`.
+default-members = [
+  "crates/qp-cli",
+  "crates/qp-ezfio",
+  "crates/qp-input",
+  "crates/qp-types",
+  "bins/element_create_db",
+  "bins/qp_create_ezfio",
+  "bins/qp_edit",
+  "bins/qp_print_basis",
+  "bins/qp_run",
+  "bins/qp_set_mo_class",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,8 +39,20 @@ ezfio-core = { path = "../external/ezfio/crates/ezfio-core" }
 flate2 = "1"
 md5 = "0.7"
 libc = "0.2"
+# MCP server (`bins/qp_mcp`): the reference Rust SDK. stdio is the default
+# transport; streamable HTTP (`--http`) is opt-in, loopback only and behind a
+# bearer token (ai/mcp.md §3).
+rmcp = { version = "3.13.0", default-features = false, features = ["server", "transport-io", "transport-streamable-http-server"] }
+# The HTTP transport of rmcp is a tower service; its reference host is an axum
+# router. Only the two features the server uses: no JSON extractor, no forms.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# `sha2` fingerprints the EZFIO state and the rendered script bodies
+# (ai/mcp.md §8).
+sha2 = "0.10"
 thiserror = "2"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "io-std"] }
 toml = "0.8"
 tempfile = "3"
 
