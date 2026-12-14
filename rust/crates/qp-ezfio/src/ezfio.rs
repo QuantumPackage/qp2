@@ -1,19 +1,23 @@
 //! The EZFIO directory handle: groups, scalars, gzip arrays.
 //!
 //! This module is the QP2 tool layer of the EZFIO format. **No byte is
-//! formatted or parsed here**: every payload is read and written by
-//! [`ezfio_core::ops`], the implementation of the on-disk format that the
-//! Fortran, Python and OCaml layers of this build also use. What remains is
-//! the handle ([`EzFio`]), the registry checks, and the directory-level
-//! operations the core does not have (listing, removal).
+//! formatted or parsed here**, and **no attribute is probed here**: every
+//! payload, every presence test and every listing goes through
+//! [`ezfio_core::ops`], the implementation of the format that the Fortran,
+//! Python and OCaml layers of this build also use. What remains is the handle
+//! ([`EzFio`]), the registry checks, and the on-disk version stamp.
 //!
-//! Two invariants drive the code:
+//! Three invariants drive the code:
 //!
-//! * **Presence is the filesystem.** An attribute exists iff its payload file
-//!   exists; there is no index to keep in sync. Writes therefore create the
-//!   group directory on demand, and `ezfio_core` installs them with a rename,
-//!   so that a concurrent reader sees either the old or the new payload,
-//!   never a partial one.
+//! * **Presence is the backend's answer.** An attribute exists iff
+//!   `ezfio_core::ops::attr_exists` says so; there is no index to keep in
+//!   sync. This module never decides presence itself: on a legacy tree that
+//!   is the payload file, on a tree whose attributes live in an `EZFIO.h5`
+//!   container it is the dataset inside it, and a local `is_file` probe would
+//!   report every attribute of such a tree as unset. Writes therefore create
+//!   the group on demand, and `ezfio_core` installs them atomically (a rename
+//!   on the filesystem), so that a concurrent reader sees either the old or
+//!   the new payload, never a partial one.
 //! * **Reading is dynamic.** Neither reference client consults a schema before
 //!   reading, so a key that the registry does not know (a plugin's attribute)
 //!   must still be readable and writable. [`crate::Registry`] checks are
@@ -21,6 +25,13 @@
 //!   both paths, and the declared **shape** is checked on writes only: a tree
 //!   whose scalars moved after the arrays were written stays readable, as it
 //!   does under the reference getters.
+//! * **Failures are the core's.** A payload that is present but not readable
+//!   (permissions, a corrupt array header, a value that does not parse)
+//!   surfaces as the core's own message, through [`Error::Core`]. The core
+//!   folds "cannot open" and "cannot parse" into one error and drops the
+//!   `io::Error`, so this layer cannot tell them apart and no longer probes
+//!   the payload to fake a distinction the storage may not have (an attribute
+//!   inside an `EZFIO.h5` container is not a file at all).
 //!
 //! # Writer dialect
 //!
@@ -45,13 +56,8 @@
 //!   whole decompressed payload as a `String` before compressing it, so peak
 //!   memory is about twice the array plus the text image (roughly 25 bytes
 //!   per real element, 21 per integer).
-//! * [`EzFio::get`]/[`EzFio::get_array`]/[`DimResolver::resolve`] open the
-//!   payload once to surface an OS-level failure as [`Error::Io`] (the core
-//!   folds "cannot open" and "cannot parse" into one error and drops the
-//!   `io::Error`); the core re-opens it.
 
-use std::fs::{self, File};
-use std::io::ErrorKind;
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use ezfio_core::ops;
@@ -178,6 +184,12 @@ impl EzFio {
     ///
     /// Reference trees contain `2.0.8`. This is informational only; no
     /// compatibility check is performed when opening.
+    ///
+    /// This is the **one** file this module still names, and it is on purpose:
+    /// the conversion to an `EZFIO.h5` container skips dot-named entries, so a
+    /// converted tree has no `.version` dataset but keeps `<root>/.version` on
+    /// disk as its anchor. Routing this read through the backend would answer
+    /// "not set" for every converted tree.
     pub fn version(&self) -> Result<String> {
         let path = self.root.join(VERSION_FILE);
         let text = fs::read_to_string(&path).at(&path)?;
@@ -186,74 +198,38 @@ impl EzFio {
 
     /// List the groups of the tree, sorted by name.
     ///
-    /// A group is a subdirectory carrying its own `.version` marker, which is
-    /// what both reference `mkdir` paths write. Non-directories and entries
-    /// whose names are not valid UTF-8 are skipped.
+    /// Delegates to `ezfio_core::ops::list_groups`, i.e. to the backend's own
+    /// notion of a group: on a legacy tree a subdirectory carrying its own
+    /// `.version` marker (what both reference `mkdir` paths write), inside an
+    /// `EZFIO.h5` container an HDF5 group. Entries whose names are not valid
+    /// UTF-8 are skipped, and a root that does not exist lists nothing.
     pub fn groups(&self) -> Result<Vec<String>> {
-        let entries = match fs::read_dir(&self.root) {
-            Ok(entries) => entries,
-            Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(e) => return Err(Error::io(&self.root, e)),
-        };
-        let mut groups = Vec::new();
-        for entry in entries {
-            let entry = entry.map_err(|e| Error::io(&self.root, e))?;
-            let path = entry.path();
-            if path.is_dir()
-                && let Some(name) = entry.file_name().to_str()
-                && Self::is_ezfio_dir(&path)
-            {
-                groups.push(name.to_string());
-            }
-        }
-        groups.sort();
-        Ok(groups)
+        ops::list_groups(&self.root).map_err(core_error)
     }
 
     /// List the attributes of `group`, sorted by name and without duplicates.
     ///
-    /// Both scalars (`<key>`) and arrays (`<key>.gz`) are listed under `key`;
-    /// an attribute present in both forms appears once. Files whose name starts
-    /// with `.` (the `.version` marker, the core's leftover temporary files)
-    /// are skipped. A missing group directory yields an empty list, like the
-    /// reference `Sys.file_exists`-based probes.
+    /// Delegates to `ezfio_core::ops::list_keys`, so both scalars and arrays
+    /// are listed under their base name and an attribute present in both forms
+    /// appears once. Dot-prefixed names (the `.version` marker, the core's
+    /// leftover temporary files) are skipped. A group that does not exist
+    /// yields an empty list, like the reference `Sys.file_exists`-based probes.
     pub fn keys(&self, group: &str) -> Result<Vec<String>> {
         Self::check_name("group", group)?;
-        let dir = self.root.join(group);
-        let entries = match fs::read_dir(&dir) {
-            Ok(entries) => entries,
-            Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(e) => return Err(Error::io(&dir, e)),
-        };
-        let mut keys = Vec::new();
-        for entry in entries {
-            let entry = entry.map_err(|e| Error::io(&dir, e))?;
-            if !entry.path().is_file() {
-                continue;
-            }
-            let Some(name) = entry.file_name().to_str().map(str::to_string) else {
-                continue;
-            };
-            if name.starts_with('.') {
-                continue;
-            }
-            let key = name.strip_suffix(".gz").unwrap_or(&name).to_string();
-            keys.push(key);
-        }
-        keys.sort();
-        keys.dedup();
-        Ok(keys)
+        ops::list_keys(&self.root.join(group)).map_err(core_error)
     }
 
     /// True when `group/key` is set.
     ///
-    /// Mirrors the reference client: the group directory must carry its
-    /// `.version` marker, and the payload file must exist. When the registry
-    /// declares the key, only the declared form is probed (`<key>` for a
-    /// scalar, `<key>.gz` for an array, `ezfio_core::ops::attr_exists`); a
-    /// registry-unknown key, like a plugin attribute, is present in either
-    /// form. Errors are reserved for invalid names; filesystem probes treat
-    /// "not accessible" as "absent", exactly like `Sys.file_exists`.
+    /// Mirrors the reference client: the group must exist and the attribute
+    /// must be readable in one of the two forms. When the registry declares
+    /// the key, only the declared form is probed (`<key>` for a scalar,
+    /// `<key>.gz` for an array); a registry-unknown key, like a plugin
+    /// attribute, is present in either form. Both probes are the backend's
+    /// (`ezfio_core::ops::attr_exists`), so a converted tree answers from its
+    /// container instead of claiming every key is unset. Errors are reserved
+    /// for invalid names: a presence probe treats "not accessible" as
+    /// "absent", exactly like `Sys.file_exists`.
     pub fn has(&self, group: &str, key: &str) -> Result<bool> {
         Self::check_name("group", group)?;
         Self::check_name("attribute", key)?;
@@ -262,32 +238,30 @@ impl EzFio {
             return Ok(false);
         }
         match self.registry.lookup(group, key) {
-            Some(spec) => Ok(ops::attr_exists(&dir, key, spec.is_array())),
-            None => Ok(dir.join(key).is_file() || dir.join(format!("{key}.gz")).is_file()),
+            Some(spec) => Ok(self.present(&dir, key, spec.is_array())),
+            None => Ok(self.present(&dir, key, false) || self.present(&dir, key, true)),
         }
     }
 
     /// Remove `group/key`, in scalar and/or array form.
     ///
-    /// Returns `true` if at least one file was removed. A missing attribute is
-    /// not an error, matching the reference clients' `rm -f` / no-op delete;
-    /// the group directory itself is kept. `ezfio_core` has no removal
-    /// operation (the C ABI does not expose one), so the two `remove_file`
-    /// calls stay here. The `.version` markers cannot be removed through this
-    /// method because names starting with `.` are rejected.
+    /// Returns `true` if the attribute was there to remove. A missing attribute
+    /// is not an error, matching the reference clients' `rm -f` / no-op delete;
+    /// the group itself is kept. Delegates to `ezfio_core::ops::remove_attr`,
+    /// which clears both forms of the name (the filesystem's scalar file and
+    /// its `.gz` companion; inside a container, the one dataset). The `.version`
+    /// markers cannot be removed through this method because names starting
+    /// with `.` are rejected.
+    ///
+    /// The `bool` is decided *before* the removal, because the core's removal
+    /// is idempotent and reports nothing.
     pub fn remove(&self, group: &str, key: &str) -> Result<bool> {
         Self::check_name("group", group)?;
         Self::check_name("attribute", key)?;
         let dir = self.root.join(group);
-        let mut removed = false;
-        for path in [dir.join(key), dir.join(format!("{key}.gz"))] {
-            match fs::remove_file(&path) {
-                Ok(()) => removed = true,
-                Err(e) if e.kind() == ErrorKind::NotFound => {}
-                Err(e) => return Err(Error::io(&path, e)),
-            }
-        }
-        Ok(removed)
+        let present = self.present(&dir, key, false) || self.present(&dir, key, true);
+        ops::remove_attr(&dir, key, false).map_err(core_error)?;
+        Ok(present)
     }
 
     /// Create `group` if needed, with its `.version` marker.
@@ -315,19 +289,18 @@ impl EzFio {
     /// Fails with [`Error::NotSet`] when neither a scalar nor an array exists,
     /// with [`Error::Kind`] when only the array form exists, with
     /// [`Error::TypeMismatch`] when the registry declares another element type,
-    /// with [`Error::Io`] when the file exists but cannot be opened, and with
-    /// [`Error::Core`] when the value does not parse (the core reports that as
-    /// `Error reading data in <path>.`, without a line number).
+    /// and with [`Error::Core`] when the payload cannot be read or its value
+    /// does not parse (the core reports both as `Error reading data in <path>.`,
+    /// without a line number).
     pub fn get<T: Element>(&self, group: &str, key: &str) -> Result<T> {
         Self::check_name("group", group)?;
         Self::check_name("attribute", key)?;
         self.check_scalar_spec::<T>(group, key)?;
         let dir = self.root.join(group);
         let path = dir.join(key);
-        if !path.is_file() {
+        if !self.present(&dir, key, false) {
             return Err(self.not_set_or_kind(group, key, false));
         }
-        probe_readable(&path)?;
         let value = ops::read_scalar(&dir, key, T::TYPE.to_core_ty()).map_err(core_error)?;
         T::from_scalar(value).ok_or_else(|| core_value_mismatch::<T>(&path))
     }
@@ -375,12 +348,11 @@ impl EzFio {
     ///
     /// Fails with [`Error::NotSet`] when no payload exists, [`Error::Kind`]
     /// when the attribute exists only as a scalar, [`Error::TypeMismatch`]
-    /// when the registry declares another element type, [`Error::Io`] when the
-    /// file exists but cannot be opened, [`Error::Malformed`] when the header
-    /// declares rank 0 (the core accepts it, the format does not), and
-    /// [`Error::Core`] on a corrupt header or an unparseable element (the core
-    /// reports both as `Error reading data in <path>.`, without a line
-    /// number).
+    /// when the registry declares another element type, [`Error::Malformed`]
+    /// when the header declares rank 0 (the core accepts it, the format does
+    /// not), and [`Error::Core`] on a payload that cannot be read or a corrupt
+    /// header or element (the core reports all of those as `Error reading data
+    /// in <path>.`, without a line number).
     pub fn get_array<T: Element>(&self, group: &str, key: &str) -> Result<Array<T>> {
         Self::check_name("group", group)?;
         Self::check_name("attribute", key)?;
@@ -389,10 +361,9 @@ impl EzFio {
         let _ = self.check_array_spec::<T>(group, key)?;
         let dir = self.root.join(group);
         let path = dir.join(format!("{key}.gz"));
-        if !path.is_file() {
+        if !self.present(&dir, key, true) {
             return Err(self.not_set_or_kind(group, key, true));
         }
-        probe_readable(&path)?;
 
         let stored = ops::array_info(&dir, key).map_err(core_error)?;
         // A `%3d` rank of 0 parses in the core (`prod([]) == 1`), but no
@@ -534,11 +505,29 @@ impl EzFio {
         Ok(())
     }
 
+    /// Whether `group/key` is stored in the requested flavour (`array`).
+    ///
+    /// The single definition of presence in this crate: the backend's answer,
+    /// never a local `is_file`. `ezfio_core::ops::attr_exists` routes on the
+    /// directory alone, so on a legacy and on a converted tree this asks the
+    /// right store, and the read that follows cannot disagree with it.
+    fn present(&self, dir: &Path, key: &str, array: bool) -> bool {
+        ops::attr_exists(dir, key, array)
+    }
+
     /// The set/not-set error for an attribute, given which form was requested.
     ///
     /// `array_requested` selects the wording: when the *other* form exists, the
     /// attribute is set but of the wrong kind, which is a much better
     /// diagnostic than "not set".
+    ///
+    /// The two `exists()`/`is_file()` tests below are the last raw filesystem
+    /// probes of this module, and they are kept on purpose: they only run once
+    /// the backend has already said the requested form is absent, and their job
+    /// is to tell "absent" apart from "present but not a regular file" (a
+    /// directory named like the key), a distinction `attr_exists` cannot make.
+    /// On a converted tree they are simply false, which yields the plain
+    /// [`Error::NotSet`] the callers expect.
     fn not_set_or_kind(&self, group: &str, key: &str, array_requested: bool) -> Error {
         let dir = self.root.join(group);
         let (own, other, detail) = if array_requested {
@@ -660,33 +649,25 @@ fn core_value_mismatch<T: Element>(path: &Path) -> Error {
     ))
 }
 
-/// Surface the OS error a delegated read would otherwise hide.
-///
-/// `ezfio_core::ops` folds "cannot open" and "cannot parse" into one
-/// `Rc::IoError` and discards the `io::Error`, so a file that exists but
-/// cannot be opened (permissions) would look like a malformed payload. One
-/// `open` keeps [`Error::Io`] for the case the caller can act on; the handle
-/// is closed at once and the core re-opens the file.
-fn probe_readable(path: &Path) -> Result<()> {
-    File::open(path).at(path)?;
-    Ok(())
-}
-
 impl DimResolver for EzFio {
     /// Read `group/key` as a scalar integer, or `Ok(None)` if it is not set.
     ///
     /// Used while evaluating the dimension expressions of the registry; the
     /// integer is parsed by `ezfio_core`, with the same tolerance as any other
-    /// scalar read. A reference to an array (no plain file) is therefore
-    /// unresolved, which is the conservative answer: the shape check is
-    /// skipped rather than guessed.
+    /// scalar read. A reference to an array (no scalar of that name) is
+    /// therefore unresolved, which is the conservative answer: the shape check
+    /// is skipped rather than guessed.
+    ///
+    /// Presence is the backend's (`ops::attr_exists`, scalar flavour), so a
+    /// reference stored inside an `EZFIO.h5` container resolves too — the
+    /// declared shape guard of [`EzFio::set_array`] is exactly as strict on a
+    /// converted tree as on a legacy one.
     fn resolve(&self, group: &str, key: &str) -> Result<Option<i64>> {
         let dir = self.root.join(group);
         let path = dir.join(key);
-        if !path.is_file() {
+        if !self.present(&dir, key, false) {
             return Ok(None);
         }
-        probe_readable(&path)?;
         let value =
             ops::read_scalar(&dir, key, <i64 as Element>::TYPE.to_core_ty()).map_err(|error| {
                 Error::Core(format!("dimension reference {group}/{key}: {}", error.txt))
@@ -701,6 +682,7 @@ impl DimResolver for EzFio {
 mod tests {
     use super::*;
 
+    use std::fs::File;
     use std::io::{Read, Write};
 
     use flate2::read::GzDecoder;

@@ -257,6 +257,20 @@ def ninja_create_env_variable(pwd_config_file, jobs, modules, per_module):
         except IOError:
             pass
 
+    # EZFIO is linked as the static archive EZFIO_LIB above, and a static
+    # archive carries no dependency information: when it was built with
+    # its HDF5 backend, every link line holding it needs -lhdf5 too. The
+    # ezfio build publishes the answer as lib/ezfio-hdf5 (derived from
+    # `nm -u` on the archive itself, rewritten on every build, removed
+    # when HDF5 support is off); that marker is the contract. The check
+    # happens at generation time, so switching the HDF5 mode means
+    # re-running this generator; a missed flag then fails loudly with
+    # undefined H5* symbols at link time, never silently. Appended at the
+    # very end of the link line: the archive must precede the library
+    # that satisfies its undefined symbols.
+    if os.path.exists(join(QP_ROOT, "lib", "ezfio-hdf5")):
+        str_lib += " -lhdf5"
+
     l_string.append("LIB = {0} ".format(str_lib))
 
 
