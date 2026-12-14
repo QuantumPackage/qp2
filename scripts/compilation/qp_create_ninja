@@ -268,7 +268,18 @@ def ninja_create_env_variable(pwd_config_file, jobs, modules, per_module):
     # undefined H5* symbols at link time, never silently. Appended at the
     # very end of the link line: the archive must precede the library
     # that satisfies its undefined symbols.
-    if os.path.exists(join(QP_ROOT, "lib", "ezfio-hdf5")):
+    # EZFIO_HDF5=1 asks for it explicitly, and is what makes the build
+    # reproducible from the environment alone: the same variable is passed to
+    # the EZFIO make below, so the archive and the link line cannot disagree.
+    # The marker covers the case where the archive was built outside ninja.
+    # The marker lives beside the archive that produced it, i.e. under
+    # external/ezfio/lib, which is a different directory from $QP_ROOT/lib
+    # inside QP3. Both are consulted so a standalone build and an in-tree
+    # build agree.
+    want_hdf5 = (os.environ.get("EZFIO_HDF5") == "1"
+                 or os.path.exists(join(QP_EZFIO, "lib", "ezfio-hdf5"))
+                 or os.path.exists(join(QP_ROOT, "lib", "ezfio-hdf5")))
+    if want_hdf5:
         str_lib += " -lhdf5"
 
     l_string.append("LIB = {0} ".format(str_lib))
@@ -979,7 +990,12 @@ def ninja_ezfio_rule():
 
     install_lib_ezfio = comp_path(join(QP_EZFIO, "lib", "libezfio_irp.a"))
     l_cmd = ["cd {0}".format(comp_path(QP_EZFIO))] + l_flag
-    l_cmd += ["make veryclean && make && rm -f {1} ; ln -sf {0} {1}".format(install_lib_ezfio, EZFIO_LIB)]
+    # The choice is baked here, from the same variable that decides the LIB
+    # line above, so the archive and the link line cannot disagree. It is also
+    # why this must not be a shell expression: ninja treats $ as an escape.
+    hdf5_make = "HDF5=1" if os.environ.get("EZFIO_HDF5") == "1" else "HDF5=0"
+    l_cmd += ["make veryclean && make {2} && rm -f {1} ; ln -sf {0} {1}".format(
+        install_lib_ezfio, EZFIO_LIB, hdf5_make)]
 
     l_string = ["rule build_ezfio",
                 "   command = {0}".format(" ; ".join(l_cmd)),
