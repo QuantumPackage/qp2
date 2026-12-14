@@ -80,12 +80,17 @@ function execute () {
     echo "Executing:"
     while read -r line; do
       echo "  " $line
-      _command+="${line} ;"
+      # Lines are joined with newlines, not `;`: a `#` comment line must end
+      # at the end of its line, otherwise it comments out the rest of the
+      # block and the installation becomes a silent no-op.
+      _command+="${line}"$'\n'
     done
     sleep 1
     echo ""
     printf "\e[0;94m"
-    ( eval "set -x ; $_command set +x" ) || exit -1
+    # No trailing `set +x` in the subshell: it would become the status of the
+    # whole block and hide every failure. xtrace dies with the subshell.
+    ( set -x ; eval "$_command" ) || exit -1
     printf "\e[m"
     echo ""
 }
@@ -108,7 +113,7 @@ while getopts "d:c:i:g:b:h" c ; do
         i)
             case "$OPTARG" in
                 "") help ; break;;
-                *) PACKAGES="${PACKAGE} $OPTARG"
+                *) PACKAGES="${PACKAGES} $OPTARG"
             esac;;
         g)
             GPU=$OPTARG;
@@ -300,6 +305,10 @@ EOF
     elif [[ ${PACKAGE} = qmckl ]] ; then
 
             VERSION=$QMCKL_VERSION
+            # Apple/Homebrew clang has no OpenMP, and QMCkl's configure refuses
+            # to guess: it asks explicitly for --without-openmp.
+            QMCKL_OPENMP=""
+            [[ "$(uname -s)" = "Darwin" ]] && QMCKL_OPENMP="--without-openmp"
             execute << EOF
               cd "\${QP_ROOT}"/external
               # The release asset is a "make dist" tarball: it contains the
@@ -314,7 +323,7 @@ EOF
               # its pkg-config file is not on the default search path.
               PKG_CONFIG_PATH="\${QP_ROOT}/lib/pkgconfig" \
               CPPFLAGS="-I\${QP_ROOT}/include" LDFLAGS="-L\${QP_ROOT}/lib" \
-              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc CFLAGS='-g'
+              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc ${QMCKL_OPENMP} CFLAGS='-g'
               (make -j 8 || make) && make check && make install
 EOF
     elif [[ ${PACKAGE} = qmckl-intel ]] ; then
