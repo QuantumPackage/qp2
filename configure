@@ -302,16 +302,14 @@ EOF
             VERSION=$QMCKL_VERSION
             execute << EOF
               cd "\${QP_ROOT}"/external
-              # QMCkl 1.2.0 is a git tag with no GitHub release, so the source
-              # comes from the tag archive rather than releases/download/. That
-              # archive carries configure.ac and no generated configure, hence
-              # autogen.sh.
-              wget https://github.com/TREX-CoE/qmckl/archive/refs/tags/v${VERSION}.tar.gz \
-                -O qmckl-${VERSION}.tar.gz
+              # The release asset is a "make dist" tarball: it contains the
+              # generated configure, so no autogen.sh is needed. Do not use the
+              # archive/refs/tags/ snapshot, which has no configure.
+              wget https://github.com/TREX-CoE/qmckl/releases/download/v${VERSION}/qmckl-${VERSION}.tar.gz
               rm -rf qmckl-${VERSION}
               tar -zxf qmckl-${VERSION}.tar.gz && rm qmckl-${VERSION}.tar.gz
               cd qmckl-${VERSION}
-              [ -x configure ] || sh autogen.sh
+              test -x configure || { echo "qmckl-\${VERSION}.tar.gz has no configure: wrong archive" ; exit 1 ; }
               # TREXIO is already installed under \${QP_ROOT} at this point, but
               # its pkg-config file is not on the default search path.
               PKG_CONFIG_PATH="\${QP_ROOT}/lib/pkgconfig" \
