@@ -323,7 +323,7 @@ EOF
               # its pkg-config file is not on the default search path.
               PKG_CONFIG_PATH="\${QP_ROOT}/lib/pkgconfig" \
               CPPFLAGS="-I\${QP_ROOT}/include" LDFLAGS="-L\${QP_ROOT}/lib" \
-              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc ${QMCKL_OPENMP} CFLAGS='-g'
+              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc ${QMCKL_OPENMP} CFLAGS='-g' --with-openmp
               (make -j 8 || make) && make check && make install
 EOF
     elif [[ ${PACKAGE} = qmckl-intel ]] ; then
@@ -335,7 +335,7 @@ EOF
               rm -rf qmckl-${VERSION}
               tar -zxf qmckl-${VERSION}.tar.gz && rm qmckl-${VERSION}.tar.gz
               cd qmckl-${VERSION}
-              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc --with-icc --with-ifort CFLAGS='-g'
+              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc --with-icc --with-ifort CFLAGS='-g' --with-openmp
               (make -j 8 || make) && make check && make install
 EOF
  
