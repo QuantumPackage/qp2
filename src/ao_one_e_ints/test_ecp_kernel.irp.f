@@ -47,13 +47,16 @@ program test_ecp_kernel
   ! which covers $gdeg = 18$ (cu) and $20$ (i). Nothing else in the tree
   ! reads that degree.
   !
-  ! $G$ itself is analytic (the moved legacy $bigI$), so it has no degree
-  ! limit; the rule only serves the independent quadrature check, which
-  ! skips the entries above its degree and reports how far it reached.
-  ! The legacy $bigI$ is compared entry by entry as well, which is the
-  ! real check of the move and is the only one that can reach
-  ! $|p|+l+\lambda > 21$. That comparison exists only while
-  ! $pseudopot.f90$ is in the tree (task 5 deletes it).
+  ! $G$ itself is analytic (the moved legacy $bigI$) or a product rule,
+  ! so it has no degree limit; the rule only serves the independent
+  ! quadrature check, which skips the entries above its degree and
+  ! reports how far it reached.
+  ! The entry-by-entry comparison with the legacy $bigI$ of
+  ! $pseudopot.f90$ -- the real check of the move, and the only one that
+  ! could reach $|p|+l+\lambda > 21$ -- was removed with that file
+  ! (`ecp_check_g_legacy`). Above degree 21 what is left is the
+  ! $\lambda=\mu=0$ closed form, the exact zeros, the symmetry of the
+  ! nine sign branches, and the same-centre closed forms.
   END_DOC
 
   integer :: nfail
@@ -497,7 +500,7 @@ subroutine ecp_kernel_run(nfail)
   integer, intent(out) :: nfail
 
   integer :: n, status, ncmp, nbad, gdegchk, np, nblk, nval, lmaxt
-  integer :: lmt, pmt, ngt21, ibad, mbad, lmbbad, mubad, p1b, p2b, p3b
+  integer :: lmt, pmt
   integer :: nstored
   integer :: lmax_ao, l_nl, lam_max, l_loc, pmax, gdeg_req
   integer :: gl_pre, glam_pre
@@ -508,8 +511,7 @@ subroutine ecp_kernel_run(nfail)
   ! an interface, so a dummy argument cannot be allocatable
 
   double precision :: wraw, t1, t2, m0, m1, mreg, md0, md1, mleg, morth
-  double precision :: m8, m16, mg, mgc, mdiag, msym, mrel, mabs, mlg20
-  double precision :: mlg100, mfix, moment
+  double precision :: m8, m16, mg, mgc, mdiag, msym, mfix, moment
 
   nfail = 0
 
@@ -573,44 +575,26 @@ subroutine ecp_kernel_run(nfail)
   write(6,'(A,1X,ES12.5)') 'INFO maxdev_spec_s1_vs_minus_z_s1', md1
 
   ! ------------------------------------------------------------------
-  ! b: s_l (l = 0..12) against the legacy bessel_mod = i_l (unscaled)
+  ! b: s_l against the legacy bessel_mod -- REMOVED
   ! ------------------------------------------------------------------
-  ! (a) every l, on the truncated-series branch (x <= 0.75)
-  call ecp_check_s_legacy(12, 1.d-13, 0.75d0, mlg20, ncmp, nbad)
-  write(6,'(A,1X,ES12.5)') 'INFO maxrel_s_l_legacy', mlg20
-  write(6,'(A,1X,I0)') 'INFO n_compared_s_legacy', ncmp
-  if (nbad > 0) then
-    write(6,'(A,1X,A,1X,A,ES12.5,1X,A,I0)') 'FAIL', 's_l_legacy', &
-        'maxrel', mlg20, 'nbad', nbad
-    nfail = nfail+1
-  endif
-
-  ! (b) l <= 2 up to z = 300 (i_l(300) is still finite; past ~700 the
-  ! legacy overflows and -Ofast then turns its Inf*0 into a NaN that no
-  ! guard can stop, so the range stops short of it; the upward recursion is exact
-  ! enough only there: see the measured table in ecp_check_s_legacy)
-  call ecp_check_s_legacy(2, 1.d-13, 3.d2, mlg100, ncmp, nbad)
-  write(6,'(A,1X,ES12.5)') 'INFO maxrel_s_l_legacy_l2', mlg100
-  write(6,'(A,1X,I0)') 'INFO n_compared_s_legacy_l2', ncmp
-  if (nbad > 0) then
-    write(6,'(A,1X,A,1X,A,ES12.5,1X,A,I0)') 'FAIL', 's_l_legacy_l2', &
-        'maxrel', mlg100, 'nbad', nbad
-    nfail = nfail+1
-  endif
-
-  ! (c) l = 3..12 over the whole range: REPORTED, never gated, it measures
-  ! how far the legacy recursion survives (O(1) error from l = 8 on)
-  call ecp_check_s_legacy(12, 1.d99, 3.d2, mleg, ncmp, nbad)
-  write(6,'(A,1X,ES12.5)') 'INFO maxrel_s_l_legacy_l12_ungated', mleg
-  write(6,'(A,1X,I0)') 'INFO n_compared_s_legacy_l12', ncmp
+  ! ecp_check_s_legacy compared s_l (l = 0..12) with the legacy bessel_mod
+  ! = i_l of pseudopot.f90 in three ranges (x <= 0.75, l <= 2 up to
+  ! z = 300, and l = 3..12 ungated). It died with pseudopot.f90, the last
+  ! consumer of bessel_mod. What remains for s_l is its own closed forms
+  ! (a and f above), the series/closed-form agreement of
+  ! ecp_check_s_regimes, and the 60-digit reference the dev harness holds.
 
   ! ------------------------------------------------------------------
-  ! c, d, e, symmetry and the legacy copy check, on a WIDE table:
+  ! c, d, e and the symmetry test, on a WIDE table:
   ! l <= 12, lambda <= 10, |p| <= 4, i.e. degrees up to 26, so that the
-  ! legacy comparison and the symmetry test cover |p|+l+lambda > 21.
+  ! closed forms, the exact zeros and the symmetry test cover
+  ! |p|+l+lambda > 21.
   ! ------------------------------------------------------------------
-  ! The copy check compares G with the legacy bigI, so THIS table must be
-  ! the analytic route whatever the production builder is.
+  ! The table is built on the ANALYTIC route, whatever the production
+  ! builder is: the moved bigI is the route the legacy golden fixtures
+  ! came from, and these checks at degree 26 are now the only fidelity
+  ! test it has left (the copy check against pseudopot.f90 went with
+  ! that file).
   call ecp_g_set_builder(mode=ecp_g_mode_analytic)
   call wall_time(t1)
   call ecp_build_g_table(12, 10, 4, status)
@@ -687,22 +671,10 @@ subroutine ecp_kernel_run(nfail)
     nfail = nfail+1
   endif
 
-  ! the copy check against the legacy bigI (dies with pseudopot.f90)
-  call ecp_check_g_legacy(1.d-14, mrel, mabs, ncmp, nbad, ngt21, &
-      ibad, mbad, lmbbad, mubad, p1b, p2b, p3b)
-  write(6,'(A,1X,ES12.5)') 'INFO maxrel_G_vs_legacy_bigI', mrel
-  write(6,'(A,1X,ES12.5)') 'INFO maxabs_G_vs_legacy_bigI', mabs
-  write(6,'(A,1X,I0)') 'INFO n_compared_G_legacy', ncmp
-  write(6,'(A,1X,I0)') 'INFO n_blocks_G_legacy_deg_gt_21', ngt21
-  if (nbad > 0) then
-    write(6,'(A,1X,A,1X,A,ES12.5,1X,A,I0)') 'FAIL', 'g_vs_legacy', &
-        'maxrel', mrel, 'nbad', nbad
-    write(6,'(A,1X,A,4I4)') 'INFO g_vs_legacy_first_bad_lmlammu', &
-        'l,m,lam,mu =', ibad, mbad, lmbbad, mubad
-    write(6,'(A,1X,A,3I4)') 'INFO g_vs_legacy_first_bad_p', 'p =', &
-        p1b, p2b, p3b
-    nfail = nfail+1
-  endif
+  ! the copy check against the legacy bigI is GONE: it lived in
+  ! pseudopot.f90 (ecp_check_g_legacy), and so did the "trustworthy index
+  ! 8" figure it measured. The wide table above is kept, on the analytic
+  ! route, as the last high-degree test of the moved bigI.
 
   ! ------------------------------------------------------------------
   ! task 4: the radial rule, the projection against the Lebedev rule,
@@ -850,33 +822,22 @@ subroutine ecp_task4_checks(nfail, n, u, w)
   implicit none
 
   BEGIN_DOC
-  ! The task-4 checks that need no EZFIO data: the gate self-test of the
-  ! legacy copy check, the Gauss-Legendre rule, the projection against
-  ! the Lebedev rule, and the same-centre closed forms. Each builds the
-  ! $G$ table it needs, so this runs before the production table.
+  ! The task-4 checks that need no EZFIO data: the Gauss-Legendre rule,
+  ! the projection against the Lebedev rule, and the same-centre closed
+  ! forms. Each builds the $G$ table it needs, so this runs before the
+  ! production table.
+  !
+  ! The gate self-test of the legacy copy check (its four fabricated
+  ! pairs, two of which must be flagged) is gone with that check and with
+  ! pseudopot.f90.
   END_DOC
 
   integer, intent(inout) :: nfail
   integer, intent(in) :: n
   double precision, intent(in) :: u(3,n), w(n)
 
-  integer :: nbad, ncmpg, ndet, ntol, nmiss, ifirst, ncmp
+  integer :: nbad, ncmp
   double precision :: f_m, f_mr
-
-  ! ---- the gate of the legacy copy check, exercised on purpose ----
-  call ecp_check_g_legacy_negative(1.d-14, ndet, ntol, nmiss, ncmpg, &
-      ifirst)
-  write(6,'(A,1X,I0,1X,I0,1X,I0)') 'INFO g_vs_legacy_negative_cases', &
-      ndet, ntol, ncmpg
-  if (nmiss == 0) then
-    write(6,'(A,1X,A)') 'INFO g_vs_legacy_negative_test', 'detected'
-  else
-    write(6,'(A,1X,A,1X,I0)') 'INFO g_vs_legacy_negative_test', &
-        'MISSED', ifirst
-    write(6,'(A,1X,A,1X,A,I0)') 'FAIL', 'g_vs_legacy_negative', 'nmiss', &
-        nmiss
-    nfail = nfail+1
-  endif
 
   ! ---- the radial rule ----
   call ecp_check_gl_moments(190, f_m, nbad)

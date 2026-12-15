@@ -108,8 +108,9 @@
 ! The spec writes the s_1 form as (1-e^-2z)/(2z) - (1+e^-2z)/2, which
 ! equals -z*s_1(z): amplitude and sign both wrong (z=1 gives -e^-2
 ! instead of +e^-2). Verified against i_1 = (z cosh z - sinh z)/z^2,
-! against the exact closed form above and against bessel_mod; see
-! ecp_check_s_spec_form.
+! against the exact closed form above and, while pseudopot.f90 still
+! existed, against its legacy bessel_mod (ecp_check_s_legacy, deleted
+! with that file); see ecp_check_s_spec_form.
 !
 ! ==================== the default parameter set (task 3) ====================
 !
@@ -247,10 +248,12 @@
 ! degree ~20. So the DEFAULT BUILDER OF THIS FILE IS THE PRODUCT RULE
 ! (ecp_def_g_mode = ecp_g_mode_quad, PROVISIONAL: the user decides, and
 ! ecp_g_set_builder flips it in one call, ECP_G_BUILDER in the check
-! program). The moved bigI stays in the file for two reasons only: it
-! generated the legacy golden fixtures, and the copy check of task 2
-! (ecp_check_g_legacy, 1e-14) is the fidelity test of the move. That
-! check now runs on an explicitly analytic table.
+! program). The moved bigI stays in the file for one reason: it
+! generated the legacy golden fixtures, which the analytic builder
+! reproduces. Its task-2 copy check against pseudopot.f90
+! (ecp_check_g_legacy, 1e-14) was the fidelity test of the move; it
+! died with that file, and so did the "trustworthy index 8" figure it
+! measured, which is therefore no longer reproducible from the tree.
 !
 ! WHAT IS NOT SETTLED HERE. `ecp_default_params` still returns criterion
 ! (A)'s lambda, deliberately: the arbitration prints the criterion it
@@ -515,11 +518,10 @@ module ecp_integrals
   public :: ecp_g_info, ecp_g_degree_max, ecp_g_block_count
   public :: ecp_g_block_desc
   public :: ecp_check_s_lambda, ecp_check_s_regimes
-  public :: ecp_check_s_legacy, ecp_check_s_spec_form
+  public :: ecp_check_s_spec_form
   public :: ecp_check_ylm
   public :: ecp_check_g_lebedev, ecp_check_g_closed
-  public :: ecp_check_g_zeros, ecp_check_g_legacy
-  public :: ecp_check_g_legacy_negative
+  public :: ecp_check_g_zeros
   public :: ecp_check_g_symmetry
   public :: ecp_nlm, ecp_lm_index
   public :: ecp_gl_nodes, ecp_gl_rule, ecp_gamma_half, ecp_gauss_moment
@@ -1560,8 +1562,9 @@ end
     !! evaluated through its exact power series
     !!    s_1(z) = e^-z sum_k z^(2k+1)/(2^k k! (2k+3)!!)
     !! which has only positive terms. The mathematics of the closed form
-    !! is not changed; the independent validation of s_1 at small z comes
-    !! from the legacy bessel_mod (ecp_check_s_legacy).
+    !! is not changed; the independent validation of s_1 at small z came
+    !! from the legacy bessel_mod (ecp_check_s_legacy, deleted with
+    !! pseudopot.f90).
     implicit none
     double precision, intent(in) :: z
 
@@ -1678,66 +1681,6 @@ end
       if (abs(s) > 1.d-12) maxdev1 = max(maxdev1,abs(spec/s-1.d0))
     end do
   end subroutine ecp_check_s_spec_form
-
-  subroutine ecp_check_s_legacy(lmax, tol, zmax, maxrel, ncmp, nbad)
-    !! Check b: s_l(z) against the legacy bessel_mod, l = 0..12, over
-    !! z = logspace(1e-6,zmax,npt).
-    !!
-    !! bessel_mod(X,N) is the UNSCALED modified spherical Bessel
-    !! function i_n(x): for x <= 0.8 it sums the truncated series
-    !! bessel_mod_exp = x^n sum_{k=0}^{10} (x^2/2)^k/(k! (2n+2k+1)!!)
-    !! (verified: it returns i_0(0)=1 and i_1(x)~x/3), and above 0.8 it
-    !! recurses UPWARDS from i_0 = sinh x/x and i_1 = (x cosh x - sinh
-    !! x)/x^2. Both routes are i_n(x), with NO e^{-x} folding: the
-    !! comparison is therefore against bessel_mod(z,l)*exp(-z), and it
-    !! is independent of this module's series (different coefficients,
-    !! different summation, and the e^{-z} applied afterwards).
-    !! The upward recursion amplifies error with l and z and overflows
-    !! for z >~ 700, and bessel_mod_exp is truncated at k = 10 so it is
-    !! only accurate for x <= 0.8: only the points where the legacy value
-    !! is finite and representable are compared, and (lmax,zmax) select
-    !! the region where it is valid. MEASURED (this tree, 2026-12-14):
-    !! over z = 1e-6..1e3 the legacy is accurate to 1e-15 for l <= 1,
-    !! 1.6e-14 at l = 2, 7.6e-13 at l = 3, 6.3e-11 at l = 4, 1.4e-6 at
-    !! l = 6 and O(1) (garbage) for l >= 8; below x = 0.8 it is the
-    !! truncated series and accurate for every l (use zmax = 0.75 and not
-    !! 0.8: at the branch boundary one ulp moves the point into the
-    !! unstable recursion, whose error is amplified by (2n/x)^n). So the
-    !! gated calls use (lmax=12, zmax=0.75) and (lmax=2, zmax=1e3); the
-    !! wider call is reported, never gated.
-    implicit none
-    integer, intent(in) :: lmax
-    double precision, intent(in) :: tol, zmax
-    double precision, intent(out) :: maxrel
-    integer, intent(out) :: ncmp, nbad
-
-    integer, parameter :: npt = 60
-    integer :: i, l
-    double precision :: z, s, ref, err
-    ! pseudopot.f90's bessel_mod(X,N): X is the argument, N the order,
-    ! and it is i_N(X) UNSCALED (no e^{-X} folding)
-    double precision, external :: bessel_mod
-
-    maxrel = 0.d0
-    ncmp = 0
-    nbad = 0
-    do i = 1, npt
-      z = 10.d0**(-6.d0+(dlog10(zmax)+6.d0)*dble(i-1)/dble(npt-1))
-      do l = 0, min(lmax,ecp_lmax_s)
-        ref = bessel_mod(z,l)*exp(-z)
-        if (.not.(ref > 0.d0)) cycle
-        if (ref /= ref) cycle
-        if (ref > 1.d100) cycle
-        s = ecp_s_lambda(l,z)
-        err = abs(s-ref)/ref
-        if (err > maxrel) maxrel = err
-        ncmp = ncmp+1
-      end do
-    end do
-    ! counted after the loop: with -Ofast the two accumulations of a
-    ! vectorised loop can disagree (measured), the maximum alone cannot
-    if (maxrel > tol) nbad = 1
-  end subroutine ecp_check_s_legacy
 
   subroutine ecp_check_ylm(n, u, w, maxabs_exp, maxabs_orth, nbad)
     !! Validate the check route's Y_lm before trusting it for G:
@@ -2089,105 +2032,6 @@ end
     end do
   end subroutine ecp_check_g_symmetry
 
-  subroutine ecp_check_g_legacy(tol, maxrel, maxabs, ncmp, nbad, &
-      ngt21, ibad, mbad, lambdabad, mubad, p1bad, p2bad, p3bad)
-    !! The copy check, only possible while pseudopot.f90 is alive: the
-    !! table against the LEGACY bigI, entry by entry.
-    !!
-    !! Sample (documented selection, deterministic):
-    !!  1 every stored block with k+l+lam >= 22 (only a wide table can
-    !!    hold those: they are where the Lebedev check cannot follow),
-    !!  2 for each total degree k = 0..pmax the representative p = (k,0,0)
-    !!    and the block of largest allowed lam for every l (power classes),
-    !!  3 the exhaustive corner l,lam <= 3 with every (m,mu) and every p.
-    !! In 1 and 2 the (m,mu) pairs are reduced to
-    !! {-l,-1,0,1,l} x {-lam,-1,0,1,lam}, which always holds both signs.
-    !!
-    !! The two functions are built from the same source text, so the
-    !! expected agreement is bit-identity; tol = 1e-15 relative covers a
-    !! compiler reassociating between the two compilation units.
-    !! The first offending entry, if any, is returned for the report.
-    implicit none
-    double precision, intent(in) :: tol
-    double precision, intent(out) :: maxrel, maxabs
-    integer, intent(out) :: ncmp, nbad, ngt21
-    integer, intent(out) :: ibad, mbad, lambdabad, mubad
-    integer, intent(out) :: p1bad, p2bad, p3bad
-
-    integer :: ip, ib, l, lam, m, mu, k, p1, p2, p3, i
-    integer :: msel(5), musel(5), nmsel, nmusel, lammax_here
-    double precision :: a, b, err
-    maxrel = 0.d0
-    maxabs = 0.d0
-    ncmp = 0
-    nbad = 0
-    ngt21 = 0
-    ibad = -1
-    mbad = 0
-    lambdabad = 0
-    mubad = 0
-    p1bad = 0
-    p2bad = 0
-    p3bad = 0
-
-    ! ---- 3: exhaustive low-l corner
-    do ip = 1, g_np
-      p1 = g_ptri(1,ip)
-      p2 = g_ptri(2,ip)
-      p3 = g_ptri(3,ip)
-      do ib = g_pstart(ip-1), g_pstart(ip)-1
-        l = g_l(ib)
-        lam = g_lam(ib)
-        if (l > 3 .or. lam > 3) cycle
-        do mu = -lam, lam
-          do m = -l, l
-            call ecp_cmp_entry(p1,p2,p3,l,m,lam,mu,tol,maxrel,maxabs, &
-                ncmp,nbad,ibad,mbad,lambdabad,mubad,p1bad,p2bad,p3bad)
-          end do
-        end do
-      end do
-    end do
-
-    ! ---- 1 and 2: reduced (m,mu) sets
-    do ip = 1, g_np
-      p1 = g_ptri(1,ip)
-      p2 = g_ptri(2,ip)
-      p3 = g_ptri(3,ip)
-      k = p1+p2+p3
-      lammax_here = -1
-      do ib = g_pstart(ip-1), g_pstart(ip)-1
-        l = g_l(ib)
-        lam = g_lam(ib)
-        if (lam > g_lmax .or. l > g_lammax) cycle
-        call ecp_msel(l,msel,nmsel)
-        call ecp_msel(lam,musel,nmusel)
-        if (k+l+lam >= 22) then
-          ngt21 = ngt21+1
-          do mu = 1, nmusel
-            do m = 1, nmsel
-              call ecp_cmp_entry(p1,p2,p3,l,msel(m),lam,musel(mu), &
-                  tol,maxrel,maxabs,ncmp,nbad,ibad,mbad,lambdabad, &
-                  mubad,p1bad,p2bad,p3bad)
-            end do
-          end do
-        end if
-        ! power-class representative p = (k,0,0): the largest-lam block
-        if (p1 == k .and. p2 == 0 .and. p3 == 0) then
-          if (lam > lammax_here) then
-            lammax_here = lam
-            do mu = 1, nmusel
-              do m = 1, nmsel
-                call ecp_cmp_entry(p1,p2,p3,l,msel(m),lam,musel(mu), &
-                    tol,maxrel,maxabs,ncmp,nbad,ibad,mbad,lambdabad, &
-                    mubad,p1bad,p2bad,p3bad)
-              end do
-            end do
-          end if
-        end if
-      end do
-    end do
-  end subroutine ecp_check_g_legacy
-
   subroutine ecp_msel(l, sel, nsel)
     !! {-l,-1,0,1,l}, deduplicated, both signs always present (at most
     !! 5 values: sel must be dimensioned 5, not -2:2)
@@ -2222,150 +2066,6 @@ end
       sel(nsel) = v
     end do
   end subroutine ecp_msel
-
-  subroutine ecp_cmp_entry(p1, p2, p3, l, m, lam, mu, tol, maxrel, &
-      maxabs, ncmp, nbad, ibad, mbad, lambdabad, mubad, p1bad, p2bad, &
-      p3bad)
-    !! one table-vs-legacy comparison
-    implicit none
-    integer, intent(in) :: p1, p2, p3, l, m, lam, mu
-    double precision, intent(in) :: tol
-    double precision, intent(inout) :: maxrel, maxabs
-    integer, intent(inout) :: ncmp, nbad, ibad, mbad, lambdabad, mubad
-    integer, intent(inout) :: p1bad, p2bad, p3bad
-
-    double precision :: a, b
-    integer :: nbad0
-    double precision, external :: bigI
-
-    a = ecp_g_get(l,m,lam,mu,p1,p2,p3)
-    b = bigI(lam,mu,l,m,p1,p2,p3)
-    nbad0 = nbad
-    call ecp_cmp_values(a, b, tol, maxrel, maxabs, ncmp, nbad)
-    if (nbad > nbad0 .and. ibad < 0) then
-      ibad = l
-      mbad = m
-      lambdabad = lam
-      mubad = mu
-      p1bad = p1
-      p2bad = p2
-      p3bad = p3
-    end if
-  end subroutine ecp_cmp_entry
-
-  subroutine ecp_cmp_values(a, b, tol, maxrel, maxabs, ncmp, nbad)
-    !! The comparison gate of the legacy copy check, on two values.
-    !!
-    !! It is RELATIVE, with an absolute floor for entries that are zero
-    !! to within 1e-8 (a relative test on an exact zero would be
-    !! vacuous): an entry is bad when
-    !!    |a-b| > tol |b|     if |b| > 1e-8
-    !!    |a-b| > tol         otherwise
-    !! and the reported deviation is the same normalised quantity, so a
-    !! transcription slip, which is O(1) relative or turns a non-zero
-    !! entry into an exact zero, is flagged, while two ulp of -Ofast
-    !! reassociation between compilation units are not.
-    !! ecp_check_g_legacy_negative exercises this gate on fabricated
-    !! pairs, including one at the reassociation level.
-    implicit none
-    double precision, intent(in) :: a, b, tol
-    double precision, intent(inout) :: maxrel, maxabs
-    integer, intent(inout) :: ncmp, nbad
-
-    double precision :: err, rel
-
-    err = abs(a-b)
-    maxabs = max(maxabs,err)
-    if (abs(b) > 1.d-8) then
-      rel = err/abs(b)
-    else
-      rel = err
-    end if
-    maxrel = max(maxrel,rel)
-    ncmp = ncmp+1
-    if (rel > tol) nbad = nbad+1
-  end subroutine ecp_cmp_values
-
-  subroutine ecp_check_g_legacy_negative(tol, ndetected, ntolerated, &
-      nmiss, ncmp, firstbad)
-    !! Self-test of the gate above, on fabricated pairs built from a real
-    !! table entry (l=1,m=0,lam=1,mu=0,p=0, whose value is exactly 1 by
-    !! the p = 0 identity). Four cases, two of which MUST be flagged and
-    !! two of which must not:
-    !!   1 the value itself                      -> tolerated
-    !!   2 the value itself times (1+2e-15)      -> tolerated (ulp level,
-    !!                                             the -Ofast noise band)
-    !!   3 the value itself plus 1 (100 % error) -> DETECTED
-    !!   4 zero instead of a non-zero entry      -> DETECTED
-    !! nmiss counts the cases whose verdict is wrong; firstbad names the
-    !! first one (0 when none).
-    implicit none
-    double precision, intent(in) :: tol
-    integer, intent(out) :: ndetected, ntolerated, nmiss, ncmp, firstbad
-
-    integer :: nbad
-    double precision :: a, b, mrel, mabs
-
-    ndetected = 0
-    ntolerated = 0
-    nmiss = 0
-    ncmp = 0
-    firstbad = 0
-    a = ecp_g_get(1,0,1,0,0,0,0)
-    if (a == 0.d0) then
-      ! the table does not hold that entry: nothing to test
-      nmiss = -1
-      return
-    end if
-
-    mrel = 0.d0
-    mabs = 0.d0
-    nbad = 0
-    b = a
-    call ecp_cmp_values(a,b,tol,mrel,mabs,ncmp,nbad)
-    if (nbad == 0) then
-      ntolerated = ntolerated+1
-    else
-      nmiss = nmiss+1
-      if (firstbad == 0) firstbad = 1
-    end if
-
-    mrel = 0.d0
-    mabs = 0.d0
-    nbad = 0
-    b = a*(1.d0+2.d-15)
-    call ecp_cmp_values(a,b,tol,mrel,mabs,ncmp,nbad)
-    if (nbad == 0) then
-      ntolerated = ntolerated+1
-    else
-      nmiss = nmiss+1
-      if (firstbad == 0) firstbad = 2
-    end if
-
-    mrel = 0.d0
-    mabs = 0.d0
-    nbad = 0
-    b = a+1.d0
-    call ecp_cmp_values(a,b,tol,mrel,mabs,ncmp,nbad)
-    if (nbad > 0) then
-      ndetected = ndetected+1
-    else
-      nmiss = nmiss+1
-      if (firstbad == 0) firstbad = 3
-    end if
-
-    mrel = 0.d0
-    mabs = 0.d0
-    nbad = 0
-    b = 0.d0
-    call ecp_cmp_values(a,b,tol,mrel,mabs,ncmp,nbad)
-    if (nbad > 0) then
-      ndetected = ndetected+1
-    else
-      nmiss = nmiss+1
-      if (firstbad == 0) firstbad = 4
-    end if
-  end subroutine ecp_check_g_legacy_negative
 
 ! ==========================================================================
 !  task 4: the one-centre projection Phi_i,lm, the radial rule, and the

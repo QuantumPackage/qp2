@@ -132,13 +132,19 @@ EZFIO parameters
     Default: 1.e-15
  
  
+Programs 
+-------- 
+ 
+ * :ref:`test_ecp` 
+ * :ref:`test_ecp_kernel` 
+ 
 Providers 
 --------- 
  
 .. c:var:: double ao_cart_to_sphe_coef_transp
 
 
-    File : :file:`ao_one_e_ints/ao_spherical.irp.f`
+    File : :file:`ao_spherical.irp.f`
 
     .. code:: fortran
 
@@ -161,7 +167,7 @@ Providers
 .. c:var:: double ao_cart_to_sphe_inv
 
 
-    File : :file:`ao_one_e_ints/ao_ortho_canonical.irp.f`
+    File : :file:`ao_ortho_canonical.irp.f`
 
     .. code:: fortran
 
@@ -194,7 +200,7 @@ Providers
 .. c:var:: double ao_cart_to_sphe_overlap
 
 
-    File : :file:`ao_one_e_ints/ao_spherical.irp.f`
+    File : :file:`ao_spherical.irp.f`
 
     .. code:: fortran
 
@@ -229,7 +235,7 @@ Providers
 .. c:var:: double ao_cart_to_sphe_overlap_inv
 
 
-    File : :file:`ao_one_e_ints/ao_spherical.irp.f`
+    File : :file:`ao_spherical.irp.f`
 
     .. code:: fortran
 
@@ -252,7 +258,7 @@ Providers
 .. c:var:: double ao_deriv2_cgtos_x
 
 
-    File : :file:`ao_one_e_ints/one_e_kin_integrals_cgtos.irp.f`
+    File : :file:`one_e_kin_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -293,7 +299,7 @@ Providers
 .. c:var:: double ao_deriv2_cgtos_y
 
 
-    File : :file:`ao_one_e_ints/one_e_kin_integrals_cgtos.irp.f`
+    File : :file:`one_e_kin_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -334,7 +340,7 @@ Providers
 .. c:var:: double ao_deriv2_cgtos_z
 
 
-    File : :file:`ao_one_e_ints/one_e_kin_integrals_cgtos.irp.f`
+    File : :file:`one_e_kin_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -375,7 +381,7 @@ Providers
 .. c:var:: double ao_deriv2_x
 
 
-    File : :file:`ao_one_e_ints/kin_ao_ints.irp.f`
+    File : :file:`kin_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -418,7 +424,7 @@ Providers
 .. c:var:: double ao_deriv2_y
 
 
-    File : :file:`ao_one_e_ints/kin_ao_ints.irp.f`
+    File : :file:`kin_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -461,7 +467,7 @@ Providers
 .. c:var:: double ao_deriv2_z
 
 
-    File : :file:`ao_one_e_ints/kin_ao_ints.irp.f`
+    File : :file:`kin_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -504,7 +510,7 @@ Providers
 .. c:var:: double ao_deriv_1_x
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -537,7 +543,7 @@ Providers
 .. c:var:: double ao_deriv_1_y
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -570,7 +576,7 @@ Providers
 .. c:var:: double ao_deriv_1_z
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -603,7 +609,7 @@ Providers
 .. c:var:: double ao_dipole_x
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -632,18 +638,12 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`use_cgtos`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_dipole_x`
 
  
 .. c:var:: double ao_dipole_y
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -672,18 +672,12 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`use_cgtos`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_dipole_x`
 
  
 .. c:var:: double ao_dipole_z
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -712,18 +706,12 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`use_cgtos`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_dipole_x`
 
  
 .. c:var:: double ao_integrals_n_e
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -767,13 +755,12 @@ Providers
 
        * :c:data:`ao_one_e_integrals`
        * :c:data:`ao_sphe_integrals_n_e`
-       * :c:data:`mo_integrals_n_e`
 
  
 .. c:var:: double ao_integrals_n_e_cgtos
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -814,7 +801,7 @@ Providers
 .. c:var:: double ao_integrals_n_e_imag
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -838,7 +825,7 @@ Providers
 .. c:var:: double ao_integrals_n_e_per_atom
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -864,18 +851,12 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_n_e_per_atom`
 
  
 .. c:var:: double ao_integrals_pt_chrg
 
 
-    File : :file:`ao_one_e_ints/pot_pt_charges.irp.f`
+    File : :file:`pot_pt_charges.irp.f`
 
     .. code:: fortran
 
@@ -916,7 +897,7 @@ Providers
 .. c:var:: double ao_kinetic_integrals
 
 
-    File : :file:`ao_one_e_ints/kin_ao_ints.irp.f`
+    File : :file:`kin_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -945,13 +926,12 @@ Providers
 
        * :c:data:`ao_one_e_integrals`
        * :c:data:`ao_sphe_kinetic_integrals`
-       * :c:data:`mo_kinetic_integrals`
 
  
 .. c:var:: double ao_kinetic_integrals_cgtos
 
 
-    File : :file:`ao_one_e_ints/one_e_kin_integrals_cgtos.irp.f`
+    File : :file:`one_e_kin_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -977,7 +957,7 @@ Providers
 .. c:var:: double ao_kinetic_integrals_imag
 
 
-    File : :file:`ao_one_e_ints/kin_ao_ints.irp.f`
+    File : :file:`kin_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -1002,7 +982,7 @@ Providers
 .. c:var:: double ao_one_e_integrals
 
 
-    File : :file:`ao_one_e_ints/ao_one_e_ints.irp.f`
+    File : :file:`ao_one_e_ints.irp.f`
 
     .. code:: fortran
 
@@ -1022,18 +1002,12 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`read_ao_one_e_integrals`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_one_e_integrals`
 
  
 .. c:var:: double ao_one_e_integrals_diag
 
 
-    File : :file:`ao_one_e_ints/ao_one_e_ints.irp.f`
+    File : :file:`ao_one_e_ints.irp.f`
 
     .. code:: fortran
 
@@ -1053,18 +1027,12 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`read_ao_one_e_integrals`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_one_e_integrals`
 
  
 .. c:var:: double ao_one_e_integrals_imag
 
 
-    File : :file:`ao_one_e_ints/ao_one_e_ints.irp.f`
+    File : :file:`ao_one_e_ints.irp.f`
 
     .. code:: fortran
 
@@ -1086,7 +1054,7 @@ Providers
 .. c:var:: double ao_ortho_canonical_coef
 
 
-    File : :file:`ao_one_e_ints/ao_ortho_canonical.irp.f`
+    File : :file:`ao_ortho_canonical.irp.f`
 
     .. code:: fortran
 
@@ -1120,15 +1088,12 @@ Providers
 
        * :c:data:`ao_ortho_canonical_coef_inv`
        * :c:data:`ao_ortho_canonical_overlap`
-       * :c:data:`mo_coef`
-       * :c:data:`mo_coef_aux`
-       * :c:data:`mo_num`
 
  
 .. c:var:: double ao_ortho_canonical_coef_inv
 
 
-    File : :file:`ao_one_e_ints/ao_ortho_canonical.irp.f`
+    File : :file:`ao_ortho_canonical.irp.f`
 
     .. code:: fortran
 
@@ -1145,18 +1110,12 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_ortho_canonical_coef`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_coef_in_ao_ortho_basis`
 
  
 .. c:var:: int ao_ortho_canonical_num
 
 
-    File : :file:`ao_one_e_ints/ao_ortho_canonical.irp.f`
+    File : :file:`ao_ortho_canonical.irp.f`
 
     .. code:: fortran
 
@@ -1190,15 +1149,12 @@ Providers
 
        * :c:data:`ao_ortho_canonical_coef_inv`
        * :c:data:`ao_ortho_canonical_overlap`
-       * :c:data:`mo_coef`
-       * :c:data:`mo_coef_aux`
-       * :c:data:`mo_num`
 
  
 .. c:var:: double ao_ortho_canonical_overlap
 
 
-    File : :file:`ao_one_e_ints/ao_ortho_canonical.irp.f`
+    File : :file:`ao_ortho_canonical.irp.f`
 
     .. code:: fortran
 
@@ -1222,7 +1178,7 @@ Providers
 .. c:var:: double ao_overlap
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1257,18 +1213,15 @@ Providers
        * :c:data:`ao_ortho_canonical_overlap`
        * :c:data:`ao_overlap_complex`
        * :c:data:`ao_sphe_overlap`
-       * :c:data:`mo_overlap`
        * :c:data:`s_half`
        * :c:data:`s_half_inv`
        * :c:data:`s_inv`
-       * :c:data:`s_mo_coef`
-       * :c:data:`s_mo_sphe_coef`
 
  
 .. c:var:: double ao_overlap_abs
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1294,18 +1247,12 @@ Providers
        * :c:data:`is_periodic`
        * :c:data:`nucl_coord`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`cholesky_ao_num`
 
  
 .. c:var:: double ao_overlap_cgtos
 
 
-    File : :file:`ao_one_e_ints/aos_cgtos.irp.f`
+    File : :file:`aos_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -1345,7 +1292,7 @@ Providers
 .. c:var:: double ao_overlap_cgtos_x
 
 
-    File : :file:`ao_one_e_ints/aos_cgtos.irp.f`
+    File : :file:`aos_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -1385,7 +1332,7 @@ Providers
 .. c:var:: double ao_overlap_cgtos_y
 
 
-    File : :file:`ao_one_e_ints/aos_cgtos.irp.f`
+    File : :file:`aos_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -1425,7 +1372,7 @@ Providers
 .. c:var:: double ao_overlap_cgtos_z
 
 
-    File : :file:`ao_one_e_ints/aos_cgtos.irp.f`
+    File : :file:`aos_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -1465,7 +1412,7 @@ Providers
 .. c:var:: double _Complex ao_overlap_complex
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1495,7 +1442,7 @@ Providers
 .. c:var:: double ao_overlap_imag
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1522,7 +1469,7 @@ Providers
 .. c:var:: double ao_overlap_qp2
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1566,7 +1513,7 @@ Providers
 .. c:var:: double ao_overlap_x
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1610,7 +1557,7 @@ Providers
 .. c:var:: double ao_overlap_y
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1654,7 +1601,7 @@ Providers
 .. c:var:: double ao_overlap_z
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1698,7 +1645,7 @@ Providers
 .. c:var:: double ao_pseudo_integrals
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -1714,7 +1661,6 @@ Providers
 
        * :c:data:`ao_num`
        * :c:data:`ao_pseudo_integrals_local`
-       * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`do_pseudo`
        * :c:data:`pseudo_klocmax`
        * :c:data:`pseudo_kmax`
@@ -1727,20 +1673,33 @@ Providers
        :columns: 3
 
        * :c:data:`ao_integrals_n_e`
-       * :c:data:`mo_pseudo_integrals`
 
  
 .. c:var:: double ao_pseudo_integrals_local
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
         double precision, allocatable	:: ao_pseudo_integrals_local	(ao_num,ao_num)
+        double precision, allocatable	:: ao_pseudo_integrals_non_local	(ao_num,ao_num)
+        integer	:: ecp_lambda_max_used	
+        integer	:: ecp_l_loc_used	
+        integer	:: ecp_n_gemm	
+        integer	:: ecp_lam_capped	
 
 
-    Local pseudo-potential
+    Local and non-local pseudo-potential integrals in the |AO| basis, from
+    the factored kernel (module ecp_integrals): both matrices in one call,
+    sharing every one-centre projection. Parameters from
+    ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+    ao_one_e_ints/ecp_integrals.f90.
+    
+    The kernel is the whole cost of the first use of either matrix, so
+    :math:`ao\_pseudo\_integrals\_non\_local`  comes out of the same call and its
+    own provider time is a copy: the two entries of :math:`test\_ecp`  are no
+    longer two independent timings.
 
     Needs:
 
@@ -1753,13 +1712,21 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
-       * :c:data:`nucl_charge`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`do_pseudo`
+       * :c:data:`mpi_master`
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
        * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
        * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
        * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
        * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`use_cgtos`
 
     Needed by:
 
@@ -1768,20 +1735,34 @@ Providers
 
        * :c:data:`ao_pseudo_integrals`
        * :c:data:`ao_sphe_pseudo_integrals_local`
-       * :c:data:`mo_pseudo_integrals_local`
+       * :c:data:`ao_sphe_pseudo_integrals_non_local`
 
  
 .. c:var:: double ao_pseudo_integrals_non_local
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
+        double precision, allocatable	:: ao_pseudo_integrals_local	(ao_num,ao_num)
         double precision, allocatable	:: ao_pseudo_integrals_non_local	(ao_num,ao_num)
+        integer	:: ecp_lambda_max_used	
+        integer	:: ecp_l_loc_used	
+        integer	:: ecp_n_gemm	
+        integer	:: ecp_lam_capped	
 
 
-    Non-local pseudo-potential
+    Local and non-local pseudo-potential integrals in the |AO| basis, from
+    the factored kernel (module ecp_integrals): both matrices in one call,
+    sharing every one-centre projection. Parameters from
+    ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+    ao_one_e_ints/ecp_integrals.f90.
+    
+    The kernel is the whole cost of the first use of either matrix, so
+    :math:`ao\_pseudo\_integrals\_non\_local`  comes out of the same call and its
+    own provider time is a copy: the two entries of :math:`test\_ecp`  are no
+    longer two independent timings.
 
     Needs:
 
@@ -1794,14 +1775,21 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
-       * :c:data:`nucl_charge`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`do_pseudo`
+       * :c:data:`mpi_master`
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
        * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
        * :c:data:`pseudo_kmax`
        * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
        * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
        * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`use_cgtos`
 
     Needed by:
 
@@ -1809,14 +1797,14 @@ Providers
        :columns: 3
 
        * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_sphe_pseudo_integrals_local`
        * :c:data:`ao_sphe_pseudo_integrals_non_local`
-       * :c:data:`mo_pseudo_integrals_non_local`
 
  
 .. c:var:: double ao_sphe_integrals_n_e
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -1846,7 +1834,7 @@ Providers
 .. c:var:: double ao_sphe_kinetic_integrals
 
 
-    File : :file:`ao_one_e_ints/kin_ao_ints.irp.f`
+    File : :file:`kin_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -1876,7 +1864,7 @@ Providers
 .. c:var:: double ao_sphe_one_e_integrals
 
 
-    File : :file:`ao_one_e_ints/ao_one_e_ints.irp.f`
+    File : :file:`ao_one_e_ints.irp.f`
 
     .. code:: fortran
 
@@ -1900,7 +1888,7 @@ Providers
 .. c:var:: double ao_sphe_one_e_integrals_diag
 
 
-    File : :file:`ao_one_e_ints/ao_one_e_ints.irp.f`
+    File : :file:`ao_one_e_ints.irp.f`
 
     .. code:: fortran
 
@@ -1924,7 +1912,7 @@ Providers
 .. c:var:: double ao_sphe_overlap
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -1943,18 +1931,12 @@ Providers
        * :c:data:`ao_overlap`
        * :c:data:`ao_sphe_num`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_sphe_coef`
 
  
 .. c:var:: double ao_sphe_pseudo_integrals
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -1980,7 +1962,7 @@ Providers
 .. c:var:: double ao_sphe_pseudo_integrals_local
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2010,7 +1992,7 @@ Providers
 .. c:var:: double ao_sphe_pseudo_integrals_non_local
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2026,7 +2008,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_inv`
        * :c:data:`ao_num`
-       * :c:data:`ao_pseudo_integrals_non_local`
+       * :c:data:`ao_pseudo_integrals_local`
        * :c:data:`ao_sphe_num`
 
     Needed by:
@@ -2040,7 +2022,7 @@ Providers
 .. c:var:: double ao_spread_x
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -2069,18 +2051,12 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`use_cgtos`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_spread_x`
 
  
 .. c:var:: double ao_spread_y
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -2109,18 +2085,12 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`use_cgtos`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_spread_x`
 
  
 .. c:var:: double ao_spread_z
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -2149,18 +2119,264 @@ Providers
        * :c:data:`nucl_coord`
        * :c:data:`use_cgtos`
 
+
+ 
+.. c:var:: int ecp_l_loc_used
+
+
+    File : :file:`pot_ao_pseudo_ints.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: ao_pseudo_integrals_local	(ao_num,ao_num)
+        double precision, allocatable	:: ao_pseudo_integrals_non_local	(ao_num,ao_num)
+        integer	:: ecp_lambda_max_used	
+        integer	:: ecp_l_loc_used	
+        integer	:: ecp_n_gemm	
+        integer	:: ecp_lam_capped	
+
+
+    Local and non-local pseudo-potential integrals in the |AO| basis, from
+    the factored kernel (module ecp_integrals): both matrices in one call,
+    sharing every one-centre projection. Parameters from
+    ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+    ao_one_e_ints/ecp_integrals.f90.
+    
+    The kernel is the whole cost of the first use of either matrix, so
+    :math:`ao\_pseudo\_integrals\_non\_local`  comes out of the same call and its
+    own provider time is a copy: the two entries of :math:`test\_ecp`  are no
+    longer two independent timings.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`do_pseudo`
+       * :c:data:`mpi_master`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`use_cgtos`
+
     Needed by:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`mo_spread_x`
+       * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_sphe_pseudo_integrals_local`
+       * :c:data:`ao_sphe_pseudo_integrals_non_local`
+
+ 
+.. c:var:: int ecp_lam_capped
+
+
+    File : :file:`pot_ao_pseudo_ints.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: ao_pseudo_integrals_local	(ao_num,ao_num)
+        double precision, allocatable	:: ao_pseudo_integrals_non_local	(ao_num,ao_num)
+        integer	:: ecp_lambda_max_used	
+        integer	:: ecp_l_loc_used	
+        integer	:: ecp_n_gemm	
+        integer	:: ecp_lam_capped	
+
+
+    Local and non-local pseudo-potential integrals in the |AO| basis, from
+    the factored kernel (module ecp_integrals): both matrices in one call,
+    sharing every one-centre projection. Parameters from
+    ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+    ao_one_e_ints/ecp_integrals.f90.
+    
+    The kernel is the whole cost of the first use of either matrix, so
+    :math:`ao\_pseudo\_integrals\_non\_local`  comes out of the same call and its
+    own provider time is a copy: the two entries of :math:`test\_ecp`  are no
+    longer two independent timings.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`do_pseudo`
+       * :c:data:`mpi_master`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`use_cgtos`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_sphe_pseudo_integrals_local`
+       * :c:data:`ao_sphe_pseudo_integrals_non_local`
+
+ 
+.. c:var:: int ecp_lambda_max_used
+
+
+    File : :file:`pot_ao_pseudo_ints.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: ao_pseudo_integrals_local	(ao_num,ao_num)
+        double precision, allocatable	:: ao_pseudo_integrals_non_local	(ao_num,ao_num)
+        integer	:: ecp_lambda_max_used	
+        integer	:: ecp_l_loc_used	
+        integer	:: ecp_n_gemm	
+        integer	:: ecp_lam_capped	
+
+
+    Local and non-local pseudo-potential integrals in the |AO| basis, from
+    the factored kernel (module ecp_integrals): both matrices in one call,
+    sharing every one-centre projection. Parameters from
+    ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+    ao_one_e_ints/ecp_integrals.f90.
+    
+    The kernel is the whole cost of the first use of either matrix, so
+    :math:`ao\_pseudo\_integrals\_non\_local`  comes out of the same call and its
+    own provider time is a copy: the two entries of :math:`test\_ecp`  are no
+    longer two independent timings.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`do_pseudo`
+       * :c:data:`mpi_master`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`use_cgtos`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_sphe_pseudo_integrals_local`
+       * :c:data:`ao_sphe_pseudo_integrals_non_local`
+
+ 
+.. c:var:: int ecp_n_gemm
+
+
+    File : :file:`pot_ao_pseudo_ints.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: ao_pseudo_integrals_local	(ao_num,ao_num)
+        double precision, allocatable	:: ao_pseudo_integrals_non_local	(ao_num,ao_num)
+        integer	:: ecp_lambda_max_used	
+        integer	:: ecp_l_loc_used	
+        integer	:: ecp_n_gemm	
+        integer	:: ecp_lam_capped	
+
+
+    Local and non-local pseudo-potential integrals in the |AO| basis, from
+    the factored kernel (module ecp_integrals): both matrices in one call,
+    sharing every one-centre projection. Parameters from
+    ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+    ao_one_e_ints/ecp_integrals.f90.
+    
+    The kernel is the whole cost of the first use of either matrix, so
+    :math:`ao\_pseudo\_integrals\_non\_local`  comes out of the same call and its
+    own provider time is a copy: the two entries of :math:`test\_ecp`  are no
+    longer two independent timings.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`do_pseudo`
+       * :c:data:`mpi_master`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`use_cgtos`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_sphe_pseudo_integrals_local`
+       * :c:data:`ao_sphe_pseudo_integrals_non_local`
 
  
 .. c:function:: void i_x1_pol_mult_one_e(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -2193,7 +2409,7 @@ Providers
 .. c:function:: void i_x1_pol_mult_one_e_cgtos(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -2224,7 +2440,7 @@ Providers
 .. c:function:: void i_x2_pol_mult_one_e(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -2252,7 +2468,7 @@ Providers
 .. c:function:: void i_x2_pol_mult_one_e_cgtos(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -2280,7 +2496,7 @@ Providers
 .. c:var:: double pseudo_dz_k_transp
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2313,7 +2529,7 @@ Providers
 .. c:var:: double pseudo_dz_kl_transp
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2341,13 +2557,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_pseudo_integrals_non_local`
+       * :c:data:`ao_pseudo_integrals_local`
 
  
 .. c:var:: int pseudo_n_k_transp
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2380,7 +2596,7 @@ Providers
 .. c:var:: int pseudo_n_kl_transp
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2408,13 +2624,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_pseudo_integrals_non_local`
+       * :c:data:`ao_pseudo_integrals_local`
 
  
 .. c:var:: double pseudo_v_k_transp
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2447,7 +2663,7 @@ Providers
 .. c:var:: double pseudo_v_kl_transp
 
 
-    File : :file:`ao_one_e_ints/pot_ao_pseudo_ints.irp.f`
+    File : :file:`pot_ao_pseudo_ints.irp.f`
 
     .. code:: fortran
 
@@ -2475,13 +2691,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_pseudo_integrals_non_local`
+       * :c:data:`ao_pseudo_integrals_local`
 
  
 .. c:var:: double s_half
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -2503,7 +2719,7 @@ Providers
 .. c:var:: double s_half_inv
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -2525,7 +2741,7 @@ Providers
 .. c:var:: double s_inv
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -2548,7 +2764,7 @@ Providers
 .. c:var:: double _Complex s_inv_complex
 
 
-    File : :file:`ao_one_e_ints/ao_overlap.irp.f`
+    File : :file:`ao_overlap.irp.f`
 
     .. code:: fortran
 
@@ -2575,7 +2791,7 @@ Subroutines / functions
 .. c:function:: void ao_cart_to_ao_sphe(void)
 
 
-    File : :file:`ao_one_e_ints/ao_spherical.irp.f`
+    File : :file:`ao_spherical.irp.f`
 
     .. code:: fortran
 
@@ -2617,7 +2833,7 @@ Subroutines / functions
 .. c:function:: void ao_one_e_integral_zero(void)
 
 
-    File : :file:`ao_one_e_ints/screening.irp.f`
+    File : :file:`screening.irp.f`
 
     .. code:: fortran
 
@@ -2643,10 +2859,1368 @@ Subroutines / functions
        * :c:data:`use_cgtos`
 
  
+.. c:function:: void ecp_ao_ecp_geom(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_ao_ecp_geom(i, l_ao, al_min, al_max, ic_best, dist, &
+            two_ad, ad2, scrval)
+
+
+    Geometry of one AO against the ECP centres: its angular momentum
+    $|a_i|$, its smallest and largest primitive exponent, and the centre
+    that MAXIMISES $2\alpha_{max}|A'-C|$ -- the number the spec's symptom
+    table classifies on -- with that centre's $|A'-C|$, $2\alpha|A'-C|$,
+    $\alpha A'^2$ and the screen argument
+    $\alpha_{min}\max(0,|A'-C|-R_C)^2$ of the (AO, centre) pair.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_cls_line`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_centre_rc`
+
+ 
+.. c:function:: void ecp_bench(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_bench(nfail)
+
+
+    The accuracy/cost pair of the assembled matrix on this EZFIO:
+    $time\_ao\_matrix$ with the parameters actually used, and the
+    measured sensitivity to the truncation ($L \to L+2$, $\lambda \to
+    \lambda + 2$, $nr \to 2nr$) and to $L$ itself, each as
+    $max|\Delta|$ per matrix part, next to the wall time it costs.
+    All timings are single threaded runs of the same call.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`pseudo_lmax`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench_run`
+       * :c:func:`ecp_defaults`
+       * :c:func:`ecp_mat_maxdiff`
+
+ 
+.. c:function:: void ecp_bench_run(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_bench_run(lam, iloc, nrm, rcf, scr, ml, mnl, status, nq, &
+            peak, ncen, ngemm, tsec)
+
+
+    One timed $ecp\_ao\_matrix$ call on the EZFIO's own data, with the
+    $G$ table rebuilt for the requested truncation. A callee of its own
+    so that the wall-time brackets hold only the assembly: IRPF90
+    provides every provider this scope reads at its entry, before the
+    first statement.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench`
+       * :c:func:`ecp_sweep`
+       * :c:func:`ecp_tagged_dump`
+       * :c:func:`ecp_task3_study`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_ao_matrix`
+       * :c:func:`ecp_build_g_table`
+       * :c:func:`ecp_g_info`
+       * :c:func:`wall_time`
+
+ 
+.. c:function:: void ecp_binding_pairs(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_binding_pairs(nshow)
+
+
+    The pairs the l truncation actually has to resolve, enumerated from
+    the data instead of summarised: the $nshow$ largest $\alpha A'^2$
+    over the (AO, primitive, ECP centre) triples that SURVIVE the
+    screen, with $2\alpha A'$ next to them. A triple survives when
+    $\alpha_{min}\max(0,|A-C|-R_C)^2 \le screen$, exactly the test of
+    $ecp\_ao\_matrix$.
+    
+    $A' = A_i - C$ and $\alpha$ is a primitive exponent. The centre's
+    own AOs have $A' = 0$ and cannot bind (they are exact at any l);
+    what binds is an AO away from the centre, so this table is the
+    configuration-by-configuration comparison between two systems --
+    cu4big's largest $\alpha A'^2$ against CuH's.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_task3_study`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_centre_rc`
+
+ 
+.. c:function:: void ecp_centre_rc(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_centre_rc(ic, rcf, rc, nterm)
+
+
+    The box radius of one centre, $R_C = \max_k \sqrt{rcf/\zeta_k}$ over
+    its Gaussian terms with a non-zero coefficient, built exactly as
+    $ecp\_ao\_matrix$ builds it, plus the number of such terms:
+    $nterm = 0$ means the centre carries no ECP at all.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_ao_ecp_geom`
+       * :c:func:`ecp_binding_pairs`
+
+ 
+.. c:function:: void ecp_cls_line(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_cls_line(tag, rank, i, j, idev)
+
+
+    One row of the spec's task-6 classification table: the element
+    $(i,j)$, its deviation, and for each of the two AOs the numbers that
+    say which row of the symptom table it belongs to -- the angular
+    momentum, the largest primitive exponent, the binding centre, its
+    $|A'-C|$, $2\alpha|A'-C|$ and $\alpha A'^2$.
+    
+    The centre reported is, per AO, the one that maximises
+    $2\alpha|A'-C|$: an element of a molecule with several ECP centres
+    mixes them, so there is no single centre for the pair, and reporting
+    each AO's own worst centre is the information the classification
+    needs.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_golden_classify`
+       * :c:func:`ecp_worst_vs_ref`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_ao_ecp_geom`
+
+ 
+.. c:function:: void ecp_compute_local(void)
+
+
+    File : :file:`test_ecp.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_compute_local
+
+
+    Compute $ao\_pseudo\_integrals\_local$, and nothing else.
+    
+    Its own procedure so that the provider call stays where it is written:
+    see the note on IRPF90 scoping in the doc of $test\_ecp$.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_pseudo_integrals_local`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_ecp`
+
+ 
+.. c:function:: void ecp_compute_nonlocal(void)
+
+
+    File : :file:`test_ecp.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_compute_nonlocal
+
+
+    Compute $ao\_pseudo\_integrals\_non\_local$, and nothing else.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_pseudo_integrals_local`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_ecp`
+
+ 
+.. c:function:: void ecp_criterion_report(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_criterion_report(nfail)
+
+
+    Criterion (A) as the data sees it, printed before anything is
+    computed: the lambda it asks for, the l content it implies, whether
+    it hit the cap, the tolerance it was asked to meet, and the
+    (AO, centre, primitive) triple that SET the value, with its
+    $\alpha$, $|A'-C|$, $z = 2\alpha|A'|R_C$ and $\alpha A'^2$.
+    
+    The binding triple is the whole point of printing it: on CuH it is an
+    H 1s primitive seen from the Cu centre, not the Cu f AO seen from the
+    H centre, and $\alpha A'^2$ ranks those two the other way round. A
+    criterion that is only asserted cannot be checked against the system
+    it was calibrated on.
+    
+    The tolerance is also run at $10^{-15}$ and reported
+    ($ecp\_lambda\_max\_at\_1e-15$): if a fixture needed the tighter
+    value, the CONSTANT would be tightened, not the sweep. The check is
+    that the four fixtures converge at $10^{-14}$ with margin.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_defaults`
+       * :c:func:`ecp_lambda_criterion`
+
+ 
+.. c:function:: void ecp_defaults(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_defaults(lam, iloc, nrm, rcf, scr, capped, lmax_ao)
+
+
+    The calibrated parameter set of the module, called with the EZFIO's
+    own data: criterion (A) needs the AO exponents, the AO centres, the
+    AO powers and every ECP term, so this is the one place where the
+    program knows the interface of $ecp\_default\_params$.
+    
+    $stop\_if\_capped = .false.$: a capped criterion is a $FAIL$ that this
+    program reports with its numbers (lambda, the binding pair, the cap)
+    and then exits on, not a silent abort inside the module. A production
+    caller leaves the optional argument out and gets the explicit
+    $error\ stop$ instead.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench`
+       * :c:func:`ecp_criterion_report`
+       * :c:func:`ecp_selfref_report`
+       * :c:func:`ecp_tagged_dump`
+       * :c:func:`ecp_task3_study`
+       * :c:func:`ecp_truncation_from_ezfio`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_default_params`
+
+ 
+.. c:function:: void ecp_dump(void)
+
+
+    File : :file:`test_ecp.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_dump
+
+
+    Print the ECP configuration as `INFO` lines and the three full square
+    |AO| matrices as `TAG i j value` lines.
+    
+    $ecp\_centers$ counts the nuclei carrying at least one non-zero local
+    or non-local coefficient. `INFO do_pseudo` is printed as the literal
+    `+T` or `+F`, so that a shell test can match it with a plain `grep`.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_pseudo_integrals_local`
+       * :c:data:`do_pseudo`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k`
+       * :c:data:`pseudo_v_kl`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_ecp`
+
+ 
+.. c:function:: void ecp_gdeg_required(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_gdeg_required(lmax_l, lambda_max, pmax, gdeg)
+
+
+    The largest $|p|+l+\lambda$ that the selection rule of $G$ actually
+    reaches over the ranges $l \le L$, $\lambda \le \lambda_{max}$,
+    $|p| \le p_{max}$: computed from the data, not from a formula.
+    $G$ vanishes unless $l+\lambda+|p|$ is even and $|l-\lambda| \le |p|$.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+ 
+.. c:function:: void ecp_golden_check(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_golden_check(ml, mnl, rfl, rfn, nfail)
+
+
+    Acceptance (b), the golden fixture with an ENUMERATED exception list.
+    
+    Two assertions, in this order:
+    
+     (a) PRIMARY, and independent of the golden: the default truncation
+         against the converged reference (lambda_ref, L_ref, 2nr, rc 60,
+         screen 60) must agree to $10^{-12}$ relative. That is the check
+         that says the kernel is right; the golden only says how far the
+         legacy kernel is from it.
+     (b) new against the golden: every element must agree to
+         $10^{-8}$ EXCEPT the ones listed in the fixtures
+         `<golden>.exceptions` file, which are the elements where the
+         LEGACY truncation is measurably off the converged answer. On a
+         listed element the requirement is not "small" but "ours equals
+         the reference": $|new-ref| \le 10^{-12}$ and the observed
+         $|new-golden|$ equal to the $|ref-golden|$ stored in the list
+         within 20%. The list is evidence, so it is neither widened nor
+         deleted: an unlisted element above the tolerance is a $FAIL$, and
+         so is a listed element that no longer disagrees (a stale list
+         would hide a regression), and so is a listed element whose
+         stored deviation no longer matches the measurement.
+    
+    The exception file is derived from ECP_GOLDEN (suffix .golden ->
+    .exceptions) and may be absent: then the list is empty, which is what
+    the cu / i / h2o fixtures use. Format, free form, '#' comments:
+    
+        ECPNL  i  j  |ref-golden|   <reason, ignored>
+    
+    The same key as the tagged dump ($tag$, $i$, $j$), so the list is
+    checked against the file it excuses, not against a matrix index.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_task3_study`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_environment_variable`
+
+ 
+.. c:function:: void ecp_golden_classify(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_golden_classify(tag, ml, mnl)
+
+
+    The spec's task-6 classification table, on request: with the
+    ENVIRONMENT variable $ECP\_GOLDEN$ set to a golden fixture,
+    $test\_ecp\_kernel$ compares its two matrices with that file (its
+    $ECPL$/$ECPNL$ lines; $ECP$ is their sum and adds nothing) and
+    prints
+    
+      - the raw $max|d|$ of each part and the number of elements the
+        acceptance rule ($|d| > tol$ and $> 10^{-12}|new|$) rejects,
+      - the 20 largest deviations, local and non-local together, each
+        with the numbers of the spec's symptom table: $|d|$ next to
+        $2\alpha|A'-C|$ and $\alpha A'^2$ of both AOs, their angular
+        momentum and the binding centre index.
+    
+    $tag$ prefixes every line, so the same table can be printed for the
+    default matrices ($golden$), for the converged reference
+    ($golden\_ref$: that is the number that says whether a golden
+    difference is legacy's truncation or the default's), and for any
+    other pair.
+    
+    The environment is the only key an optional diagnostic may use: argv
+    belongs to $qp\_run$, whose argv(1) is the EZFIO. This block only
+    ADDS $INFO$ lines, so no diff ever sees it.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_tagged_dump`
+       * :c:func:`ecp_task3_study`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_cls_line`
+       * :c:func:`get_environment_variable`
+
+ 
+.. c:function:: void ecp_grid_from_utils(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_grid_from_utils(nmax, n, u, w, wraw)
+
+
+    The Lebedev grid of the utils providers as unit vectors $u$ and
+    weights normalised so that $\int d\Omega f = 4\pi \sum_i w_i f_i$.
+    
+    MEASURED convention of the utils provider (nothing in the tree read
+    these arrays before, so it was undocumented): the two columns are
+    DEGREES and the first one is the AZIMUTH, the second the POLAR angle,
+    i.e. $u = (\sin\varphi\cos\theta, \sin\varphi\sin\theta,
+    \cos\varphi)$ with $\theta$ = theta_... and $\varphi$ = phi_...
+    Taking the names at face value ($z = \cos\theta$) gives a distorted
+    set whose moments are wrong by 2.2 instead of 3e-14; with the pairing
+    above the rule integrates $\Omega_p$ to 3e-14 for $|p| \le 8$.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_points_integration_angular_lebedev`
+       * :c:data:`theta_angular_integration_lebedev`
+       * :c:data:`theta_angular_integration_lebedev`
+       * :c:data:`theta_angular_integration_lebedev`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+ 
+.. c:function:: void ecp_kernel_run(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_kernel_run(nfail)
+
+
+    Run every check of task 2 and print the `INFO`/`FAIL` lines.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`degree_max_integration_lebedev`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_ecp_kernel`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench`
+       * :c:func:`ecp_build_g_table`
+       * :c:func:`ecp_check_g_closed`
+       * :c:func:`ecp_check_g_lebedev`
+       * :c:func:`ecp_check_g_symmetry`
+       * :c:func:`ecp_check_g_zeros`
+       * :c:func:`ecp_check_s_lambda`
+       * :c:func:`ecp_check_s_regimes`
+       * :c:func:`ecp_check_s_spec_form`
+       * :c:func:`ecp_check_ylm`
+       * :c:func:`ecp_criterion_report`
+       * :c:func:`ecp_g_info`
+       * :c:func:`ecp_g_set_builder`
+       * :c:func:`ecp_gdeg_required`
+       * :c:func:`ecp_grid_from_utils`
+       * :c:func:`ecp_rule_moment`
+       * :c:func:`ecp_selfref_report`
+       * :c:func:`ecp_set_g_builder`
+       * :c:func:`ecp_set_g_builder_restore`
+       * :c:func:`ecp_task3_study`
+       * :c:func:`ecp_task4_checks`
+       * :c:func:`ecp_truncation_from_ezfio`
+       * :c:func:`wall_time`
+
+ 
+.. c:function:: void ecp_mat_maxdiff(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_mat_maxdiff(ml0, mnl0, ml1, mnl1, dl, dnl, mxe)
+
+
+    max |difference| of two $ao\_num \times ao\_num$ matrices, local and
+    non-local separately, and the largest element of the reference.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench`
+
+ 
+.. c:function:: void ecp_mat_rel(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_mat_rel(ml0, mnl0, ml1, mnl1, rl, rn)
+
+
+    $max|d|/max|element|$ of two matrix pairs, separately for the local
+    and the non-local part. Each part is normalised by its own largest
+    element, which is what makes the numbers comparable between a
+    single-atom fixture and the 316-AO timing system.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_sweep`
+       * :c:func:`ecp_task3_study`
+
+ 
+.. c:function:: void ecp_rule_moment(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_rule_moment(n, u, w, pmax, maxdev)
+
+
+    The rule against the only closed form valid at any degree:
+    $4\pi \sum_i w_i u_i^p = \Omega_p$ for every $|p| \le p_{max}$.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+ 
+.. c:function:: void ecp_samecentre_check(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_samecentre_check(nfail)
+
+
+    The spec's closed-form section, for one primitive per AO on the ECP
+    centre itself ($A = B = C$). No EZFIO data: the system is built here.
+    
+      local    <a,alpha|V_loc|b,beta> = sum_k v_k Omega_(a+b)
+                 I(|a+b|+n_k+2, alpha+beta+zeta_k)
+      nonlocal <a,alpha|V_l P_l|b,beta> = sum_k v_kl sum_m A_lm(a) A_lm(b)
+                 I(|a+b|+n_kl+2, alpha+beta+zeta_kl)
+      A_lm(p) = int dOmega u^p Y_lm(u) = sqrt(4 pi) G^{lm}_{00p}
+    
+    With $A' = 0$ only $\lambda = 0$ survives, so any lam_max is exact
+    here and the check isolates the operator normalization (the 4 pi,
+    2l+1 and sqrt(4 pi) bookkeeping) that no golden diff can see.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_task4_checks`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_ao_matrix`
+       * :c:func:`ecp_build_g_table`
+
+ 
+.. c:function:: void ecp_selfref_report(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_selfref_report(nfail)
+
+
+    The SELF-REFERENTIAL lambda criterion (user decision 2026-12-15), on
+    this EZFIO's own data: grow lambda until the weighted projection
+    stops moving at $ecp\_def\_tol\_lambda$, measured on the radial
+    grid, the ECP weight and the (AO, centre) pairs
+    $ecp\_ao\_matrix$ itself uses.
+    
+    It brings its own probe table (the ladder needs
+    $l \le \lambda + l_{max}(AO)$) and prints
+    $ecp\_lambda\_max\_selfref$, the l content it implies, the binding
+    pair, the top rung the table allowed, and the cost of that table.
+    It does NOT change the defaults in this round: the numbers are the
+    arbitration evidence, and which criterion the defaults freeze is the
+    user's decision.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_ao_matrix`
+       * :c:func:`ecp_build_g_table_ex`
+       * :c:func:`ecp_defaults`
+       * :c:func:`ecp_g_get_builder`
+       * :c:func:`ecp_g_info`
+       * :c:func:`ecp_lambda_criterion`
+       * :c:func:`ecp_lambda_selfref`
+       * :c:func:`wall_time`
+
+ 
+.. c:function:: void ecp_set_g_builder(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_set_g_builder()
+
+
+    The G builder of this run: the route (0 = the moved legacy $bigI$,
+    1 = the angular PRODUCT rule, 2 = hybrid) and the hybrid hand-over
+    degree, both overridable from the environment:
+    
+        ECP_G_BUILDER=0|1|2      ECP_G_DEG_MAX=<n>
+    
+    Defaults are the module's $ecp\_def\_g\_mode$ /
+    $ecp\_def\_g\_deg\_max$. The program prints what it used
+    ($INFO\ g\_builder$, $INFO\ g\_deg\_max$), so a run is
+    self-describing and the arbitration can be re-measured without a
+    rebuild. Stateless by design: $ecp\_set\_g\_builder\_restore$ is
+    the same code path.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+       * :c:func:`ecp_set_g_builder_restore`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_g_get_builder`
+       * :c:func:`ecp_g_set_builder`
+       * :c:func:`get_environment_variable`
+
+ 
+.. c:function:: void ecp_set_g_builder_restore(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_set_g_builder_restore()
+
+
+    Put back the builder this run was started with (the same
+    environment-driven code path, no printed line).
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_set_g_builder`
+
+ 
+.. c:function:: void ecp_set_lebedev_21(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_set_lebedev_21
+
+
+    Raise the Lebedev rule from the DFT default (degree 15, 86 points) to
+    degree 21 (170 points).
+    
+    $degree\_max\_integration\_lebedev$ is a provider with a hard coded
+    value, so it is assigned here and then $TOUCH$ed: TOUCH is the IRPF90
+    idiom for a value assigned by hand outside its provider. It flags the
+    dependents ($n\_points\_integration\_angular\_lebedev$ and the three
+    grid arrays) stale and marks the touched entity built, so the
+    dependents rebuild at degree 21 and no later provide resets it to 15.
+    `git grep degree_max_integration_lebedev src/` finds no other reader,
+    so this cannot change another module's behaviour.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`degree_max_integration_lebedev`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_ecp_kernel`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`degree_max_integration_lebedev`
+
+ 
+.. c:function:: void ecp_sweep(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_sweep(tag, lam, iloc, nrm, rcf, scr, m0l, m0n, m1l, &
+            m1n, nfail)
+
+
+    One run of the study, against the default run: the parameter set is
+    the default one with a single value changed, and the report is
+    $max|d|/max|element|$ of the local and the non-local matrix, the
+    wall time, and the number of dgemm calls.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_task3_study`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench_run`
+       * :c:func:`ecp_mat_rel`
+       * :c:func:`ecp_zero_check`
+
+ 
+.. c:function:: void ecp_tagged_dump(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_tagged_dump()
+
+
+    The three tagged matrices of the EZFIO in use, ALWAYS printed, in
+    `test_ecp`'s exact field widths, so that one invocation under the
+    standard convention -- `qp_run test_ecp_kernel <ezfio>` -- is both
+    the self-check and the acceptance-B golden diff. See the note in the
+    doc of $test\_ecp\_kernel$: an output mode keyed on argv(1) cannot
+    work, because argv(1) is the EZFIO directory.
+    
+    The matrices are the production kernel's, at the calibrated defaults
+    ($ecp\_default\_params$). Every timing and sweep table is printed
+    before this, so filtering the tagged lines out of a long run loses
+    none of the numbers.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`pseudo_lmax`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_ecp_kernel`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench_run`
+       * :c:func:`ecp_defaults`
+       * :c:func:`ecp_golden_classify`
+
+ 
+.. c:function:: void ecp_task3_study(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_task3_study(nfail)
+
+
+    The task-3 study, on the EZFIO in use and through the arguments-only
+    interface of $ecp\_ao\_matrix$:
+    
+     - the converged reference: $\lambda_{max}+4$, $L_{loc} = L_{ref}$,
+       $2nr$, $rc\_factor = 60$, $screen = 60$, AND the proof that it is
+       converged: $L_{ref}$ against $L_{ref}+4$ has to be below
+       $10^{-12}$ before any plateau of the table below is called a
+       convergence. (Both out-of-tree estimates of $l\_loc$ in this
+       project were void -- one on a wrong $G$ zero rule and a wrong
+       lambda lower bound -- so the reference is measured, never
+       assumed.)
+     - the accuracy of the calibrated defaults and of the provisional
+       bound $L_{loc} = \lambda_{max}+l_{max}(AO)$, both against it;
+     - one parameter at a time away from the defaults ($\lambda+4$,
+       $L+2$, $nr\times 2$, $rc\_factor$ 60 and 30, $screen$ 60 and 30),
+       each as $max|d|/max|element|$ of the local and of the non-local
+       matrix;
+     - the $L_{loc}$ table, $2 \le L \le 20$, each row giving the change
+       to $L+2$, the change to the reference, and the wall time of the
+       $L$ run, on BOTH matrix parts;
+     - the binding pair: the largest $\alpha A'^2$ (and $2\alpha A'$)
+       among the (AO, primitive, centre) triples that survive the screen,
+       and the worst element of the default truncation against the
+       reference, with the same geometry next to it -- the two tables,
+       from two systems, are then comparable configuration by
+       configuration;
+     - bitwise zeros for an all-electron EZFIO, under every one of those
+       parameter sets.
+    
+    Any relative change above $ecp\_tol\_sweep$ is a $FAIL$: the defaults
+    are accepted only if every AO element is stable to 1e-12.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench_run`
+       * :c:func:`ecp_binding_pairs`
+       * :c:func:`ecp_defaults`
+       * :c:func:`ecp_golden_check`
+       * :c:func:`ecp_golden_classify`
+       * :c:func:`ecp_mat_rel`
+       * :c:func:`ecp_sweep`
+       * :c:func:`ecp_worst_vs_ref`
+       * :c:func:`ecp_zero_check`
+
+ 
+.. c:function:: void ecp_task4_checks(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_task4_checks(nfail, n, u, w)
+
+
+    The task-4 checks that need no EZFIO data: the Gauss-Legendre rule,
+    the projection against the Lebedev rule, and the same-centre closed
+    forms. Each builds the $G$ table it needs, so this runs before the
+    production table.
+    
+    The gate self-test of the legacy copy check (its four fabricated
+    pairs, two of which must be flagged) is gone with that check and with
+    pseudopot.f90.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_build_g_table`
+       * :c:func:`ecp_check_gl_gauss`
+       * :c:func:`ecp_check_gl_moments`
+       * :c:func:`ecp_check_phi_quad`
+       * :c:func:`ecp_samecentre_check`
+
+ 
+.. c:function:: void ecp_truncation_from_ezfio(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_truncation_from_ezfio(lmax_ao, l_nl, lam_max, l_loc, pmax)
+
+
+    The truncation of the EZFIO in use: $l_{max}(AO) = \max_i |a_i|$
+    from $ao\_power$, $L = pseudo\_lmax$, $|p| \le l_{max}(AO)$, and
+    $(\lambda_{max}, L_{loc}, nr)$ from $ecp\_defaults$, i.e. criterion
+    (A) plus the l-content bound $L_{loc} = \lambda_{max}+l_{max}(AO)$
+    (see the module header).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pseudo_lmax`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_kernel_run`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_defaults`
+
+ 
+.. c:function:: void ecp_worst_vs_ref(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_worst_vs_ref(tag, m, rf)
+
+
+    The element of $m-rf$ with the largest $|d|$ on one part, printed as
+    a classification row: this is the BINDING PAIR of the default
+    truncation on this system, and its $\alpha A'^2$ and $2\alpha A'$
+    are what makes two systems comparable.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_task3_study`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_cls_line`
+
+ 
+.. c:function:: void ecp_zero_check(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_zero_check(tag, ml, mnl, nfail)
+
+
+    An all-electron system (no ECP data at all) must give BITWISE zero
+    matrices, not merely small ones: there is no term to multiply, so no
+    truncation, grid or screen parameter may move a single bit. One
+    $FAIL$ per violated run.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_sweep`
+       * :c:func:`ecp_task3_study`
+
+ 
 .. c:function:: void give_all_erf_kl_ao(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2667,7 +4241,7 @@ Subroutines / functions
 .. c:function:: void give_cpolynomial_mult_center_one_e(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -2700,7 +4274,7 @@ Subroutines / functions
 .. c:function:: void give_polynomial_mult_center_one_e(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -2730,7 +4304,7 @@ Subroutines / functions
 .. c:function:: void give_polynomial_mult_center_one_e_erf(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2754,7 +4328,7 @@ Subroutines / functions
 .. c:function:: void give_polynomial_mult_center_one_e_erf_opt(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2788,7 +4362,7 @@ Subroutines / functions
 .. c:function:: void int_gaus_pol(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -2803,7 +4377,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -2825,7 +4399,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_cgtos(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -2843,7 +4417,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_cgtos_lpref(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -2875,7 +4449,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_erf(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2902,7 +4476,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_erf_ao(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2931,7 +4505,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_erf_ao_with1s(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2960,7 +4534,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_erf_v(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -2987,7 +4561,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_erf_with1s(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -3018,7 +4592,7 @@ Subroutines / functions
 .. c:function:: void nai_pol_mult_erf_with1s_v(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_erf_ints.irp.f`
+    File : :file:`pot_ao_erf_ints.irp.f`
 
     .. code:: fortran
 
@@ -3048,7 +4622,7 @@ Subroutines / functions
 .. c:function:: void overlap_bourrin_deriv_x(void)
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -3080,7 +4654,7 @@ Subroutines / functions
 .. c:function:: void overlap_bourrin_dipole(void)
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -3105,7 +4679,7 @@ Subroutines / functions
 .. c:function:: void overlap_bourrin_spread(void)
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -3127,7 +4701,7 @@ Subroutines / functions
 .. c:function:: void overlap_bourrin_x(void)
 
 
-    File : :file:`ao_one_e_ints/spread_dipole_ao.irp.f`
+    File : :file:`spread_dipole_ao.irp.f`
 
     .. code:: fortran
 
@@ -3152,7 +4726,7 @@ Subroutines / functions
 .. c:function:: void v_n_e(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -3169,7 +4743,7 @@ Subroutines / functions
 .. c:function:: void v_n_e_cgtos(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 
@@ -3186,7 +4760,7 @@ Subroutines / functions
 .. c:function:: void v_r(void)
 
 
-    File : :file:`ao_one_e_ints/pot_ao_ints.irp.f`
+    File : :file:`pot_ao_ints.irp.f`
 
     .. code:: fortran
 
@@ -3202,7 +4776,7 @@ Subroutines / functions
 .. c:function:: void v_r_cgtos(void)
 
 
-    File : :file:`ao_one_e_ints/one_e_coul_integrals_cgtos.irp.f`
+    File : :file:`one_e_coul_integrals_cgtos.irp.f`
 
     .. code:: fortran
 

@@ -17,6 +17,12 @@ program test_ecp
   ! kinetic or nuclear attraction integrals, and not the process start.
   ! Run with `OMP_NUM_THREADS=1` for a single-threaded number.
   !
+  ! Since the factored kernel, the two matrices come from ONE grouped
+  ! provider (they share every one-centre projection), so `time_nonlocal`
+  ! is the time of a no-op: it is `time_local` that carries the whole ECP
+  ! cost now, and the two numbers of a run before this change are not
+  ! comparable with the two numbers of a run after it.
+  !
   ! Then the configuration as `INFO` lines and the full square matrices as
   !
   !     ECPL  i j value    ao_pseudo_integrals_local(i,j)
@@ -137,6 +143,11 @@ subroutine ecp_dump
   write(6,'(A,1X,I0)') 'INFO pseudo_klocmax', pseudo_klocmax
   write(6,'(A,1X,I0)') 'INFO pseudo_kmax', pseudo_kmax
   write(6,'(A,1X,I0)') 'INFO pseudo_lmax', pseudo_lmax
+  ! the parameters the factored kernel actually used (module ecp_integrals),
+  ! all zero when do_pseudo is false
+  write(6,'(A,1X,I0)') 'INFO ecp_lambda_max_used', ecp_lambda_max_used
+  write(6,'(A,1X,I0)') 'INFO ecp_l_loc_used', ecp_l_loc_used
+  write(6,'(A,1X,I0)') 'INFO ecp_n_gemm', ecp_n_gemm
   if (do_pseudo) then
     write(6,'(A)') 'INFO do_pseudo +T'
   else
