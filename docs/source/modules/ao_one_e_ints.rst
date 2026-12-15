@@ -2946,6 +2946,7 @@ Subroutines / functions
        * :c:func:`ecp_bench_run`
        * :c:func:`ecp_defaults`
        * :c:func:`ecp_mat_maxdiff`
+       * :c:func:`ecp_offcentre_check`
 
  
 .. c:function:: void ecp_bench_run(void)
@@ -3664,6 +3665,213 @@ Subroutines / functions
        * :c:func:`ecp_task3_study`
 
  
+.. c:function:: void ecp_off_addpair(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_off_addpair(pi, pj, npair, i, j)
+
+
+    Add the ordered pair $(min(i,j), max(i,j))$ to the list if it is not
+    already there and the list has room.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_offcentre_check`
+
+ 
+.. c:function:: void ecp_off_ao(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_off_ao(r, u, ac, pw, alpha, coef, np, val)
+
+
+    One contracted AO at the point $C + r u$, given $ac = A - C$ (the
+    AO centre relative to the ECP centre), its powers, exponents,
+    coefficients and primitive count. The same convention as the kernel:
+    normalized Cartesian Gaussian, $e^{-\alpha |x-A|^2}$.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_off_pair`
+
+ 
+.. c:function:: void ecp_off_pair(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_off_pair(i, j, nct, nphi, nr, rcf, vl, vnl)
+
+
+    The DIRECT quadrature of one matrix element, local and non-local,
+    summed over every live ECP centre. $nct$ Gauss-Legendre nodes in
+    $\cos\theta$ times $nphi$ uniform trapezoid nodes in $\phi$, with
+    weights $w_q = w_{GL}/(2 nphi)$ so that $\int d\Omega f = 4\pi \sum_q
+    w_q f_q$; $nr$ Gauss-Legendre radial nodes on $[0,
+    \sqrt{rcf/z_{min}}]$ of the centre.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_offcentre_check`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_gl_nodes`
+       * :c:func:`ecp_gl_rule`
+       * :c:func:`ecp_off_ao`
+       * :c:func:`ecp_off_zmin`
+
+ 
+.. c:function:: void ecp_off_zmin(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_off_zmin(ic, zmin)
+
+
+    The smallest live zeta of one centre (0 when the centre has no live
+    local or non-local term), the kernel's own box rule
+    $r_{box} = \sqrt{rcf/z_{min}}$.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_off_pair`
+
+ 
+.. c:function:: void ecp_offcentre_check(void)
+
+
+    File : :file:`test_ecp_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine ecp_offcentre_check(nfail, m0l, m0n)
+
+
+    Direct quadrature of a few genuinely off-centre elements against the
+    kernel's default matrices $m0l, m0n$ (the parameters of
+    $ecp\_default\_params$). The pair selection is deterministic:
+    
+    - live ECP centres are the nuclei with at least one live local or
+      non-local term; none -> $INFO\ offcentre\_skipped\ 1$, no failure;
+    - their ECP centre icp is the live centre with the largest total
+      $\sum |v|$ that has at least one AO on another centre;
+    - the off-centre AO list `off` is the sorted AO indices with
+      $ao\_nucl \ne icp$, and up to four ordered pairs $(i \le j)$ are
+      taken: $(off_1,off_1)$, $(off_1,off_2)$, $(on_1,off_1)$ (mixed,
+      $on_1$ the first AO ON icp) and $(off_1,off_n)$.
+    
+    Grid: 30 x 60 x 200, rcf = 60 (measured converged to ~1e-14 in the
+    dev harness against 48 x 96 x 400, rcf = 90). The first pair is
+    also run on the 40 x 80 x 300, rcf = 90 grid and the difference
+    printed as INFO only (not a pass criterion). Pass criterion: both
+    parts of EVERY selected pair within 1e-10 absolute of the kernel.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_coef_normalized_ordered_transp`
+       * :c:data:`ao_expo_ordered_transp`
+       * :c:data:`ao_nucl`
+       * :c:data:`ao_num`
+       * :c:data:`ao_power`
+       * :c:data:`ao_prim_num`
+       * :c:data:`ao_prim_num_max`
+       * :c:data:`nucl_coord`
+       * :c:data:`nucl_num`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_klocmax`
+       * :c:data:`pseudo_kmax`
+       * :c:data:`pseudo_lmax`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+       * :c:data:`pseudo_v_k_transp`
+       * :c:data:`pseudo_v_kl_transp`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_bench`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ecp_off_addpair`
+       * :c:func:`ecp_off_pair`
+
+ 
 .. c:function:: void ecp_rule_moment(void)
 
 
@@ -3741,12 +3949,27 @@ Subroutines / functions
     $ecp\_ao\_matrix$ itself uses.
     
     It brings its own probe table (the ladder needs
-    $l \le \lambda + l_{max}(AO)$) and prints
-    $ecp\_lambda\_max\_selfref$, the l content it implies, the binding
-    pair, the top rung the table allowed, and the cost of that table.
-    It does NOT change the defaults in this round: the numbers are the
-    arbitration evidence, and which criterion the defaults freeze is the
-    user's decision.
+    $l \le \lambda + l_{max}(AO)$) and GROWS it: the first probe is the
+    first rung of $ecp\_def\_lam\_ladder$ at or above 16, and while the
+    criterion is capped the table is rebuilt at the next rung
+    (16 -> 18 -> 20 -> ...) and the criterion rerun, until it converges
+    or the ladder reaches $ecp\_def\_lam\_cap$. On cu/i the first probe
+    already converges (lambda = 2, capped = 0); on CuH, on the kernel's
+    normalised AO coefficients, the ladder converges only at the cap
+    (lambda = 40, l_loc = 43), worse than criterion (A)'s 32/35 -- the
+    dev-harness answer 20 came from the unnormalised ao_coef.
+    
+    Every result has its own variables: the self-referential values are
+    $lam\_s, capped\_s$ and the criterion (A) values $lam\_a,
+    capped\_a$, so the capped FAIL below tests the self-referential one
+    and the assembly timing uses the self-referential lambda.
+    
+    The LAST probe table $(lam+l_{max}(AO), lam, pmax)$ is exactly the
+    table $ecp\_ao\_matrix$ needs at the self-ref parameters, so the
+    assembly reuses it and no second table is built here. It does NOT
+    change the defaults in this round: the numbers are the arbitration
+    evidence, and which criterion the defaults freeze is the user's
+    decision.
 
     Needs:
 

@@ -1261,10 +1261,13 @@ end
 
     integer :: p1, p2, p3, k, l, lam, m, mu, ip, ib, off, nblk, nval
     integer :: lam_lo, lam_hi, idx, npt, deg, nct, nphi, nu, iq, i, j
-    integer :: lmax_y, d
+    integer :: lmax_y, d, nlm_y, ntask, itask, mrow, nlrow, ncol, col
+    integer :: ib0
+    logical :: hasq
     double precision :: val, t
     double precision, allocatable :: xg(:), wg(:), uq(:,:), wq(:)
-    double precision, allocatable :: yq(:,:,:), upq(:,:)
+    double precision, allocatable :: yp(:,:), ytmp(:,:), upq(:,:), w_l(:,:)
+    integer, allocatable :: task_ip(:), task_l(:), task_ib0(:), task_ib1(:)
 
     call ecp_g_free()
     status = 1
@@ -1345,10 +1348,21 @@ end
           wq(iq) = wg(i)/dble(2*nphi)
         end do
       end do
-      allocate(yq(0:lmax_y,-lmax_y:lmax_y,nu))
+      ! Packed Y_lm with iq fastest: shell l, m = -l..l is the contiguous
+      ! column range l*l+1 .. (l+1)^2 of yp(nu, nlm_y), lm = l*(l+1)+m+1,
+      ! so the (l,lam) block contraction below is a matrix product with
+      ! lda = nu and the block output lands directly in g_val.
+      nlm_y = (lmax_y+1)*(lmax_y+1)
+      allocate(yp(nu,nlm_y), ytmp(0:lmax_y,-lmax_y:lmax_y))
       do iq = 1, nu
-        call ecp_ylm_all(lmax_y, uq(:,iq), yq(:,:,iq))
+        call ecp_ylm_all(lmax_y, uq(:,iq), ytmp)
+        do l = 0, lmax_y
+          do m = -l, l
+            yp(iq,l*(l+1)+m+1) = ytmp(l,m)
+          end do
+        end do
       end do
+      deallocate(ytmp)
       allocate(upq(nu,g_np))
       do ip = 1, g_np
         do iq = 1, nu
@@ -1362,14 +1376,11 @@ end
       deallocate(xg, wg, uq, wq)
     end if
 
-    ! fill
+    ! block metadata, in the same (ip, l, lam) order as the count
     ib = 0
     off = 1
     do ip = 1, g_np
-      p1 = g_ptri(1,ip)
-      p2 = g_ptri(2,ip)
-      p3 = g_ptri(3,ip)
-      k = p1+p2+p3
+      k = g_ptri(1,ip)+g_ptri(2,ip)+g_ptri(3,ip)
       g_pstart(ip-1) = ib+1
       do l = 0, lmax_l
         lam_lo = max(l-k,0)
@@ -1382,34 +1393,98 @@ end
           g_lam(ib) = lam
           g_off(ib) = off
           npt = (2*l+1)*(2*lam+1)
-          if (mode == ecp_g_mode_analytic .or. &
-              (mode == ecp_g_mode_hybrid .and. k+l+lam <= deg_max)) then
-            do mu = -lam, lam
-              do m = -l, l
-                val = ecp_bigI(lam,mu,l,m,p1,p2,p3)
-                idx = off+(m+l)+(2*l+1)*(mu+lam)
-                g_val(idx) = val
-              end do
-            end do
-          else
-            do mu = -lam, lam
-              do m = -l, l
-                t = 0.d0
-                do iq = 1, nquad
-                  t = t+upq(iq,ip)*yq(l,m,iq)*yq(lam,mu,iq)
-                end do
-                idx = off+(m+l)+(2*l+1)*(mu+lam)
-                g_val(idx) = ecp_fourpi*t
-              end do
-            end do
-          end if
           off = off+npt
         end do
       end do
     end do
     g_pstart(g_np) = ib+1
 
-    if (mode /= ecp_g_mode_analytic) deallocate(yq, upq)
+    ! analytic route (moved legacy algebra): unchanged, serial
+    if (mode == ecp_g_mode_analytic .or. mode == ecp_g_mode_hybrid) then
+      do ib = 1, g_nblk
+        ip = g_pidx(ib)
+        p1 = g_ptri(1,ip)
+        p2 = g_ptri(2,ip)
+        p3 = g_ptri(3,ip)
+        k = p1+p2+p3
+        l = g_l(ib)
+        lam = g_lam(ib)
+        if (mode == ecp_g_mode_analytic .or. k+l+lam <= deg_max) then
+          off = g_off(ib)
+          do mu = -lam, lam
+            do m = -l, l
+              val = ecp_bigI(lam,mu,l,m,p1,p2,p3)
+              idx = off+(m+l)+(2*l+1)*(mu+lam)
+              g_val(idx) = val
+            end do
+          end do
+        end if
+      end do
+    end if
+
+    ! product rule: G^{lm}_{lam mu p} = 4 pi sum_iq W_l(iq,m) Y_lam mu(iq)
+    ! is the (m,mu) block W_l^T Y_lam, one dgemm per (l,lam) block written
+    ! in place into g_val (row m+l, column mu+lam, ld 2l+1). W_l is formed
+    ! once per (ip,l): W_l(iq,m) = upq(iq,ip) * yp(iq, l*l+m+1). Each block
+    ! is written by exactly one task and there are no reductions: the
+    ! result does not depend on the thread count.
+    if (mode /= ecp_g_mode_analytic) then
+      allocate(task_ip(g_nblk), task_l(g_nblk), &
+          task_ib0(g_nblk), task_ib1(g_nblk))
+      ntask = 0
+      ib = 1
+      do while (ib <= g_nblk)
+        ip = g_pidx(ib)
+        l = g_l(ib)
+        k = g_ptri(1,ip)+g_ptri(2,ip)+g_ptri(3,ip)
+        ib0 = ib
+        hasq = .false.
+        do while (ib <= g_nblk)
+          if (g_pidx(ib) /= ip .or. g_l(ib) /= l) exit
+          lam = g_lam(ib)
+          if (mode == ecp_g_mode_quad .or. k+l+lam > deg_max) hasq = .true.
+          ib = ib+1
+        end do
+        if (hasq) then
+          ntask = ntask+1
+          task_ip(ntask) = ip
+          task_l(ntask) = l
+          task_ib0(ntask) = ib0
+          task_ib1(ntask) = ib-1
+        end if
+      end do
+
+      !$OMP PARALLEL DEFAULT(SHARED) PRIVATE(l, ip, k, lam, ib, mrow, &
+      !$OMP& nlrow, ncol, col, iq, w_l, itask)
+      allocate(w_l(nu,2*lmax_l+1))
+      !$OMP DO SCHEDULE(DYNAMIC)
+      do itask = 1, ntask
+        ip = task_ip(itask)
+        l = task_l(itask)
+        k = g_ptri(1,ip)+g_ptri(2,ip)+g_ptri(3,ip)
+        nlrow = 2*l+1
+        do mrow = 1, nlrow
+          col = l*l+mrow
+          do iq = 1, nu
+            w_l(iq,mrow) = upq(iq,ip)*yp(iq,col)
+          end do
+        end do
+        do ib = task_ib0(itask), task_ib1(itask)
+          lam = g_lam(ib)
+          if (mode == ecp_g_mode_hybrid .and. k+l+lam <= deg_max) cycle
+          ncol = 2*lam+1
+          call dgemm('T','N', nlrow, ncol, nu, ecp_fourpi, &
+              w_l, nu, yp(1,lam*lam+1), nu, 0.d0, &
+              g_val(g_off(ib)), nlrow)
+        end do
+      end do
+      !$OMP END DO
+      deallocate(w_l)
+      !$OMP END PARALLEL
+      deallocate(task_ip, task_l, task_ib0, task_ib1)
+    end if
+
+    if (mode /= ecp_g_mode_analytic) deallocate(yp, upq)
 
     status = 0
   end subroutine ecp_build_g_table_ex
@@ -2394,6 +2469,59 @@ end
     call dgemm('T','T', nr, nlm, nk*nlam, coef, x, nk*nlam, u2, nlm_ld, &
         1.d0, phi, nr)
   end subroutine ecp_proj_eval
+
+  subroutine ecp_proj_eval_prims(nlm, lam_max, nk, u2, nlm_ld, nprim, &
+      coef, alpha, dA, nr, r, phi)
+    !! Same projection as ecp_proj_eval, for ALL primitives of one AO in
+    !! one call: phi(ir,lm) += sum_ip coef(ip) * X_ip^T u2^T.
+    !! u2 does not depend on the exponent, and the projection is linear in
+    !! the primitive coefficient, so the same sum is obtained by
+    !! accumulating
+    !!   xtot(k*nlam+lam+1, ir) = sum_ip coef(ip) * X_ip(k,lam; ir)
+    !! over the live primitives (coef /= 0, alpha > 0) and doing ONE dgemm
+    !! into phi instead of one per primitive. phi is accumulated into, as
+    !! in ecp_proj_eval; the value differs only at the rounding level.
+    implicit none
+    integer, intent(in) :: nlm, lam_max, nk, nlm_ld, nprim, nr
+    double precision, intent(in) :: u2(nlm_ld, nk*(lam_max+1))
+    double precision, intent(in) :: coef(nprim), alpha(nprim)
+    double precision, intent(in) :: dA, r(nr)
+    double precision, intent(inout) :: phi(nr, nlm)
+
+    integer :: ip, ir, k, lam, nlam, nkern
+    double precision :: s(0:lam_max), xtot(nk*(lam_max+1), nr)
+    double precision :: e, rk, z, c2a, d, c
+    logical :: anyprim
+
+    nlam = lam_max+1
+    nkern = nk*nlam
+    xtot = 0.d0
+    anyprim = .false.
+    do ip = 1, nprim
+      c = coef(ip)
+      if (c == 0.d0) cycle
+      if (alpha(ip) <= 0.d0) cycle
+      anyprim = .true.
+      c2a = 2.d0*alpha(ip)*dA
+      do ir = 1, nr
+        d = r(ir)-dA
+        e = exp(-alpha(ip)*d*d)
+        z = c2a*r(ir)
+        call ecp_s_lambda_all(lam_max, z, s)
+        rk = 1.d0
+        do k = 0, nk-1
+          do lam = 0, lam_max
+            xtot(k*nlam+lam+1,ir) = xtot(k*nlam+lam+1,ir) &
+                + c*rk*s(lam)*e
+          end do
+          rk = rk*r(ir)
+        end do
+      end do
+    end do
+    if (.not.anyprim) return
+    call dgemm('T','T', nr, nlm, nkern, 1.d0, xtot, nkern, u2, nlm_ld, &
+        1.d0, phi, nr)
+  end subroutine ecp_proj_eval_prims
 ! ==========================================================================
 !  the truncation parameters, from the data alone: criterion (A)
 ! ==========================================================================
@@ -2756,7 +2884,7 @@ end
     integer :: nlam, nk_tot, nlm_tot, npad, nchunk, nloc, nnl, nq
     integer :: lmax_i, nlm_i, nk_i, col0, nkern, kdim, rb, pmax_ao
     integer :: np, nblk, nval, glmax, glam, gpmax, a(3)
-    double precision :: rc, dA, almin, ac(3), coef, t1, t2
+    double precision :: rc, dA, almin, ac(3), t1, t2
     double precision, allocatable :: r(:), wr(:), wloc(:), wnl(:,:)
     double precision, allocatable :: pp(:,:,:), us(:,:,:)
     double precision, allocatable :: u2(:,:), wq(:), wqn(:)
@@ -2896,13 +3024,9 @@ end
           nlm_i = (lmax_i+1)*(lmax_i+1)
           call ecp_proj_setup(lmax_i, lambda_max, a, ac, u2, nlm_tot, &
               nk_i, nlam)
-          do ip = 1, ao_prim_num(ia)
-            coef = ao_coef(ip,ia)
-            if (coef == 0.d0) cycle
-            if (ao_expo(ip,ia) <= 0.d0) cycle
-            call ecp_proj_eval(nlm_i, lambda_max, nk_i, u2, nlm_tot, &
-                coef, ao_expo(ip,ia), dA, nq_used, r(rb), pp(1,1,ia))
-          end do
+          call ecp_proj_eval_prims(nlm_i, lambda_max, nk_i, u2, nlm_tot, &
+              ao_prim_num(ia), ao_coef(1,ia), ao_expo(1,ia), dA, nq_used, &
+              r(rb), pp(1,1,ia))
         end do
 
         ! ---- U diag(r^2 w) U^T, one dgemm per (l,m) ----

@@ -1650,6 +1650,11 @@ Index of Subroutines/Functions
     * :c:func:`ecp_kernel_run` 
     * :c:func:`ecp_mat_maxdiff` 
     * :c:func:`ecp_mat_rel` 
+    * :c:func:`ecp_off_addpair` 
+    * :c:func:`ecp_off_ao` 
+    * :c:func:`ecp_off_pair` 
+    * :c:func:`ecp_off_zmin` 
+    * :c:func:`ecp_offcentre_check` 
     * :c:func:`ecp_rule_moment` 
     * :c:func:`ecp_samecentre_check` 
     * :c:func:`ecp_selfref_report` 

@@ -342,22 +342,38 @@ subroutine ecp_selfref_report(nfail)
   ! $ecp\_ao\_matrix$ itself uses.
   !
   ! It brings its own probe table (the ladder needs
-  ! $l \le \lambda + l_{max}(AO)$) and prints
-  ! $ecp\_lambda\_max\_selfref$, the l content it implies, the binding
-  ! pair, the top rung the table allowed, and the cost of that table.
-  ! It does NOT change the defaults in this round: the numbers are the
-  ! arbitration evidence, and which criterion the defaults freeze is the
-  ! user's decision.
+  ! $l \le \lambda + l_{max}(AO)$) and GROWS it: the first probe is the
+  ! first rung of $ecp\_def\_lam\_ladder$ at or above 16, and while the
+  ! criterion is capped the table is rebuilt at the next rung
+  ! (16 -> 18 -> 20 -> ...) and the criterion rerun, until it converges
+  ! or the ladder reaches $ecp\_def\_lam\_cap$. On cu/i the first probe
+  ! already converges (lambda = 2, capped = 0); on CuH, on the kernel's
+  ! normalised AO coefficients, the ladder converges only at the cap
+  ! (lambda = 40, l_loc = 43), worse than criterion (A)'s 32/35 -- the
+  ! dev-harness answer 20 came from the unnormalised ao_coef.
+  !
+  ! Every result has its own variables: the self-referential values are
+  ! $lam\_s, capped\_s$ and the criterion (A) values $lam\_a,
+  ! capped\_a$, so the capped FAIL below tests the self-referential one
+  ! and the assembly timing uses the self-referential lambda.
+  !
+  ! The LAST probe table $(lam+l_{max}(AO), lam, pmax)$ is exactly the
+  ! table $ecp\_ao\_matrix$ needs at the self-ref parameters, so the
+  ! assembly reuses it and no second table is built here. It does NOT
+  ! change the defaults in this round: the numbers are the arbitration
+  ! evidence, and which criterion the defaults freeze is the user's
+  ! decision.
   END_DOC
 
   integer, intent(inout) :: nfail
 
-  integer, parameter :: lam_probe = 16
-  integer :: lam, iloc, capped, iab, icb, npair, ntest, status, nq
-  integer :: np, nblk, nval, gl, glm, gp, lmax_ao, lam_a, iloc_a
-  integer :: capped_a, nrm, ib, ic, ip, npair_a, mode, dmax, nct, nphi
-  integer :: pmax, ia, k
+  integer :: lam_s, capped_s, lam_a, capped_a, iloc, nrm
+  integer :: iab, icb, npair, ntest, status, nq, nq_used, peak, ncen
+  integer :: ngemm, np, nblk, nval, gl, glm, gp, lmax_ao
+  integer :: ib, ic, ip, npair_a, mode, dmax, nct, nphi
+  integer :: pmax, ia, k, iladder, iprobe
   double precision :: rel, t1, t2, t3, rcf, scr, al, dA, z, aa2, rc, sv
+  double precision :: tprobe, tself
   double precision, allocatable :: ml(:,:), mnl(:,:)
 
   PROVIDE ao_num ao_nucl ao_power ao_prim_num ao_prim_num_max
@@ -372,73 +388,102 @@ subroutine ecp_selfref_report(nfail)
     k = ao_power(ia,1)+ao_power(ia,2)+ao_power(ia,3)
     pmax = max(pmax,k)
   end do
-  call ecp_defaults(lam_a, iloc_a, nrm, rcf, scr, capped_a, lmax_ao)
+  call ecp_defaults(lam_a, iloc, nrm, rcf, scr, capped_a, lmax_ao)
   call ecp_g_get_builder(mode, dmax, nct, nphi)
 
-  ! the probe table: the widest rung the ladder will test
-  call wall_time(t1)
-  call ecp_build_g_table_ex(lam_probe+lmax_ao, lam_probe, pmax, mode, &
-      dmax, 0, 0, status, nq)
-  call wall_time(t2)
-  if (status /= 0) then
-    write(6,'(A,1X,A)') 'FAIL', 'selfref_probe_table'
-    nfail = nfail+1
-    return
-  endif
-  call ecp_g_info(np, nblk, nval, gl, glm, gp)
-  write(6,'(A,1X,I0,1X,A,I0)') 'INFO ecp_lam_selfref_probe_lam', &
-      lam_probe, 'lmax_ao', lmax_ao
-  write(6,'(A,1X,I0,1X,A,I0)') 'INFO ecp_lam_selfref_probe_nval', nval, &
-      'bytes', 8*nval
-  write(6,'(A,1X,ES12.5)') 'INFO ecp_lam_selfref_probe_time', t2-t1
-  write(6,'(A,1X,I0)') 'INFO ecp_lam_selfref_probe_nquad', nq
+  ! the starting rung: the first ladder rung at or above 16
+  iladder = ecp_def_lam_ladder_n
+  do k = 1, ecp_def_lam_ladder_n
+    if (ecp_def_lam_ladder(k) >= 16) then
+      iladder = k
+      exit
+    endif
+  end do
+  tprobe = 0.d0
+  tself = 0.d0
+  lam_s = 0
+  capped_s = 0
+  iab = 0
+  icb = 0
+  rel = 0.d0
+  npair = 0
+  ntest = 0
+  nval = 0
+  nq = 0
 
-  call wall_time(t1)
-  call ecp_lambda_selfref(ao_num, ao_nucl, ao_power, ao_prim_num, &
-      ao_expo_ordered_transp, ao_coef_normalized_ordered_transp, &
-      ao_prim_num_max, nucl_num, nucl_coord, pseudo_klocmax, &
-      pseudo_v_k_transp, pseudo_n_k_transp, pseudo_dz_k_transp, &
-      pseudo_kmax, pseudo_lmax, pseudo_v_kl_transp, pseudo_n_kl_transp, &
-      pseudo_dz_kl_transp, ecp_def_nr_max, ecp_def_rc_factor, &
-      ecp_def_screen, ecp_def_tol_lambda, ecp_def_lam_cap, lam, capped, &
-      iab, icb, rel, npair, ntest, .false.)
-  call wall_time(t2)
-  write(6,'(A,1X,I0)') 'INFO ecp_lambda_max_selfref', lam
-  write(6,'(A,1X,I0)') 'INFO ecp_l_loc_selfref', lam+lmax_ao
-  write(6,'(A,1X,I0)') 'INFO ecp_lam_selfref_capped', capped
+  do
+    iprobe = ecp_def_lam_ladder(iladder)
+    call wall_time(t1)
+    call ecp_build_g_table_ex(iprobe+lmax_ao, iprobe, pmax, mode, &
+        dmax, 0, 0, status, nq)
+    call wall_time(t2)
+    tprobe = tprobe+(t2-t1)
+    if (status /= 0) then
+      write(6,'(A,1X,A)') 'FAIL', 'selfref_probe_table'
+      nfail = nfail+1
+      return
+    endif
+    call ecp_g_info(np, nblk, nval, gl, glm, gp)
+    write(6,'(A,1X,I0,1X,A,I0)') 'INFO ecp_lam_selfref_probe_lam', &
+        iprobe, 'lmax_ao', lmax_ao
+    write(6,'(A,1X,I0,1X,A,I0)') 'INFO ecp_lam_selfref_probe_nval', nval, &
+        'bytes', 8*nval
+    write(6,'(A,1X,ES12.5)') 'INFO ecp_lam_selfref_probe_time', t2-t1
+    write(6,'(A,1X,I0)') 'INFO ecp_lam_selfref_probe_nquad', nq
+
+    call wall_time(t1)
+    call ecp_lambda_selfref(ao_num, ao_nucl, ao_power, ao_prim_num, &
+        ao_expo_ordered_transp, ao_coef_normalized_ordered_transp, &
+        ao_prim_num_max, nucl_num, nucl_coord, pseudo_klocmax, &
+        pseudo_v_k_transp, pseudo_n_k_transp, pseudo_dz_k_transp, &
+        pseudo_kmax, pseudo_lmax, pseudo_v_kl_transp, &
+        pseudo_n_kl_transp, pseudo_dz_kl_transp, ecp_def_nr_max, &
+        ecp_def_rc_factor, ecp_def_screen, ecp_def_tol_lambda, &
+        ecp_def_lam_cap, lam_s, capped_s, iab, icb, rel, npair, ntest, &
+        .false.)
+    call wall_time(t2)
+    tself = tself+(t2-t1)
+
+    if (capped_s == 0) exit
+    ! the probe table capped the ladder: next rung, unless it is the cap
+    if (iladder >= ecp_def_lam_ladder_n) exit
+    if (ecp_def_lam_ladder(iladder+1) > ecp_def_lam_cap) exit
+    iladder = iladder+1
+  end do
+
+  write(6,'(A,1X,I0)') 'INFO ecp_lambda_max_selfref', lam_s
+  write(6,'(A,1X,I0)') 'INFO ecp_l_loc_selfref', lam_s+lmax_ao
+  write(6,'(A,1X,I0)') 'INFO ecp_lam_selfref_capped', capped_s
   write(6,'(A,1X,I0)') 'INFO ecp_lam_selfref_ntest', ntest
   write(6,'(A,1X,I0)') 'INFO ecp_lam_selfref_npair', npair
   write(6,'(A,1X,A,I0,1X,A,I0,1X,A,ES12.5)') &
       'INFO ecp_lam_selfref_binding', 'ao', iab, 'centre', icb, &
       'rel', rel
-  write(6,'(A,1X,ES12.5)') 'INFO ecp_lam_selfref_time', t2-t1
-  ! the criterion (A) value, for the comparison
+  write(6,'(A,1X,ES12.5)') 'INFO ecp_lam_selfref_time', tself
+  if (capped_s /= 0) then
+    write(6,'(A,1X,A,I0)') 'FAIL', 'ecp_lam_selfref_capped', ntest
+    nfail = nfail+1
+  endif
+  ! the criterion (A) value, for the comparison (its OWN variables: the
+  ! FAIL above and the assembly below must not see it)
   call ecp_lambda_criterion(ao_num, ao_nucl, ao_power, ao_prim_num, &
       ao_expo_ordered_transp, ao_coef_normalized_ordered_transp, &
       ao_prim_num_max, nucl_num, nucl_coord, pseudo_klocmax, &
       pseudo_v_k_transp, pseudo_dz_k_transp, pseudo_kmax, pseudo_lmax, &
       pseudo_v_kl_transp, pseudo_dz_kl_transp, ecp_def_rc_factor, &
-      ecp_def_tol_lambda, ecp_def_lam_cap, lam, capped, ib, ic, ip, al, &
-      dA, z, aa2, rc, sv, npair_a)
-  write(6,'(A,1X,I0,1X,A,I0)') 'INFO ecp_lambda_max_criterion_a', lam, &
-      'l_loc_criterion_a', lam+lmax_ao
-  if (capped /= 0) then
-    write(6,'(A,1X,A,I0)') 'FAIL', 'ecp_lam_selfref_capped', ntest
-    nfail = nfail+1
-  endif
-  ! the cost of the table the self-referential criterion would need, and
-  ! the assembly time at its parameters: the (accuracy, cost) pair of the
-  ! physics' degree, not of criterion (A)'s
-  call wall_time(t1)
-  call ecp_build_g_table_ex(lam+lmax_ao+2, lam+8, pmax, mode, dmax, &
-      0, 0, status, nq)
-  call wall_time(t2)
+      ecp_def_tol_lambda, ecp_def_lam_cap, lam_a, capped_a, ib, ic, ip, &
+      al, dA, z, aa2, rc, sv, npair_a)
+  write(6,'(A,1X,I0,1X,A,I0)') 'INFO ecp_lambda_max_criterion_a', lam_a, &
+      'l_loc_criterion_a', lam_a+lmax_ao
+  ! the cost of the table the self-referential criterion needs: the
+  ! final probe table IS that table, so only its measured cost is
+  ! reported, and the assembly below reuses it (no extra build)
   call ecp_g_info(np, nblk, nval, gl, glm, gp)
   write(6,'(A,1X,I0,1X,A,I0,1X,A,ES12.5,1X,A,I0)') &
       'INFO ecp_lam_selfref_g_table_nval', nval, 'bytes', 8*nval, &
-      'build_time', t2-t1, 'nquad', nq
+      'build_time', tprobe, 'nquad', nq
   allocate(ml(ao_num,ao_num), mnl(ao_num,ao_num))
-  iloc = lam+lmax_ao
+  iloc = lam_s+lmax_ao
   nrm = min(ecp_def_nr_max, ecp_def_nr_base+ecp_def_nr_per_l*iloc)
   call wall_time(t2)
   call ecp_ao_matrix(ao_num, ao_nucl, ao_power, ao_prim_num, &
@@ -446,12 +491,17 @@ subroutine ecp_selfref_report(nfail)
       ao_prim_num_max, nucl_num, nucl_coord, pseudo_klocmax, &
       pseudo_v_k_transp, pseudo_n_k_transp, pseudo_dz_k_transp, &
       pseudo_kmax, pseudo_lmax, pseudo_v_kl_transp, pseudo_n_kl_transp, &
-      pseudo_dz_kl_transp, lam, iloc, nrm, ecp_def_screen, &
-      ecp_def_rc_factor, ml, mnl, status, nq, nblk, np, ib)
+      pseudo_dz_kl_transp, lam_s, iloc, nrm, ecp_def_screen, &
+      ecp_def_rc_factor, ml, mnl, status, nq_used, peak, ncen, ngemm)
   call wall_time(t3)
   write(6,'(A,1X,ES12.5,1X,A,I0,1X,A,I0,1X,A,I0)') &
       'INFO selfref_time_ao_matrix', t3-t2, 'status', status, &
-      'lambda', lam, 'l_loc', iloc
+      'lambda', lam_s, 'l_loc', iloc
+  if (status /= 0) then
+    write(6,'(A,1X,A,1X,A,I0)') 'FAIL', 'selfref_ao_matrix', &
+        'status', status
+    nfail = nfail+1
+  endif
   deallocate(ml, mnl)
 
 end subroutine ecp_selfref_report
@@ -1169,6 +1219,467 @@ subroutine ecp_mat_maxdiff(ml0, mnl0, ml1, mnl1, dl, dnl, mxe)
 end subroutine ecp_mat_maxdiff
 
 
+! ======================================================================
+! the off-centre DIRECT quadrature of the ECP matrix element: an
+! independent check of the kernel on elements where the AO centre and
+! the ECP centre are different, with NO G table, NO lambda expansion and
+! NO spherical harmonic:
+!
+!   <chi_i|V^C|chi_j> = int r^2 dr int dOmega_u chi_i(r u + A)
+!       chi_j(r u + B) [ v_loc(r)
+!                        + sum_{l<=l_max} v_l(r) (2l+1)/(4pi) P_l(u.u') ]
+!
+! r: Gauss-Legendre on [0, sqrt(rcf/z_min)]. (theta, phi): Gauss-Legendre
+! in cos(theta) x trapezoid in phi. The projector is P_l(u.u') written
+! through the monomial moments of u and u' (P_l = sum_k c_k (u.u')^k,
+! (u.u')^k = sum_{|a|=k} (k!/a!) u^a u'^a), so the angular double sum
+! factors EXACTLY into two monomial moment arrays -- the same quadrature
+! reordered, validated in the scratch dev harness against the direct
+! n_u^2 loop and against same-centre closed forms to 3e-15.
+! ======================================================================
+
+subroutine ecp_off_ao(r, u, ac, pw, alpha, coef, np, val)
+
+  implicit none
+
+  BEGIN_DOC
+  ! One contracted AO at the point $C + r u$, given $ac = A - C$ (the
+  ! AO centre relative to the ECP centre), its powers, exponents,
+  ! coefficients and primitive count. The same convention as the kernel:
+  ! normalized Cartesian Gaussian, $e^{-\alpha |x-A|^2}$.
+  END_DOC
+
+  double precision, intent(in) :: r, u(3), ac(3), alpha(*), coef(*)
+  integer, intent(in) :: pw(3), np
+  double precision, intent(out) :: val
+
+  integer :: d, ip
+  double precision :: poly, dA, ct, t
+
+  dA = sqrt(ac(1)*ac(1)+ac(2)*ac(2)+ac(3)*ac(3))
+  ct = u(1)*ac(1)+u(2)*ac(2)+u(3)*ac(3)
+  poly = 1.d0
+  do d = 1, 3
+    poly = poly*(r*u(d)-ac(d))**pw(d)
+  end do
+  val = 0.d0
+  do ip = 1, np
+    if (coef(ip) == 0.d0 .or. alpha(ip) <= 0.d0) cycle
+    t = -alpha(ip)*(r-dA)*(r-dA)+2.d0*alpha(ip)*r*(ct-dA)
+    val = val+coef(ip)*exp(t)
+  end do
+  val = val*poly
+
+end subroutine ecp_off_ao
+
+
+subroutine ecp_off_zmin(ic, zmin)
+
+  implicit none
+
+  BEGIN_DOC
+  ! The smallest live zeta of one centre (0 when the centre has no live
+  ! local or non-local term), the kernel's own box rule
+  ! $r_{box} = \sqrt{rcf/z_{min}}$.
+  END_DOC
+
+  integer, intent(in) :: ic
+  double precision, intent(out) :: zmin
+
+  integer :: k, l
+
+  PROVIDE pseudo_klocmax pseudo_kmax pseudo_lmax
+  PROVIDE pseudo_v_k_transp pseudo_dz_k_transp
+  PROVIDE pseudo_v_kl_transp pseudo_dz_kl_transp
+
+  zmin = 0.d0
+  do k = 1, pseudo_klocmax
+    if (pseudo_v_k_transp(k,ic) == 0.d0 .or. &
+        pseudo_dz_k_transp(k,ic) <= 0.d0) cycle
+    if (zmin == 0.d0) then
+      zmin = pseudo_dz_k_transp(k,ic)
+    else
+      zmin = min(zmin,pseudo_dz_k_transp(k,ic))
+    end if
+  end do
+  do l = 0, pseudo_lmax
+    do k = 1, pseudo_kmax
+      if (pseudo_v_kl_transp(k,l,ic) == 0.d0 .or. &
+          pseudo_dz_kl_transp(k,l,ic) <= 0.d0) cycle
+      if (zmin == 0.d0) then
+        zmin = pseudo_dz_kl_transp(k,l,ic)
+      else
+        zmin = min(zmin,pseudo_dz_kl_transp(k,l,ic))
+      end if
+    end do
+  end do
+
+end subroutine ecp_off_zmin
+
+
+subroutine ecp_off_pair(i, j, nct, nphi, nr, rcf, vl, vnl)
+
+  use ecp_integrals
+
+  implicit none
+
+  BEGIN_DOC
+  ! The DIRECT quadrature of one matrix element, local and non-local,
+  ! summed over every live ECP centre. $nct$ Gauss-Legendre nodes in
+  ! $\cos\theta$ times $nphi$ uniform trapezoid nodes in $\phi$, with
+  ! weights $w_q = w_{GL}/(2 nphi)$ so that $\int d\Omega f = 4\pi \sum_q
+  ! w_q f_q$; $nr$ Gauss-Legendre radial nodes on $[0,
+  ! \sqrt{rcf/z_{min}}]$ of the centre.
+  END_DOC
+
+  integer, intent(in) :: i, j, nct, nphi, nr
+  double precision, intent(in) :: rcf
+  double precision, intent(out) :: vl, vnl
+
+  integer :: d, ic, im, ipc, iq, ir, k, km, l, lmax_nl, klive
+  integer :: nmono, nu, a, b, c
+  double precision :: a4p, pi, ct, st, ph, s, t, t1, t2, zmin, rbox
+  double precision :: acvi(3), acvj(3)
+  double precision, allocatable :: xg(:), wg(:), uq(:,:), wq(:)
+  double precision, allocatable :: r(:), wr(:), aa(:), bb(:)
+  double precision, allocatable :: mw(:), va(:), vb(:), um(:,:)
+  double precision, allocatable :: pcoef(:,:), fac(:)
+  integer, allocatable :: mexp(:,:)
+
+  PROVIDE ao_num ao_nucl ao_power ao_prim_num ao_prim_num_max
+  PROVIDE ao_expo_ordered_transp ao_coef_normalized_ordered_transp
+  PROVIDE nucl_num nucl_coord
+  PROVIDE pseudo_klocmax pseudo_kmax pseudo_lmax
+  PROVIDE pseudo_v_k_transp pseudo_n_k_transp pseudo_dz_k_transp
+  PROVIDE pseudo_v_kl_transp pseudo_n_kl_transp pseudo_dz_kl_transp
+
+  pi = acos(-1.d0)
+  a4p = 4.d0*pi
+
+  ! ---- the angular product rule ----
+  allocate(xg(nct), wg(nct))
+  call ecp_gl_nodes(nct, xg, wg)
+  nu = nct*nphi
+  allocate(uq(3,nu), wq(nu))
+  iq = 0
+  do k = 1, nct
+    ct = xg(k)
+    st = sqrt(max(0.d0,1.d0-ct*ct))
+    do l = 1, nphi
+      ph = 2.d0*pi*dble(l-1)/dble(nphi)
+      iq = iq+1
+      uq(1,iq) = st*cos(ph)
+      uq(2,iq) = st*sin(ph)
+      uq(3,iq) = ct
+      wq(iq) = wg(k)/dble(2*nphi)
+    end do
+  end do
+
+  ! ---- the monomial multi-indices |a| <= l_nl and their k!/a! weights ----
+  lmax_nl = pseudo_lmax
+  nmono = (lmax_nl+1)*(lmax_nl+2)*(lmax_nl+3)/6
+  allocate(mexp(3,nmono), mw(nmono), um(nmono,nu), va(nmono), vb(nmono))
+  allocate(fac(0:lmax_nl))
+  fac(0) = 1.d0
+  do k = 1, lmax_nl
+    fac(k) = fac(k-1)*dble(k)
+  end do
+  im = 0
+  do k = 0, lmax_nl
+    do a = 0, k
+      do b = 0, k-a
+        c = k-a-b
+        im = im+1
+        mexp(1,im) = a
+        mexp(2,im) = b
+        mexp(3,im) = c
+        mw(im) = fac(k)/(fac(a)*fac(b)*fac(c))
+      end do
+    end do
+  end do
+  ! the monomials at the angular nodes, once
+  do iq = 1, nu
+    do im = 1, nmono
+      um(im,iq) = uq(1,iq)**mexp(1,im)*uq(2,iq)**mexp(2,im) &
+          *uq(3,iq)**mexp(3,im)
+    end do
+  end do
+
+  ! ---- P_l(x) = sum_k pcoef(k,l) x^k for every l <= l_nl, from
+  !      P_0 = 1, P_1 = x, l P_l = (2l-1) x P_{l-1} - (l-1) P_{l-2} ----
+  allocate(pcoef(0:lmax_nl,0:lmax_nl))
+  pcoef = 0.d0
+  pcoef(0,0) = 1.d0
+  do l = 1, lmax_nl
+    t1 = dble(2*l-1)/dble(l)
+    t2 = dble(l-1)/dble(l)
+    do k = 0, l
+      s = 0.d0
+      if (k-1 >= 0) s = t1*pcoef(k-1,l-1)
+      if (l >= 2 .and. k <= l-2) s = s-t2*pcoef(k,l-2)
+      pcoef(k,l) = s
+    end do
+  end do
+
+  allocate(r(nr), wr(nr), aa(nu), bb(nu))
+  vl = 0.d0
+  vnl = 0.d0
+
+  do ic = 1, nucl_num
+    call ecp_off_zmin(ic, zmin)
+    if (zmin <= 0.d0) cycle
+    rbox = sqrt(rcf/zmin)
+    call ecp_gl_rule(nr, 0.d0, rbox, r, wr)
+    do d = 1, 3
+      acvi(d) = nucl_coord(ao_nucl(i),d)-nucl_coord(ic,d)
+      acvj(d) = nucl_coord(ao_nucl(j),d)-nucl_coord(ic,d)
+    end do
+    do ir = 1, nr
+      do iq = 1, nu
+        call ecp_off_ao(r(ir), uq(:,iq), acvi, ao_power(i,:), &
+            ao_expo_ordered_transp(:,i), &
+            ao_coef_normalized_ordered_transp(:,i), ao_prim_num(i), aa(iq))
+        call ecp_off_ao(r(ir), uq(:,iq), acvj, ao_power(j,:), &
+            ao_expo_ordered_transp(:,j), &
+            ao_coef_normalized_ordered_transp(:,j), ao_prim_num(j), bb(iq))
+      end do
+      ! ---- local: int dOmega chi_i chi_j = 4 pi sum_q w_q a_q b_q ----
+      t = 0.d0
+      do iq = 1, nu
+        t = t+wq(iq)*aa(iq)*bb(iq)
+      end do
+      t = a4p*t
+      do k = 1, pseudo_klocmax
+        if (pseudo_v_k_transp(k,ic) == 0.d0 .or. &
+            pseudo_dz_k_transp(k,ic) <= 0.d0) cycle
+        vl = vl+wr(ir)*pseudo_v_k_transp(k,ic) &
+            *r(ir)**(pseudo_n_k_transp(k,ic)+2) &
+            *exp(-pseudo_dz_k_transp(k,ic)*r(ir)*r(ir))*t
+      end do
+      ! ---- nonlocal: the monomial moments of both sides, then the
+      !      Legendre sum P_l(u.u') = sum_a pcoef(|a|,l) k!/a! u^a u'^a
+      do im = 1, nmono
+        t1 = 0.d0
+        t2 = 0.d0
+        do iq = 1, nu
+          t1 = t1+wq(iq)*aa(iq)*um(im,iq)
+          t2 = t2+wq(iq)*bb(iq)*um(im,iq)
+        end do
+        va(im) = t1
+        vb(im) = t2
+      end do
+      do l = 0, lmax_nl
+        klive = 0
+        do k = 1, pseudo_kmax
+          if (pseudo_v_kl_transp(k,l,ic) /= 0.d0 .and. &
+              pseudo_dz_kl_transp(k,l,ic) > 0.d0) klive = 1
+        end do
+        if (klive == 0) cycle
+        t = 0.d0
+        do im = 1, nmono
+          km = mexp(1,im)+mexp(2,im)+mexp(3,im)
+          if (km > l) cycle
+          if (pcoef(km,l) == 0.d0) cycle
+          t = t+pcoef(km,l)*mw(im)*va(im)*vb(im)
+        end do
+        t = t*a4p*dble(2*l+1)
+        do k = 1, pseudo_kmax
+          if (pseudo_v_kl_transp(k,l,ic) == 0.d0 .or. &
+              pseudo_dz_kl_transp(k,l,ic) <= 0.d0) cycle
+          vnl = vnl+wr(ir)*pseudo_v_kl_transp(k,l,ic) &
+              *r(ir)**(pseudo_n_kl_transp(k,l,ic)+2) &
+              *exp(-pseudo_dz_kl_transp(k,l,ic)*r(ir)*r(ir))*t
+        end do
+      end do
+    end do
+  end do
+  deallocate(xg, wg, uq, wq, r, wr, aa, bb, mexp, mw, um, va, vb)
+  deallocate(pcoef, fac)
+
+end subroutine ecp_off_pair
+
+
+subroutine ecp_off_addpair(pi, pj, npair, i, j)
+
+  implicit none
+
+  BEGIN_DOC
+  ! Add the ordered pair $(min(i,j), max(i,j))$ to the list if it is not
+  ! already there and the list has room.
+  END_DOC
+
+  integer, intent(inout) :: pi(4), pj(4), npair
+  integer, intent(in) :: i, j
+
+  integer :: k, a, b
+
+  a = min(i,j)
+  b = max(i,j)
+  do k = 1, npair
+    if (pi(k) == a .and. pj(k) == b) return
+  end do
+  if (npair >= 4) return
+  npair = npair+1
+  pi(npair) = a
+  pj(npair) = b
+
+end subroutine ecp_off_addpair
+
+
+subroutine ecp_offcentre_check(nfail, m0l, m0n)
+
+  use ecp_integrals
+
+  implicit none
+
+  BEGIN_DOC
+  ! Direct quadrature of a few genuinely off-centre elements against the
+  ! kernel's default matrices $m0l, m0n$ (the parameters of
+  ! $ecp\_default\_params$). The pair selection is deterministic:
+  !
+  ! - live ECP centres are the nuclei with at least one live local or
+  !   non-local term; none -> $INFO\ offcentre\_skipped\ 1$, no failure;
+  ! - their ECP centre icp is the live centre with the largest total
+  !   $\sum |v|$ that has at least one AO on another centre;
+  ! - the off-centre AO list `off` is the sorted AO indices with
+  !   $ao\_nucl \ne icp$, and up to four ordered pairs $(i \le j)$ are
+  !   taken: $(off_1,off_1)$, $(off_1,off_2)$, $(on_1,off_1)$ (mixed,
+  !   $on_1$ the first AO ON icp) and $(off_1,off_n)$.
+  !
+  ! Grid: 30 x 60 x 200, rcf = 60 (measured converged to ~1e-14 in the
+  ! dev harness against 48 x 96 x 400, rcf = 90). The first pair is
+  ! also run on the 40 x 80 x 300, rcf = 90 grid and the difference
+  ! printed as INFO only (not a pass criterion). Pass criterion: both
+  ! parts of EVERY selected pair within 1e-10 absolute of the kernel.
+  END_DOC
+
+  integer, intent(inout) :: nfail
+  double precision, intent(in) :: m0l(ao_num,ao_num)
+  double precision, intent(in) :: m0n(ao_num,ao_num)
+
+  integer :: ia, ic, icp, k, l, nao_off, nct, nphi, nr, on1, npair
+  integer :: iq, ipair
+  integer :: pi(4), pj(4)
+  double precision :: rcf, sc, best, vl, vnl, dl, dnl
+  double precision :: vl1, vnl1, vl2, vnl2
+  double precision :: mx_dl, mx_dnl
+  double precision, allocatable :: score(:)
+  integer, allocatable :: tried(:), off(:)
+
+  PROVIDE ao_num ao_nucl ao_power ao_prim_num ao_prim_num_max
+  PROVIDE ao_expo_ordered_transp ao_coef_normalized_ordered_transp
+  PROVIDE nucl_num nucl_coord
+  PROVIDE pseudo_klocmax pseudo_kmax pseudo_lmax
+  PROVIDE pseudo_v_k_transp pseudo_n_k_transp pseudo_dz_k_transp
+  PROVIDE pseudo_v_kl_transp pseudo_n_kl_transp pseudo_dz_kl_transp
+
+  ! ---- the live ECP centres and their total |v| ----
+  allocate(score(nucl_num), tried(nucl_num), off(ao_num))
+  do ic = 1, nucl_num
+    sc = 0.d0
+    do k = 1, pseudo_klocmax
+      if (pseudo_v_k_transp(k,ic) /= 0.d0 .and. &
+          pseudo_dz_k_transp(k,ic) > 0.d0) &
+          sc = sc+abs(pseudo_v_k_transp(k,ic))
+    end do
+    do l = 0, pseudo_lmax
+      do k = 1, pseudo_kmax
+        if (pseudo_v_kl_transp(k,l,ic) /= 0.d0 .and. &
+            pseudo_dz_kl_transp(k,l,ic) > 0.d0) &
+            sc = sc+abs(pseudo_v_kl_transp(k,l,ic))
+      end do
+    end do
+    score(ic) = sc
+    tried(ic) = 0
+  end do
+
+  do
+    ! the untried live centre with the largest total |v|
+    best = 0.d0
+    icp = 0
+    do ic = 1, nucl_num
+      if (tried(ic) /= 0) cycle
+      if (score(ic) <= 0.d0) cycle
+      if (score(ic) > best) then
+        best = score(ic)
+        icp = ic
+      end if
+    end do
+    if (icp == 0) then
+      write(6,'(A,1X,I0)') 'INFO offcentre_skipped', 1
+      deallocate(score, tried, off)
+      return
+    endif
+    nao_off = 0
+    do ia = 1, ao_num
+      if (ao_nucl(ia) /= icp) nao_off = nao_off+1
+    end do
+    if (nao_off > 0) exit
+    tried(icp) = 1
+  end do
+
+  ! ---- the off-centre AO list and the first AO on the ECP centre ----
+  nao_off = 0
+  on1 = 0
+  do ia = 1, ao_num
+    if (ao_nucl(ia) /= icp) then
+      nao_off = nao_off+1
+      off(nao_off) = ia
+    else if (on1 == 0) then
+      on1 = ia
+    endif
+  end do
+
+  npair = 0
+  call ecp_off_addpair(pi, pj, npair, off(1), off(1))
+  if (nao_off >= 2) call ecp_off_addpair(pi, pj, npair, off(1), off(2))
+  if (on1 > 0) call ecp_off_addpair(pi, pj, npair, on1, off(1))
+  if (nao_off >= 2) call ecp_off_addpair(pi, pj, npair, off(1), &
+      off(nao_off))
+  write(6,'(A,1X,I0)') 'INFO n_offcentre_pairs', npair
+
+  nct = 30
+  nphi = 60
+  nr = 200
+  rcf = 60.d0
+  mx_dl = 0.d0
+  mx_dnl = 0.d0
+  vl1 = 0.d0
+  vnl1 = 0.d0
+  do ipair = 1, npair
+    call ecp_off_pair(pi(ipair), pj(ipair), nct, nphi, nr, rcf, vl, vnl)
+    dl = abs(vl-m0l(pi(ipair),pj(ipair)))
+    dnl = abs(vnl-m0n(pi(ipair),pj(ipair)))
+    mx_dl = max(mx_dl,dl)
+    mx_dnl = max(mx_dnl,dnl)
+    if (ipair == 1) then
+      vl1 = vl
+      vnl1 = vnl
+    endif
+    write(6,'(A,1X,I0,1X,I0,1X,A,ES18.10,1X,A,ES18.10,1X,A,ES12.5,'// &
+        '1X,A,ES12.5)') 'INFO offcentre_pair', pi(ipair), pj(ipair), &
+        'local', vl, 'nonlocal', vnl, 'dlocal', dl, 'dnonlocal', dnl
+  end do
+  write(6,'(A,1X,ES12.5)') 'INFO maxabs_offcentre_local', mx_dl
+  write(6,'(A,1X,ES12.5)') 'INFO maxabs_offcentre_nonlocal', mx_dnl
+
+  ! the refined grid on the first pair, INFO only
+  call ecp_off_pair(pi(1), pj(1), 40, 80, 300, 90.d0, vl2, vnl2)
+  write(6,'(A,1X,ES12.5)') 'INFO maxabs_offcentre_refine_local', &
+      abs(vl2-vl1)
+  write(6,'(A,1X,ES12.5)') 'INFO maxabs_offcentre_refine_nonlocal', &
+      abs(vnl2-vnl1)
+
+  if (mx_dl > 1.d-10 .or. mx_dnl > 1.d-10) then
+    write(6,'(A,1X,A,1X,A,ES12.5,1X,A,ES12.5)') 'FAIL', 'offcentre_quad', &
+        'maxabs_local', mx_dl, 'nonlocal', mx_dnl
+    nfail = nfail+1
+  endif
+  deallocate(score, tried, off)
+
+end subroutine ecp_offcentre_check
+
+
 subroutine ecp_bench(nfail)
 
   use ecp_integrals
@@ -1217,6 +1728,9 @@ subroutine ecp_bench(nfail)
   endif
   call ecp_mat_maxdiff(m0l, m0n, m0l, m0n, dl, dnl, mxe)
   write(6,'(A,1X,ES12.5)') 'INFO max_element_ao_matrix', mxe
+  ! the independent check: direct quadrature of off-centre elements
+  ! against the kernel's own default matrices m0l, m0n
+  call ecp_offcentre_check(nfail, m0l, m0n)
   t0 = tsec
 
   call ecp_bench_run(lam, iloc+2, nrm, rcf, scr, m1l, m1n, status, nq, &
