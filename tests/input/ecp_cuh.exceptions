@@ -1,0 +1,34 @@
+# tests/input/ecp_cuh.exceptions
+#
+# The five elements on which the CONVERGED kernel and the legacy golden
+# `ecp_cuh.golden` disagree, and why. Every one of them is LEGACY's
+# truncation error, not ours: on these elements the legacy kernel's
+# lambda <= l + l_A rule stops the one-centre expansion while the ECP
+# weight still sees the AO, which is the "tight primitive, off-centre
+# ECP centre" row of the spec's task-6 symptom table.
+#
+# Evidence, measured (test_ecp_kernel, CuH fixture, 49 AO, Cu at the
+# origin, H at 1.5 bohr on z, cc-pvdz_ecp_ccecp + ccecp):
+#
+#   - the converged reference and the default agree to < 1e-12 (the
+#     primary check of the program, printed as INFO golden_vs_ref);
+#   - against the golden, the REFERENCE and the DEFAULT agree with each
+#     other on these five and differ from it by the |ref-golden| below
+#     (INFO golden_ref_maxabs_nonlocal = 5.0e-8), so the difference is
+#     the golden's, not the kernel's;
+#   - all five are H-H pairs, i.e. both AOs sit 1.5 bohr off the only
+#     non-local centre (Cu), on H primitives with alpha up to 23.8, so
+#     2 alpha |A-C| = 71.5: the largest such number in any fixture;
+#   - no Cu-Cu or mixed element is out: the Cu f AO 1.5 bohr from the H
+#     centre (2 alpha |A'| = 8.2) is where OUR old defaults failed, and
+#     criterion (A) fixes it - that is what the rest of the diff proves.
+#
+# Columns: tag  i  j  |ref-golden|  then free text.
+# The program asserts, per listed element, that |new-ref| <= 1e-12 and
+# that the measured |new-golden| equals the value below within 20%, so a
+# stale list fails the run instead of hiding a regression.
+ECPNL   45   45   4.24860e-08   H 1s x H 1s, 2 alpha |A-C| = 71.5
+ECPNL   45   46   4.99689e-08   H 1s x H 1s, 2 alpha |A-C| = 71.5
+ECPNL   46   45   4.99689e-08   H 1s x H 1s, 2 alpha |A-C| = 71.5
+ECPNL   45   49   1.36165e-08   H 1s x H 2p, 2 alpha |A-C| = 71.5
+ECPNL   49   45   1.36165e-08   H 2p x H 1s, 2 alpha |A-C| = 71.5

@@ -1,0 +1,4 @@
+2
+CuH, H on +z at 1.5 bohr: create with `qp create_ezfio -a`
+Cu 0.0 0.0 0.0
+H  0.0 0.0 1.5
