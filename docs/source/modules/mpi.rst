@@ -83,6 +83,7 @@ Providers
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
+       * :c:data:`ao_pseudo_integrals_local`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`basis`
        * :c:data:`basis_nucleus_index`

@@ -342,7 +342,6 @@ Providers
        * :c:data:`ao_overlap_cgtos`
        * :c:data:`ao_overlap_qp2`
        * :c:data:`ao_pseudo_integrals_local`
-       * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`ao_spread_x`
        * :c:data:`ao_two_e_integral_erf_schwartz`
        * :c:data:`ao_two_e_integral_schwartz_cgtos`

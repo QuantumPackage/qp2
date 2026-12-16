@@ -4344,19 +4344,21 @@ Subroutines / functions
 
        * :c:func:`add_integrals_to_map`
        * :c:func:`add_integrals_to_map_erf`
-       * :c:data:`ao_pseudo_integrals_local`
-       * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`ao_two_e_integrals_erf_in_map`
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_mo_transp`
        * :c:data:`cholesky_semi_mo_transp_simple`
+       * :c:func:`ecp_bench_run`
+       * :c:func:`ecp_kernel_run`
+       * :c:func:`ecp_selfref_report`
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`get_mo_two_e_integrals_uncached`
        * :c:data:`human_quiet`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`output_wall_time_0`
+       * :c:func:`test_ecp`
        * :c:func:`write_time`
 
     Calls:

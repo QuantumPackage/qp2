@@ -422,6 +422,10 @@ Index of Providers
     * :c:data:`e_pq_ao_extra` 
     * :c:data:`ecore` 
     * :c:data:`ecore_bis` 
+    * :c:data:`ecp_l_loc_used` 
+    * :c:data:`ecp_lam_capped` 
+    * :c:data:`ecp_lambda_max_used` 
+    * :c:data:`ecp_n_gemm` 
     * :c:data:`effective_alpha_dm` 
     * :c:data:`effective_ao_extra_dm` 
     * :c:data:`effective_beta_dm` 
@@ -1628,6 +1632,42 @@ Index of Subroutines/Functions
     * :c:func:`ec_scan` 
     * :c:func:`ecmd_pbe_ueg_at_r` 
     * :c:func:`ecorrlr` 
+    * :c:func:`ecp_ao_ecp_geom` 
+    * :c:func:`ecp_bench` 
+    * :c:func:`ecp_bench_run` 
+    * :c:func:`ecp_binding_pairs` 
+    * :c:func:`ecp_centre_rc` 
+    * :c:func:`ecp_cls_line` 
+    * :c:func:`ecp_compute_local` 
+    * :c:func:`ecp_compute_nonlocal` 
+    * :c:func:`ecp_criterion_report` 
+    * :c:func:`ecp_defaults` 
+    * :c:func:`ecp_dump` 
+    * :c:func:`ecp_gdeg_required` 
+    * :c:func:`ecp_golden_check` 
+    * :c:func:`ecp_golden_classify` 
+    * :c:func:`ecp_grid_from_utils` 
+    * :c:func:`ecp_kernel_run` 
+    * :c:func:`ecp_mat_maxdiff` 
+    * :c:func:`ecp_mat_rel` 
+    * :c:func:`ecp_off_addpair` 
+    * :c:func:`ecp_off_ao` 
+    * :c:func:`ecp_off_pair` 
+    * :c:func:`ecp_off_zmin` 
+    * :c:func:`ecp_offcentre_check` 
+    * :c:func:`ecp_rule_moment` 
+    * :c:func:`ecp_samecentre_check` 
+    * :c:func:`ecp_selfref_report` 
+    * :c:func:`ecp_set_g_builder` 
+    * :c:func:`ecp_set_g_builder_restore` 
+    * :c:func:`ecp_set_lebedev_21` 
+    * :c:func:`ecp_sweep` 
+    * :c:func:`ecp_tagged_dump` 
+    * :c:func:`ecp_task3_study` 
+    * :c:func:`ecp_task4_checks` 
+    * :c:func:`ecp_truncation_from_ezfio` 
+    * :c:func:`ecp_worst_vs_ref` 
+    * :c:func:`ecp_zero_check` 
     * :c:func:`ecpw` 
     * :c:func:`eigsvd` 
     * :c:func:`eps_c_md_pbe_at_grid_pt` 
@@ -2451,6 +2491,8 @@ Index of Subroutines/Functions
     * :c:func:`test_chol` 
     * :c:func:`test_dav` 
     * :c:func:`test_dav_dress` 
+    * :c:func:`test_ecp` 
+    * :c:func:`test_ecp_kernel` 
     * :c:func:`test_f_hf_valence_ab` 
     * :c:func:`test_f_ia_valence_ab` 
     * :c:func:`test_f_ii_ia_aa_valence_ab` 

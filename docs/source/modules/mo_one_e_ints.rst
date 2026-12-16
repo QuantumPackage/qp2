@@ -466,7 +466,7 @@ Providers
        :columns: 3
 
        * :c:data:`ao_num`
-       * :c:data:`ao_pseudo_integrals_non_local`
+       * :c:data:`ao_pseudo_integrals_local`
        * :c:data:`do_pseudo`
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
