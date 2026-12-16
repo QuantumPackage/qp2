@@ -35,7 +35,15 @@ anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 # The EZFIO on-disk format lives in the ezfio-rs crate of the `external/ezfio`
 # submodule, the same implementation the Fortran/Python/OCaml layers link.
-ezfio-core = { path = "../external/ezfio/crates/ezfio-core" }
+#
+# The `hdf5` feature is on because a tree may hold its attributes in an
+# `EZFIO.h5` container instead of one file per attribute. It only compiles the
+# second backend into the library: the libhdf5 link line is emitted by the
+# submodule's own `crates/ezfio-core/build.rs` (which locates the install
+# through `HDF5_PREFIX` or `pkg-config`), so QP3 itself names no HDF5 flag and
+# the build stays offline and `--locked`: no crate is downloaded, no vendor
+# entry and no lockfile change.
+ezfio-core = { path = "../external/ezfio/crates/ezfio-core", features = ["hdf5"] }
 flate2 = "1"
 md5 = "0.7"
 libc = "0.2"

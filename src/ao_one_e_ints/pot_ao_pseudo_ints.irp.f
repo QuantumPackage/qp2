@@ -1,4 +1,5 @@
 use sizet
+use ecp_integrals
 BEGIN_PROVIDER [ double precision, ao_pseudo_integrals, (ao_num,ao_num)]
   implicit none
   BEGIN_DOC
@@ -31,249 +32,93 @@ BEGIN_PROVIDER [ double precision, ao_pseudo_integrals, (ao_num,ao_num)]
 END_PROVIDER
 
 BEGIN_PROVIDER [ double precision, ao_pseudo_integrals_local, (ao_num,ao_num)]
-  use omp_lib
+&BEGIN_PROVIDER [ double precision, ao_pseudo_integrals_non_local, (ao_num,ao_num)]
+&BEGIN_PROVIDER [ integer, ecp_lambda_max_used ]
+&BEGIN_PROVIDER [ integer, ecp_l_loc_used ]
+&BEGIN_PROVIDER [ integer, ecp_n_gemm ]
+&BEGIN_PROVIDER [ integer, ecp_lam_capped ]
+  use ecp_integrals
   implicit none
   BEGIN_DOC
-  ! Local pseudo-potential
+  ! Local and non-local pseudo-potential integrals in the |AO| basis, from
+  ! the factored kernel (module ecp_integrals): both matrices in one call,
+  ! sharing every one-centre projection. Parameters from
+  ! ecp_default_params, whose criterion is PROVISIONAL -- see the header of
+  ! ao_one_e_ints/ecp_integrals.f90.
+  !
+  ! The kernel is the whole cost of the first use of either matrix, so
+  ! $ao\_pseudo\_integrals\_non\_local$ comes out of the same call and its
+  ! own provider time is a copy: the two entries of $test\_ecp$ are no
+  ! longer two independent timings.
   END_DOC
-  include 'utils/constants.include.F'
-  double precision               :: alpha, beta, gama, delta
-  integer                        :: num_A,num_B
-  double precision               :: A_center(3),B_center(3),C_center(3)
-  integer                        :: power_A(3),power_B(3)
-  integer(size_t)                :: i, j
-  integer                        :: k, l, m
-  double precision               :: Vloc, Vpseudo
-
-  double precision               :: wall_1, wall_2, wall_0
-  integer                        :: thread_num
-  double precision               :: c
-  double precision               :: Z
-
-  PROVIDE ao_coef_normalized_ordered_transp
-  PROVIDE pseudo_v_k_transp pseudo_n_k_transp pseudo_klocmax pseudo_dz_k_transp
+  integer :: i, ip, pmax, nrm, lmax_ao, nq, peak_bytes, ncentre
+  integer :: gstatus, aostat
+  double precision :: rc_factor, screen
 
   ao_pseudo_integrals_local = 0.d0
-
-  print*, 'Providing the nuclear electron pseudo integrals (local)'
-
-  ! Dummy iteration for OpenMP
-  j=1
-  i=1
-  l=1
-  m=1
-  num_A = ao_nucl(j)
-  power_A(1:3)= ao_power(j,1:3)
-  A_center(1:3) = nucl_coord(num_A,1:3)
-  num_B = ao_nucl(i)
-  power_B(1:3)= ao_power(i,1:3)
-  B_center(1:3) = nucl_coord(num_B,1:3)
-  alpha = ao_expo_ordered_transp(l,j)
-  beta = ao_expo_ordered_transp(m,i)
-  c = 0.d0
-  do  k = 1, nucl_num
-    Z = nucl_charge(k)
-
-    C_center(1:3) = nucl_coord(k,1:3)
-
-    c = c + Vloc(pseudo_klocmax,                                     &
-        pseudo_v_k_transp (1,k),                                     &
-        pseudo_n_k_transp (1,k),                                     &
-        pseudo_dz_k_transp(1,k),                                     &
-        A_center,power_A,alpha,B_center,power_B,beta,C_center)
-
-  enddo
-
-
-  ao_pseudo_integrals_local = 0.d0
-  call wall_time(wall_1)
-
-  thread_num = 0
-  !$OMP PARALLEL                                                     &
-      !$OMP DEFAULT (NONE)                                           &
-      !$OMP PRIVATE (i,j,k,l,m,alpha,beta,A_center,B_center,C_center,power_A,power_B,&
-      !$OMP          num_A,num_B,Z,c,                                &
-      !$OMP          wall_0,wall_2,thread_num)                       &
-      !$OMP SHARED (ao_num,ao_prim_num,ao_expo_ordered_transp,ao_power,ao_nucl,nucl_coord,ao_coef_normalized_ordered_transp,&
-      !$OMP         ao_pseudo_integrals_local,nucl_num,nucl_charge,   &
-      !$OMP         pseudo_klocmax,pseudo_lmax,pseudo_kmax,pseudo_v_k_transp,pseudo_n_k_transp, pseudo_dz_k_transp,&
-      !$OMP         wall_1)
-
-  !$ thread_num = omp_get_thread_num()
-
-  wall_0 = wall_1
-  !$OMP DO
-
-  do j = 1, ao_num
-
-    num_A = ao_nucl(j)
-    power_A(1:3)= ao_power(j,1:3)
-    A_center(1:3) = nucl_coord(num_A,1:3)
-
-    do i = 1, ao_num
-
-      num_B = ao_nucl(i)
-      power_B(1:3)= ao_power(i,1:3)
-      B_center(1:3) = nucl_coord(num_B,1:3)
-
-      do l=1,ao_prim_num(j)
-        alpha = ao_expo_ordered_transp(l,j)
-
-        do m=1,ao_prim_num(i)
-          if (dabs(ao_coef_normalized_ordered_transp(l,j)*ao_coef_normalized_ordered_transp(m,i))&
-                < thresh) then
-            cycle
-          endif
-
-          beta = ao_expo_ordered_transp(m,i)
-          c = 0.d0
-
-          do  k = 1, nucl_num
-            Z = nucl_charge(k)
-
-            C_center(1:3) = nucl_coord(k,1:3)
-
-            c = c + Vloc(pseudo_klocmax, &
-                pseudo_v_k_transp (1,k), &
-                pseudo_n_k_transp (1,k), &
-                pseudo_dz_k_transp(1,k), &
-                A_center,power_A,alpha,B_center,power_B,beta,C_center)
-
-          enddo
-          ao_pseudo_integrals_local(i,j) = ao_pseudo_integrals_local(i,j) +&
-              ao_coef_normalized_ordered_transp(l,j)*ao_coef_normalized_ordered_transp(m,i)*c
-        enddo
-      enddo
-    enddo
-
-    call wall_time(wall_2)
-    if (thread_num == 0) then
-      if (wall_2 - wall_0 > 1.d0) then
-        wall_0 = wall_2
-        print*, 100.*float(j)/float(ao_num), '% in ',                &
-            wall_2-wall_1, 's'
-      endif
-    endif
-  enddo
-
- !$OMP END DO
- !$OMP END PARALLEL
-
-  do i=1,ao_num
-    do j=1,i
-      ao_pseudo_integrals_local(j,i) = 0.5d0*(ao_pseudo_integrals_local(i,j) + ao_pseudo_integrals_local(i,j))
-      ao_pseudo_integrals_local(i,j) = ao_pseudo_integrals_local(i,j)
-    enddo
-  enddo
- END_PROVIDER
-
-
- BEGIN_PROVIDER [ double precision, ao_pseudo_integrals_non_local, (ao_num,ao_num)]
-  use omp_lib
-  implicit none
-  BEGIN_DOC
-  ! Non-local pseudo-potential
-  END_DOC
-  include 'utils/constants.include.F'
-  double precision               :: alpha, beta, gama, delta
-  integer                        :: num_A,num_B
-  double precision               :: A_center(3),B_center(3),C_center(3)
-  integer                        :: power_A(3),power_B(3)
-  integer(size_t)                :: i, j
-  integer                        :: k, l, m
-  double precision               :: Vloc, Vpseudo
-
-  double precision               :: wall_1, wall_2, wall_0
-  integer                        :: thread_num
-  double precision               :: c
-  double precision               :: Z
-
-  PROVIDE ao_coef_normalized_ordered_transp
-  PROVIDE pseudo_lmax pseudo_kmax pseudo_v_kl_transp pseudo_n_kl_transp pseudo_dz_kl_transp
   ao_pseudo_integrals_non_local = 0.d0
+  ecp_lambda_max_used = 0
+  ecp_l_loc_used = 0
+  ecp_n_gemm = 0
+  ecp_lam_capped = 0
+  if (.not. do_pseudo) return
 
-  print*, 'Providing the nuclear electron pseudo integrals (non-local)'
+  call cgtos_not_implemented('pseudopotential integrals (do_pseudo)')
 
-  call wall_time(wall_1)
-  thread_num = 0
+  PROVIDE ao_coef_normalized_ordered_transp ao_expo_ordered_transp
+  PROVIDE ao_prim_num_max pseudo_klocmax pseudo_kmax pseudo_lmax
+  PROVIDE pseudo_v_k_transp pseudo_dz_k_transp
+  PROVIDE pseudo_v_kl_transp pseudo_dz_kl_transp
+  PROVIDE pseudo_n_k_transp pseudo_n_kl_transp
 
-  !$OMP PARALLEL                                                     &
-      !$OMP DEFAULT (NONE)                                           &
-      !$OMP PRIVATE (i,j,k,l,m,alpha,beta,A_center,B_center,C_center,power_A,power_B,&
-      !$OMP          num_A,num_B,Z,c,                                &
-      !$OMP          wall_0,wall_2,thread_num)                       &
-      !$OMP SHARED (ao_num,ao_prim_num,ao_expo_ordered_transp,ao_power,ao_nucl,nucl_coord,ao_coef_normalized_ordered_transp,&
-      !$OMP         ao_pseudo_integrals_non_local,nucl_num,nucl_charge,&
-      !$OMP         pseudo_klocmax,pseudo_lmax,pseudo_kmax,pseudo_n_kl_transp, pseudo_v_kl_transp, pseudo_dz_kl_transp,&
-      !$OMP         wall_1)
-
-  !$ thread_num = omp_get_thread_num()
-
-  wall_0 = wall_1
-  !$OMP DO SCHEDULE (guided)
-!
-  do j = 1, ao_num
-
-    num_A = ao_nucl(j)
-    power_A(1:3)= ao_power(j,1:3)
-    A_center(1:3) = nucl_coord(num_A,1:3)
-
-    do i = 1, ao_num
-
-      num_B = ao_nucl(i)
-      power_B(1:3)= ao_power(i,1:3)
-      B_center(1:3) = nucl_coord(num_B,1:3)
-
-      do l=1,ao_prim_num(j)
-        alpha = ao_expo_ordered_transp(l,j)
-
-        do m=1,ao_prim_num(i)
-          if (dabs(ao_coef_normalized_ordered_transp(l,j)*ao_coef_normalized_ordered_transp(m,i))&
-                < thresh) then
-            cycle
-          endif
-
-          beta = ao_expo_ordered_transp(m,i)
-          c = 0.d0
-
-          do  k = 1, nucl_num
-            Z = nucl_charge(k)
-
-            C_center(1:3) = nucl_coord(k,1:3)
-
-            c = c + Vpseudo(pseudo_lmax,pseudo_kmax, &
-                    pseudo_v_kl_transp(1,0,k),  &
-                    pseudo_n_kl_transp(1,0,k),  &
-                    pseudo_dz_kl_transp(1,0,k), &
-                    A_center,power_A,alpha,B_center,power_B,beta,C_center)
-          enddo
-          ao_pseudo_integrals_non_local(i,j) = ao_pseudo_integrals_non_local(i,j) +&
-              ao_coef_normalized_ordered_transp(l,j)*ao_coef_normalized_ordered_transp(m,i)*c
-        enddo
-      enddo
-    enddo
-
-    call wall_time(wall_2)
-    if (thread_num == 0) then
-      if (wall_2 - wall_0 > 1.d0) then
-        wall_0 = wall_2
-        print*, 100.*float(j)/float(ao_num), '% in ',                &
-            wall_2-wall_1, 's'
-      endif
-    endif
+  pmax = 0
+  do i = 1, ao_num
+    ip = ao_power(i,1) + ao_power(i,2) + ao_power(i,3)
+    pmax = max(pmax, ip)
   enddo
 
-  !$OMP END DO
+  call ecp_default_params(ao_num, ao_nucl, ao_power, ao_prim_num,       &
+      ao_expo_ordered_transp, ao_coef_normalized_ordered_transp,       &
+      ao_prim_num_max, nucl_num, nucl_coord, pseudo_klocmax,            &
+      pseudo_v_k_transp, pseudo_dz_k_transp, pseudo_kmax, pseudo_lmax,  &
+      pseudo_v_kl_transp, pseudo_dz_kl_transp,                          &
+      ecp_lambda_max_used, ecp_l_loc_used, nrm, rc_factor, screen,      &
+      ecp_lam_capped, lmax_ao, stop_if_capped = .false.)
 
-  !$OMP END PARALLEL
+  if (ecp_lam_capped /= 0) then
+    print *, 'Error: the ECP truncation criterion is PROVISIONAL and hit'
+    print *, 'its lambda cap. The default set is not settled; see the'
+    print *, 'header of ao_one_e_ints/ecp_integrals.f90. Refusing to'
+    print *, 'compute a silently truncated pseudo-potential.'
+    stop 1
+  endif
 
+  call ecp_build_g_table(ecp_l_loc_used, ecp_lambda_max_used, pmax, gstatus)
+  if (gstatus /= 0) then
+    print *, 'Error: ecp_build_g_table failed, status =', gstatus
+    stop 1
+  endif
 
-  do i=1,ao_num
-    do j=1,i
-      ao_pseudo_integrals_non_local(j,i) = 0.5d0*(ao_pseudo_integrals_non_local(i,j) + ao_pseudo_integrals_non_local(i,j))
-      ao_pseudo_integrals_non_local(i,j) = ao_pseudo_integrals_non_local(i,j)
-    enddo
-  enddo
+  call ecp_ao_matrix(ao_num, ao_nucl, ao_power, ao_prim_num,            &
+      ao_expo_ordered_transp, ao_coef_normalized_ordered_transp,       &
+      ao_prim_num_max, nucl_num, nucl_coord, pseudo_klocmax,            &
+      pseudo_v_k_transp, pseudo_n_k_transp, pseudo_dz_k_transp,         &
+      pseudo_kmax, pseudo_lmax, pseudo_v_kl_transp, pseudo_n_kl_transp, &
+      pseudo_dz_kl_transp, ecp_lambda_max_used, ecp_l_loc_used, nrm,    &
+      screen, rc_factor, ao_pseudo_integrals_local,                     &
+      ao_pseudo_integrals_non_local, aostat, nq, peak_bytes, ncentre,   &
+      ecp_n_gemm)
+
+  if (aostat /= 0) then
+    print *, 'Error: ecp_ao_matrix failed, status =', aostat
+    stop 1
+  endif
+  if (mpi_master) then
+    ! first field must not be a tag of the ECP dump (ECP/ECPL/ECPNL), or
+    ! the tagged-line comparison of two runs would see it as one
+    print *, 'Factored ECP kernel: lambda_max =', ecp_lambda_max_used, &
+        ' l_loc =', ecp_l_loc_used, ' nr =', nrm, ' n_gemm =', ecp_n_gemm
+  endif
 END_PROVIDER
 
  BEGIN_PROVIDER [ double precision, pseudo_v_k_transp, (pseudo_klocmax,nucl_num) ]

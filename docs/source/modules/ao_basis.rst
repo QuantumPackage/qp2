@@ -515,7 +515,6 @@ Providers
        * :c:data:`ao_overlap_abs`
        * :c:data:`ao_overlap_qp2`
        * :c:data:`ao_pseudo_integrals_local`
-       * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`ao_spread_x`
        * :c:data:`ao_two_e_integral_erf_schwartz`
        * :c:data:`ao_two_e_integral_schwartz`
@@ -741,7 +740,6 @@ Providers
        * :c:data:`ao_overlap_abs`
        * :c:data:`ao_overlap_qp2`
        * :c:data:`ao_pseudo_integrals_local`
-       * :c:data:`ao_pseudo_integrals_non_local`
        * :c:data:`ao_spread_x`
        * :c:data:`ao_two_e_integral_erf_schwartz`
        * :c:data:`ao_two_e_integral_schwartz`
@@ -1234,6 +1232,7 @@ Providers
        * :c:data:`ao_expo_ordered_transp_per_nucl`
        * :c:data:`ao_expo_phase`
        * :c:data:`ao_expo_pw`
+       * :c:data:`ao_pseudo_integrals_local`
        * :c:data:`libcint_available`
        * :c:data:`use_pw`
 
@@ -2078,6 +2077,7 @@ Providers
        * :c:data:`ao_integrals_n_e`
        * :c:data:`ao_overlap_qp2`
        * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_pseudo_integrals_local`
        * :c:data:`ao_spread_x`
        * :c:data:`ao_two_e_integral_erf_schwartz`
        * :c:data:`ao_two_e_integral_schwartz`
@@ -2237,6 +2237,7 @@ Subroutines / functions
        * :c:data:`ao_dipole_x`
        * :c:data:`ao_integrals_n_e`
        * :c:data:`ao_pseudo_integrals`
+       * :c:data:`ao_pseudo_integrals_local`
        * :c:data:`ao_spread_x`
        * :c:func:`ao_two_e_integral`
        * :c:func:`ao_two_e_integral_erf`

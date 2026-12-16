@@ -160,17 +160,24 @@ impl qp_ezfio::Registry for NoRegistry {
     }
 }
 
-/// `Ezfio.set_file` (`ezfio.ml:426-439`): open the tree when
-/// `<dir>/.version` exists; otherwise `mkdir` it (single level), `mkdir`
-/// the `ezfio` group, and stamp it.
+/// `Ezfio.set_file` (`ezfio.ml:426-439`): open the tree when `dir` is one;
+/// otherwise `mkdir` it (single level), `mkdir` the `ezfio` group, and
+/// stamp it.
+///
+/// "Is a tree" is the backend's answer, [`EzFio::is_ezfio_dir`]
+/// (`ezfio_core::ops::group_exists`), not a local `.version` probe: a
+/// converted tree keeps its `<dir>/.version` anchor on disk *and* carries
+/// its groups in `EZFIO.h5`, and only the account that owns the storage can
+/// tell either case apart. On a legacy tree the predicate is the marker
+/// file, so the reference flow is unchanged.
 ///
 /// The reference's `mkdir` is a single-level `Unix.mkdir`: a missing
 /// parent is `ENOENT`, an existing path (file, or a directory without the
-/// `.version` marker) is `EEXIST`. Wave S2: plain `io::Error` text.
+/// marker) is `EEXIST`. Wave S2: plain `io::Error` text.
 fn set_file(dir: &str) -> Result<EzFio, ToolError> {
     let no_registry = || Box::new(NoRegistry) as Box<dyn qp_ezfio::Registry>;
     let root = Path::new(dir);
-    if root.join(".version").exists() {
+    if EzFio::is_ezfio_dir(root) {
         return EzFio::open(root)
             .map_err(|error| ToolError::new(TOOL, format!("cannot open {dir}: {error}")))
             .map(|ezfio| ezfio.with_registry(no_registry()));
@@ -508,11 +515,37 @@ fn read_n_int(ezfio: &EzFio) -> Direct {
 /// `Ezfio.read_int` (`ezfio.ml:138-142,160`): `open_in`, first line,
 /// `String.trim`, `int_of_string`. Wave S2: plain messages, decimal-only
 /// `i64::from_str`.
+///
+/// One attribute, two stores. On a legacy tree the scalar **is** the
+/// plain-text payload file, and the reference's three diagnostics are built
+/// from its bytes (`the file is empty`, `invalid integer '…' in
+/// group/key`, and the `io::Error` text of a missing or unreadable file), so
+/// the payload read comes first and reproduces them byte for byte. A tree
+/// whose attributes live in `EZFIO.h5` has no payload file at all: when the
+/// payload is absent *and* the backend reports the attribute as set, the
+/// value comes from the typed getter, the only reader that can see inside
+/// the container. An attribute the backend also calls absent keeps the
+/// reference's `No such file or directory (os error 2)` line, which is what
+/// a legacy tree that lacks it prints.
 fn read_int_scalar(ezfio: &EzFio, group: &str, key: &str) -> Result<i64, ToolError> {
     let path = ezfio.root().join(group).join(key);
-    let bytes = fs::read(&path).map_err(|error| {
-        ToolError::new(TOOL, format!("cannot read {}: {error}", path.display()))
-    })?;
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            // No legacy payload. If the backend has the attribute anyway, the
+            // tree stores it in a container and the raw read can never see
+            // the value: delegate, and report the getter's own message.
+            if error.kind() == io::ErrorKind::NotFound
+                && ezfio.has(group, key).map_err(|error| tool(&error))?
+            {
+                return ezfio.get::<i64>(group, key).map_err(|error| tool(&error));
+            }
+            return Err(ToolError::new(
+                TOOL,
+                format!("cannot read {}: {error}", path.display()),
+            ));
+        }
+    };
     let text = String::from_utf8_lossy(&bytes).into_owned();
     let line = text.lines().next().unwrap_or("").trim();
     if line.is_empty() {
