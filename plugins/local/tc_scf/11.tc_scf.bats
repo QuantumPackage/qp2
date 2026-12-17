@@ -1,5 +1,11 @@
 #!/usr/bin/env bats
 
+# T1b repair (base c9af922d67dae7a5d25bc4a4a52abeda7b2017dc): the extraction
+# key was `bitc_energy`, which exists in no EZFIO group anywhere in the tree;
+# the real scalar is `tc_scf/tcscf_energy` (plugins/local/tc_scf/EZFIO.cfg).
+# This file is the *producer* of Ne/C/O/ch2_tc_scf for 31 and 13: it is run
+# first in the spec A2 order and keeps that role. The four references below
+# are unchanged -- their physics already reproduces to 2e-6..1e-5.
 source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
@@ -19,7 +25,7 @@ function run_Ne() {
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
   eref=-128.552134
-  energy="$(qp get tc_scf bitc_energy)"
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -43,7 +49,7 @@ function run_C() {
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
   eref=-37.691254356408791
-  energy="$(qp get tc_scf bitc_energy)"
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -68,7 +74,7 @@ function run_O() {
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
   eref=-74.814687229354590
-  energy="$(qp get tc_scf bitc_energy)"
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -94,7 +100,7 @@ function run_ch2() {
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
   eref=-38.903247818077737
-  energy="$(qp get tc_scf bitc_energy)"
+  energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
 
