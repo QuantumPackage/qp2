@@ -276,7 +276,9 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   deallocate(exc_degree)
   nmax=k-1
 
-  call isort_noidx(indices,nmax)
+  ! indices is integer(size_t): the int32 variant sorts 32-bit halves of
+  ! each element and destroys the values (core does this call; no fork)
+  call i8sort_noidx_big(indices,nmax)
 
   ! Start with 32 elements. Size will double along with the filtering.
   allocate(preinteresting(0:32), prefullinteresting(0:32), &
