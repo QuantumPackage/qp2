@@ -4,7 +4,8 @@ source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
 # Unit test of the additive T3a core work: diag_nonsym_bi and the
-# bi_ortho_* utilities of src/utils.
+# bi_ortho_* utilities of src/utils, plus the two T3c fixes of
+# diag_nonsym_right.
 #
 # It reads no EZFIO file and no keyword: the binary is run directly, so
 # the case is numbered 05, before every test that needs an EZFIO
@@ -25,14 +26,15 @@ function run_test_biortho() {
   run "$exe"
 }
 
-@test "four synthetic cases PASS" {
+@test "five synthetic cases PASS" {
   run_test_biortho
   [ "$status" -eq 0 ]
-  [ "$(echo "$output" | grep -c 'PASS case_')" -eq 4 ]
+  [ "$(echo "$output" | grep -c 'PASS case_')" -eq 5 ]
   echo "$output" | grep -q 'PASS case_a diagonalisable non-symmetric'
   echo "$output" | grep -q 'PASS case_b complex pair'
   echo "$output" | grep -q 'PASS case_c defective jordan block'
   echo "$output" | grep -q 'PASS case_d degenerate eigenvalues'
+  echo "$output" | grep -q 'PASS case_e diag_nonsym_right pair adjacency'
 }
 
 @test "defective jordan block warns and does not stop" {
@@ -47,4 +49,10 @@ function run_test_biortho() {
   [ "$status" -eq 0 ]
   echo "$output" | grep -q 'WARNING bi_ortho_qr: biorthogonally rank deficient'
   echo "$output" | grep -q 'PASS case_d degenerate eigenvalues'
+}
+
+@test "diag_nonsym_right keeps a complex pair adjacent" {
+  run_test_biortho
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -q 'PASS case_e diag_nonsym_right pair adjacency'
 }

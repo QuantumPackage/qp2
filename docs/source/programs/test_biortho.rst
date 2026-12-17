@@ -33,6 +33,11 @@ test_biortho
       is exercised without stopping, its small RCONDV being the 
       signal that the block cannot be repaired (the residuals are 
       printed for the record). 
+   e. T3c regression: `diag_nonsym_right` on a 4 by 4 matrix with the 
+      spectrum {1, 0.5+-2i, 3}, where the real eigenvalue 1 lies 
+      between Re(lambda)=0.5 and Im(lambda)=2 of the pair, so the old 
+      flat sort separated the pair's two columns. Asserts adjacency 
+      and the lambda*v reconstruction. 
   
  Every WARNING printed by the routines is part of the expected output 
  of cases c and d; cases a and b fail if any conditioning warning is 
@@ -48,3 +53,4 @@ test_biortho
     * :c:func:`tb_case_b` 
     * :c:func:`tb_case_c` 
     * :c:func:`tb_case_d` 
+    * :c:func:`tb_case_e` 

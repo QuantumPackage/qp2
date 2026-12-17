@@ -1810,14 +1810,14 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
   double precision, intent(out) :: energy(E_ldim), V(V_ldim,n)
 
   character*1                   :: JOBVL, JOBVR, BALANC, SENSE
-  integer(size_t)               :: i, j
+  integer(size_t)               :: i, j, k, ib, ie, n_blk
   integer                       :: ILO, IHI, lda, ldvl, ldvr, LWORK, INFO
   double precision              :: ABNRM
-  integer(size_t), allocatable  :: iorder(:)
+  integer(size_t), allocatable  :: iorder(:), blk_first(:), blk_n(:)
   integer,          allocatable :: IWORK(:)
   double precision, allocatable :: WORK(:), SCALE_array(:), RCONDE(:), RCONDV(:)
   double precision, allocatable :: Atmp(:,:), WR(:), WI(:), VL(:,:), VR(:,:), Vtmp(:)
-  double precision, allocatable :: energy_loc(:), V_loc(:,:)
+  double precision, allocatable :: energy_loc(:), V_loc(:,:), blk_key(:)
 
   allocate( Atmp(n,n), WR(n), WI(n), VL(1,1), VR(n,n) )
   do i = 1, n
@@ -1834,7 +1834,9 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
   ldvr = int(n,4)
   ldvl = 1
 
-  allocate( WORK(1), SCALE_array(n), RCONDE(n), RCONDV(n), IWORK(2*n-2) )
+  ! dgeevx with SENSE='V' needs IWORK of size N+6 (LAPACK dgeevx.f);
+  ! the former 2*N-2 was short for N < 8.
+  allocate( WORK(1), SCALE_array(n), RCONDE(n), RCONDV(n), IWORK(n+6) )
 
   LWORK = -1 ! to ask for the optimal size of WORK
   call dgeevx( BALANC, JOBVL, JOBVR, SENSE                  & ! CHARACTERS
@@ -1868,13 +1870,19 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
 
 
   allocate( energy_loc(n), V_loc(n,n) )
+  allocate( blk_key(n), blk_first(n), blk_n(n) )
   energy_loc = 0.d0
   V_loc = 0.d0
+  n_blk = 0
 
   i = 1
   do while(i .le. n)
 
 !    print*, i, WR(i), WI(i)
+
+    n_blk = n_blk + 1
+    blk_first(n_blk) = i
+    blk_key(n_blk)   = WR(i)
 
     if( dabs(WI(i)) .gt. 1e-7 ) then
 
@@ -1889,6 +1897,7 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
       do j = 1, n
         V_loc(j,i+1) = WR(i) * VR(j,i+1) + WI(i) * VR(j,i)
       enddo
+      blk_n(n_blk) = 2
       i = i + 2
 
     else
@@ -1897,6 +1906,7 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
       do j = 1, n
         V_loc(j,i) = VR(j,i)
       enddo
+      blk_n(n_blk) = 1
       i = i + 1
 
     endif
@@ -1906,25 +1916,28 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
   deallocate(WR, WI, VR)
 
 
-  ! ordering
-!  do j = 1, n
-!    write(444, '(100(1X, F16.10))') (V_loc(j,i), i=1,5)
-!  enddo
-  allocate( iorder(n) )
-  do i = 1, n
+  ! ordering: a complex pair is ONE sort unit keyed on Re(lambda), so its
+  ! two columns stay consecutive; real modes keep the increasing order.
+  ! (The former sort ran on energy_loc, which holds (a, b) for a pair, so
+  ! a real eigenvalue between a and b could separate the two columns.)
+  allocate( iorder(n_blk) )
+  do i = 1, n_blk
     iorder(i) = i
   enddo
-  call dsort_big(energy_loc, iorder, n)
-  do i = 1, n
-    energy(i) = energy_loc(i)
-    do j = 1, n
-      V(j,i) = V_loc(j,iorder(i))
+  call dsort_big(blk_key, iorder, n_blk)
+
+  ib = 0
+  do k = 1, n_blk
+    i = blk_first(iorder(k))
+    do j = 0, blk_n(iorder(k)) - 1
+      ib = ib + 1
+      energy(ib) = energy_loc(i+j)
+      do ie = 1, n
+        V(ie,ib) = V_loc(ie,i+j)
+      enddo
     enddo
   enddo
-  deallocate(iorder)
-!  do j = 1, n
-!    write(445, '(100(1X, F16.10))') (V_loc(j,i), i=1,5)
-!  enddo
+  deallocate( iorder, blk_key, blk_first, blk_n )
   deallocate(V_loc, energy_loc)
 
 end subroutine diag_nonsym_right

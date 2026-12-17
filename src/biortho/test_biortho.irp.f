@@ -28,6 +28,11 @@ program test_biortho
   !      is exercised without stopping, its small RCONDV being the
   !      signal that the block cannot be repaired (the residuals are
   !      printed for the record).
+  !   e. T3c regression: `diag_nonsym_right` on a 4 by 4 matrix with the
+  !      spectrum {1, 0.5+-2i, 3}, where the real eigenvalue 1 lies
+  !      between Re(lambda)=0.5 and Im(lambda)=2 of the pair, so the old
+  !      flat sort separated the pair's two columns. Asserts adjacency
+  !      and the lambda*v reconstruction.
   !
   ! Every WARNING printed by the routines is part of the expected output
   ! of cases c and d; cases a and b fail if any conditioning warning is
@@ -42,6 +47,7 @@ program test_biortho
   call tb_case_b(n_fail)
   call tb_case_c(n_fail)
   call tb_case_d(n_fail)
+  call tb_case_e(n_fail)
 
   if (n_fail /= 0) then
     print *, 'FAIL ', n_fail, ' case(s) failed'
@@ -415,6 +421,79 @@ subroutine tb_case_d(n_fail)
   endif
 
 end subroutine tb_case_d
+
+! ---
+
+subroutine tb_case_e(n_fail)
+  use sizet
+
+  implicit none
+  BEGIN_DOC
+  ! Case e (T3c regression): `diag_nonsym_right` on a 4 by 4 matrix whose
+  ! spectrum is {1, 0.5 +- 2i, 3}. Re(lambda) of the pair is 0.5 and its
+  ! Im is 2, so the former sort on the flat stored energy placed the real
+  ! eigenvalue 1 BETWEEN the pair's two columns; the block sort must keep
+  ! them adjacent. The residual, taken on the complex vector
+  ! (V(:,1) + i V(:,2)) / lambda, pins the documented lambda*v storage.
+  !
+  ! Note on -fcheck=all: the rest of T3c is the IWORK size, and an IWORK
+  ! overrun happens INSIDE LAPACK, outside any Fortran object this test
+  ! compiles, so -fcheck cannot observe it. That fix is a specification
+  ! fix (dgeevx documents N+6); this case proves the sort fix only.
+  END_DOC
+
+  integer, intent(inout)       :: n_fail
+  integer(size_t), parameter   :: n = 4
+  double precision             :: A(n,n), V(n,n), e(n)
+  double precision             :: res
+  double complex               :: lam_c, z_c(n)
+  logical                      :: ok
+  integer(size_t)              :: i
+
+  ok = .True.
+
+  A = 0.d0
+  A(1,1) = 1.d0
+  A(1,2) = 0.3d0
+  A(2,2) = 0.5d0
+  A(2,3) = -2.d0
+  A(3,2) = 2.d0
+  A(3,3) = 0.5d0
+  A(4,3) = 0.5d0
+  A(4,4) = 3.d0
+
+  call diag_nonsym_right(n, A, n, V, n, e, n)
+
+  ! the pair (0.5, 2) on columns 1 and 2, then the real 1 and 3
+
+  if (dabs(e(1) - 0.5d0) > 1.d-13) ok = .False.
+  if (dabs(e(2) - 2.d0) > 1.d-13) ok = .False.
+  if (dabs(e(3) - 1.d0) > 1.d-13) ok = .False.
+  if (dabs(e(4) - 3.d0) > 1.d-13) ok = .False.
+  write(6,'(A,4(1X,ES24.16))') 'INFO case_e stored energy', e(1), e(2) &
+                              , e(3), e(4)
+
+  lam_c = dcmplx(e(1), e(2))
+  z_c(:) = dcmplx(V(:,1), V(:,2)) / lam_c
+  call tb_res_right_c(n, A, z_c, lam_c, res)
+  write(6,'(A,1X,ES24.16)') 'INFO case_e pair residual', res
+  if (res > 1.d-12) ok = .False.
+
+  do i = 3, 4
+    call tb_res_right(n, A, V(1,i), e(i), res)
+    write(6,'(A,I2,1X,ES24.16)') 'INFO case_e real residual' &
+                               , int(i,4), res
+    if (res > 1.d-12) ok = .False.
+  enddo
+
+  if (ok) then
+    print *, 'PASS case_e diag_nonsym_right pair adjacency'
+  else
+    print *, 'FAIL case_e diag_nonsym_right pair adjacency'
+    n_fail = n_fail + 1
+  endif
+
+end subroutine tb_case_e
 
 ! ---
 
