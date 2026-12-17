@@ -329,6 +329,7 @@ Subroutines / functions
 
        * :c:func:`tb_case_a`
        * :c:func:`tb_case_d`
+       * :c:func:`tb_case_e`
 
  
 .. c:function:: void tb_res_right_c(void)
@@ -351,4 +352,5 @@ Subroutines / functions
 
        * :c:func:`tb_case_b`
        * :c:func:`tb_case_d`
+       * :c:func:`tb_case_e`
 

@@ -277,9 +277,22 @@ def main():
               if isinstance(e.get("module"), str))
 
   generated_modules = set()
+  # Pages that must survive the prune even though this run did not
+  # regenerate them. Two cases, both legitimate:
+  #   * a module directory that is a symlink (an installed plugin) is
+  #     skipped by the guard below, so "the generator declined to look at
+  #     it" is not "the module vanished";
+  #   * an in-tree plugin under plugins/local that this configuration did
+  #     not install (`qp plugins install` chooses a subset) still has a
+  #     committed page, because the inventory documents plugins/local as a
+  #     whole.
+  # Without this, regenerating the docs in any tree where
+  # `qp plugins install` has run deletes every committed plugin page.
+  protected_modules = set()
   for abs_module in sorted(os.listdir(SRC)):
     abs_module = os.path.join(SRC,abs_module)
     if os.path.islink(abs_module):
+      protected_modules.add(os.path.basename(abs_module).lower())
       continue
     base = os.path.basename(abs_module).lower()
     if os.path.exists( os.path.join(abs_module, "README.rst") ) \
@@ -287,14 +300,22 @@ def main():
         generate_modules(abs_module,entities,local_entities.get(base))
         generated_modules.add(base)
 
+  plugins_dir = os.path.join(QP_ROOT, "plugins", "local")
+  if os.path.isdir(plugins_dir):
+    for name in sorted(os.listdir(plugins_dir)):
+      if os.path.isdir(os.path.join(plugins_dir, name)):
+        protected_modules.add(name.lower())
+
   # Prune module pages for modules that no longer exist in src/ (renamed or
   # merged). generate_modules only overwrites the pages it generates, so a
   # page for a vanished module would otherwise persist forever and keep
-  # emitting its stale C-domain declarations.
+  # emitting its stale C-domain declarations. Pages listed in
+  # protected_modules belong to modules that exist but were not examined.
   moddir = os.path.join('modules')
   if os.path.isdir(moddir):
     for page in sorted(os.listdir(moddir)):
-      if page.endswith('.rst') and page[:-4] not in generated_modules:
+      if page.endswith('.rst') and page[:-4] not in generated_modules \
+         and page[:-4] not in protected_modules:
         os.remove(os.path.join(moddir, page))
 
   generate_index(entities)
