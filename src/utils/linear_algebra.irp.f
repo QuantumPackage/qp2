@@ -1931,6 +1931,338 @@ end subroutine diag_nonsym_right
 
 ! ---
 
+subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
+                        , energy, E_ldim, rconde, rcondv, col_pair)
+  use sizet
+
+  implicit none
+  BEGIN_DOC
+  ! Left and right eigenvectors of the nonsymmetric real n by n matrix A
+  ! (A(A_ldim, n)) with LAPACK dgeevx: JOBVL='V', JOBVR='V',
+  ! BALANC='B', SENSE='B'. A is copied, never modified.
+  !
+  ! The first seven arguments, the ordering and the storage of `energy`
+  ! and of the right eigenvectors are those of `diag_nonsym_right`:
+  ! `energy(i)` and `Vr(:,i)` hold the eigenvalues and right
+  ! eigenvectors sorted in increasing order of Re(lambda), and a complex
+  ! pair (|Im(lambda)| > 1.d-7) is stored as two consecutive columns.
+  !
+  ! Storage of a complex pair. Let lambda = a + i b with b > 0, let
+  ! z = x + i y be LAPACK's right eigenvector (A z = lambda z) and
+  ! vl = p + i q the left one (vl^H A = lambda vl^H). The four stored
+  ! columns are
+  !
+  !   Vr(:,i)   = Re(lambda z)  = a x - b y
+  !   Vr(:,i+1) = Im(lambda z)  = b x + a y
+  !   Vl(:,i)   = Re(lambda vl) = a p - b q
+  !   Vl(:,i+1) = Im(lambda vl) = b p + a q
+  !
+  ! The right pair is `diag_nonsym_right`'s convention, unchanged. The
+  ! left pair follows from the requirement that the stored columns
+  ! reproduce u_i^T v_j = delta_ij in the bilinear (transpose, not
+  ! conjugate-transpose) sense. A being real, w = conj(vl) is a left
+  ! eigenvector in that sense, w^T A = lambda w^T. With s = Re(vl^H z)
+  ! > 0, the biorthogonality of the eigenvectors of the distinct
+  ! eigenvalues lambda and conj(lambda) gives vl^H conj(z) = 0, i.e.
+  !
+  !   p^T x = q^T y = s/2 ,    p^T y = q^T x = 0 .                (1)
+  !
+  ! Inserting (1) in the four scalar products of the stored columns:
+  !
+  !   Vl(:,i)^T   Vr(:,i)   = a^2 (p^T x) + b^2 (q^T y) = |l|^2 s/2
+  !   Vl(:,i)^T   Vr(:,i+1) = a b (p^T x) - a b (q^T y) = 0
+  !   Vl(:,i+1)^T Vr(:,i)   = a b (p^T x) - a b (q^T y) = 0
+  !   Vl(:,i+1)^T Vr(:,i+1) = b^2 (p^T x) + a^2 (q^T y) = |l|^2 s/2
+  !
+  ! with |l|^2 = |lambda|^2, so the 2 by 2 block is
+  ! sigma = |lambda|^2 s / 2 times the identity. The same lambda scaling
+  ! on both sides is what keeps it scalar and diagonal; scaling conj(vl)
+  ! instead would not. Blocks of different eigenvalues vanish for the
+  ! same reason. The routine divides the left block by that scalar,
+  ! computed as Vl_block <- Vl_block (Vl_block^T Vr_block)^{-1}, which is
+  ! the division whenever the block is sigma times the identity and
+  ! stays exact otherwise, so that on exit
+  !
+  !   u_i^T v_j = Vl(:,i)^T Vr(:,j) = delta_ij
+  !
+  ! to machine precision. A real mode is treated alike with
+  ! s = vl^T vr: only its left vector is divided by s, its right vector
+  ! is LAPACK's, untouched. Compared with a raw dgeevx output only the
+  ! scaling of the left vectors changes, never their direction.
+  !
+  ! rconde(1:n) and rcondv(1:n) are dgeevx's RCONDE and RCONDV for
+  ! SENSE='B', in the stored order, like the columns; the two columns of
+  ! a pair carry the same value.
+  !
+  ! The optional col_pair(1:n) makes the pair structure explicit, which
+  ! `energy` alone does not: col_pair(i) = 0 for a real mode, 1 for the
+  ! first and 2 for the second column of a complex pair. A caller that
+  ! keeps the real modes only (a TC or CI Hamiltonian, where the
+  ! spectrum is real by construction) selects the columns with
+  ! col_pair = 0 rather than guessing from `energy`.
+  !
+  ! The scaling of the left vectors is NOT reversible: a caller that
+  ! needs LAPACK's own normalisation must renormalise what comes out
+  ! (see `non_hrmt_real_diag`, which applies unit Euclidean norm and a
+  ! positive largest component, the rule measured for this LAPACK's
+  ! dgeev/dgeevx on both left and right vectors).
+  ! Conditioning is REPORTED, never fatal. A WARNING is printed when
+  ! min(rconde) or min(rcondv) is below 1.d-8, and the vectors are
+  ! returned as computed. A block whose bilinear overlap is singular
+  ! (|s| < 1.d-14 for a real mode, |det| < 1.d-280 for a pair) is left
+  ! unscaled with a WARNING naming the column: u^T v = 1 is then not
+  ! achievable and the caller must test it, see `bi_ortho_check`. If
+  ! dgeevx returns INFO /= 0 a WARNING carries INFO, every output is
+  ! zero and rconde = rcondv = 0.
+  !
+  ! Cost: one dgeevx, O(n^3), then O(n^2) for the scaling and the
+  ! permutation; memory is six n by n matrices, six n-vectors and
+  ! dgeevx's workspace. n >= 1.
+  END_DOC
+
+  double precision, parameter   :: thr_im    = 1.d-7
+  double precision, parameter   :: thr_rcond = 1.d-8
+  double precision, parameter   :: thr_s     = 1.d-14
+  double precision, parameter   :: thr_det   = 1.d-280
+
+  integer(size_t), intent(in)   :: n, A_ldim, Vr_ldim, Vl_ldim, E_ldim
+  double precision, intent(in)  :: A(A_ldim,n)
+  double precision, intent(out) :: Vr(Vr_ldim,n), Vl(Vl_ldim,n)
+  double precision, intent(out) :: energy(E_ldim), rconde(n), rcondv(n)
+  integer, intent(out), optional :: col_pair(n)
+
+  character*1                   :: JOBVL, JOBVR, BALANC, SENSE
+  integer                       :: ILO, IHI, lda, ldvl, ldvr, LWORK, INFO
+  double precision              :: ABNRM
+  integer,          allocatable :: IWORK(:)
+  double precision, allocatable :: WORK(:), SCALE_array(:)
+  double precision, allocatable :: Atmp(:,:), WR(:), WI(:)
+  double precision, allocatable :: VLr(:,:), VRr(:,:)
+  double precision, allocatable :: RCDE(:), RCDV(:)
+  double precision, allocatable :: energy_lap(:), Vr_lap(:,:), Vl_lap(:,:)
+  double precision, allocatable :: blk_key(:), u_tmp(:), v_tmp(:)
+  integer(size_t),  allocatable :: blk_first(:), blk_n(:), iorder(:)
+  integer(size_t)               :: i, j, k, n_blk, ib, ie, iv
+  double precision              :: lam_r, lam_i, s, b11, b12, b21, b22, det
+  double precision              :: rce_min, rcv_min
+
+  ! --- LAPACK
+
+  allocate( Atmp(n,n), WR(n), WI(n), VLr(n,n), VRr(n,n) )
+  do j = 1, n
+    do i = 1, n
+      Atmp(i,j) = A(i,j)
+    enddo
+  enddo
+
+  JOBVL  = 'V' ! compute the left  eigenvectors
+  JOBVR  = 'V' ! compute the right eigenvectors
+  BALANC = 'B' ! diagonal scaling and permutation
+  SENSE  = 'B' ! both RCONDE and RCONDV
+  lda    = int(n,4)
+  ldvl   = int(n,4)
+  ldvr   = int(n,4)
+
+  ! dgeevx with SENSE='B' wants IWORK of size N+6, not the 2*N-2 of
+  ! diag_nonsym_right. IWORK is not referenced when SENSE='N' or 'E'.
+
+  allocate( WORK(1), SCALE_array(n), RCDE(n), RCDV(n), IWORK(n+6) )
+
+  LWORK = -1 ! ask for the optimal size of WORK
+  call dgeevx( BALANC, JOBVL, JOBVR, SENSE                  &
+             , int(n,4), Atmp, lda                          &
+             , WR, WI                                       &
+             , VLr, ldvl, VRr, ldvr                         &
+             , ILO, IHI, SCALE_array, ABNRM, RCDE, RCDV     &
+             , WORK, LWORK, IWORK, INFO )
+  if (INFO == 0) then
+    LWORK = max(int(WORK(1)), 1)
+    deallocate(WORK)
+    allocate(WORK(LWORK))
+    call dgeevx( BALANC, JOBVL, JOBVR, SENSE                &
+               , int(n,4), Atmp, lda                        &
+               , WR, WI                                     &
+               , VLr, ldvl, VRr, ldvr                       &
+               , ILO, IHI, SCALE_array, ABNRM, RCDE, RCDV   &
+               , WORK, LWORK, IWORK, INFO )
+  endif
+  deallocate( WORK, SCALE_array, IWORK, Atmp )
+
+  if (INFO /= 0) then
+    print *, ' WARNING diag_nonsym_bi: dgeevx returned INFO = ', INFO
+    print *, '   the eigenproblem is not solved, outputs are zero'
+    Vr     = 0.d0
+    Vl     = 0.d0
+    energy = 0.d0
+    rconde = 0.d0
+    rcondv = 0.d0
+    deallocate( WR, WI, VLr, VRr, RCDE, RCDV )
+    return
+  endif
+
+  ! --- stored columns, in LAPACK's order
+
+  allocate( energy_lap(n), Vr_lap(n,n), Vl_lap(n,n) )
+  allocate( blk_key(n), blk_first(n), blk_n(n) )
+  allocate( u_tmp(n), v_tmp(n) )
+
+  energy_lap = 0.d0
+  Vr_lap     = 0.d0
+  Vl_lap     = 0.d0
+  n_blk      = 0
+
+  i = 1
+  do while (i <= n)
+
+    if (dabs(WI(i)) > thr_im) then
+
+      ! complex pair, lambda = a + i b
+
+      lam_r = WR(i)
+      lam_i = WI(i)
+      do j = 1, n
+        Vr_lap(j,i  ) = lam_r * VRr(j,i) - lam_i * VRr(j,i+1)
+        Vr_lap(j,i+1) = lam_i * VRr(j,i) + lam_r * VRr(j,i+1)
+        Vl_lap(j,i  ) = lam_r * VLr(j,i) - lam_i * VLr(j,i+1)
+        Vl_lap(j,i+1) = lam_i * VLr(j,i) + lam_r * VLr(j,i+1)
+      enddo
+      energy_lap(i  ) = lam_r
+      energy_lap(i+1) = lam_i
+
+      ! the 2 by 2 overlap is sigma times the identity, divide it out
+
+      b11 = 0.d0
+      b12 = 0.d0
+      b21 = 0.d0
+      b22 = 0.d0
+      do j = 1, n
+        b11 = b11 + Vl_lap(j,i  ) * Vr_lap(j,i  )
+        b12 = b12 + Vl_lap(j,i  ) * Vr_lap(j,i+1)
+        b21 = b21 + Vl_lap(j,i+1) * Vr_lap(j,i  )
+        b22 = b22 + Vl_lap(j,i+1) * Vr_lap(j,i+1)
+      enddo
+      det = b11 * b22 - b12 * b21
+      if (dabs(det) < thr_det) then
+        print *, ' WARNING diag_nonsym_bi: singular biorthogonal block'
+        print *, '   columns', i, i+1, 'det = ', det
+        print *, '   left vectors left unscaled, u^T v = 1 is lost'
+      else
+        do j = 1, n
+          u_tmp(j) = ( b22 * Vl_lap(j,i  ) &
+                     - b21 * Vl_lap(j,i+1) ) / det
+          v_tmp(j) = ( b11 * Vl_lap(j,i+1) &
+                     - b12 * Vl_lap(j,i  ) ) / det
+        enddo
+        do j = 1, n
+          Vl_lap(j,i  ) = u_tmp(j)
+          Vl_lap(j,i+1) = v_tmp(j)
+        enddo
+      endif
+
+      n_blk = n_blk + 1
+      blk_first(n_blk) = i
+      blk_n(n_blk)     = 2
+      blk_key(n_blk)   = lam_r
+      i = i + 2
+
+    else
+
+      ! real mode
+
+      energy_lap(i) = WR(i)
+      s = 0.d0
+      do j = 1, n
+        Vr_lap(j,i) = VRr(j,i)
+        Vl_lap(j,i) = VLr(j,i)
+        s = s + VLr(j,i) * VRr(j,i)
+      enddo
+      if (dabs(s) < thr_s) then
+        print *, ' WARNING diag_nonsym_bi: biorthogonally singular mode'
+        print *, '   column', i, 'energy', WR(i), 'u^T v = ', s
+        print *, '   left vector left unscaled, u^T v = 1 is lost'
+      else
+        do j = 1, n
+          Vl_lap(j,i) = Vl_lap(j,i) / s
+        enddo
+      endif
+
+      n_blk = n_blk + 1
+      blk_first(n_blk) = i
+      blk_n(n_blk)     = 1
+      blk_key(n_blk)   = WR(i)
+      i = i + 1
+
+    endif
+
+  enddo
+
+  deallocate( VLr, VRr )
+
+  ! --- ordering: sort the blocks on Re(lambda), a pair staying on its
+  ! --- two consecutive columns
+
+  allocate( iorder(n_blk) )
+  do k = 1, n_blk
+    iorder(k) = k
+  enddo
+  call dsort_big(blk_key, iorder, n_blk)
+
+  ib = 0
+  do k = 1, n_blk
+    i = blk_first(iorder(k))
+    do j = 0, blk_n(iorder(k)) - 1
+      ib = ib + 1
+      energy(ib) = energy_lap(i+j)
+      rconde(ib) = RCDE(i+j)
+      rcondv(ib) = RCDV(i+j)
+      do ie = 1, n
+        Vr(ie,ib) = Vr_lap(ie,i+j)
+        Vl(ie,ib) = Vl_lap(ie,i+j)
+      enddo
+      if (present(col_pair)) then
+        if (blk_n(iorder(k)) == 1) then
+          col_pair(ib) = 0
+        else
+          col_pair(ib) = int(j,4) + 1
+        endif
+      endif
+    enddo
+  enddo
+
+  deallocate( iorder, blk_key, blk_first, blk_n )
+  deallocate( energy_lap, Vr_lap, Vl_lap, u_tmp, v_tmp )
+
+  ! --- conditioning report, never fatal
+
+  rce_min = huge(1.d0)
+  rcv_min = huge(1.d0)
+  ie = 1
+  iv = 1
+  do i = 1, n
+    if (RCDE(i) < rce_min) then
+      rce_min = RCDE(i)
+      ie = i
+    endif
+    if (RCDV(i) < rcv_min) then
+      rcv_min = RCDV(i)
+      iv = i
+    endif
+  enddo
+
+  if ((rce_min < thr_rcond) .or. (rcv_min < thr_rcond)) then
+    print *, ' WARNING diag_nonsym_bi: ill-conditioned eigenproblem'
+    print *, '   n, min(RCONDE), min(RCONDV)', n, rce_min, rcv_min
+    print *, '   eigenvalue ', ie, energy(ie), ' RCONDE ', rce_min
+    print *, '   eigenvector', iv, energy(iv), ' RCONDV ', rcv_min
+    print *, '   vectors returned as computed, u^T v = 1 may be lost'
+  endif
+
+  deallocate( WR, WI, RCDE, RCDV )
+
+end subroutine diag_nonsym_bi
+
+! ---
+
 ! Taken from GammCor thanks to Michal Hapka :-)
 
 

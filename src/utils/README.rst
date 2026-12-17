@@ -23,6 +23,12 @@ General purpose utilities.
   :c:func:`ortho_canonical`, :c:func:`pivoted_cholesky`,
   :c:func:`randomized_svd`, :c:func:`exp_matrix`,
   :c:func:`get_inverse` and its variants
+* biorthogonal (left and right, bilinear ``Vl^T Vr = 1``)
+  non-symmetric eigensolvers and their utilities:
+  :c:func:`diag_nonsym_bi`, :c:func:`bi_ortho_check`,
+  :c:func:`bi_ortho_normalize`, :c:func:`bi_ortho_qr`,
+  :c:func:`bi_ortho_degen`, :c:func:`bi_ortho_get_degen`,
+  :c:func:`bi_ortho_orthogonalize`
 * maps for the sparse storage of the integrals
   (:c:func:`map_load_from_disk`, :c:func:`map_save_to_disk`)
 * the Lebedev grids for the angular integration

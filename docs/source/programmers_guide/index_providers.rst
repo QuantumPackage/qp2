@@ -437,6 +437,7 @@ Index of Providers
     * :c:data:`eigenvalues_fock_matrix_ao` 
     * :c:data:`eigenvectors_fock_matrix_ao` 
     * :c:data:`eigenvectors_fock_matrix_mo` 
+    * :c:data:`eigval_ht` 
     * :c:data:`elec_alpha_num_grid_becke` 
     * :c:data:`elec_beta_num_grid_becke` 
     * :c:data:`elec_num` 
@@ -554,6 +555,8 @@ Index of Providers
     * :c:data:`h_matrix_all_dets` 
     * :c:data:`h_matrix_cas` 
     * :c:data:`h_matrix_diag_all_dets` 
+    * :c:data:`h_non_hermit` 
+    * :c:data:`h_non_hermit_transp` 
     * :c:data:`ha_to_ev` 
     * :c:data:`ha_to_j` 
     * :c:data:`ha_to_nm` 
@@ -621,6 +624,7 @@ Index of Providers
     * :c:data:`l_to_character` 
     * :c:data:`lccsd_coef` 
     * :c:data:`lccsd_energies` 
+    * :c:data:`leigvec_ht` 
     * :c:data:`libcint_atm` 
     * :c:data:`libcint_available` 
     * :c:data:`libcint_bas` 
@@ -828,6 +832,7 @@ Index of Providers
     * :c:data:`n_int` 
     * :c:data:`n_iter` 
     * :c:data:`n_iter_max` 
+    * :c:data:`n_mat` 
     * :c:data:`n_max_occ_val_orb_for_hf` 
     * :c:data:`n_max_overlap` 
     * :c:data:`n_occ_val_orb_for_hf` 
@@ -851,6 +856,7 @@ Index of Providers
     * :c:data:`n_pts_charge` 
     * :c:data:`n_pts_max_per_atom` 
     * :c:data:`n_pts_per_atom` 
+    * :c:data:`n_real_ht` 
     * :c:data:`n_single_exc_bitmasks` 
     * :c:data:`n_states_diag` 
     * :c:data:`n_virt_orb` 
@@ -1239,6 +1245,7 @@ Index of Providers
     * :c:data:`ref_vhxc` 
     * :c:data:`regular_range_hartree` 
     * :c:data:`regular_range_hartree_operator` 
+    * :c:data:`reigvec_ht` 
     * :c:data:`reunion_of_act_virt_bitmask` 
     * :c:data:`reunion_of_bitmask` 
     * :c:data:`reunion_of_core_inact_act_bitmask` 
@@ -1408,6 +1415,14 @@ Index of Subroutines/Functions
     * :c:func:`basis_prod_overlap_func` 
     * :c:func:`berf` 
     * :c:func:`beta_rs` 
+    * :c:func:`bi_ortho_check` 
+    * :c:func:`bi_ortho_degen` 
+    * :c:func:`bi_ortho_get_degen` 
+    * :c:func:`bi_ortho_gram_schmidt` 
+    * :c:func:`bi_ortho_normalize` 
+    * :c:func:`bi_ortho_orthogonalize` 
+    * :c:func:`bi_ortho_qr` 
+    * :c:func:`bi_ortho_s_inv_half` 
     * :c:func:`bielec_no_basis` 
     * :c:func:`bielec_pqxx` 
     * :c:func:`bielec_pqxx_no` 
@@ -1446,10 +1461,17 @@ Index of Subroutines/Functions
     * :c:func:`cgaussian_pair_bound` 
     * :c:func:`cgaussian_product` 
     * :c:func:`cgtos_not_implemented` 
+    * :c:func:`check_bi_ortho` 
+    * :c:func:`check_biorthog` 
+    * :c:func:`check_biorthog_binormalize` 
     * :c:func:`check_coherence_functional` 
+    * :c:func:`check_degen` 
+    * :c:func:`check_eigvec` 
     * :c:func:`check_mem` 
+    * :c:func:`check_orthog` 
     * :c:func:`check_orthonormality` 
     * :c:func:`check_sym` 
+    * :c:func:`check_weighted_biorthog_binormalize` 
     * :c:func:`cipsi_orb_opt` 
     * :c:func:`cis` 
     * :c:func:`cisd` 
@@ -1593,6 +1615,7 @@ Index of Subroutines/Functions
     * :c:func:`diag_hessian_opt` 
     * :c:func:`diag_mat_per_fock_degen` 
     * :c:func:`diag_mat_per_fock_degen_core` 
+    * :c:func:`diag_nonsym_bi` 
     * :c:func:`diag_nonsym_right` 
     * :c:func:`diag_s_mat_elem` 
     * :c:func:`diag_wee_mat_elem` 
@@ -1690,6 +1713,7 @@ Index of Subroutines/Functions
     * :c:func:`example_determinants_psi_det` 
     * :c:func:`exp_matrix` 
     * :c:func:`exp_matrix_taylor` 
+    * :c:func:`exp_tau_h` 
     * :c:func:`export_trexio` 
     * :c:func:`export_trexio_subroutine` 
     * :c:func:`extra_basis` 
@@ -1785,6 +1809,7 @@ Index of Subroutines/Functions
     * :c:func:`get_d1_reference` 
     * :c:func:`get_d2` 
     * :c:func:`get_d2_reference` 
+    * :c:func:`get_degen` 
     * :c:func:`get_det_csf_transformation` 
     * :c:func:`get_double_excitation` 
     * :c:func:`get_double_excitation_spin` 
@@ -1801,10 +1826,13 @@ Index of Subroutines/Functions
     * :c:func:`get_excitation_general` 
     * :c:func:`get_excitation_spin` 
     * :c:func:`get_fock_matrix_spin` 
+    * :c:func:`get_halfinv_svd` 
     * :c:func:`get_holes_general` 
     * :c:func:`get_index_in_psi_det_alpha_unique` 
     * :c:func:`get_index_in_psi_det_beta_unique` 
     * :c:func:`get_index_in_psi_det_sorted_bit` 
+    * :c:func:`get_inv_half_nonsymmat_diago` 
+    * :c:func:`get_inv_half_svd` 
     * :c:func:`get_inverse` 
     * :c:func:`get_inverse_complex` 
     * :c:func:`get_lccsd_2` 
@@ -1926,6 +1954,7 @@ Index of Subroutines/Functions
     * :c:func:`h_apply_mp2_selection_diexcp` 
     * :c:func:`h_apply_mp2_selection_monoexc` 
     * :c:func:`h_func` 
+    * :c:func:`h_non_hermite` 
     * :c:func:`h_s2_u_0_nstates` 
     * :c:func:`h_s2_u_0_nstates_openmp` 
     * :c:func:`h_s2_u_0_nstates_openmp_work` 
@@ -1954,6 +1983,8 @@ Index of Subroutines/Functions
     * :c:func:`h_u_0_nstates_openmp_work_3` 
     * :c:func:`h_u_0_nstates_openmp_work_4` 
     * :c:func:`h_u_0_nstates_openmp_work_n_int` 
+    * :c:func:`hcalc_l_tmp` 
+    * :c:func:`hcalc_r_tmp` 
     * :c:func:`hcalc_template` 
     * :c:func:`hcore_guess` 
     * :c:func:`hermite` 
@@ -1994,6 +2025,21 @@ Index of Subroutines/Functions
     * :c:func:`import_mo_coef_periodic` 
     * :c:func:`import_trexio_determinants` 
     * :c:func:`import_trexio_integrals` 
+    * :c:func:`impose_biorthog_degen_eigvec` 
+    * :c:func:`impose_biorthog_inverse` 
+    * :c:func:`impose_biorthog_lu` 
+    * :c:func:`impose_biorthog_qr` 
+    * :c:func:`impose_biorthog_svd` 
+    * :c:func:`impose_orthog_biorthog_degen_eigvec` 
+    * :c:func:`impose_orthog_degen_eigvec` 
+    * :c:func:`impose_orthog_gramschmidt` 
+    * :c:func:`impose_orthog_ones` 
+    * :c:func:`impose_orthog_svd` 
+    * :c:func:`impose_orthog_svd_overlap` 
+    * :c:func:`impose_unique_biorthog_degen_eigvec` 
+    * :c:func:`impose_weighted_biorthog_qr` 
+    * :c:func:`impose_weighted_biorthog_svd` 
+    * :c:func:`impose_weighted_orthog_svd` 
     * :c:func:`increment_n_iter` 
     * :c:func:`initialize_mo_coef_begin_iteration` 
     * :c:func:`insert_into_ao_integrals_erf_map` 
@@ -2035,6 +2081,9 @@ Index of Subroutines/Functions
     * :c:func:`ks_scf` 
     * :c:func:`lapack_diag` 
     * :c:func:`lapack_diag_complex` 
+    * :c:func:`lapack_diag_general_non_sym` 
+    * :c:func:`lapack_diag_non_sym` 
+    * :c:func:`lapack_diag_non_sym_new` 
     * :c:func:`lapack_diagd` 
     * :c:func:`lapack_diagd_complex` 
     * :c:func:`lapack_diagd_diag_complex` 
@@ -2059,6 +2108,8 @@ Index of Subroutines/Functions
     * :c:func:`map_save_to_disk` 
     * :c:func:`mat_to_vec_index` 
     * :c:func:`matrix_vector_product_complex` 
+    * :c:func:`max_overlap_invprod` 
+    * :c:func:`max_overlap_qr` 
     * :c:func:`memory_of_double` 
     * :c:func:`memory_of_double8` 
     * :c:func:`memory_of_int` 
@@ -2108,6 +2159,11 @@ Index of Subroutines/Functions
     * :c:func:`nai_pol_mult_erf_v` 
     * :c:func:`nai_pol_mult_erf_with1s` 
     * :c:func:`nai_pol_mult_erf_with1s_v` 
+    * :c:func:`non_hrmt_bieig` 
+    * :c:func:`non_hrmt_bieig_degen` 
+    * :c:func:`non_hrmt_general_real_diag` 
+    * :c:func:`non_hrmt_real_diag` 
+    * :c:func:`non_sym_diag_inv_right` 
     * :c:func:`normalize` 
     * :c:func:`nullify_small_elements` 
     * :c:func:`number_of_holes` 
@@ -2326,6 +2382,7 @@ Index of Subroutines/Functions
     * :c:func:`print_wf` 
     * :c:func:`print_wf_qp_edit` 
     * :c:func:`print_wf_qp_edit_subroutine` 
+    * :c:func:`project_phi0` 
     * :c:func:`properties` 
     * :c:func:`provide_all_mo_integrals_erf` 
     * :c:func:`pt2` 
@@ -2374,6 +2431,7 @@ Index of Subroutines/Functions
     * :c:func:`remove_duplicates_in_selection_buffer` 
     * :c:func:`remove_small_contributions` 
     * :c:func:`reorder_core_orb` 
+    * :c:func:`reorder_degen_eigvec` 
     * :c:func:`reorder_mo_max_overlap` 
     * :c:func:`reorder_orbitals_for_casscf` 
     * :c:func:`replace_wf` 
@@ -2484,10 +2542,21 @@ Index of Subroutines/Functions
     * :c:func:`symmetry` 
     * :c:func:`symmetry_det` 
     * :c:func:`tamiser` 
+    * :c:func:`tb_case_a` 
+    * :c:func:`tb_case_b` 
+    * :c:func:`tb_case_c` 
+    * :c:func:`tb_case_d` 
+    * :c:func:`tb_case_e` 
+    * :c:func:`tb_case_f` 
+    * :c:func:`tb_res_left` 
+    * :c:func:`tb_res_left_c` 
+    * :c:func:`tb_res_right` 
+    * :c:func:`tb_res_right_c` 
     * :c:func:`test` 
     * :c:func:`test_2_rdm` 
     * :c:func:`test_bielec_pqxx` 
     * :c:func:`test_bielec_pxxq_chol` 
+    * :c:func:`test_biortho` 
     * :c:func:`test_chol` 
     * :c:func:`test_dav` 
     * :c:func:`test_dav_dress` 
