@@ -65,7 +65,7 @@ subroutine H_S2_u_0_nstates(v_0,s_0,u_0,N_st,sze)
   v_0(1:sze,1:N_st) = 0.d0
   s_0(1:sze,1:N_st) = 0.d0
 
-  if (h_store_maybe_begin(N_st, N_det, u_t, do_mo_cholesky, &
+  if (h_store_maybe_begin(N_st, N_det, N_int, u_t, do_mo_cholesky, &
        n_det_max_full, qp_max_mem)) then
   endif
 
