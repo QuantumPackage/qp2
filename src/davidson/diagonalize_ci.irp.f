@@ -5,7 +5,6 @@ BEGIN_PROVIDER [ double precision, CI_energy, (N_states_diag) ]
   BEGIN_DOC
   ! :c:data:`n_states` lowest eigenvalues of the |CI| matrix
   END_DOC
-  PROVIDE distributed_davidson
 
   integer(size_t)                :: j, nirr
   integer, allocatable           :: irlab(:), irdom(:)
@@ -64,7 +63,7 @@ END_PROVIDER
    logical                        :: converged
    logical                        :: do_csf
 
-   PROVIDE threshold_davidson nthreads_davidson distributed_davidson
+   PROVIDE threshold_davidson nthreads_davidson
    ! Guess values for the "N_states" states of the |CI| eigenvectors
    do j=1,min(N_states,N_det)
      do i=1,N_det
@@ -440,7 +439,6 @@ subroutine diagonalize_CI
   END_DOC
   integer                        :: j
   integer(size_t)                :: i
-  PROVIDE distributed_davidson
   do j=1,N_states
     do i=1,N_det
       psi_coef(i,j) = CI_eigenvectors(i,j)

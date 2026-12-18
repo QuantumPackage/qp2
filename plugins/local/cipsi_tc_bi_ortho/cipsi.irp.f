@@ -25,7 +25,7 @@ subroutine run_cipsi
   double precision :: correlation_energy_ratio
   double precision :: E_denom(N_states), E_tc(N_states), norm(N_states)
 
-  PROVIDE H_apply_buffer_allocated distributed_davidson
+  PROVIDE H_apply_buffer_allocated
 
   print*,'Diagonal elements of the Fock matrix '
   do i = 1, mo_num

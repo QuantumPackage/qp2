@@ -24,3 +24,53 @@ BEGIN_PROVIDER [ integer, n_states_diag  ]
 END_PROVIDER
 
 ! ---
+
+! ---
+
+BEGIN_PROVIDER [ character*(256), store_h_file ]
+  implicit none
+  BEGIN_DOC
+! Format R stored-Hamiltonian file replayed by |store_h|. Empty selects
+! the default scratch file <EZFIO>/work/store_h.fmtR (a disk file under
+! the EZFIO's work/, not RAM-only). The file is valid for its
+! determinant set and integral representation (header representation tag
+! and determinant-set fingerprint); an MO orbital rotation at fixed
+! determinants is not detected -- delete the file after one.
+  END_DOC
+
+  logical                        :: has
+  PROVIDE ezfio_filename
+  if (mpi_master) then
+
+    call ezfio_has_davidson_keywords_store_h_file(has)
+    if (has) then
+      call ezfio_get_davidson_keywords_store_h_file(store_h_file)
+    else
+      store_h_file = ''
+    endif
+  endif
+
+END_PROVIDER
+
+! ---
+
+BEGIN_PROVIDER [ integer, store_h_io ]
+  implicit none
+  BEGIN_DOC
+! IO tier of the |store_h| store file (default file included):
+! 0 = buf, 1 = mmap, 2 = direct.
+  END_DOC
+
+  logical                        :: has
+  PROVIDE ezfio_filename
+  if (mpi_master) then
+
+    call ezfio_has_davidson_keywords_store_h_io(has)
+    if (has) then
+      call ezfio_get_davidson_keywords_store_h_io(store_h_io)
+    else
+      store_h_io = 0
+    endif
+  endif
+
+END_PROVIDER

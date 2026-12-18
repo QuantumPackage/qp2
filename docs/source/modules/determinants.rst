@@ -6586,10 +6586,15 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`h_s2_u_0_nstates_openmp_work_1`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_1_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_2`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_2_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_3`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_3_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_4`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_4_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_gather`
 
     Calls:
 
@@ -6660,10 +6665,15 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`h_s2_u_0_nstates_openmp_work_1`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_1_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_2`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_2_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_3`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_3_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_4`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_4_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_gather`
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_1`
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_2`
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_3`
@@ -6801,14 +6811,19 @@ Subroutines / functions
 
        * :c:func:`h_s2_u_0_nstates_openmp_work_1`
        * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_1_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_2`
        * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_2_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_3`
        * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_3_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_4`
        * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_4_gather`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky`
+       * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_gather`
        * :c:func:`h_u_0_nstates_openmp_work_1`
        * :c:func:`h_u_0_nstates_openmp_work_2`
        * :c:func:`h_u_0_nstates_openmp_work_3`

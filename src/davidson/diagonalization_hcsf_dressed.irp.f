@@ -348,11 +348,7 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
 
         call convertWFfromCSFtoDET(N_st_diag,U_csf(1:sze_csf,shift+1:shift2),U(1:sze,1:N_st_diag))
 
-        if ((sze > 100000).and.distributed_davidson) then
-            call H_u_0_nstates   (W,U,N_st_diag,sze)
-        else
-            call H_u_0_nstates_openmp(W,U,N_st_diag,sze)
-        endif
+        call H_u_0_nstates_openmp(W,U,N_st_diag,sze)
 !      else
 !         ! Already computed in update below
 !         continue
