@@ -6,6 +6,9 @@
 
   - TC-SCF: the three-electron term enters both the energy and the Fock
     matrix whenever it is in the Hamiltonian (also with normal ordering)
+  - TC numeric integrals: correct path for position-dependent mu(r) and
+    one-body Jastrow factors
+  - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml
   - Configure adapted for ARM
