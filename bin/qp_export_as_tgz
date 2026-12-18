@@ -131,15 +131,15 @@ if [[ -z $FORTRAN_EXEC ]] ; then
   exit 1
 fi
 
-# The Rust tool binaries, built above into `rust/target/release/` under
-# their plain names.
+# The Rust tool binaries, installed into `bin/` by the build
+# (scripts/compilation/rust_install_bin.sh) under their plain names.
 RUST_EXEC=""
 for i in element_create_db qp_create_ezfio qp_edit qp_print_basis qp_run \
          qp_set_mo_class ; do
-  RUST_EXEC="${RUST_EXEC} ${QP_ROOT}/rust/target/release/$i"
+  RUST_EXEC="${RUST_EXEC} ${QP_ROOT}/bin/$i"
 done
-if [[ ! -x ${QP_ROOT}/rust/target/release/qp_run ]] ; then
-  error 'Rust tool binaries not found (build the tree first).'
+if [[ ! -x ${QP_ROOT}/bin/qp_run ]] ; then
+  error 'Rust tool binaries not found in bin/ (build the tree first).'
   exit 1
 fi
 

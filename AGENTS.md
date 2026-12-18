@@ -50,8 +50,9 @@ Online: <https://quantum-package.readthedocs.io> (manual) and
 ```
 src/<module>/          77 core modules (see §4 for the anatomy)
 plugins/local/<name>/  29 in-tree plugins; installed = symlinked into src/
-rust/                  the Rust tool layer (six binaries, built into
-                       `rust/target/release/` on PATH);
+rust/                  the Rust tool layer (six binaries, installed into
+                       `bin/` on PATH, cargo build tree dropped after
+                       the install);
                        `scripts/compilation/build_rust_tools.sh` drives it
 scripts/compilation/   qp_create_ninja (build graph), build_rust_tools.sh, qp_path.py, read_compilation_cfg.py
 scripts/module/        module_handler.py (NEED genealogy, clean/tidy), create_executables_list.sh
@@ -83,12 +84,18 @@ make                           # inside a module dir: build that module + Rust t
 make -f $QP_ROOT/config/Makefile module_<name>   # build one module from anywhere
 ```
 
-The root `make` is `make all`: after the tree and the Rust tool layer it
-builds the code-model RAG index (`share/rag`, §13) and the MCP server
-(`rust/target/release/qp_mcp`, `ai/mcp.md`), so a fresh build is usable by
-an agent with no extra step. Both are incremental — `rag` stops when the
-index is newer than its inputs, cargo when the binary is up to date — and
-each stays callable alone (`make rag`, `make mcp`). A failure of either
+The root `make` is `make all`: it builds the tree, the Rust side and the
+code-model RAG index (`share/rag`, §13), so a fresh build is usable by
+an agent with no extra step. The Rust side is one cargo pass over the
+whole workspace — the six tools *and* the MCP server `qp_mcp` (`ai/mcp.md`)
+— because it installs the binaries into `bin/` and then runs `cargo clean`
+(`scripts/compilation/rust_install_bin.sh`): the cache is gone, so a second
+invocation would compile the world again. `make all` therefore exports
+`QP_RUST_WITH_MCP=1` for its `rust_target` step; the ninja and module-level
+builds leave it unset and stay on `default-members` (no rmcp/tokio).
+`rag` is incremental (it stops when the index is newer than its inputs);
+`QP_KEEP_RUST_TARGET=1` keeps the cargo build tree. Both steps stay
+callable alone (`make rag`, `make mcp`). A failure of either
 fails the build; what stays opt-in is the server's *use*, not its build:
 without `--allow-write` / `--allow-run` it changes nothing and runs
 nothing.

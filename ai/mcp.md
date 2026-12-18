@@ -53,17 +53,21 @@ and neither MCP package, so `scripts/compilation/build_rust_tools.sh`
 (`cargo build --release`) keeps building exactly what it built before — a
 module-level `make` pulls no rmcp/tokio, and a machine that builds one
 module downloads nothing new. The root `make` is where the server is
-built: its `all` target runs `make rag` then `make mcp` after the tree
-(AGENTS.md §3), so a normal build produces `rust/target/release/qp_mcp`
-and `make mcp` alone rebuilds it:
+built: its `all` target runs `rust_target` with `QP_RUST_WITH_MCP=1`, which
+switches that script to `cargo build --release --workspace` — the six tools
+*and* `qp_mcp` in one pass, since the install that follows drops the build
+tree — then `make rag` (AGENTS.md §3). A normal build therefore produces
+`bin/qp_mcp`, and `make mcp` alone rebuilds it:
 
 ```
 make mcp
 # equivalent: cargo build -p qp_mcp --release (from rust/)
 ```
 
-The binary lands in `rust/target/release/`, already on `PATH` through
+The binary is installed into `bin/`, the first directory on `PATH` through
 `etc/paths.rc`, so a harness can be pointed at `qp_mcp` after a plain `make`.
+The install also removes the cargo build tree `rust/target/` (several GB of
+intermediates); `QP_KEEP_RUST_TARGET=1` keeps it.
 
 Consequence to accept: `Cargo.lock` pins `rmcp`, `tokio`, the streamable-HTTP
 stack (`axum`, `hyper`, `sse-stream`) and their dependencies for the whole
@@ -240,7 +244,9 @@ server's state directory, and stdin closed. The preflight is also given
 `QP_EDIT_CONFIG` when the environment has none: `etc/paths.rc` exports it, a
 harness-launched server has not sourced that file, and `qp_edit` would
 otherwise look for the tree's configuration next to a binary that lives under
-`rust/target/release`. The child also gets the loader path `etc/paths.rc`
+`rust/target/release` (the installed `bin/qp_edit` would find
+`<exe_dir>/../data/qp_edit_config` by itself, a raw `cargo build` tree would
+not). The child also gets the loader path `etc/paths.rc`
 exports — `$QP_ROOT/lib:$QP_ROOT/lib64` in `LD_LIBRARY_PATH`, or
 `DYLD_LIBRARY_PATH` on macOS — with any inherited value kept after it: without
 it a program linked against the tree's shared libraries (`libsimple_gpu`,
@@ -459,7 +465,7 @@ parses stdout, and none needs the HTTP transport.
 
 ```
 opencode mcp add qp3 --env QP_ROOT=/path/to/qp3 -- \
-  /path/to/qp3/rust/target/release/qp_mcp serve
+  /path/to/qp3/bin/qp_mcp serve
 ```
 
 What to expect: `opencode mcp list` reports `qp3 connected`, and the agent
@@ -472,7 +478,7 @@ command to confine every path argument to the checkout.
 ### Claude Code
 
 ```
-claude mcp add qp3 -- /path/to/qp3/rust/target/release/qp_mcp serve --root /path/to/qp3
+claude mcp add qp3 -- /path/to/qp3/bin/qp_mcp serve --root /path/to/qp3
 ```
 
 `--scope user` makes the server available in every project; the default is
@@ -487,7 +493,7 @@ client inherits has not sourced `quantum_package.rc`.
   "servers": {
     "qp3": {
       "type": "stdio",
-      "command": "/path/to/qp3/rust/target/release/qp_mcp",
+      "command": "/path/to/qp3/bin/qp_mcp",
       "args": ["serve", "--root", "/path/to/qp3"]
     }
   }
@@ -505,7 +511,7 @@ carries the flag.
 {
   "mcpServers": {
     "qp3": {
-      "command": "/path/to/qp3/rust/target/release/qp_mcp",
+      "command": "/path/to/qp3/bin/qp_mcp",
       "args": ["serve", "--root", "/path/to/qp3"]
     }
   }
@@ -563,15 +569,15 @@ The acceptance commands of the spec, runnable in one block:
 
 ```
 cd $QP_ROOT
-cargo build -p qp_mcp --release
-cargo test -p qp-mcp-core
-rust/target/release/qp_mcp selftest
-rust/target/release/qp_mcp tools --json | jq 'length'
-rust/target/release/qp_mcp describe scf --json | jq -r '.name'
-rust/target/release/qp_mcp get --ezfio /tmp/h2.ezfio electrons/elec_alpha_num
-rust/target/release/qp_mcp set --ezfio /tmp/h2.ezfio nope/key=1
-rust/target/release/qp_mcp set --ezfio /tmp/h2.ezfio mo_num=abc
-rust/target/release/qp_mcp plan-slurm --ezfio /tmp/h2.ezfio --program fci --cpus 32 > /tmp/a.slurm
+make mcp                       # builds, installs into bin/, drops rust/target/
+(cd rust && cargo test -p qp-mcp-core)
+bin/qp_mcp selftest
+bin/qp_mcp tools --json | jq 'length'
+bin/qp_mcp describe scf --json | jq -r '.name'
+bin/qp_mcp get --ezfio /tmp/h2.ezfio electrons/elec_alpha_num
+bin/qp_mcp set --ezfio /tmp/h2.ezfio nope/key=1
+bin/qp_mcp set --ezfio /tmp/h2.ezfio mo_num=abc
+bin/qp_mcp plan-slurm --ezfio /tmp/h2.ezfio --program fci --cpus 32 > /tmp/a.slurm
 bash -n /tmp/a.slurm
 ```
 
@@ -583,7 +589,7 @@ through the file protocol and through TERM/KILL, second-run refusal, restart
 reattach), and `rust/bins/qp_mcp/tests/run_preflight.rs` checks the CLI codes and
 that a job started by one process is found and stopped by the next one.
 
-`rust/target/release/qp_mcp --help` names no command that runs a shell or
+`bin/qp_mcp --help` names no command that runs a shell or
 a remote command, and `qp_mcp tools --json` must match the committed
 `rust/crates/qp-mcp-core/tests/tools-snapshot.json`, whose `tools` member
 it prints (the test in that crate does it for CI).
