@@ -38,12 +38,15 @@ The Davidson apply walks the connections of every determinant on every
 iteration.  With ``store_h`` true, the first apply of a Davidson call
 (``N_det > n_det_max_full``) records the Hamiltonian it walks, and the
 remaining applies of the same call replay the table instead of walking.
-The replay adds a row's entries in the walk's own order, so in the dense
-case it sums the same row in the same order as the walk -- to the
-tree's run-level floor of a few 1e-13, since the extra Davidson vectors
-start from an unseeded ``random_number`` (measured 1.1e-13 to 1.9e-13,
-see ``Measured effect``); with a sparse input vector the difference is
-additionally bounded by ``degree x 1e-20 x max|H|``, because the walk's
+The writer sorts each row by column (``h_store_sort_row``, required by
+the Elias-Fano encoding), so the replay sums a row in ascending column
+order while the walk sums it in connection-family order.  In the dense
+case the difference against the walk is therefore the tree's
+random-start reassociation -- the extra Davidson vectors start from an
+unseeded ``random_number`` -- **and** this summation reordering: measured
+1.1e-13 to 1.9e-13 Ha (see ``Measured effect``); bit-identity is not
+claimed.  With a sparse input vector the difference is additionally
+bounded by ``degree x 1e-20 x max|H|``, because the walk's
 ``umax < 1.d-20`` block skips are suppressed while the store records.
 
 Both integral representations build the store, single pass, and by
@@ -53,8 +56,9 @@ The map (four-index) body of ``u0_hs2_u0.irp.f`` visits each determinant
 **once** and produces its whole row there: the alpha/beta block, which
 used to be a pass of its own ahead of the same-spin and diagonal pass, is
 now the first section of the same loop body, so a row's connections
-arrive in one visit, in the walk's own order (alpha/beta block, alpha
-singles, alpha doubles, beta singles, beta doubles, diagonal last).  The
+arrive in one visit, in the walk's order (alpha/beta block, alpha
+singles, alpha doubles, beta singles, beta doubles, diagonal last); the
+writer then sorts the finished row by column before encoding it.  The
 diagonal hook that ends the visit flushes the row, which is why the
 streaming writer's row guard (``store_h: row changed before its
 diagonal``) is unreachable in map mode **by construction** and no longer
@@ -128,17 +132,20 @@ a table across calls.  The replay itself is **read-only**: ``buf``,
 ``mmap`` and ``direct`` only open the file for reading and create
 nothing.
 
-The file, version 3
+The file, version 4
 ...................
 
 Fixed width and portable.  A 256-byte header of 32 little-endian int64
 fields is written last, so a truncated file fails on the magic:
 ``QPRFMT03``, version, ``N_det``, ``nnz``, ``N_int``, ``N_st``, total
 bytes, number of blocks, rows per block, the block table's offset and
-length, ``s2_nnz``, the largest block payloads, and the integral
-representation.  Version 3 differs from version 2 in that header
-contract only, not in the byte layout; a version 2 file carries no
-representation tag, so it is refused by name, and so is version 1
+length, ``s2_nnz``, the largest block payloads, the integral
+representation, and the determinant-set fingerprint
+(``h_store_det_fingerprint``: 64-bit FNV-1a over ``mo_num`` and
+``psi_det``).  Versions 3 and 4 differ from version 2 in that header
+contract only, not in the byte layout; a version 3 file is refused by
+the version check and rewritten, a version 2 file carries no
+representation tag and is refused by name, and so is version 1
 (``QPRFMT01``, which held the whole table in RAM and cast its counts to
 32 bits).
 
@@ -170,10 +177,14 @@ Failure modes
 #. ``store_h`` false: no store at all, the apply walks; the numerics are
    untouched.
 #. a file for another expansion (``N_det``, ``N_int`` or ``N_st``), for
-   the other representation, or not a Format R version 3 file: one
-   message naming the reason, the file ignored, a new one written.
-#. ``O_DIRECT`` unsupported by the filesystem, or ``mmap`` failing: the
-   run stops naming the file and the tier; use ``store_h_io = 0``.
+   the other representation, for another determinant set (fingerprint),
+   or not a Format R version 4 file: one message naming the reason, the
+   file ignored, a new one written.  An MO orbital rotation at fixed
+   determinants is not detected -- delete the file after one.
+#. ``O_DIRECT`` unsupported by the filesystem, ``mmap`` failing, or a
+   tier allocation failing: the tier diagnostic is printed once and the
+   run walks on the fly for the rest of the call; the file is never
+   deleted or rewritten on a tier failure.
 #. the builder's consistency checks (see below) stop the run rather than
    replay a table that is missing connections.
 
@@ -430,5 +441,7 @@ measured at 375071 determinants:
    ``4096 x degree x ~9.3 B`` per-block estimate above stands, and 78 MB
    is the per-block figure at degree 2000, ~156 MB for the two slots a
    single-threaded build opens.
-#. wall time: unknown.  The build pass is one walk, and the replays cost
-   what the 18.86x measurement says they cost.
+#. wall time: unknown.  The build pass is one walk; the v3 replay wall
+   time at 4 threads is **unknown**, and the 18.86x replay figure is a
+   16-thread BeeGFS version-1 measurement, not a prediction for this
+   format on this machine.

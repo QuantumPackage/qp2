@@ -30,8 +30,12 @@ END_PROVIDER
 BEGIN_PROVIDER [ character*(256), store_h_file ]
   implicit none
   BEGIN_DOC
-! Format R stored-Hamiltonian file replayed by |store_h|. Empty means
-! no file: |store_h| then only replays the sparse H it built in RAM.
+! Format R stored-Hamiltonian file replayed by |store_h|. Empty selects
+! the default scratch file <EZFIO>/work/store_h.fmtR (a disk file under
+! the EZFIO's work/, not RAM-only). The file is valid for its
+! determinant set and integral representation (header representation tag
+! and determinant-set fingerprint); an MO orbital rotation at fixed
+! determinants is not detected -- delete the file after one.
   END_DOC
 
   logical                        :: has
@@ -53,7 +57,8 @@ END_PROVIDER
 BEGIN_PROVIDER [ integer, store_h_io ]
   implicit none
   BEGIN_DOC
-! IO tier of the |store_h_file| replay: 0 = buf, 1 = mmap, 2 = direct.
+! IO tier of the |store_h| store file (default file included):
+! 0 = buf, 1 = mmap, 2 = direct.
   END_DOC
 
   logical                        :: has

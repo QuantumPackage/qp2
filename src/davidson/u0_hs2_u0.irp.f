@@ -51,12 +51,7 @@ subroutine u_0_HS2_u_0(e_0,s_0,u_0,n,keys_tmp,Nint,N_st,sze)
   integer                         :: istate
   integer(size_t)                 :: i,j
 
-  if ((n > 100000).and.distributed_davidson) then
-    allocate (v_0(n,N_states_diag),s_vec(n,N_states_diag), u_1(n,N_states_diag))
-    u_1(:,:) = 0.d0
-    u_1(1:n,1:N_st) = u_0(1:n,1:N_st)
-    call H_S2_u_0_nstates(v_0,s_vec,u_1,N_states_diag,n)
-  else if (n < n_det_max_full) then
+  if (n < n_det_max_full) then
     allocate (v_0(n,N_st),s_vec(n,N_st), u_1(n,N_st))
     v_0(:,:) = 0.d0
     u_1(:,:) = 0.d0
@@ -117,6 +112,7 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   integer :: k
   double precision, allocatable  :: u_t(:,:), v_t(:,:), s_t(:,:)
   double precision :: st0, st1
+  PROVIDE psi_det mo_num
   allocate(u_t(N_st,N_det),v_t(N_st,N_det),s_t(N_st,N_det))
 
   do k=1,N_st
@@ -134,6 +130,8 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   call wall_time(st1)
   call davidson_apply_stats_add('transp_in', st1-st0)
 
+  call h_store_set_det_fingerprint(h_store_det_fingerprint(psi_det(1,1,1), &
+       int(N_int, 8), int(N_det, 8), mo_num))
   if (h_store_maybe_begin(N_st, N_det, N_int, u_t, do_mo_cholesky, &
        n_det_max_full, qp_max_mem)) then
   endif
@@ -256,8 +254,10 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   ! T1 step 3: stored apply.  If the store for this Davidson call was
   ! built by the first apply, replay it instead of the walk.  Contract as
   ! for the walk: the caller has zeroed the v_t/s_t columns to be filled;
-  ! the per-column addition order matches the walk (see the h_store
-  ! header for the numerics).  R5: the store is representation-agnostic
+  ! each row's replay addition order is ascending column then diagonal
+  ! (the writer sorts the row by column), not the walk's connection-family
+  ! order -- see the h_store header for the numerics.  R5: the store is
+  ! representation-agnostic
   ! (it holds H's values), so a map-mode table is built by the map body
   ! below and replayed here; the file header records which representation
   ! wrote it and h_store refuses a mismatch.
@@ -368,9 +368,8 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
     ! ahead of the same-spin and diagonal pass, so every row was left
     ! half-recorded at the pass boundary.  Merged, the sections run in the
     ! walk's own order for each row -- alpha/beta block, alpha singles,
-    ! alpha doubles, beta singles, beta doubles, diagonal last -- which is
-    ! the order the store's CSR row already documents (h_store.f90,
-    ! determinism note) and which makes the streaming writer's row guard
+    ! alpha doubles, beta singles, beta doubles, diagonal last -- and the
+    ! diagonal last is what makes the streaming writer's row guard
     ! (h_store_add, "row changed before its diagonal") unreachable in map
     ! mode by construction: the diagonal that closes a row is the last
     ! hook of the same k_a visit.

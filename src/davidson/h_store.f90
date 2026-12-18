@@ -66,9 +66,14 @@
 !     u_is_sparse is .true. (the suppressed skips);
 !   - stored applies: the same bound vs the on-the-fly apply (the
 !     SpMV adds the blocks the walk would skip for a sparse u);
-!     bit-identical in the dense case, because the per-(l, row)
-!     addition order == walk order (the CSR row order) with the
-!     diagonal last;
+!     in the dense case the difference is NOT zero: the writer sorts
+!     each row by column (h_store_sort_row, needed by Elias-Fano),
+!     so the replay sums a row in ascending column order while the
+!     walk sums it in connection-family order.  The dense-u
+!     difference is therefore SHA random-start reassociation AND
+!     this summation reordering; measured 1.1e-13 to 1.9e-13 Ha on
+!     the water fixture (README, Measured effect).  Bit-identity is
+!     not claimed;
 !   - the ~1e-15 bound is far below the 1e-9 gate and below the
 !     run-to-run jitter floor (~1e-13).
 !
@@ -98,23 +103,22 @@
 ! default-off cost is ~2 branch checks per element.  h_mode() is kept
 ! for the step-3 dispatch.
 !
-! Determinism: the per-row CSR entry order == the walk's within-row
-! order (ab block, alpha singles, alpha doubles, beta singles, beta
-! doubles, diagonal); each row is processed by exactly one thread, so its
-! entries live in exactly one buffer; the compaction (serial over buffers)
-! therefore produces the same CSR regardless of the dynamic-scheduling
-! thread assignment.  In map mode one visit of a determinant produces its
-! whole row (R5 single pass) and the diagonal hook that ends the visit
-! flushes it, so the streaming writer's per-thread buffer never holds two
-! rows.  The stored apply sums each row in that order + the diagonal
-! last = the on-the-fly accumulation order, so in the dense-u case the row
-! sums the same terms in the same order; the measured difference against
-! the walk is 1.1e-13 to 1.9e-13 Ha on the water fixture (README, Measured
-! effect), which is the tree's random-start floor rather than a store
-! error -- bit-identity is not claimed.  The walk's umax < 1.d-20 skips are
-! suppressed during the build (see the NUMERICS note above), so
-! the bound in the sparse-u case is ~1e-15, not ~1e-17 per
-! skipped block as the spec stated.
+! Determinism: the streaming writer sorts each row by column
+! (h_store_sort_row, required by the Elias-Fano encoding), and each row
+! is processed by exactly one thread, so its entries live in exactly one
+! buffer.  In map mode one visit of a determinant produces its whole row
+! (R5 single pass) and the diagonal hook that ends the visit flushes it,
+! so the streaming writer's per-thread buffer never holds two rows.  The
+! stored apply therefore sums each row in ascending column order with the
+! diagonal last, whereas the walk sums in connection-family order (ab
+! block, alpha singles, alpha doubles, beta singles, beta doubles,
+! diagonal); the measured difference against the walk is 1.1e-13 to
+! 1.9e-13 Ha on the water fixture (README, Measured effect), which is the
+! tree's random-start reassociation plus this summation reordering --
+! bit-identity is not claimed.  The walk's umax < 1.d-20 skips are
+! suppressed during the build (see the NUMERICS note above), so the bound
+! in the sparse-u case is ~1e-15, not ~1e-17 per skipped block as the
+! spec stated.
 
 module h_store_mod
   use omp_lib
@@ -184,6 +188,32 @@ module h_store_mod
       integer(c_size_t), value :: len
       integer(c_int) :: rc
     end function c_munmap
+    function c_unlink(path) bind(C, name="unlink") result(rc)
+      import :: c_char, c_int
+      character(kind=c_char), intent(in) :: path(*)
+      integer(c_int) :: rc
+    end function c_unlink
+    function c_rename(oldpath, newpath) bind(C, name="rename") result(rc)
+      import :: c_char, c_int
+      character(kind=c_char), intent(in) :: oldpath(*)
+      character(kind=c_char), intent(in) :: newpath(*)
+      integer(c_int) :: rc
+    end function c_rename
+    function c_mkdir(path, mode) bind(C, name="mkdir") result(rc)
+      import :: c_char, c_int
+      character(kind=c_char), intent(in) :: path(*)
+      integer(c_int), value :: mode
+      integer(c_int) :: rc
+    end function c_mkdir
+    function c_rmdir(path) bind(C, name="rmdir") result(rc)
+      import :: c_char, c_int
+      character(kind=c_char), intent(in) :: path(*)
+      integer(c_int) :: rc
+    end function c_rmdir
+    function c_errno_loc() bind(C, name="__errno_location") result(p)
+      import :: c_ptr
+      type(c_ptr) :: p
+    end function c_errno_loc
   end interface
 
   ! The size_t kind WITHOUT `use sizet`: the merged tree's ninja
@@ -205,12 +235,13 @@ module h_store_mod
 
   integer, parameter :: BUF_INIT = 65536
 
-  ! Format R version 3, its IO tiers and its blocked layout.
-  ! Version 3 differs from 2 in the header contract only, not in the byte
-  ! layout: header slot 17 carries the integral representation that wrote
-  ! the table (see next), and a version-2 file, which has no such tag, is
-  ! refused by name.
-  integer, parameter :: FMT_VERSION = 3
+  ! Format R version 4, its IO tiers and its blocked layout.
+  ! Version 3 added header slot 17 (the integral representation that
+  ! wrote the table); version 4 adds slot 18 (the determinant-set
+  ! fingerprint).  Neither changes the byte layout; a version-3 file is
+  ! refused by the version check, and a version-2 file (which has no
+  ! representation tag) is refused by name.
+  integer, parameter :: FMT_VERSION = 4
   integer, parameter :: HS_REPR_CHOLESKY = 1
   integer, parameter :: HS_REPR_MAP = 2
   integer, parameter :: HDR_I64 = 32
@@ -219,6 +250,8 @@ module h_store_mod
   integer, parameter :: HS_SRC_CSR = 0, HS_SRC_BUF = 1
   integer, parameter :: HS_SRC_MMAP = 2, HS_SRC_DIRECT = 3
   integer(c_int), parameter :: O_RDONLY = 0
+  integer(c_int), parameter :: ENOENT = 2             ! POSIX/Linux errno
+  integer(c_int), parameter :: EEXIST = 17
   integer(c_int), parameter :: O_DIRECT = 16384       ! 040000 octal (Linux)
   integer(c_int), parameter :: PROT_READ = 1, MAP_PRIVATE = 2
   integer*8, parameter :: SECTION_ALIGN = 65536_8
@@ -246,6 +279,9 @@ module h_store_mod
   logical, save :: h_stats_on = .false.  ! driver's stats state (see enter)
   integer(size_t), save :: h_tag_ndet = -1_8
   integer, save :: h_tag_nst = -1
+  integer*8, save :: h_det_fp = 0_8            ! determinant-set fingerprint
+  logical, save :: h_tier_fail = .false.       ! replay tier attach failed
+  logical, save :: h_writer_fail = .false.     ! mkdir/rename failed
 
   ! Rejection memo (per Davidson call): once the budget gate
   ! rejects a (N_det, N_st) tag, the remaining applies of the
@@ -280,6 +316,7 @@ module h_store_mod
      integer*8 :: nb = 0_8       ! rows in the block
      integer*8 :: ndone = 0_8    ! rows already received
      integer*8 :: r0 = 0_8       ! first row of the block
+     integer*8 :: last_rl = 0_8  ! last row index received in the block
      integer*8 :: ncols = 0_8, nvals = 0_8, ns2 = 0_8
      integer(c_int8_t), allocatable :: cols(:)
      double precision, allocatable :: vals(:), s2v(:)
@@ -358,6 +395,8 @@ module h_store_mod
   public :: h_mode
   public :: h_store_davidson_enter
   public :: h_store_davidson_exit
+  public :: h_store_set_det_fingerprint
+  public :: h_store_det_fingerprint
   public :: h_store_maybe_begin
   public :: h_store_conn_acc_add
   public :: h_store_apply_finish
@@ -378,6 +417,49 @@ contains
     ! sites use the public logicals (see header).
     h_mode = h_mode_i
   end function h_mode
+
+  subroutine h_store_set_det_fingerprint(fp)
+    ! Record the determinant-set fingerprint computed by the IRPF90 entry
+    ! that owns psi_det and mo_num (h_store cannot reference them).  The
+    ! writer stores it in hdr(18); h_store_load_formatr compares it.
+    integer*8, intent(in) :: fp
+    h_det_fp = fp
+  end subroutine h_store_set_det_fingerprint
+
+  integer*8 function h_store_det_fingerprint(keys, nint, ndet, mo_num)
+    ! 64-bit FNV-1a (offset basis 0xcbf29ce484222325, prime
+    ! 0x100000001b3) over mo_num, then over the raw bytes of
+    ! keys(1:nint, 1:2, 1:ndet) in memory order.  Pure, no I/O: the
+    ! fingerprint identifies the determinant set and the MO count, not
+    ! the MO coefficients (an orbital rotation at fixed determinants is
+    ! not detected -- the caller documents that).  The integer*8
+    ! arithmetic wraps modulo 2^64 by design.
+    integer*8, intent(in) :: keys(*)
+    integer*8, intent(in) :: nint, ndet
+    integer, intent(in) :: mo_num
+    integer*8, parameter :: FNV_OFFSET = -3750763034362895579_8
+    integer*8, parameter :: FNV_PRIME = 1099511628211_8
+    integer*8 :: h, w, nwords, i
+    integer :: b, k
+
+    h = FNV_OFFSET
+    w = int(mo_num, 8)
+    do b = 0, 7
+       k = int(iand(ishft(w, -8*b), 255_8))
+       h = ieor(h, int(k, 8))
+       h = h * FNV_PRIME
+    enddo
+    nwords = nint * 2_8 * ndet
+    do i = 1, nwords
+       w = keys(i)
+       do b = 0, 7
+          k = int(iand(ishft(w, -8*b), 255_8))
+          h = ieor(h, int(k, 8))
+          h = h * FNV_PRIME
+       enddo
+    enddo
+    h_store_det_fingerprint = h
+  end function h_store_det_fingerprint
 
   subroutine h_store_davidson_enter(store_h, stats_on, file_kw, io_kw, ezfio_dir)
     ! Driver (davidson_diag_hjj_sjj): at the start of the Davidson
@@ -405,6 +487,9 @@ contains
     h_hook_record = .false.
     h_hook_estimate = .false.
     h_reject_live = .false.   ! new call: the gate re-evaluates
+    h_det_fp = 0_8
+    h_tier_fail = .false.
+    h_writer_fail = .false.
   end subroutine h_store_davidson_enter
 
   subroutine h_store_davidson_exit()
@@ -427,6 +512,9 @@ contains
     h_tag_ndet = -1
     h_tag_nst = -1
     h_reject_live = .false.
+    h_det_fp = 0_8
+    h_tier_fail = .false.
+    h_writer_fail = .false.
     call h_store_cleanup_call()
   end subroutine h_store_davidson_exit
 
@@ -438,13 +526,12 @@ contains
     ! store_h_file is KEPT, because pointing the keyword at a path is how
     ! a benchmark or a repeat run on an unchanged determinant space reuses
     ! a table across calls.  A surviving .part is removed either way.
-    integer :: rc
     if (len_trim(h_file_path) == 0) return
     if (len_trim(h_part_path) > 0) then
-       call execute_command_line('rm -f '''//trim(h_part_path)//'''', exitstat=rc)
+       call h_store_unlink_best(h_part_path)
     endif
     if (h_auto) then
-       call execute_command_line('rm -f '''//trim(h_file_path)//'''', exitstat=rc)
+       call h_store_unlink_best(h_file_path)
        call h_store_rm_dir(h_scratch_dir)
     else
        ! keep the explicit file; only drop the scratch when it is empty
@@ -506,6 +593,7 @@ contains
     repr = merge(HS_REPR_CHOLESKY, HS_REPR_MAP, cholesky)
     if (.not. h_kw_on) return
     if (.not. h_in_davidson) return
+    if (h_tier_fail) return
     if (h_state_i == HS_STATE_BUILDING) return
     if (N_det <= n_det_max_full) return
     if (h_state_i == HS_STATE_READY .and. &
@@ -526,6 +614,10 @@ contains
        if (f_exists) then
           call h_store_free_all()
           if (h_store_load_formatr(N_st, N_det, N_int, repr)) return
+          if (h_tier_fail) then
+             call h_store_free_all()
+             return
+          endif
        endif
        call h_store_free_all()
        n_threads = omp_get_max_threads()
@@ -665,8 +757,15 @@ contains
        h_hook_record = .false.
        h_hook_estimate = .false.
        if (w_ok) then
-          if (.not. h_store_load_formatr(N_st, N_det, h_tag_nint, f_repr)) &
-               write(6,'(A)') 'store_h: the file just written did not load'
+          if (.not. h_tier_fail) then
+             if (.not. h_store_load_formatr(N_st, N_det, h_tag_nint, f_repr)) then
+                if (h_tier_fail) then
+                   call h_store_free_all()
+                else
+                   write(6,'(A)') 'store_h: the file just written did not load'
+                endif
+             endif
+          endif
        else
           write(6,'(A)') 'store_h: streamed store dropped, on-the-fly applies'
        endif
@@ -874,9 +973,10 @@ contains
     ! independent of the thread count and row-to-thread
     ! assignment.
     !
-    ! Per (l, k_a) the addition sequence = the CSR row order (==
-    ! the walk order, the build records with the skips suppressed)
-    ! + the diagonal last; see the NUMERICS note in the header.
+    ! Per (l, k_a) the addition sequence = the CSR row order (sorted
+    ! by column at the writer, see h_store_sort_row) + the diagonal
+    ! last; it is not the walk's connection-family order, see the
+    ! NUMERICS note in the header.
     integer, intent(in) :: N_st, ishift, istep
     integer(size_t), intent(in) :: sze, istart, iend
     double precision, intent(in) :: u_t(:,:)
@@ -980,13 +1080,14 @@ contains
   ! both are gone.
   !
   ! header, 256 B = 32 int64, written last:
-  !   (1) magic 'QPRFMT02'  (2) version = 2  (3) N_det  (4) nnz
+  !   (1) magic 'QPRFMT03'  (2) version = 4  (3) N_det  (4) nnz
   !   (5) N_int  (6) N_st  (7) total bytes  (8) nblocks
   !   (9) rows per block  (10) offset of the block table
   !   (11) byte length of the block table  (12) s2_nnz
   !   (13..16) largest block span / cols / values / S^2 payload
   !   (17)    integral representation (1 Cholesky, 2 map/four-index)
-  !   (18..32) zero
+  !   (18)    determinant-set fingerprint (h_store_det_fingerprint)
+  !   (19..32) zero
   ! block table, nblocks records of BLK_REC = 8 int64, in block order:
   !   file offset, span length, rows in block, cols bytes, values,
   !   S^2 entries, first row, 0
@@ -1150,6 +1251,7 @@ contains
     integer*8 :: nd, nblk
     integer :: i, ios
     ierr = 0
+    h_writer_fail = .false.
     nd = int(N_det, 8)
     if (nd > N_DET_INDEX_MAX) then
        write(6,'(A,I0,A,I0,A)') 'store_h: refusing N_det = ', nd, &
@@ -1260,6 +1362,7 @@ contains
     wblk(slot)%r0 = r0
     wblk(slot)%nb = nb
     wblk(slot)%ndone = 0
+    wblk(slot)%last_rl = 0_8
     wblk(slot)%ncols = 0_8
     wblk(slot)%nvals = 0_8
     wblk(slot)%ns2 = 0_8
@@ -1280,11 +1383,15 @@ contains
 
   subroutine h_store_flush_row(t, row, dh, ds)
     ! Flush the calling thread's current row into its block: sort the
-    ! row, encode its columns as one Elias-Fano record at the current end
-    ! of the block's cols stream, append its H values and its S^2
-    ! entries, record the row's offsets, and retire the block when its
-    ! last row arrives.  Called from the diagonal hook, which the walk
-    ! visits last for every row, so the row's entries are complete.
+    ! row by column (required by Elias-Fano), encode its columns as one
+    ! Elias-Fano record at the current end of the block's cols stream,
+    ! append its H values and its S^2 entries, record the row's offsets,
+    ! and retire the block when its last row arrives.  Called from the
+    ! diagonal hook, which the walk visits last for every row, so the
+    ! row's entries are complete.  The sort means a replay sums the row
+    ! in ascending column order while the walk sums in connection-family
+    ! order: the dense-u difference is SHA random-start reassociation
+    ! plus this summation reordering (see the NUMERICS note).
     integer, intent(in) :: t
     integer(size_t), intent(in) :: row
     double precision, intent(in) :: dh, ds
@@ -1312,6 +1419,16 @@ contains
        endif
        call h_store_slot_open(slot, int(b))
     endif
+    ! Rows must arrive in ascending order inside a block: the block
+    ! table stores roff/deg/s2n by row index while the value and S^2
+    ! streams are append-only, so replay reads them by row order.  The
+    ! builders emit rows in determinant order; assert it here.
+    if (rl /= wblk(slot)%last_rl + 1_8) then
+       write(6,'(A,I0,A,I0,A,I0)') 'store_h: row out of order in block ', b, &
+            ': got ', rl, ', expected ', wblk(slot)%last_rl + 1_8
+       stop 1
+    endif
+    wblk(slot)%last_rl = rl
     call h_store_sort_row(int(d), hbuf(t)%col, hbuf(t)%val, hbuf(t)%sval)
     L = 0
     if (d > 0_8) then
@@ -1341,7 +1458,7 @@ contains
           bytepos = bitoff/8_8
           shift = int(mod(bitoff, 8_8))
           j = ishft(low, shift)
-          do q = 0, 3
+          do q = 0, 4
              if (bytepos + int(q, 8) < lowB) then
                 by = iand(ishft(j, -8*q), 255_8)
                 if (by /= 0_8) then
@@ -1615,6 +1732,7 @@ contains
     hdr(15) = w_max_v
     hdr(16) = w_max_s2
     hdr(17) = int(f_repr, 8)
+    hdr(18) = h_det_fp
     write(w_unit, pos=1_8, iostat=ios) hdr
     if (ios /= 0) call h_store_io_fail('header', ios)
     close(w_unit)
@@ -1622,8 +1740,14 @@ contains
     h_stream = .false.
     ! Atomic publish.  The scratch directory stays: the default file
     ! lives inside it, and both are dealt with at the end of the call
-    ! (h_store_cleanup_call).
+    ! (h_store_cleanup_call).  A failed mkdir or rename sets the writer
+    ! failure flag: the caller reports the dropped store and falls back
+    ! to the walk instead of claiming a published file.
     call h_store_rename(h_part_path, h_file_path)
+    if (h_writer_fail) then
+       ok = .false.
+       return
+    endif
     write(6,'(A,A,A,I0,A,I0,A,I0)') 'store_h: wrote ', trim(h_file_path), &
          ' blocks=', f_nblocks, ' nnz=', w_nnz, ' bytes=', total
     write(6,'(A,F10.3,A,I0,A,I0)') 'store_h: writer high-water = ', &
@@ -1643,13 +1767,18 @@ contains
   ! ------------------------------------------------------------------
 
   logical function h_store_load_formatr(N_st, N_det_in, N_int, repr_in)
-    ! Read and check the header of a Format R version 3 file, load the
+    ! Read and check the header of a Format R version 4 file, load the
     ! block table, arm the replay tier.  Returns .false., after saying
-    ! why, when the file is not the one for this expansion or was written
-    ! by the other integral representation: the caller then walks on the
-    ! fly and the next build rewrites it.  A version 2 (QPRFMT02, no
-    ! representation tag) or version 1 (QPRFMT01) file is refused by
-    ! name, never misread.
+    ! why, when the file is not the one for this expansion, was written
+    ! by the other integral representation, or carries another
+    ! determinant-set fingerprint: the file is stale, the caller walks on
+    ! the fly and the next build rewrites it.  A tier attach failure
+    ! (mmap, open, allocation) also returns .false., but sets h_tier_fail
+    ! instead: the caller walks for the rest of this call and the file is
+    ! never deleted or rewritten on a tier failure.  A version 3 file is
+    ! refused by the version check; version 2 (QPRFMT02, no
+    ! representation tag) and version 1 (QPRFMT01) are refused by name,
+    ! never misread.
     integer, intent(in) :: N_st, repr_in
     integer(size_t), intent(in) :: N_det_in, N_int
     integer*8 :: hdr(HDR_I64), magic1_i, magic_i, magic2_i
@@ -1726,6 +1855,12 @@ contains
        close(u)
        return
     endif
+    if (hdr(18) /= h_det_fp) then
+       write(6,'(A)') 'store_h: file written for a different '// &
+            'determinant set (fingerprint) -- ignored, a new one is written'
+       close(u)
+       return
+    endif
     f_ndet = hdr(3)
     f_nnz = hdr(4)
     f_nint = int(hdr(5))
@@ -1757,6 +1892,7 @@ contains
     case (IO_MMAP)
        call h_store_map_whole(ierr)
        if (ierr /= 0) then
+          h_tier_fail = .true.
           write(6,'(A,A)') 'store_h: mmap failed on ', trim(h_file_path)
           return
        endif
@@ -1765,21 +1901,33 @@ contains
        f_fd = c_open3(trim(h_file_path)//c_null_char, &
             ior(O_RDONLY, O_DIRECT), 0)
        if (f_fd < 0) then
+          h_tier_fail = .true.
           write(6,'(A,A,A)') 'store_h: O_DIRECT open failed on ', &
                trim(h_file_path), ' -- use QP_STORE_H_IO=buf'
           return
        endif
        call h_store_tier_alloc(ierr)
-       if (ierr /= 0) return
+       if (ierr /= 0) then
+          h_tier_fail = .true.
+          write(6,'(A,A,A,I0)') 'store_h: tier allocation failed on ', &
+               trim(h_file_path), ' code ', ierr
+          return
+       endif
        h_src_kind = HS_SRC_DIRECT
     case default
        f_fd = c_open3(trim(h_file_path)//c_null_char, O_RDONLY, 0)
        if (f_fd < 0) then
+          h_tier_fail = .true.
           write(6,'(A,A)') 'store_h: open failed on ', trim(h_file_path)
           return
        endif
        call h_store_tier_alloc(ierr)
-       if (ierr /= 0) return
+       if (ierr /= 0) then
+          h_tier_fail = .true.
+          write(6,'(A,A,A,I0)') 'store_h: tier allocation failed on ', &
+               trim(h_file_path), ' code ', ierr
+          return
+       endif
        h_src_kind = HS_SRC_BUF
     end select
     h_state_i = HS_STATE_READY
@@ -1967,10 +2115,12 @@ contains
     integer, allocatable :: col_s(:)
     double precision, allocatable :: val_s(:), sval_s(:)
     integer*8 :: b, nb, r0, r1, lo, hi, r, kr, d, voff, soff, k
+    integer*8 :: rstart, istep8
     integer :: L, s2q, dmax
     h_apply_bytes = 0_8
     lo = int(istart + ishift, 8)
     hi = int(iend, 8)
+    istep8 = int(istep, 8)
     do b = 1, f_nblocks
        r0 = f_tab(BLK_REC*(b - 1_8) + 7_8)
        nb = f_tab(BLK_REC*(b - 1_8) + 3_8)
@@ -1987,10 +2137,17 @@ contains
           f_voff(k + 1_8) = f_voff(k) + int(dg(k), 8)
           f_soff(k + 1_8) = f_soff(k) + int(s2n(k), 8)
        enddo
+       ! First row in the block congruent to lo modulo istep: the chunk
+       ! loop passes istart+ishift as lo, so every chunk must start at
+       ! the same residue class as lo (istep = 1 is unchanged).
+       rstart = max(r0, lo)
+       if (mod(rstart - lo, istep8) /= 0_8) then
+          rstart = rstart + istep8 - mod(rstart - lo, istep8)
+       endif
        !$OMP PARALLEL DEFAULT(SHARED) PRIVATE(col_s,val_s,sval_s,r,kr,d,L,voff,soff,s2q)
        allocate(col_s(max(dmax, 1)), val_s(max(dmax, 1)), sval_s(max(dmax, 1)))
        !$OMP DO SCHEDULE(dynamic,64)
-       do r = max(r0, lo), min(r1, hi), int(istep, 8)
+       do r = rstart, min(r1, hi), istep8
           kr = r - r0 + 1_8
           d = int(dg(kr), 8)
           L = int(Lr(kr))
@@ -2042,34 +2199,97 @@ contains
     h_src_kind = HS_SRC_CSR
   end subroutine h_store_free_tiers
 
+  integer function h_store_errno()
+    ! Current POSIX errno (glibc exposes it through __errno_location).
+    type(c_ptr) :: p
+    integer(c_int), pointer :: pe
+    p = c_errno_loc()
+    call c_f_pointer(p, pe)
+    h_store_errno = int(pe)
+  end function h_store_errno
+
+  subroutine h_store_unlink_best(path)
+    ! Best-effort unlink of a scratch artefact (cleanup): ENOENT is
+    ! ignored, any other failure is logged once.
+    character(len=*), intent(in) :: path
+    integer :: rc, e
+    rc = c_unlink(trim(path)//c_null_char)
+    if (rc /= 0) then
+       e = h_store_errno()
+       if (e /= ENOENT) then
+          write(6,'(A,A,A,I0)') 'store_h: cannot remove ', trim(path), &
+               ' errno=', e
+       endif
+    endif
+  end subroutine h_store_unlink_best
+
   subroutine h_store_make_dir(d)
-    ! mkdir -p of a scratch directory under the EZFIO's work/.
+    ! mkdir -p of a scratch directory under the EZFIO's work/ (POSIX
+    ! mkdir(2); 511 is mode 0777).  A prefix that already exists (EEXIST)
+    ! is fine; any other failure logs once and sets the writer failure
+    ! flag so the published file is never claimed.
     character(len=*), intent(in) :: d
-    integer :: rc
-    if (len_trim(d) == 0) return
-    call execute_command_line('mkdir -p '''//trim(d)//'''', exitstat=rc)
-    if (rc /= 0) write(6,'(A,A)') 'store_h: cannot create scratch ', trim(d)
+    character(len=PATH_LEN) :: p
+    integer :: rc, e, i, n
+    n = len_trim(d)
+    if (n == 0) return
+    if (n > PATH_LEN) then
+       h_writer_fail = .true.
+       write(6,'(A,A)') 'store_h: scratch path too long: ', trim(d)
+       return
+    endif
+    p = d(1:n)
+    do i = 2, n
+       if (p(i:i) == '/' .and. p(i-1:i-1) /= '/') then
+          rc = c_mkdir(p(1:i-1)//c_null_char, int(511, c_int))
+          if (rc /= 0) then
+             e = h_store_errno()
+             if (e /= EEXIST) then
+                h_writer_fail = .true.
+                write(6,'(A,A,A,I0)') 'store_h: cannot create scratch ', &
+                     trim(p(1:i-1)), ' errno=', e
+                return
+             endif
+          endif
+       endif
+    enddo
+    if (p(n:n) /= '/') then
+       rc = c_mkdir(trim(p)//c_null_char, int(511, c_int))
+       if (rc /= 0) then
+          e = h_store_errno()
+          if (e /= EEXIST) then
+             h_writer_fail = .true.
+             write(6,'(A,A,A,I0)') 'store_h: cannot create scratch ', &
+                  trim(p), ' errno=', e
+          endif
+       endif
+    endif
   end subroutine h_store_make_dir
 
   subroutine h_store_rm_dir(d)
-    ! rmdir of the (empty) per-call scratch directory: it never holds
-    ! anything once the payload has been renamed, and nothing else in
-    ! work/ is touched.
+    ! rmdir of the (empty) per-call scratch directory: best-effort, it
+    ! never holds anything once the payload has been renamed, and nothing
+    ! else in work/ is touched.
     character(len=*), intent(in) :: d
     integer :: rc
     if (len_trim(d) == 0) return
-    call execute_command_line('rmdir '''//trim(d)//''' 2>/dev/null', exitstat=rc)
+    rc = c_rmdir(trim(d)//c_null_char)
   end subroutine h_store_rm_dir
 
   subroutine h_store_rename(from, to)
     ! rename(2) of the .part into place: same directory, so the publish
     ! is atomic and a reader sees either the old file or the new one.
+    ! A failure logs once and sets the writer failure flag: the caller
+    ! drops the store and falls back to the walk.
     character(len=*), intent(in) :: from, to
-    integer :: rc
-    call execute_command_line('mv -f '''//trim(from)//''' '''//trim(to)//'''', &
-         exitstat=rc)
-    if (rc /= 0) write(6,'(A,A,A,A)') 'store_h: rename ', trim(from), &
-         ' -> ', trim(to)//' failed'
+    integer :: rc, e
+    rc = c_rename(trim(from)//c_null_char, trim(to)//c_null_char)
+    if (rc /= 0) then
+       e = h_store_errno()
+       h_writer_fail = .true.
+       write(6,'(A,A,A,A,A,I0)') 'store_h: rename ', trim(from), &
+            ' -> ', trim(to), ' failed errno=', e
+    endif
   end subroutine h_store_rename
 
   subroutine h_store_free_one(i)
@@ -2246,7 +2466,7 @@ contains
           bitpos = (i - 1_8)*int(L, 8)
           bytepos = bitpos / 8_8
           v64 = 0_8
-          do q = 0, 3
+          do q = 0, 4
              if (bytepos + q < lowB) then
                 ib = int(cols_bytes(cb0 + bytepos + int(q, 8) + 1_8))
                 if (ib < 0) ib = ib + 256
