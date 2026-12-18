@@ -8,7 +8,7 @@
 //! size: (determinants.n_int*determinants.bit_kind/8,2,determinants.n_det)
 //! ```
 //!
-//! [`crate::keys::KEYS`] is the generated table of the 332 attributes of the
+//! [`crate::keys::KEYS`] is the generated table of the 331 attributes of the
 //! 43 tracked modules, sorted by `(group, key)` so that lookup is a binary
 //! search. It is **advisory**: EZFIO directories written by plugins contain
 //! keys this table does not know, and both the Fortran and the OCaml clients
@@ -567,7 +567,7 @@ mod tests {
     fn static_registry_is_sorted_and_complete() {
         let registry = StaticRegistry::new();
         let specs = registry.specs();
-        assert_eq!(specs.len(), 332, "one spec per EZFIO.cfg section");
+        assert_eq!(specs.len(), 331, "one spec per EZFIO.cfg section");
         assert!(
             specs
                 .windows(2)
