@@ -59,24 +59,30 @@ endif
 
 # The default build is agent-ready: the code-model RAG index (read by
 # `qp rag` and by `qp_mcp`'s qp_rag) and the MCP server binary come with
-# the tree. The order matters -- `rust_target` writes the manifest `rag`
-# reads and builds the Rust toolchain `mcp` uses -- and both steps are
-# incremental: `qp_rag.py build` stops when the index is newer than its
-# inputs, and cargo is a no-op when the binary is up to date. A failure
-# here fails the build: a half-ready tree is worse than an error.
+# the tree. `rust_target` builds the Rust side and writes the manifest
+# `rag` reads; it gets QP_RUST_WITH_MCP=1 so that build_rust_tools.sh
+# compiles the whole workspace -- the six tools *and* qp_mcp -- in a single
+# cargo pass, installs the binaries into bin/ and then removes rust/target/
+# (scripts/compilation/rust_install_bin.sh). A second cargo invocation
+# would recompile everything: the clean leaves no cache behind. `rag` is
+# incremental (it stops when the index is newer than its inputs). Set
+# QP_KEEP_RUST_TARGET=1 to keep the cargo build tree.
+# A failure here fails the build: a half-ready tree is worse than an error.
 # What stays opt-in is *use*: without --allow-write / --allow-run the
 # server changes nothing and runs nothing (ai/mcp.md section 2).
 .PHONY: all
-all: rust_target
+all:
+	+QP_RUST_WITH_MCP=1 $(MAKE) rust_target
 	+$(MAKE) rag
-	+$(MAKE) mcp
 
 # The MCP server binary, alone and on demand. `make all` already builds it
 # (it is part of the default tree, ai/mcp.md section 2); this target is for
-# rebuilding it by itself, into the same rust/target/release/ that
-# etc/paths.rc puts on PATH. `default-members` keeps it out of the
-# tool-layer build (scripts/compilation/build_rust_tools.sh), so a
-# module-level `make` still pulls no rmcp/tokio.
+# rebuilding it by itself: it compiles qp_mcp alone, installs the binary
+# into $(QP_ROOT)/bin (first on PATH, etc/paths.rc) and then removes
+# rust/target/ to save disk space. `default-members` keeps qp_mcp out of the
+# tool-layer build (scripts/compilation/build_rust_tools.sh without
+# QP_RUST_WITH_MCP), so a module-level `make` still pulls no rmcp/tokio.
 .PHONY: mcp
 mcp:
 	cd $(QP_ROOT)/rust && cargo build -p qp_mcp --release --target-dir $(QP_ROOT)/rust/target
+	$(QP_ROOT)/scripts/compilation/rust_install_bin.sh qp_mcp

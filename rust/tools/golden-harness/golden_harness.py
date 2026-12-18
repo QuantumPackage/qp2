@@ -94,9 +94,10 @@ Usage
                                        --contract pre-fix
 
 ``--qp-root`` may be any build tree: the reference OCaml build (binaries
-in ``$QP_ROOT/ocaml``), the Rust build (``$QP_ROOT/rust/target/release``)
-or the exported static package (``$QP_ROOT/bin``).  ``--qp-bin`` overrides
-the search.
+in ``$QP_ROOT/ocaml``), a raw Rust build tree
+(``$QP_ROOT/rust/target/release``) or ``$QP_ROOT/bin``, where the normal
+build installs the tools (and where the exported static package puts
+them).  ``--qp-bin`` overrides the search.
 """
 
 from __future__ import annotations
@@ -227,8 +228,9 @@ def find_tools(qp_root: str, qp_bin: str | None) -> str:
     """Return the directory holding the ``qp_*`` executables.
 
     Search order: ``--qp-bin``, then ``$QP_ROOT/ocaml`` (the reference
-    OCaml build), then ``$QP_ROOT/rust/target/release`` (the Rust build),
-    then ``$QP_ROOT/bin`` (the exported static package).  A directory
+    OCaml build), then ``$QP_ROOT/rust/target/release`` (a raw cargo
+    build), then ``$QP_ROOT/bin`` (the install target of the build and of
+    the exported static package).  A directory
     qualifies when it has ``qp_create_ezfio`` or
     ``qp_create_ezfio.native``.
     """

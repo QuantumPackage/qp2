@@ -166,8 +166,10 @@ Six executables: `qp_run`, `qp_edit`, `qp_create_ezfio`,
 `qp_set_mo_class`, `qp_print_basis` and
 `element_create_db`, built by
 `scripts/compilation/build_rust_tools.sh` into
-`rust/target/release/`. PATH after sourcing:
-`$QP_ROOT/bin:$QP_ROOT/rust/target/release` (`etc/paths.rc`).
+`rust/target/release/` and installed by
+`scripts/compilation/rust_install_bin.sh` into `$QP_ROOT/bin`, which
+then drops the cargo build tree. PATH after sourcing:
+`$QP_ROOT/bin` (`etc/paths.rc`).
 `qp_run` resolves PROGRAM through `data/executables` — 113 lines
 `name $QP_ROOT/path`, `$QP_ROOT` substituted, sorted by name
 (`Qpackage.ml:52–73`) — and prints a `Possible choices:` list before

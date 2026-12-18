@@ -39,7 +39,11 @@ function qp_append_export () {
 
 export PYTHONPATH=$(qp_prepend_export "PYTHONPATH" "${QP_EZFIO}/Python":"${QP_PYTHON}")
 
-export PATH=$(qp_prepend_export "PATH" "${QP_PYTHON}":"${QP_ROOT}"/bin:"${QP_ROOT}"/rust/target/release)
+# `bin/` is where the build installs the Rust tool binaries
+# (scripts/compilation/rust_install_bin.sh), which then drops the cargo
+# build tree `rust/target/`: that directory is not on PATH, because after a
+# build it no longer exists.
+export PATH=$(qp_prepend_export "PATH" "${QP_PYTHON}":"${QP_ROOT}"/bin)
 
 export LD_LIBRARY_PATH=$(qp_prepend_export "LD_LIBRARY_PATH" "${QP_ROOT}"/lib:"${QP_ROOT}"/lib64)
 
@@ -51,8 +55,9 @@ export CPATH=$(qp_prepend_export "CPATH" "${QP_ROOT}"/include)
 
 # The generated configuration read by `qp_edit` (a build artifact).  The
 # binary's fallback is the `data/` directory one level above itself
-# (`<exe_dir>/../data/qp_edit_config`), which does not hold for the build
-# layout `rust/target/release/`; the variable is exported explicitly.
+# (`<exe_dir>/../data/qp_edit_config`), which holds for the installed layout
+# `$QP_ROOT/bin/` but not for a raw `cargo build` tree
+# (`rust/target/release/`); the variable is exported explicitly.
 export QP_EDIT_CONFIG=${QP_EDIT_CONFIG:-${QP_ROOT}/data/qp_edit_config}
 
 
