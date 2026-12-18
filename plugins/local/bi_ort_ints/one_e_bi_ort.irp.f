@@ -12,6 +12,28 @@ END_PROVIDER
 
 ! ---
 
+subroutine check_tc_three_e_keywords()
+
+  BEGIN_DOC
+  ! Stop if three_body_h_tc and noL_standard are both true: the
+  ! three-electron term would then enter the TC Hamiltonian twice,
+  ! explicitly and through its normal-ordered parts noL_0e, noL_1e and
+  ! noL_2e.
+  END_DOC
+
+  implicit none
+
+  if(three_body_h_tc .and. noL_standard) then
+    print *, ' Error: three_body_h_tc and noL_standard are both true.'
+    print *, ' The three-electron term would be counted twice.'
+    print *, ' Set one of them to false.'
+    stop 1
+  endif
+
+end
+
+! ---
+
 BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_one_e, (mo_num, mo_num)]
 
   BEGIN_DOC
@@ -22,6 +44,8 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_one_e, (mo_num, mo_num)]
 
   implicit none
  
+  call check_tc_three_e_keywords()
+
   call ao_to_mo_bi_ortho(ao_one_e_integrals_tc_tot, ao_num, mo_bi_ortho_tc_one_e, mo_num)
 
   if(noL_standard) then

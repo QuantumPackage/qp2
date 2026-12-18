@@ -105,7 +105,8 @@ END_PROVIDER
 BEGIN_PROVIDER [double precision, Fock_matrix_tc_mo_alpha, (mo_num, mo_num)]
 
   BEGIN_DOC
-  ! Total alpha TC Fock matrix : h_c + Two-e^TC terms on the MO basis
+  ! Total alpha TC Fock matrix on the MO basis: h_c + Two-e^TC terms,
+  ! and the three-e^TC term if tc_scf_three_e
   END_DOC
 
   implicit none
@@ -117,7 +118,7 @@ BEGIN_PROVIDER [double precision, Fock_matrix_tc_mo_alpha, (mo_num, mo_num)]
   call ao_to_mo_bi_ortho( Fock_matrix_tc_ao_alpha, size(Fock_matrix_tc_ao_alpha, 1) &
                         , Fock_matrix_tc_mo_alpha, size(Fock_matrix_tc_mo_alpha, 1) )
 
-  if(three_body_h_tc) then
+  if(tc_scf_three_e) then
     PROVIDE fock_3e_mo_a
     Fock_matrix_tc_mo_alpha += fock_3e_mo_a
   endif
@@ -130,7 +131,8 @@ END_PROVIDER
 BEGIN_PROVIDER [ double precision, Fock_matrix_tc_mo_beta, (mo_num,mo_num) ]
 
   BEGIN_DOC
-  ! Total beta TC Fock matrix : h_c + Two-e^TC terms on the MO basis
+  ! Total beta TC Fock matrix on the MO basis: h_c + Two-e^TC terms,
+  ! and the three-e^TC term if tc_scf_three_e
   END_DOC
 
   implicit none
@@ -139,7 +141,7 @@ BEGIN_PROVIDER [ double precision, Fock_matrix_tc_mo_beta, (mo_num,mo_num) ]
   call ao_to_mo_bi_ortho( Fock_matrix_tc_ao_beta, size(Fock_matrix_tc_ao_beta, 1) &
                         , Fock_matrix_tc_mo_beta, size(Fock_matrix_tc_mo_beta, 1) )
 
-  if(three_body_h_tc) then
+  if(tc_scf_three_e) then
     PROVIDE fock_3e_mo_b
     Fock_matrix_tc_mo_beta += fock_3e_mo_b
   endif
