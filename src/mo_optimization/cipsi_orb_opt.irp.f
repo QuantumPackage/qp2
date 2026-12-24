@@ -10,6 +10,7 @@ program cipsi_orb_opt
   END_DOC
   read_wf = .true. ! must be True for the orbital optimization !!!
   TOUCH read_wf 
+  call json_init('cipsi_orb_opt')
   call run_optimization_mos_CIPSI
 
 end

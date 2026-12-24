@@ -896,7 +896,6 @@ Subroutines / functions
        * :c:data:`all_mo_integrals`
        * :c:data:`consecutive_target_rounds`
        * :c:data:`correlation_energy_ratio_max`
-       * :c:data:`distributed_davidson`
        * :c:data:`h_apply_buffer_allocated`
        * :c:data:`n_det`
        * :c:data:`n_det_max`

@@ -830,11 +830,14 @@ mod tests {
     #[test]
     fn mo_energy_reads_the_array_and_reports_an_absent_one() {
         let (_dir, ezfio) = hcn_ezfio();
-        let energies = super::super::ezfio_array_of_list(vec![2], vec![-0.5, 0.3]).expect("array");
+        let mo_num = ezfio.get::<i64>(GROUP, "mo_num").expect("mo_num") as usize;
+        let expected = vec![-0.5; mo_num];
+        let energies = super::super::ezfio_array_of_list(vec![mo_num], expected.clone())
+            .expect("array");
         ezfio
             .set_array::<f64>(GROUP, "mo_energy", &energies)
             .expect("write the energies");
-        assert_eq!(mo_energy(&ezfio).expect("read"), vec![-0.5, 0.3]);
+        assert_eq!(mo_energy(&ezfio).expect("read"), expected);
         ezfio.remove(GROUP, "mo_energy").expect("remove");
         let error = mo_energy(&ezfio).expect_err("absent");
         assert_eq!(error.to_string(), "mo_basis/mo_energy is not set");

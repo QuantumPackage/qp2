@@ -27,7 +27,7 @@ subroutine run_pouet
   double precision, external    :: memory_of_double
 
   PROVIDE mo_l_coef mo_r_coef
-  PROVIDE H_apply_buffer_allocated distributed_davidson 
+  PROVIDE H_apply_buffer_allocated
 
   print*, ' Diagonal elements of the Fock matrix '
   do i = 1, mo_num
@@ -60,7 +60,7 @@ subroutine run_stochastic_cipsi
   double precision, external    :: memory_of_double
 
   PROVIDE mo_l_coef mo_r_coef
-  PROVIDE H_apply_buffer_allocated distributed_davidson 
+  PROVIDE H_apply_buffer_allocated
 
   print*, ' Diagonal elements of the Fock matrix and Left/Right angles'
   do i = 1, mo_num

@@ -219,7 +219,8 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
 
   PROVIDE nuclear_repulsion expected_s2 psi_bilinear_matrix_order psi_bilinear_matrix_order_reverse threshold_davidson_pt2 threshold_davidson_from_pt2 mo_num do_mo_cholesky mo_integrals_cache_shift
 
-  call h_store_davidson_enter(store_h, davidson_apply_stats_on())
+  call h_store_davidson_enter(store_h, davidson_apply_stats_on(), &
+       store_h_file, store_h_io, ezfio_filename)
 
   call write_time(6)
   if (.not.human_quiet) then
@@ -426,11 +427,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
         ! of this iteration are measured (no-op unless the env var is set)
         call davidson_apply_stats_driver_enter()
 
-        if ((sze > 100000).and.distributed_davidson) then
-            call H_S2_u_0_nstates   (W(1:sze,shift+1:shift2),S_d,U(1,shift+1),N_st_diag,sze)
-        else
-            call H_S2_u_0_nstates_openmp(W(1:sze,shift+1:shift2),S_d,U(1,shift+1),N_st_diag,sze)
-        endif
+        call H_S2_u_0_nstates_openmp(W(1:sze,shift+1:shift2),S_d,U(1,shift+1),N_st_diag,sze)
         S(1:sze,shift+1:shift2) = real(S_d(1:sze,1:N_st_diag))
 !      else
 !         ! Already computed in update below

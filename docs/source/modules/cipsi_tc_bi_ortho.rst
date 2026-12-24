@@ -783,7 +783,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`distributed_davidson`
        * :c:data:`do_pt2`
        * :c:data:`fock_matrix_tc_mo_tot`
        * :c:data:`h_apply_buffer_allocated`
@@ -883,7 +882,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`distributed_davidson`
        * :c:data:`fock_matrix_tc_mo_tot`
        * :c:data:`h_apply_buffer_allocated`
        * :c:data:`mo_l_coef`
@@ -909,7 +907,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`angle_left_right`
-       * :c:data:`distributed_davidson`
        * :c:data:`fock_matrix_tc_mo_tot`
        * :c:data:`h_apply_buffer_allocated`
        * :c:data:`mo_bi_ortho_tc_two_e_transp`
@@ -1194,7 +1191,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`distributed_davidson`
        * :c:data:`fock_matrix_tc_mo_tot`
        * :c:data:`h_apply_buffer_allocated`
        * :c:data:`mo_bi_ortho_tc_two_e_transp`
