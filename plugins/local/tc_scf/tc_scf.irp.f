@@ -38,10 +38,12 @@ end
 
 subroutine main()
 
+  use qp_json, only: json_finalize
   implicit none
 
-  integer :: i
+  integer :: i, json_status
   logical :: good_angles
+  character(len=16) :: tc_scf_status, tc_scf_reason
 
   print *, ' TC-SCF with: '
   print *, ' j2e_type   = ', j2e_type
@@ -51,7 +53,7 @@ subroutine main()
 
   call json_init('tc_scf')
 
-  call rh_tcscf_diis()
+  call rh_tcscf_diis(tc_scf_status, tc_scf_reason)
 
   PROVIDE Fock_matrix_tc_diag_mo_tot
   print*, ' Eigenvalues:' 
@@ -63,6 +65,7 @@ subroutine main()
    call minimize_tc_orb_angles()
   endif
   call print_energy_and_mos(good_angles)
+  call json_finalize(tc_scf_status, tc_scf_reason, json_status)
 
 
 end

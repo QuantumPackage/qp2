@@ -93,11 +93,13 @@ subroutine run
   END_DOC
 
   use bitmasks
-  use qp_json, only: json_add
+  use qp_json, only: json_add, json_finalize
   use sizet
   implicit none
 
   double precision               :: EHF
+  integer                        :: json_status
+  character(len=16)              :: scf_status, scf_reason
 
   call json_init('rs_ks_scf')
 
@@ -107,7 +109,7 @@ subroutine run
 
   level_shift += 1.d0
   touch level_shift
-  call Roothaan_Hall_SCF
+  call Roothaan_Hall_SCF(scf_status, scf_reason)
   call ezfio_set_kohn_sham_rs_energy(SCF_energy)
 
   call json_add('/results/ks/one_e_energy', one_e_energy)
@@ -117,6 +119,7 @@ subroutine run
 
   call pg_print_mo_energies(Fock_matrix_diag_mo, int(mo_num, size_t))
   call pg_report_mo_symmetry()
+  call json_finalize(scf_status, scf_reason, json_status)
 
  write(*, '(A22,X,F16.10)') 'one_e_energy = ',one_e_energy
  write(*, '(A22,X,F16.10)') 'two_e_energy = ',two_e_energy

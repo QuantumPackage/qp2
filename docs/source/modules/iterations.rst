@@ -1,9 +1,9 @@
-.. _module_iterations: 
- 
-.. program:: iterations 
- 
-.. default-role:: option 
- 
+.. _module_iterations:
+
+.. program:: iterations
+
+.. default-role:: option
+
 ==========
 iterations
 ==========
@@ -24,12 +24,12 @@ transcorrelated variant). Both printers take the state irrep labels from
 ``# Purity`` row when a state has no definite irrep, in the summary table;
 an ``Irrep:`` field in the extrapolation headings) and are unchanged
 otherwise; see the ``symmetry_det`` documentation.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double energy_iterations
 
 
@@ -53,7 +53,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double extrapolated_energy
 
 
@@ -77,7 +77,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: int n_iter
 
 
@@ -85,13 +85,13 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_iter	
+        integer	:: n_iter
 
 
     Number of CIPSI iterations
 
 
- 
+
 .. c:var:: int n_iter_max
 
 
@@ -99,7 +99,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_iter_max	
+        integer	:: n_iter_max
 
 
     Max number of iterations for extrapolations
@@ -111,7 +111,7 @@ Providers
 
        * :c:data:`energy_iterations`
 
- 
+
 .. c:var:: double pt2_iterations
 
 
@@ -135,11 +135,11 @@ Providers
        * :c:data:`n_states`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void increment_n_iter(void)
 
 
@@ -168,8 +168,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 
@@ -178,7 +178,7 @@ Subroutines / functions
 
        * :c:func:`extrapolate_data`
 
- 
+
 .. c:function:: void print_cipsi_rule(void)
 
 
@@ -190,7 +190,7 @@ Subroutines / functions
 
 
     Rule of the CIPSI table of the summary stream.
-    
+
     The header rule and the rule that closes the table have the width of one
     row of :c:func:`print_summary`, so the two cannot drift apart.
 
@@ -203,7 +203,7 @@ Subroutines / functions
        * :c:func:`run_cipsi`
        * :c:func:`run_stochastic_cipsi`
 
- 
+
 .. c:function:: void print_extrapolated_energy(void)
 
 
@@ -211,20 +211,10 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine print_extrapolated_energy(e_,pt2_data,pt2_data_err,n_det_)
+        subroutine print_extrapolated_energy
 
 
-    Extrapolation tables and final boxes of the summary stream.
-    
-    Called once, at the very end of the run, after the last iteration has
-    been added to the rolling window. One table per state: two columns for
-    the ground state, four (with the excitation energies) for the excited
-    states; then one box per state with the final numbers.
-    
-    The first printed row is the fit on the two points with the smallest
-    |PT2|; it is the value repeated in the `extrapolated` row of the box.
-    Like the historical routine, the newest point (slot N_iter_p) is not a
-    table row.
+    Print the table-only extrapolated energies for the current iteration.
 
     Needs:
 
@@ -232,28 +222,26 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`energy_iterations`
-       * :c:data:`ha_to_ev`
-       * :c:data:`human_quiet`
+       * :c:data:`n_det`
        * :c:data:`n_iter`
        * :c:data:`n_states`
-       * :c:data:`pg_n_col`
 
     Called by:
 
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 
     .. hlist::
        :columns: 3
 
-       * :c:func:`wall_time`
+       * :c:func:`pg_state_irrep_head`
 
- 
+
 .. c:function:: void print_summary(void)
 
 
@@ -264,50 +252,28 @@ Subroutines / functions
         subroutine print_summary(e_,pt2_data,pt2_data_err,n_det_,n_configuration_,n_st,s2_)
 
 
-    One row per state of the CIPSI table of the summary stream.
-    
-    The header and the rule are printed on the first call; each call then
-    prints one row per state. The per-iteration record (Ndet, E, E+PT2,
-    E+RPT2, |PT2|) is written to the JSON document by
-    :c:func:`write_cipsi_json`; this table is for the human reader.
-    
-    `it` counts the calls, so the iteration number stays right in the
-    extra-iteration block, which runs after the rolling window `N_iter` is
-    full (N_iter stops at N_iter_max = 8).
-    
-    E_var is the variational energy of the state, the E term of E+PT2.
-    dE+PT2 is the difference with the same state at the previous call, `--`
-    when there is none. t(s) is the elapsed wall time of the run, printed on
-    the state-1 row only.
-    
-    With several states a blank line separates the blocks of consecutive
-    iterations, so one iteration reads as one group; single-state runs have
-    one row per iteration and stay packed.
+    Print the full CIPSI summary for one valid iteration.
 
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
+       * :c:data:`csf_based`
+       * :c:data:`do_pt2`
+       * :c:data:`n_csf`
+       * :c:data:`pg_n_col`
+       * :c:data:`s2_eig`
 
     Called by:
 
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
-    Calls:
 
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`print_cipsi_rule`
-       * :c:func:`wall_time`
-
- 
 .. c:function:: void print_summary_tc(void)
 
 

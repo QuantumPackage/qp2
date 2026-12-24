@@ -1,9 +1,9 @@
-.. _module_mpi: 
- 
-.. program:: mpi 
- 
-.. default-role:: option 
- 
+.. _module_mpi:
+
+.. program:: mpi
+
+.. default-role:: option
+
 ===
 mpi
 ===
@@ -17,12 +17,12 @@ parallelism inside each executable. The providers
 survive as constants (``0``, ``1`` and ``.True.``) because a large part
 of the code base guards master-only I/O and file writes with
 ``mpi_master``. :c:data:`mpi_initialized` is always ``.True.``.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: bool mpi_initialized
 
 
@@ -30,7 +30,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: mpi_initialized	
+        logical	:: mpi_initialized
 
 
     Always true. Initialized MPI
@@ -42,7 +42,7 @@ Providers
 
        * :c:data:`ezfio_filename`
 
- 
+
 .. c:var:: bool mpi_master
 
 
@@ -50,7 +50,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: mpi_master	
+        logical	:: mpi_master
 
 
     If true, rank is zero
@@ -181,7 +181,7 @@ Providers
        * :c:data:`use_libcint`
        * :c:data:`use_only_lr`
 
- 
+
 .. c:var:: int mpi_rank
 
 
@@ -189,8 +189,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mpi_rank	
-        integer	:: mpi_size	
+        integer	:: mpi_rank
+        integer	:: mpi_size
 
 
     Rank of MPI process and number of MPI processes
@@ -202,7 +202,7 @@ Providers
 
        * :c:data:`mpi_master`
 
- 
+
 .. c:var:: int mpi_size
 
 
@@ -210,8 +210,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mpi_rank	
-        integer	:: mpi_size	
+        integer	:: mpi_rank
+        integer	:: mpi_size
 
 
     Rank of MPI process and number of MPI processes

@@ -1,9 +1,9 @@
-.. _module_tools: 
- 
-.. program:: tools 
- 
-.. default-role:: option 
- 
+.. _module_tools:
+
+.. program:: tools
+
+.. default-role:: option
+
 =====
 tools
 =====
@@ -37,44 +37,44 @@ results stored in the |EZFIO| database.
 
 The complete list, with a link to each program page, is in the
 Programs section below.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`analyze_ccsd` 
- * :ref:`attachement_orb` 
- * :ref:`cas_complete` 
- * :ref:`check_orthonormality` 
- * :ref:`diagonalize_h` 
- * :ref:`fcidump` 
- * :ref:`fcidump_pyscf` 
- * :ref:`four_idx_transform` 
- * :ref:`molden` 
- * :ref:`print_ci_vectors` 
- * :ref:`print_detweights` 
- * :ref:`print_dipole` 
- * :ref:`print_energy` 
- * :ref:`print_hamiltonian` 
- * :ref:`print_sorted_wf_coef` 
- * :ref:`print_var_energy` 
- * :ref:`print_wf` 
- * :ref:`rotate_mos` 
- * :ref:`save_natorb` 
- * :ref:`save_natorb_no_ov_rot` 
- * :ref:`save_natorb_no_ref` 
- * :ref:`save_one_e_dm` 
- * :ref:`save_ortho_mos` 
- * :ref:`sort_by_fock_energies` 
- * :ref:`sort_wf` 
- * :ref:`swap_mos` 
- * :ref:`truncate_wf` 
- * :ref:`write_integrals_erf` 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`analyze_ccsd`
+ * :ref:`attachement_orb`
+ * :ref:`cas_complete`
+ * :ref:`check_orthonormality`
+ * :ref:`diagonalize_h`
+ * :ref:`fcidump`
+ * :ref:`fcidump_pyscf`
+ * :ref:`four_idx_transform`
+ * :ref:`molden`
+ * :ref:`print_ci_vectors`
+ * :ref:`print_detweights`
+ * :ref:`print_dipole`
+ * :ref:`print_energy`
+ * :ref:`print_hamiltonian`
+ * :ref:`print_sorted_wf_coef`
+ * :ref:`print_var_energy`
+ * :ref:`print_wf`
+ * :ref:`rotate_mos`
+ * :ref:`save_natorb`
+ * :ref:`save_natorb_no_ov_rot`
+ * :ref:`save_natorb_no_ref`
+ * :ref:`save_one_e_dm`
+ * :ref:`save_ortho_mos`
+ * :ref:`sort_by_fock_energies`
+ * :ref:`sort_wf`
+ * :ref:`swap_mos`
+ * :ref:`truncate_wf`
+ * :ref:`write_integrals_erf`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void do_print(void)
 
 
@@ -105,7 +105,7 @@ Subroutines / functions
 
        * :c:func:`check_orthonormality`
 
- 
+
 .. c:function:: void main(void)
 
 
@@ -140,7 +140,7 @@ Subroutines / functions
        * :c:func:`dsort`
        * :c:func:`get_excitation_degree`
 
- 
+
 .. c:function:: void molden_attachment(void)
 
 
@@ -188,7 +188,7 @@ Subroutines / functions
 
        * :c:func:`isort`
 
- 
+
 .. c:function:: void print_exc(void)
 
 
@@ -226,7 +226,7 @@ Subroutines / functions
 
        * :c:func:`get_excitation_degree`
 
- 
+
 .. c:function:: void routine(void)
 
 
@@ -265,7 +265,7 @@ Subroutines / functions
        * :c:func:`save_erf_two_e_integrals_ao`
        * :c:func:`save_erf_two_e_integrals_mo`
 
- 
+
 .. c:function:: void routine_s2(void)
 
 
@@ -310,7 +310,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general`
 
- 
+
 .. c:function:: void routine_save_one_e_dm(void)
 
 
@@ -350,7 +350,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_aux_quantities_data_one_e_dm_beta_mo`
        * :c:func:`ezfio_set_aux_quantities_data_one_e_dm_tot_ao`
 
- 
+
 .. c:function:: void run(void)
 
 

@@ -8,13 +8,14 @@
 !! external-hcalc routine of `dav_general_mat`).  A solve is bracketed by:
 !!     call davidson_json_begin(algorithm, n, now)
 !!     call davidson_json_step(step, energy, residual, n [, s2])  ! per printed
+!!     call davidson_json_step_commit()
 !!     call davidson_json_end(itertot, converged)
 !! The arrays are stored flat (state index fastest), the same convention as the
 !! CIPSI history: `shape` is `(/ n, nstep /)` and `energy`, `residual`, `s2`,
 !! `iteration` have `n * nstep` elements.  A skipped step (the
-!! `itertot > 1 .and. iter == 1` branch) is neither printed nor recorded.  An
-!! abnormal exit (e.g. `stop -1` on divergence) leaves a half-written block;
-!! the keys already written are acceptable as-is.
+!! `itertot > 1 .and. iter == 1` branch) is neither printed nor recorded.  Each
+!! recorded step is committed by `davidson_json_step_commit`; the end routine
+!! publishes the final status in another atomic generation.
 !!
 !! This module holds the state and the per-step accumulation only.  It is a
 !! plain `.f90` module, and the build compiles plain objects without ordering
@@ -32,6 +33,15 @@ module davidson_json
   double precision, save :: epoch = 0.d0
   double precision, allocatable, save :: e(:), s2v(:), res(:)
   integer, allocatable, save :: it(:)
+
+  ! Last successfully published state.  The committed array lengths are kept
+  ! separately because s2 is optional and need not grow on every step.
+  integer, save :: nstep_committed = 0
+  integer, save :: e_committed_size = 0
+  integer, save :: res_committed_size = 0
+  integer, save :: it_committed_size = 0
+  integer, save :: s2v_committed_size = 0
+  logical, save :: step_pending = .false.
 
 contains
 
@@ -53,6 +63,12 @@ contains
     ncall = ncall + 1
     nst = n
     nstep = 0
+    nstep_committed = 0
+    e_committed_size = 0
+    res_committed_size = 0
+    it_committed_size = 0
+    s2v_committed_size = 0
+    step_pending = .false.
     algorithm = alg
     epoch = now
     if (allocated(e)) deallocate(e, s2v, res, it)
@@ -75,6 +91,33 @@ contains
     if (present(s2)) s2v = [s2v, s2(1:n)]
     it = [it, [(step, k = 1, n)]]
     nstep = nstep + 1
+    step_pending = .true.
   end subroutine davidson_json_step
+
+  !> Mark the pending step as successfully published.  Committed lengths are
+  !! captured only after a successful transaction commit.
+  subroutine davidson_json_step_committed
+    if (.not. step_pending) return
+
+    nstep_committed = nstep
+    e_committed_size = size(e)
+    res_committed_size = size(res)
+    it_committed_size = size(it)
+    s2v_committed_size = size(s2v)
+    step_pending = .false.
+  end subroutine davidson_json_step_committed
+
+  !> Restore the last committed state after a failed step publication.
+  !! Array sections also handle a zero-length optional s2 array correctly.
+  subroutine davidson_json_rollback
+    if (.not. step_pending) return
+
+    nstep = nstep_committed
+    e = e(1:e_committed_size)
+    res = res(1:res_committed_size)
+    it = it(1:it_committed_size)
+    s2v = s2v(1:s2v_committed_size)
+    step_pending = .false.
+  end subroutine davidson_json_rollback
 
 end module davidson_json

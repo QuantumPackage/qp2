@@ -1,9 +1,9 @@
-.. _module_density_for_dft: 
- 
-.. program:: density_for_dft 
- 
-.. default-role:: option 
- 
+.. _module_density_for_dft:
+
+.. program:: density_for_dft
+
+.. default-role:: option
+
 ===============
 density_for_dft
 ===============
@@ -35,40 +35,40 @@ When :option:`density_for_dft no_core_density` is |true|, the elements
 of the density matrix involving at least one core orbital are set to
 zero; the providers with the `_no_core` suffix carry the result,
 normalized to the valence electrons when `normalize_dm` is |true|.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: density_for_dft
- 
+
     Type of density used for DFT calculation. If set to WFT , it uses the density of the wave function stored in (psi_det,psi_coef). If set to input_density it uses the one-body dm stored in aux_quantities/ . If set to damping_rs_dft it uses the damped density between WFT and input_density. In the ks_scf and rs_ks_scf programs, it is set to WFT.
- 
+
     Default: WFT
- 
+
 .. option:: damping_for_rs_dft
- 
+
     damping factor for the density used in RSFT.
- 
+
     Default: 0.5
- 
+
 .. option:: no_core_density
- 
+
     If [no_core_density] then all elements of the density matrix involving at least one orbital set as core are set to zero. The default is False in order to take all the density.
- 
+
     Default: False
- 
+
 .. option:: normalize_dm
- 
+
     Type of density. If .True., then you normalize the no_core_dm to elec_alpha_num - n_core_orb  and elec_beta_num - n_core_orb
- 
+
     Default: True
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double one_body_dm_mo_alpha_one_det
 
 
@@ -100,7 +100,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha_for_dft`
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
- 
+
 .. c:var:: double one_body_dm_mo_beta_one_det
 
 
@@ -132,7 +132,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha_for_dft`
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
- 
+
 .. c:var:: double one_e_dm_alpha_ao_for_dft
 
 
@@ -162,7 +162,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
 
- 
+
 .. c:var:: double one_e_dm_alpha_ao_for_dft_no_core
 
 
@@ -189,7 +189,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
 
 
- 
+
 .. c:var:: double one_e_dm_average_alpha_mo_for_dft
 
 
@@ -220,7 +220,7 @@ Providers
 
        * :c:data:`one_e_dm_average_mo_for_dft`
 
- 
+
 .. c:var:: double one_e_dm_average_beta_mo_for_dft
 
 
@@ -251,7 +251,7 @@ Providers
 
        * :c:data:`one_e_dm_average_mo_for_dft`
 
- 
+
 .. c:var:: double one_e_dm_average_mo_for_dft
 
 
@@ -275,7 +275,7 @@ Providers
        * :c:data:`one_e_dm_average_beta_mo_for_dft`
 
 
- 
+
 .. c:var:: double one_e_dm_beta_ao_for_dft
 
 
@@ -305,7 +305,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
 
- 
+
 .. c:var:: double one_e_dm_beta_ao_for_dft_no_core
 
 
@@ -332,7 +332,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
 
 
- 
+
 .. c:var:: double one_e_dm_mo_alpha_for_dft
 
 
@@ -376,7 +376,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha_for_dft_no_core`
        * :c:data:`one_e_dm_mo_for_dft`
 
- 
+
 .. c:var:: double one_e_dm_mo_alpha_for_dft_no_core
 
 
@@ -407,7 +407,7 @@ Providers
 
        * :c:data:`one_e_dm_alpha_ao_for_dft_no_core`
 
- 
+
 .. c:var:: double one_e_dm_mo_beta_for_dft
 
 
@@ -451,7 +451,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft_no_core`
        * :c:data:`one_e_dm_mo_for_dft`
 
- 
+
 .. c:var:: double one_e_dm_mo_beta_for_dft_no_core
 
 
@@ -482,7 +482,7 @@ Providers
 
        * :c:data:`one_e_dm_alpha_ao_for_dft_no_core`
 
- 
+
 .. c:var:: double one_e_dm_mo_for_dft
 
 

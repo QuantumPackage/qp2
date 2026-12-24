@@ -1,9 +1,9 @@
-.. _module_generators_full: 
- 
-.. program:: generators_full 
- 
-.. default-role:: option 
- 
+.. _module_generators_full:
+
+.. program:: generators_full
+
+.. default-role:: option
+
 ===============
 generators_full
 ===============
@@ -25,12 +25,12 @@ respect to |HF|) reached by the selected generators.
 
 This module is intended to be included in the :file:`NEED` file to
 define a full set of generators.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: int degree_max_generators
 
 
@@ -38,7 +38,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: degree_max_generators	
+        integer	:: degree_max_generators
 
 
     Max degree of excitation (respect to HF) of the generators
@@ -54,7 +54,7 @@ Providers
        * :c:data:`psi_det_generators`
 
 
- 
+
 .. c:var:: int n_det_generators
 
 
@@ -62,7 +62,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_det_generators	
+        integer(size_t)	:: n_det_generators
 
 
     For Single reference wave functions, the number of generators is 1 : the
@@ -73,7 +73,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`output_wall_time_0`
@@ -94,7 +94,7 @@ Providers
        * :c:data:`pt2_u`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: double psi_coef_generators
 
 
@@ -127,7 +127,7 @@ Providers
 
        * :c:data:`degree_max_generators`
 
- 
+
 .. c:var:: double psi_coef_sorted_gen
 
 
@@ -161,7 +161,7 @@ Providers
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: int psi_det_generators
 
 
@@ -194,7 +194,7 @@ Providers
 
        * :c:data:`degree_max_generators`
 
- 
+
 .. c:var:: int psi_det_sorted_gen
 
 
@@ -228,7 +228,7 @@ Providers
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: int psi_det_sorted_gen_order
 
 
@@ -262,7 +262,7 @@ Providers
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: double select_max
 
 
@@ -283,7 +283,7 @@ Providers
        * :c:data:`size_select_max`
 
 
- 
+
 .. c:var:: int size_select_max
 
 
@@ -291,7 +291,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: size_select_max	
+        integer	:: size_select_max
 
 
     Size of the select_max array

@@ -1,9 +1,9 @@
-.. _module_mo_one_e_ints: 
- 
-.. program:: mo_one_e_ints 
- 
-.. default-role:: option 
- 
+.. _module_mo_one_e_ints:
+
+.. program:: mo_one_e_ints
+
+.. default-role:: option
+
 ==================
 mo_one_e_ints
 ==================
@@ -29,60 +29,60 @@ spreads, are in `spread_dipole_mo.irp.f`, the orthonormalization of
 the |MOs| in `orthonormalize.irp.f`, and the reading and writing of
 the integrals in the |EZFIO| database are provided by the
 `read_mo_integrals_*` and `write_mo_integrals_*` subroutines.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: mo_integrals_n_e
- 
+
     Nucleus-electron integrals in |MO| basis set
- 
- 
+
+
 .. option:: io_mo_integrals_n_e
- 
+
     Read/Write |MO| electron-nucleus attraction integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: mo_integrals_kinetic
- 
+
     Kinetic energy integrals in |MO| basis set
- 
- 
+
+
 .. option:: io_mo_integrals_kinetic
- 
+
     Read/Write |MO| one-electron kinetic integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: mo_integrals_pseudo
- 
+
     Pseudopotential integrals in |MO| basis set
- 
- 
+
+
 .. option:: io_mo_integrals_pseudo
- 
+
     Read/Write |MO| pseudopotential integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: mo_one_e_integrals
- 
+
     One-electron integrals in |MO| basis set
- 
- 
+
+
 .. option:: io_mo_one_e_integrals
- 
+
     Read/Write |MO| one-electron integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double ao_one_e_integrals_from_mo
 
 
@@ -94,7 +94,7 @@ Providers
 
 
     Integrals of the one e hamiltonian obtained from the integrals on the MO basis
-    
+
     WARNING : this is equal to ao_one_e_integrals only if the AO and MO basis have the same number of functions
 
     Needs:
@@ -114,7 +114,7 @@ Providers
 
        * :c:data:`ao_sphe_one_e_integrals_from_mo`
 
- 
+
 .. c:var:: double ao_sphe_one_e_integrals_from_mo
 
 
@@ -126,7 +126,7 @@ Providers
 
 
     Integrals of the one e hamiltonian obtained from the integrals on the MO basis
-    
+
     WARNING : this is equal to ao_one_e_integrals only if the AO and MO basis have the same number of functions
 
     Needs:
@@ -141,7 +141,7 @@ Providers
        * :c:data:`s_mo_sphe_coef`
 
 
- 
+
 .. c:var:: double mo_dipole_x
 
 
@@ -175,7 +175,7 @@ Providers
 
        * :c:data:`mo_spread_centered_x`
 
- 
+
 .. c:var:: double mo_dipole_y
 
 
@@ -209,7 +209,7 @@ Providers
 
        * :c:data:`mo_spread_centered_x`
 
- 
+
 .. c:var:: double mo_dipole_z
 
 
@@ -243,7 +243,7 @@ Providers
 
        * :c:data:`mo_spread_centered_x`
 
- 
+
 .. c:var:: double mo_integrals_n_e
 
 
@@ -274,7 +274,7 @@ Providers
 
        * :c:data:`mo_one_e_integrals`
 
- 
+
 .. c:var:: double mo_integrals_n_e_per_atom
 
 
@@ -301,7 +301,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double mo_kinetic_integrals
 
 
@@ -332,7 +332,7 @@ Providers
 
        * :c:data:`mo_one_e_integrals`
 
- 
+
 .. c:var:: double mo_one_e_integrals
 
 
@@ -353,7 +353,6 @@ Providers
 
        * :c:data:`ao_num`
        * :c:data:`ao_one_e_integrals`
-       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_integrals_n_e`
        * :c:data:`mo_kinetic_integrals`
@@ -372,7 +371,7 @@ Providers
        * :c:data:`core_energy`
        * :c:data:`h_core_ri`
 
- 
+
 .. c:var:: double mo_overlap
 
 
@@ -396,7 +395,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_pseudo_integrals
 
 
@@ -422,7 +421,7 @@ Providers
        * :c:data:`read_mo_integrals_pseudo`
 
 
- 
+
 .. c:var:: double mo_pseudo_integrals_local
 
 
@@ -447,7 +446,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_pseudo_integrals_non_local
 
 
@@ -472,7 +471,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_spread_centered_x
 
 
@@ -499,7 +498,7 @@ Providers
        * :c:data:`mo_spread_x`
 
 
- 
+
 .. c:var:: double mo_spread_centered_y
 
 
@@ -526,7 +525,7 @@ Providers
        * :c:data:`mo_spread_x`
 
 
- 
+
 .. c:var:: double mo_spread_centered_z
 
 
@@ -553,7 +552,7 @@ Providers
        * :c:data:`mo_spread_x`
 
 
- 
+
 .. c:var:: double mo_spread_x
 
 
@@ -587,7 +586,7 @@ Providers
 
        * :c:data:`mo_spread_centered_x`
 
- 
+
 .. c:var:: double mo_spread_y
 
 
@@ -621,7 +620,7 @@ Providers
 
        * :c:data:`mo_spread_centered_x`
 
- 
+
 .. c:var:: double mo_spread_z
 
 
@@ -655,7 +654,7 @@ Providers
 
        * :c:data:`mo_spread_centered_x`
 
- 
+
 .. c:var:: double s_mo_coef
 
 
@@ -686,7 +685,7 @@ Providers
        * :c:data:`ao_one_e_integrals_from_mo`
        * :c:data:`s_mo_sphe_coef`
 
- 
+
 .. c:var:: double s_mo_sphe_coef
 
 
@@ -718,11 +717,11 @@ Providers
 
        * :c:data:`ao_sphe_one_e_integrals_from_mo`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void mo_to_ao(void)
 
 
@@ -734,7 +733,7 @@ Subroutines / functions
 
 
     Transform A from the MO basis to the AO basis
-    
+
     $(S.C).A_{mo}.(S.C)^\dagger$
 
     Needs:
@@ -760,7 +759,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void mo_to_ao_no_overlap(void)
 
 
@@ -789,7 +788,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void mo_to_ao_sphe(void)
 
 
@@ -801,7 +800,7 @@ Subroutines / functions
 
 
     Transform A from the MO basis to the AO basis
-    
+
     $(S.C).A_{mo}.(S.C)^\dagger$
 
     Needs:
@@ -827,7 +826,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void mo_to_ao_sphe_no_overlap(void)
 
 
@@ -856,7 +855,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void orthonormalize_mos(void)
 
 

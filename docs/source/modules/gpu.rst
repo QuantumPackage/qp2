@@ -1,9 +1,9 @@
-.. _module_gpu: 
- 
-.. program:: gpu 
- 
-.. default-role:: option 
- 
+.. _module_gpu:
+
+.. program:: gpu
+
+.. default-role:: option
+
 ===
 gpu
 ===
@@ -27,12 +27,12 @@ is counted in :c:data:`gpu_busy`, and the peak values of the most
 memory demanding routines are stored in :c:data:`gpu_busy_max_ddot`,
 :c:data:`gpu_busy_max_dgemv` and :c:data:`gpu_busy_max_dgemm`. The C
 file `gpu_affinity.c` maps each CPU core to its closest GPU.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: int blas_handle
 
 
@@ -40,7 +40,7 @@ Providers
 
     .. code:: fortran
 
-        type(gpu_blas)	:: blas_handle	
+        type(gpu_blas)	:: blas_handle
 
 
     Handle for cuBLAS/RocBLAS, or the 1-byte CPU-emulation handle when
@@ -57,7 +57,7 @@ Providers
        * :c:data:`cholesky_mo_transp`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int blas_handle_mt
 
 
@@ -65,7 +65,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: gpu_num	
+        integer	:: gpu_num
         type(gpu_blas), allocatable	:: blas_handle_mt	(0:nthreads_pt2+1)
         integer, allocatable	:: igpu_mt	(0:nthreads_pt2+1)
 
@@ -94,7 +94,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int gpu_busy
 
 
@@ -103,9 +103,9 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: gpu_busy	(0:gpu_num)
-        integer	:: gpu_busy_max_ddot	
-        integer	:: gpu_busy_max_dgemv	
-        integer	:: gpu_busy_max_dgemm	
+        integer	:: gpu_busy_max_ddot
+        integer	:: gpu_busy_max_dgemv
+        integer	:: gpu_busy_max_dgemm
 
 
     Number of ongoing GPU operations, one entry per GPU,
@@ -126,7 +126,7 @@ Providers
        * :c:data:`nthreads_pt2`
 
 
- 
+
 .. c:var:: int gpu_busy_max_ddot
 
 
@@ -135,9 +135,9 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: gpu_busy	(0:gpu_num)
-        integer	:: gpu_busy_max_ddot	
-        integer	:: gpu_busy_max_dgemv	
-        integer	:: gpu_busy_max_dgemm	
+        integer	:: gpu_busy_max_ddot
+        integer	:: gpu_busy_max_dgemv
+        integer	:: gpu_busy_max_dgemm
 
 
     Number of ongoing GPU operations, one entry per GPU,
@@ -158,7 +158,7 @@ Providers
        * :c:data:`nthreads_pt2`
 
 
- 
+
 .. c:var:: int gpu_busy_max_dgemm
 
 
@@ -167,9 +167,9 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: gpu_busy	(0:gpu_num)
-        integer	:: gpu_busy_max_ddot	
-        integer	:: gpu_busy_max_dgemv	
-        integer	:: gpu_busy_max_dgemm	
+        integer	:: gpu_busy_max_ddot
+        integer	:: gpu_busy_max_dgemv
+        integer	:: gpu_busy_max_dgemm
 
 
     Number of ongoing GPU operations, one entry per GPU,
@@ -190,7 +190,7 @@ Providers
        * :c:data:`nthreads_pt2`
 
 
- 
+
 .. c:var:: int gpu_busy_max_dgemv
 
 
@@ -199,9 +199,9 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: gpu_busy	(0:gpu_num)
-        integer	:: gpu_busy_max_ddot	
-        integer	:: gpu_busy_max_dgemv	
-        integer	:: gpu_busy_max_dgemm	
+        integer	:: gpu_busy_max_ddot
+        integer	:: gpu_busy_max_dgemv
+        integer	:: gpu_busy_max_dgemm
 
 
     Number of ongoing GPU operations, one entry per GPU,
@@ -222,7 +222,7 @@ Providers
        * :c:data:`nthreads_pt2`
 
 
- 
+
 .. c:var:: int gpu_default_stream
 
 
@@ -230,13 +230,13 @@ Providers
 
     .. code:: fortran
 
-        type(gpu_stream)	:: gpu_default_stream	
+        type(gpu_stream)	:: gpu_default_stream
 
 
     Default stream
 
 
- 
+
 .. c:var:: int gpu_mem
 
 
@@ -244,13 +244,13 @@ Providers
 
     .. code:: fortran
 
-        integer	:: gpu_mem	
+        integer	:: gpu_mem
 
 
     Total GPU memory (GB)
 
 
- 
+
 .. c:var:: int gpu_num
 
 
@@ -258,7 +258,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: gpu_num	
+        integer	:: gpu_num
         type(gpu_blas), allocatable	:: blas_handle_mt	(0:nthreads_pt2+1)
         integer, allocatable	:: igpu_mt	(0:nthreads_pt2+1)
 
@@ -287,7 +287,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int igpu_mt
 
 
@@ -295,7 +295,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: gpu_num	
+        integer	:: gpu_num
         type(gpu_blas), allocatable	:: blas_handle_mt	(0:nthreads_pt2+1)
         integer, allocatable	:: igpu_mt	(0:nthreads_pt2+1)
 
@@ -324,11 +324,11 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void gpu_free_memory(void)
 
 
@@ -355,7 +355,7 @@ Subroutines / functions
 
        * :c:func:`gpu_get_memory`
 
- 
+
 .. c:function:: void gpu_set_busy(void)
 
 
@@ -384,7 +384,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`get_mo_two_e_integrals_uncached`
 
- 
+
 .. c:function:: void gpu_unset_busy(void)
 
 

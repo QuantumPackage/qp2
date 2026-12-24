@@ -1,9 +1,9 @@
-.. _module_cipsi: 
- 
-.. program:: cipsi 
- 
-.. default-role:: option 
- 
+.. _module_cipsi:
+
+.. program:: cipsi
+
+.. default-role:: option
+
 =====
 cipsi
 =====
@@ -132,58 +132,58 @@ The extrapolations are given considering the 2 last points, the 3 last points, .
 the 7 last points. The extrapolated value should be chosen such that the extrpolated
 value is stable with the number of points.
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: save_wf_after_selection
- 
+
     If true, saves the wave function after the selection, before the diagonalization
- 
+
     Default: False
- 
+
 .. option:: seniority_max
- 
+
     Maximum number of allowed open shells. Using -1 selects all determinants
- 
+
     Default: -1
- 
+
 .. option:: excitation_ref
- 
+
     1: Hartree-Fock determinant, 2:All determinants of the dominant configuration
- 
+
     Default: 1
- 
+
 .. option:: excitation_max
- 
+
     Maximum number of excitation with respect to the Hartree-Fock determinant. Using -1 selects all determinants
- 
+
     Default: -1
- 
+
 .. option:: excitation_alpha_max
- 
+
     Maximum number of excitation for alpha determinants with respect to the Hartree-Fock determinant. Using -1 selects all determinants
- 
+
     Default: -1
- 
+
 .. option:: excitation_beta_max
- 
+
     Maximum number of excitation for beta determinants with respect to the Hartree-Fock determinant. Using -1 selects all determinants
- 
+
     Default: -1
- 
+
 .. option:: twice_hierarchy_max
- 
+
     Twice the maximum hierarchy parameter (excitation degree plus half the seniority number). Using -1 selects all determinants
- 
+
     Default: -1
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: bool initialize_pt2_e0_denominator
 
 
@@ -191,7 +191,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: initialize_pt2_e0_denominator	
+        logical	:: initialize_pt2_e0_denominator
 
 
     If true, initialize pt2_E0_denominator
@@ -203,7 +203,7 @@ Providers
 
        * :c:data:`pt2_e0_denominator`
 
- 
+
 .. c:var:: double pt2_e0_denominator
 
 
@@ -223,7 +223,6 @@ Providers
 
        * :c:data:`barycentric_electronic_energy`
        * :c:data:`h0_type`
-       * :c:data:`human_quiet`
        * :c:data:`initialize_pt2_e0_denominator`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
@@ -233,11 +232,11 @@ Providers
        * :c:data:`psi_energy`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void bitstring_to_list_in_selection(void)
 
 
@@ -258,7 +257,39 @@ Subroutines / functions
        * :c:func:`splash_pq`
        * :c:func:`spot_isinwf`
 
- 
+
+.. c:function:: void cipsi_json_iteration(void)
+
+
+    File : :file:`cipsi/write_cipsi_json.irp.f`
+
+    .. code:: fortran
+
+        subroutine cipsi_json_iteration(algorithm, pt2_data, pt2_data_err, converged, istat)
+
+
+    Publish one complete CIPSI iteration in a single outer transaction.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`json_add`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
+       * :c:func:`write_cipsi_json_full`
+
+
 .. c:function:: void fill_buffer_double(void)
 
 
@@ -330,7 +361,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
 
- 
+
 .. c:function:: void fill_buffer_single(void)
 
 
@@ -402,7 +433,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
 
- 
+
 .. c:function:: void get_d0(void)
 
 
@@ -447,7 +478,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void get_d0_reference(void)
 
 
@@ -479,7 +510,7 @@ Subroutines / functions
        * :c:func:`apply_particles`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void get_d1(void)
 
 
@@ -523,7 +554,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void get_d1_reference(void)
 
 
@@ -555,7 +586,7 @@ Subroutines / functions
        * :c:func:`apply_particles`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void get_d2(void)
 
 
@@ -590,7 +621,7 @@ Subroutines / functions
 
        * :c:func:`splash_pq`
 
- 
+
 .. c:function:: void get_d2_reference(void)
 
 
@@ -616,7 +647,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`n_states`
 
- 
+
 .. c:function:: void get_m0(void)
 
 
@@ -658,7 +689,7 @@ Subroutines / functions
        * :c:func:`apply_particle`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void get_m1(void)
 
 
@@ -700,7 +731,7 @@ Subroutines / functions
        * :c:func:`apply_particle`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void get_m2(void)
 
 
@@ -734,7 +765,7 @@ Subroutines / functions
 
        * :c:func:`splash_p`
 
- 
+
 .. c:function:: void get_mask_phase(void)
 
 
@@ -759,7 +790,7 @@ Subroutines / functions
        * :c:func:`splash_p`
        * :c:func:`splash_pq`
 
- 
+
 .. c:function:: void get_phase_bi(void)
 
 
@@ -771,7 +802,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void run_cipsi(void)
 
 
@@ -780,6 +811,57 @@ Subroutines / functions
     .. code:: fortran
 
         subroutine run_cipsi
+
+
+    Legacy entry point; status is available through run_cipsi_status.
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi_status`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`psi_configuration`
+       * :c:data:`n_det`
+       * :c:data:`c0_weight`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_configuration`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_size`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy`
+       * :c:data:`pt2_match_weight`
+       * :c:data:`pt2_overlap`
+       * :c:data:`pt2_stoch_istate`
+       * :c:data:`selection_weight`
+       * :c:data:`state_average_weight`
+       * :c:data:`threshold_davidson_pt2`
+       * :c:data:`threshold_generators`
+       * :c:data:`variance_match_weight`
+
+
+.. c:function:: void run_cipsi_status(void)
+
+
+    File : :file:`cipsi/cipsi.irp.f`
+
+    .. code:: fortran
+
+        subroutine run_cipsi_status(status, reason)
 
 
     Selected Full Configuration Interaction with deterministic selection and
@@ -818,6 +900,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`fci`
+       * :c:func:`run_cipsi`
 
     Calls:
 
@@ -825,15 +908,14 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
+       * :c:func:`cipsi_json_iteration`
        * :c:func:`copy_h_apply_buffer_to_wf`
        * :c:func:`diagonalize_ci`
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
-       * :c:func:`json_add`
        * :c:func:`make_s2_eigenfunction`
        * :c:func:`omp_selection`
-       * :c:func:`print_cipsi_rule`
        * :c:func:`print_extrapolated_energy`
        * :c:func:`print_mol_properties`
        * :c:func:`print_summary`
@@ -842,7 +924,6 @@ Subroutines / functions
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
        * :c:func:`save_wavefunction`
-       * :c:func:`write_cipsi_json`
        * :c:func:`write_double`
 
     Touches:
@@ -850,6 +931,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
@@ -875,7 +957,7 @@ Subroutines / functions
        * :c:data:`threshold_generators`
        * :c:data:`variance_match_weight`
 
- 
+
 .. c:function:: void run_stochastic_cipsi(void)
 
 
@@ -884,6 +966,57 @@ Subroutines / functions
     .. code:: fortran
 
         subroutine run_stochastic_cipsi(Ev,PT2)
+
+
+    Legacy entry point; status is available through run_stochastic_cipsi_status.
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_stochastic_cipsi_status`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`psi_configuration`
+       * :c:data:`n_det`
+       * :c:data:`c0_weight`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_configuration`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_size`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy`
+       * :c:data:`pt2_match_weight`
+       * :c:data:`pt2_overlap`
+       * :c:data:`pt2_stoch_istate`
+       * :c:data:`selection_weight`
+       * :c:data:`state_average_weight`
+       * :c:data:`threshold_davidson_pt2`
+       * :c:data:`threshold_generators`
+       * :c:data:`variance_match_weight`
+
+
+.. c:function:: void run_stochastic_cipsi_status(void)
+
+
+    File : :file:`cipsi/stochastic_cipsi.irp.f`
+
+    .. code:: fortran
+
+        subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
 
 
     Selected Full Configuration Interaction with Stochastic selection and PT2.
@@ -922,6 +1055,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`fci`
+       * :c:func:`run_stochastic_cipsi`
 
     Calls:
 
@@ -929,14 +1063,13 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
+       * :c:func:`cipsi_json_iteration`
        * :c:func:`copy_h_apply_buffer_to_wf`
        * :c:func:`diagonalize_ci`
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
-       * :c:func:`json_add`
        * :c:func:`make_s2_eigenfunction`
-       * :c:func:`print_cipsi_rule`
        * :c:func:`print_extrapolated_energy`
        * :c:func:`print_mol_properties`
        * :c:func:`print_summary`
@@ -945,7 +1078,6 @@ Subroutines / functions
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
        * :c:func:`save_wavefunction`
-       * :c:func:`write_cipsi_json`
        * :c:func:`write_double`
 
     Touches:
@@ -953,6 +1085,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
@@ -978,7 +1111,7 @@ Subroutines / functions
        * :c:data:`threshold_generators`
        * :c:data:`variance_match_weight`
 
- 
+
 .. c:function:: void select_connected(void)
 
 
@@ -1024,7 +1157,7 @@ Subroutines / functions
        * :c:func:`select_singles`
        * :c:func:`select_singles_and_doubles`
 
- 
+
 .. c:function:: void select_singles(void)
 
 
@@ -1070,7 +1203,7 @@ Subroutines / functions
        * :c:func:`splash_p`
        * :c:func:`spot_hasbeen`
 
- 
+
 .. c:function:: void select_singles_and_doubles(void)
 
 
@@ -1131,7 +1264,7 @@ Subroutines / functions
        * :c:func:`splash_pq`
        * :c:func:`spot_isinwf`
 
- 
+
 .. c:function:: void splash_p(void)
 
 
@@ -1177,7 +1310,7 @@ Subroutines / functions
        * :c:func:`get_m2`
        * :c:func:`get_mask_phase`
 
- 
+
 .. c:function:: void splash_pq(void)
 
 
@@ -1221,7 +1354,7 @@ Subroutines / functions
        * :c:func:`get_d2`
        * :c:func:`get_mask_phase`
 
- 
+
 .. c:function:: void spot_hasbeen(void)
 
 
@@ -1265,7 +1398,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list`
 
- 
+
 .. c:function:: void spot_isinwf(void)
 
 
@@ -1301,7 +1434,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_in_selection`
 
- 
+
 .. c:function:: void write_cipsi_json(void)
 
 
@@ -1312,7 +1445,28 @@ Subroutines / functions
         subroutine write_cipsi_json(pt2_data, pt2_data_err)
 
 
-    Logs the CIPSI results of the current iteration.
+    Legacy entry point for callers that do not own a JSON transaction.
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`write_cipsi_json_full`
+
+
+.. c:function:: void write_cipsi_json_full(void)
+
+
+    File : :file:`cipsi/write_cipsi_json.irp.f`
+
+    .. code:: fortran
+
+        subroutine write_cipsi_json_full(pt2_data, pt2_data_err, history_length, rollback)
+
+
+    Log the current CIPSI iteration.  The caller owns the outer JSON
+    transaction.  Optional rollback discards the last uncommitted history row.
 
     Needs:
 
@@ -1320,7 +1474,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`energy_iterations`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`n_det`
        * :c:data:`n_iter`
        * :c:data:`n_iter_max`
@@ -1335,8 +1489,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`cipsi_json_iteration`
+       * :c:func:`write_cipsi_json`
 
     Calls:
 

@@ -78,9 +78,12 @@ subroutine run
 
   use bitmasks
   use sizet
+  use qp_json, only: json_finalize
   implicit none
 
   integer                        :: i_it, i, j, k
+  integer                        :: json_status
+  character(len=16)              :: scf_status, scf_reason
 
   call json_init('scf')
 
@@ -88,15 +91,16 @@ subroutine run
 
   if (use_optimal_damping.and.all_shells_closed) then
 !    call OpenOrbitalOptimiserSCF
-    call Roothaan_Hall_SCF
+    call Roothaan_Hall_SCF(scf_status, scf_reason)
   else
-    call Roothaan_Hall_SCF
+    call Roothaan_Hall_SCF(scf_status, scf_reason)
   endif
 
   call ezfio_set_hartree_fock_energy(SCF_energy)
 
   call pg_print_mo_energies(Fock_matrix_diag_mo, int(mo_num, size_t))
   call pg_report_mo_symmetry()
+  call json_finalize(scf_status, scf_reason, json_status)
 end
 
 

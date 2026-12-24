@@ -793,6 +793,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "qp-json"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "qp-mcp-core"
 version = "0.1.0"
 dependencies = [
@@ -884,6 +894,16 @@ dependencies = [
  "qp-ezfio",
  "qp-input",
  "qp-types",
+ "tempfile",
+]
+
+[[package]]
+name = "qp_summary"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "qp-json",
+ "serde_json",
  "tempfile",
 ]
 

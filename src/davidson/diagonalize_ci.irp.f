@@ -38,8 +38,9 @@ END_PROVIDER
  BEGIN_PROVIDER [ double precision, CI_electronic_energy, (N_states_diag) ]
 &BEGIN_PROVIDER [ double precision, CI_eigenvectors, (N_det,N_states_diag) ]
 &BEGIN_PROVIDER [ double precision, CI_s2, (N_states_diag) ]
+&BEGIN_PROVIDER [ logical, CI_converged ]
    BEGIN_DOC
-   ! Eigenvectors/values of the |CI| matrix
+   ! Eigenvectors/values of the |CI| matrix and its convergence status
    END_DOC
    implicit none
    double precision               :: ovrlp,u_dot_v
@@ -64,6 +65,7 @@ END_PROVIDER
    logical                        :: do_csf
 
    PROVIDE threshold_davidson nthreads_davidson
+   CI_converged = .false.
    ! Guess values for the "N_states" states of the |CI| eigenvectors
    do j=1,min(N_states,N_det)
      do i=1,N_det
@@ -168,10 +170,11 @@ END_PROVIDER
        N_states_diag = N_states_diag_save
        TOUCH N_states_diag
      endif
+     CI_converged = converged
 
    else if (diag_algorithm == "Lapack") then
 
-     if (.not.human_quiet) print *,  'Diagonalization of H using Lapack'
+     print *,  'Diagonalization of H using Lapack'
      allocate (eigenvectors(size(H_matrix_all_dets,1),N_det))
      allocate (eigenvalues(N_det))
 
@@ -371,6 +374,7 @@ END_PROVIDER
      enddo
 
      deallocate(eigenvectors,eigenvalues)
+     CI_converged = .true.
    endif
 
    ! Irrep selection: one pass over the computed states, in both branches.
@@ -447,5 +451,5 @@ subroutine diagonalize_CI
   psi_energy(1:N_states) = CI_electronic_energy(1:N_states)
   psi_s2(1:N_states) = CI_s2(1:N_states)
 
-  SOFT_TOUCH psi_coef CI_electronic_energy CI_energy CI_eigenvectors CI_s2 psi_energy psi_s2
+  SOFT_TOUCH psi_coef CI_electronic_energy CI_energy CI_eigenvectors CI_s2 CI_converged psi_energy psi_s2
 end

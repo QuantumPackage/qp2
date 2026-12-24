@@ -1,9 +1,9 @@
-.. _module_kohn_sham_rs: 
- 
-.. program:: kohn_sham_rs 
- 
-.. default-role:: option 
- 
+.. _module_kohn_sham_rs:
+
+.. program:: kohn_sham_rs
+
+.. default-role:: option
+
 ============
 kohn_sham_rs
 ============
@@ -12,20 +12,20 @@ kohn_sham_rs
 Quick description
 -----------------
 
-The Range-separated Kohn-Sham module performs *Restricted* range-separated Hybrid calculation, 
-which means that only the long-range part of the *exact* exchange is taken into account. 
+The Range-separated Kohn-Sham module performs *Restricted* range-separated Hybrid calculation,
+which means that only the long-range part of the *exact* exchange is taken into account.
 
-The program associated to it is the :ref:`rs_ks_scf` executable. 
+The program associated to it is the :ref:`rs_ks_scf` executable.
 
-.. seealso:: 
- 
-     The documentation of the :ref:`module_dft_keywords` module for the various keywords 
-     such as the exchange/correlation functionals or the range-separation parameter. 
+.. seealso::
+
+     The documentation of the :ref:`module_dft_keywords` module for the various keywords
+     such as the exchange/correlation functionals or the range-separation parameter.
 
 
-.. seealso:: 
-   To see the keywords/options associated to the |SCF| algorithm itself,  
-   see the documentation of the :ref:`module_scf_utils` module. 
+.. seealso::
+   To see the keywords/options associated to the |SCF| algorithm itself,
+   see the documentation of the :ref:`module_scf_utils` module.
 
 
 More advanced description
@@ -38,31 +38,31 @@ The Range-separated Kohn-Sham in an SCF and therefore is based on the :ref:`modu
 The definition of the Fock matrix is in :file:`kohn_sham_rs fock_matrix_rs_ks.irp.f`
 
 
-.. seealso:: 
-   For a more detailed description of the |SCF| structure, 
-   see the documentation of the :ref:`module_scf_utils` module. 
+.. seealso::
+   For a more detailed description of the |SCF| structure,
+   see the documentation of the :ref:`module_scf_utils` module.
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Energy range separated hybrid
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`rs_ks_scf` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`rs_ks_scf`
+
+Providers
+---------
+
 .. c:var:: double ao_potential_alpha_xc
 
 
@@ -100,7 +100,7 @@ Providers
        * :c:data:`fock_matrix_ao_alpha`
        * :c:data:`rs_ks_energy`
 
- 
+
 .. c:var:: double ao_potential_beta_xc
 
 
@@ -138,7 +138,7 @@ Providers
        * :c:data:`fock_matrix_ao_alpha`
        * :c:data:`rs_ks_energy`
 
- 
+
 .. c:var:: double ao_two_e_integral_alpha
 
 
@@ -173,7 +173,7 @@ Providers
        * :c:data:`fock_matrix_alpha_no_xc_ao`
        * :c:data:`rs_ks_energy`
 
- 
+
 .. c:var:: double ao_two_e_integral_beta
 
 
@@ -208,7 +208,7 @@ Providers
        * :c:data:`fock_matrix_alpha_no_xc_ao`
        * :c:data:`rs_ks_energy`
 
- 
+
 .. c:var:: double e_correlation_dft
 
 
@@ -216,7 +216,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_correlation_dft	
+        double precision	:: e_correlation_dft
 
 
     DFT correlation energy: energy_c(1), i.e. the correlation
@@ -240,7 +240,7 @@ Providers
        * :c:data:`extra_e_contrib_density`
        * :c:data:`rs_ks_energy`
 
- 
+
 .. c:var:: double e_exchange_dft
 
 
@@ -248,7 +248,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_exchange_dft	
+        double precision	:: e_exchange_dft
 
 
     DFT exchange energy: energy_x(1), i.e. the exchange energy at
@@ -272,7 +272,7 @@ Providers
        * :c:data:`extra_e_contrib_density`
        * :c:data:`rs_ks_energy`
 
- 
+
 .. c:var:: double extra_e_contrib_density
 
 
@@ -280,13 +280,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: extra_e_contrib_density	
+        double precision	:: extra_e_contrib_density
 
 
     Extra contribution to the SCF energy coming from the density.
-    
+
     For a Hartree-Fock calculation: extra_e_contrib_density = 0
-    
+
     For a Kohn-Sham or Range-separated Kohn-Sham: the exchange/correlation - 1/2 trace of the V_xc potential
 
     Needs:
@@ -305,7 +305,7 @@ Providers
 
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double fock_matrix_alpha_no_xc_ao
 
 
@@ -335,7 +335,7 @@ Providers
 
        * :c:data:`fock_matrix_ao_alpha`
 
- 
+
 .. c:var:: double fock_matrix_ao_alpha
 
 
@@ -369,7 +369,7 @@ Providers
        * :c:data:`rs_ks_energy`
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double fock_matrix_ao_beta
 
 
@@ -403,7 +403,7 @@ Providers
        * :c:data:`rs_ks_energy`
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double fock_matrix_beta_no_xc_ao
 
 
@@ -433,7 +433,7 @@ Providers
 
        * :c:data:`fock_matrix_ao_alpha`
 
- 
+
 .. c:var:: double fock_matrix_energy
 
 
@@ -441,11 +441,11 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: rs_ks_energy	
-        double precision	:: two_e_energy	
-        double precision	:: one_e_energy	
-        double precision	:: fock_matrix_energy	
-        double precision	:: trace_potential_xc	
+        double precision	:: rs_ks_energy
+        double precision	:: two_e_energy
+        double precision	:: one_e_energy
+        double precision	:: fock_matrix_energy
+        double precision	:: trace_potential_xc
 
 
     Range-separated Kohn-Sham energy containing the nuclear repulsion energy, and the various components of this quantity.
@@ -473,7 +473,7 @@ Providers
 
        * :c:data:`extra_e_contrib_density`
 
- 
+
 .. c:var:: double one_e_energy
 
 
@@ -481,11 +481,11 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: rs_ks_energy	
-        double precision	:: two_e_energy	
-        double precision	:: one_e_energy	
-        double precision	:: fock_matrix_energy	
-        double precision	:: trace_potential_xc	
+        double precision	:: rs_ks_energy
+        double precision	:: two_e_energy
+        double precision	:: one_e_energy
+        double precision	:: fock_matrix_energy
+        double precision	:: trace_potential_xc
 
 
     Range-separated Kohn-Sham energy containing the nuclear repulsion energy, and the various components of this quantity.
@@ -513,7 +513,7 @@ Providers
 
        * :c:data:`extra_e_contrib_density`
 
- 
+
 .. c:var:: double rs_ks_energy
 
 
@@ -521,11 +521,11 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: rs_ks_energy	
-        double precision	:: two_e_energy	
-        double precision	:: one_e_energy	
-        double precision	:: fock_matrix_energy	
-        double precision	:: trace_potential_xc	
+        double precision	:: rs_ks_energy
+        double precision	:: two_e_energy
+        double precision	:: one_e_energy
+        double precision	:: fock_matrix_energy
+        double precision	:: trace_potential_xc
 
 
     Range-separated Kohn-Sham energy containing the nuclear repulsion energy, and the various components of this quantity.
@@ -553,7 +553,7 @@ Providers
 
        * :c:data:`extra_e_contrib_density`
 
- 
+
 .. c:var:: double trace_potential_xc
 
 
@@ -561,11 +561,11 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: rs_ks_energy	
-        double precision	:: two_e_energy	
-        double precision	:: one_e_energy	
-        double precision	:: fock_matrix_energy	
-        double precision	:: trace_potential_xc	
+        double precision	:: rs_ks_energy
+        double precision	:: two_e_energy
+        double precision	:: one_e_energy
+        double precision	:: fock_matrix_energy
+        double precision	:: trace_potential_xc
 
 
     Range-separated Kohn-Sham energy containing the nuclear repulsion energy, and the various components of this quantity.
@@ -593,7 +593,7 @@ Providers
 
        * :c:data:`extra_e_contrib_density`
 
- 
+
 .. c:var:: double two_e_energy
 
 
@@ -601,11 +601,11 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: rs_ks_energy	
-        double precision	:: two_e_energy	
-        double precision	:: one_e_energy	
-        double precision	:: fock_matrix_energy	
-        double precision	:: trace_potential_xc	
+        double precision	:: rs_ks_energy
+        double precision	:: two_e_energy
+        double precision	:: one_e_energy
+        double precision	:: fock_matrix_energy
+        double precision	:: trace_potential_xc
 
 
     Range-separated Kohn-Sham energy containing the nuclear repulsion energy, and the various components of this quantity.
@@ -633,11 +633,11 @@ Providers
 
        * :c:data:`extra_e_contrib_density`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void check_coherence_functional(void)
 
 
@@ -663,7 +663,7 @@ Subroutines / functions
        * :c:data:`correlation_functional`
        * :c:data:`exchange_functional`
 
- 
+
 .. c:function:: void create_guess(void)
 
 
@@ -714,7 +714,7 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_label`
 
- 
+
 .. c:function:: void run(void)
 
 
@@ -755,6 +755,7 @@ Subroutines / functions
 
        * :c:func:`ezfio_set_kohn_sham_rs_energy`
        * :c:func:`json_add`
+       * :c:func:`json_finalize`
        * :c:func:`json_init`
        * :c:func:`pg_print_mo_energies`
        * :c:func:`pg_report_mo_symmetry`

@@ -8,6 +8,16 @@ import configparser
 from module_handler import get_binaries
 
 
+def write_rst(path, lines):
+  """Write RST without generator-introduced trailing whitespace."""
+  text = "\n".join(lines)
+  cleaned = "\n".join(line.rstrip() for line in text.splitlines())
+  if text.endswith("\n"):
+    cleaned += "\n"
+  with open(path, 'w') as f:
+    f.write(cleaned)
+
+
 def generate_modules(abs_module, entities, local_entities=None):
   """Generates the doc for modules. local_entities is the entity dict read
      from the module's own IRPF90_man (built modules); when it is None the
@@ -102,8 +112,7 @@ you probably did not run ninja at the root."%
         rst += [p["rst"]]
 
   rst_file = os.path.join('modules', module+".rst")
-  with open(rst_file,'w') as f: 
-      f.write(" \n".join(rst))
+  write_rst(rst_file, rst)
 
   for binary, prog in progs:
     p = subroutines.get(prog.lower())
@@ -112,11 +121,10 @@ you probably did not run ninja at the root."%
     b = os.path.basename(binary)
     rst = [".. _%s:"%(b), "", 
            ".. program:: %s"%(b), "", 
-           "="*len(b), b, "="*len(b), "", ""]
+           "="*max(len(b)+1, 8), b, "="*max(len(b)+1, 8), "", ""]
     rst += [line[3:] for line in p["rst"].splitlines()[8:]]
     rst_file = os.path.join('programs', b+".rst")
-    with open(rst_file,'w') as f: 
-        f.write(" \n".join(rst))
+    write_rst(rst_file, rst)
 
 
 
@@ -211,39 +219,38 @@ def generate_index(entities):
 
   rst_file = os.path.join('programmers_guide','index_providers.rst')
 
-  with open(rst_file,'w') as f: 
-    rst = [ "Index of Providers", 
-            "------------------", 
-            "",
-            ".. hlist::",
-            ""]
+  rst = [ "Index of Providers",
+          "------------------",
+          "",
+          ".. hlist::",
+          ""]
 
-    for e in sorted(entities.keys()):
-        e = entities[e]
-        # Entities declared in the auto-generated ezfio_interface.irp.f are
-        # not documented here: they are the EZFIO parameters of their module
-        # and are rendered from EZFIO.cfg in the module page.
-        if e.get("file") == "ezfio_interface.irp.f":
-            continue
-        if e["type"] == 'p':
-            rst.append("    * :c:data:`%s`" % (e["name"]))
+  for e in sorted(entities.keys()):
+      e = entities[e]
+      # Entities declared in the auto-generated ezfio_interface.irp.f are
+      # not documented here: they are the EZFIO parameters of their module
+      # and are rendered from EZFIO.cfg in the module page.
+      if e.get("file") == "ezfio_interface.irp.f":
+          continue
+      if e["type"] == 'p':
+          rst.append("    * :c:data:`%s`" % (e["name"]))
 
-    rst += [ "","",
-             "Index of Subroutines/Functions", 
-             "------------------------------", 
-             "",
-             ".. hlist::",
-             "" ]
+  rst += [ "","",
+           "Index of Subroutines/Functions",
+           "------------------------------",
+           "",
+           ".. hlist::",
+           "" ]
 
-    for e in sorted(entities.keys()):
-        e = entities[e]
-        if e.get("file") == "ezfio_interface.irp.f":
-            continue
-        if e["type"] == 's':
-            rst.append("    * :c:func:`%s`" % (e["name"]))
+  for e in sorted(entities.keys()):
+      e = entities[e]
+      if e.get("file") == "ezfio_interface.irp.f":
+          continue
+      if e["type"] == 's':
+          rst.append("    * :c:func:`%s`" % (e["name"]))
 
-    rst.append("\n")
-    f.write(" \n".join(rst))
+  rst.append("\n")
+  write_rst(rst_file, rst)
 
 
 

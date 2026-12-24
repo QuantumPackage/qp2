@@ -1,9 +1,9 @@
-.. _module_cipsi_utils: 
- 
-.. program:: cipsi_utils 
- 
-.. default-role:: option 
- 
+.. _module_cipsi_utils:
+
+.. program:: cipsi_utils
+
+.. default-role:: option
+
 ===========
 cipsi_utils
 ===========
@@ -33,12 +33,12 @@ computation.
 * :c:func:`dress_find_sample` (:file:`sample_find.irp.f`) finds the
   sample of a dressed state; it moved here from the removed
   :file:`dressing` module
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double pt2_cw
 
 
@@ -48,8 +48,8 @@ Providers
 
         double precision, allocatable	:: pt2_w	(N_det_generators)
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
-        double precision	:: pt2_w_t	
-        double precision	:: pt2_u_0	
+        double precision	:: pt2_w_t
+        double precision	:: pt2_u_0
         integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
@@ -79,7 +79,7 @@ Providers
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: int pt2_f
 
 
@@ -88,7 +88,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: pt2_f	(N_det_generators)
-        integer	:: pt2_n_tasks_max	
+        integer	:: pt2_n_tasks_max
 
 
     pt2_F(i) is the number of Monte Carlo tasks (combs)
@@ -105,7 +105,6 @@ Providers
 
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_core_orb`
        * :c:data:`n_det_generators`
@@ -114,7 +113,7 @@ Providers
        * :c:data:`pt2_w`
 
 
- 
+
 .. c:var:: int pt2_j
 
 
@@ -128,7 +127,7 @@ Providers
 
     pt2_J contains the list of generators after ordering them according to the
     Monte Carlo sampling.
-    
+
     pt2_R(i) is the number of combs drawn when determinant i is computed.
 
     Needs:
@@ -144,7 +143,7 @@ Providers
        * :c:data:`qp_max_mem`
 
 
- 
+
 .. c:var:: double pt2_match_weight
 
 
@@ -172,7 +171,7 @@ Providers
 
        * :c:data:`selection_weight`
 
- 
+
 .. c:var:: int pt2_mindetinfirstteeth
 
 
@@ -180,8 +179,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pt2_n_teeth	
-        integer	:: pt2_mindetinfirstteeth	
+        integer	:: pt2_n_teeth
+        integer	:: pt2_mindetinfirstteeth
 
 
     pt2_N_teeth: number of comb teeth of the stochastic PT2
@@ -201,7 +200,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
        * :c:data:`psi_det_sorted_gen`
@@ -216,7 +214,7 @@ Providers
        * :c:data:`pt2_j`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: int pt2_n_0
 
 
@@ -226,8 +224,8 @@ Providers
 
         double precision, allocatable	:: pt2_w	(N_det_generators)
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
-        double precision	:: pt2_w_t	
-        double precision	:: pt2_u_0	
+        double precision	:: pt2_w_t
+        double precision	:: pt2_u_0
         integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
@@ -257,7 +255,7 @@ Providers
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: int pt2_n_tasks
 
 
@@ -265,7 +263,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: pt2_n_tasks	
+        integer(size_t)	:: pt2_n_tasks
 
 
     Number of parallel tasks for the Monte Carlo
@@ -284,7 +282,7 @@ Providers
 
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: int pt2_n_tasks_max
 
 
@@ -293,7 +291,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: pt2_f	(N_det_generators)
-        integer	:: pt2_n_tasks_max	
+        integer	:: pt2_n_tasks_max
 
 
     pt2_F(i) is the number of Monte Carlo tasks (combs)
@@ -310,7 +308,6 @@ Providers
 
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_core_orb`
        * :c:data:`n_det_generators`
@@ -319,7 +316,7 @@ Providers
        * :c:data:`pt2_w`
 
 
- 
+
 .. c:var:: int pt2_n_teeth
 
 
@@ -327,8 +324,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pt2_n_teeth	
-        integer	:: pt2_mindetinfirstteeth	
+        integer	:: pt2_n_teeth
+        integer	:: pt2_mindetinfirstteeth
 
 
     pt2_N_teeth: number of comb teeth of the stochastic PT2
@@ -348,7 +345,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det_generators`
        * :c:data:`psi_det_sorted_gen`
@@ -363,7 +359,7 @@ Providers
        * :c:data:`pt2_j`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: int pt2_omp_window
 
 
@@ -371,7 +367,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pt2_omp_window	
+        integer	:: pt2_omp_window
 
 
     Number of walk positions computed in one parallel region.  THIS IS
@@ -382,7 +378,7 @@ Providers
     pt2_stochastic can charge the per-window scratch.
 
 
- 
+
 .. c:var:: double pt2_overlap
 
 
@@ -403,7 +399,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: int pt2_r
 
 
@@ -417,7 +413,7 @@ Providers
 
     pt2_J contains the list of generators after ordering them according to the
     Monte Carlo sampling.
-    
+
     pt2_R(i) is the number of combs drawn when determinant i is computed.
 
     Needs:
@@ -433,7 +429,7 @@ Providers
        * :c:data:`qp_max_mem`
 
 
- 
+
 .. c:var:: int pt2_stoch_istate
 
 
@@ -441,7 +437,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pt2_stoch_istate	
+        integer	:: pt2_stoch_istate
 
 
     State for stochatsic PT2
@@ -454,7 +450,7 @@ Providers
        * :c:data:`pt2_n_teeth`
        * :c:data:`pt2_w`
 
- 
+
 .. c:var:: double pt2_u
 
 
@@ -486,7 +482,7 @@ Providers
 
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: double pt2_u_0
 
 
@@ -496,8 +492,8 @@ Providers
 
         double precision, allocatable	:: pt2_w	(N_det_generators)
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
-        double precision	:: pt2_w_t	
-        double precision	:: pt2_u_0	
+        double precision	:: pt2_w_t
+        double precision	:: pt2_u_0
         integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
@@ -527,7 +523,7 @@ Providers
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: double pt2_w
 
 
@@ -537,8 +533,8 @@ Providers
 
         double precision, allocatable	:: pt2_w	(N_det_generators)
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
-        double precision	:: pt2_w_t	
-        double precision	:: pt2_u_0	
+        double precision	:: pt2_w_t
+        double precision	:: pt2_u_0
         integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
@@ -568,7 +564,7 @@ Providers
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: double pt2_w_t
 
 
@@ -578,8 +574,8 @@ Providers
 
         double precision, allocatable	:: pt2_w	(N_det_generators)
         double precision, allocatable	:: pt2_cw	(0:N_det_generators)
-        double precision	:: pt2_w_t	
-        double precision	:: pt2_u_0	
+        double precision	:: pt2_w_t
+        double precision	:: pt2_u_0
         integer(size_t), allocatable	:: pt2_n_0	(pt2_N_teeth+1)
 
 
@@ -609,7 +605,7 @@ Providers
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
- 
+
 .. c:var:: double selection_weight
 
 
@@ -628,7 +624,6 @@ Providers
        :columns: 3
 
        * :c:data:`c0_weight`
-       * :c:data:`human_quiet`
        * :c:data:`n_states`
        * :c:data:`pt2_match_weight`
        * :c:data:`state_average_weight`
@@ -636,7 +631,7 @@ Providers
        * :c:data:`weight_selection`
 
 
- 
+
 .. c:var:: double variance_match_weight
 
 
@@ -664,11 +659,11 @@ Providers
 
        * :c:data:`selection_weight`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void add_to_selection_buffer(void)
 
 
@@ -707,7 +702,7 @@ Subroutines / functions
 
        * :c:func:`sort_selection_buffer`
 
- 
+
 .. c:function:: void create_selection_buffer(void)
 
 
@@ -743,7 +738,7 @@ Subroutines / functions
 
        * :c:func:`check_mem`
 
- 
+
 .. c:function:: void delete_selection_buffer(void)
 
 
@@ -765,7 +760,7 @@ Subroutines / functions
        * :c:func:`omp_selection`
        * :c:func:`pt2_stochastic`
 
- 
+
 .. c:function:: void dress_find_sample(void)
 
 
@@ -787,7 +782,7 @@ Subroutines / functions
     lookup key into the generator arrays (edI(i), pt2_w(i)) and
     the selected weight pt2_w(i) is the divisor of the estimator
     x =! x +( edI(i) * pt2_W_T / pt2_w(i).)
-    
+
     Moved verbatim from the removed dressing module (2026-11-12);
     the name is kept so that the external declaration in
     pt2_stoch_routines stays untouched.
@@ -799,7 +794,7 @@ Subroutines / functions
 
        * :c:data:`n_det_generators`
 
- 
+
 .. c:function:: void make_selection_buffer_s2(void)
 
 
@@ -844,7 +839,7 @@ Subroutines / functions
        * :c:func:`dsort_big`
        * :c:func:`i8sort_big`
 
- 
+
 .. c:function:: void merge_selection_buffers(void)
 
 
@@ -864,7 +859,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void omp_selection(void)
 
 
@@ -876,7 +871,7 @@ Subroutines / functions
 
 
     Performs the deterministic determinant selection.
-    
+
     In-process OpenMP port of the former distributed selection
     (the task server was removed, 2026-11-12); see the header of this
     file for the design and the determinism contract.
@@ -893,7 +888,6 @@ Subroutines / functions
        * :c:data:`excitation_beta_max`
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -937,7 +931,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`pt2_stochastic`
-       * :c:func:`run_cipsi`
+       * :c:func:`run_cipsi_status`
 
     Calls:
 
@@ -971,7 +965,7 @@ Subroutines / functions
        * :c:data:`threshold_davidson_pt2`
        * :c:data:`variance_match_weight`
 
- 
+
 .. c:function:: void omp_selection_task(void)
 
 
@@ -987,13 +981,13 @@ Subroutines / functions
     merge the local selection buffer into the shared buffer `b' under
     the named critical region, exactly as pt2_omp_task merges into the
     shared heap.
-    
+
     The local buffer is reset (cur = 0, mini = 0) at the start and at
     the end of the task: what a task offers must not depend on which
     thread ran it nor on the previous tasks it received, so the
     offered set is a pure function of (g, j) and the shared top-N
     under pt2_omp_lt is independent of the merge order.
-    
+
     `b_workers(it)' is indexed by the OpenMP thread number clamped to
     0 (the serial warm-up runs outside a parallel region, where
     omp_get_thread_num() returns -1): it then uses slot 1, never
@@ -1024,7 +1018,7 @@ Subroutines / functions
        * :c:func:`select_connected`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void pt2_add(void)
 
 
@@ -1045,7 +1039,7 @@ Subroutines / functions
        * :c:func:`omp_selection`
        * :c:func:`pt2_omp_walk`
 
- 
+
 .. c:function:: void pt2_add2(void)
 
 
@@ -1065,7 +1059,7 @@ Subroutines / functions
 
        * :c:func:`pt2_omp_walk`
 
- 
+
 .. c:function:: void pt2_alloc(void)
 
 
@@ -1087,10 +1081,10 @@ Subroutines / functions
        * :c:func:`omp_selection`
        * :c:func:`pt2_omp_walk`
        * :c:func:`pt2_stochastic`
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
- 
+
 .. c:function:: void pt2_dealloc(void)
 
 
@@ -1112,10 +1106,10 @@ Subroutines / functions
        * :c:func:`omp_selection`
        * :c:func:`pt2_omp_walk`
        * :c:func:`pt2_stochastic`
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
- 
+
 .. c:function:: void pt2_deserialize(void)
 
 
@@ -1130,7 +1124,7 @@ Subroutines / functions
     pt2_serialize: n entries each of pt2, rpt2 and variance,
     then the n x n overlap matrix.
 
- 
+
 .. c:function:: void pt2_find_sample(void)
 
 
@@ -1152,7 +1146,7 @@ Subroutines / functions
 
        * :c:data:`n_det_generators`
 
- 
+
 .. c:function:: void pt2_find_sample_lr(void)
 
 
@@ -1175,7 +1169,7 @@ Subroutines / functions
 
        * :c:data:`n_det_generators`
 
- 
+
 .. c:function:: void pt2_omp_lt(void)
 
 
@@ -1194,7 +1188,7 @@ Subroutines / functions
     total order, and that is all the heap needs.  Ties are real
     (symmetry-equivalent determinants carry bit-identical weights), so
     this is what makes the retained set independent of the merge order.
-    
+
     Entry i1 of buffer b1 is compared with entry i2 of buffer b2; the
     heap routines pass the same buffer twice.  (A single-buffer dummy
     cannot express the cross-buffer comparison that pt2_omp_merge needs.)
@@ -1206,7 +1200,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void pt2_omp_merge(void)
 
 
@@ -1220,11 +1214,11 @@ Subroutines / functions
     Merge one local selection buffer into the shared max-heap, keeping
     the dst%N best candidates under the total order of pt2_omp_lt.
     No sort of src is needed and its order is irrelevant (lemma 3).
-    
+
     Invariant on entry and exit: positions 1..dst%cur form a max-heap
     under pt2_omp_lt (the root is the worst kept candidate), and
     dst%mini = dst%val(1) when the buffer is full, 0 otherwise.
-    
+
     (i) A rejected entry is not better than the current worst kept, so it
     cannot belong to the final dst%N smallest.  (ii) Replacing the root
     and sifting down restores the heap.
@@ -1252,7 +1246,7 @@ Subroutines / functions
        * :c:func:`pt2_omp_sift_down`
        * :c:func:`pt2_omp_sift_up`
 
- 
+
 .. c:function:: void pt2_omp_sift_down(void)
 
 
@@ -1283,7 +1277,7 @@ Subroutines / functions
        * :c:func:`pt2_omp_merge`
        * :c:func:`pt2_omp_sort`
 
- 
+
 .. c:function:: void pt2_omp_sift_up(void)
 
 
@@ -1311,7 +1305,7 @@ Subroutines / functions
 
        * :c:func:`pt2_omp_merge`
 
- 
+
 .. c:function:: void pt2_omp_sort(void)
 
 
@@ -1326,7 +1320,7 @@ Subroutines / functions
     pt2_omp_lt (ascending weight, ties ordered by determinant).  This is
     the replacement of sort_selection_buffer, which cannot be used on
     this buffer because it reads b%val(b%N) unguarded.
-    
+
     b%cur is used as the live heap size: it is shrunk as the sorted
     suffix grows, and restored to its entry value before returning.
 
@@ -1352,7 +1346,7 @@ Subroutines / functions
 
        * :c:func:`pt2_omp_sift_down`
 
- 
+
 .. c:function:: void pt2_omp_task(void)
 
 
@@ -1367,14 +1361,14 @@ Subroutines / functions
     the generator g = pt2_J(pos) into the caller-provided accumulator
     `pt2_out', and merge the local selection buffer into the shared one
     under the named critical region.
-    
+
     `pt2_out' is either the generator's own slot (serial warm-up, running
     accumulation, exactly the sequential reference) or a private
     per-(position,subset) accumulator that the consume phase folds into
     the generator's slot in the fixed order 1..pt2_F(g).  The subset
     never sees the accumulator of another subset, and it starts from a
     zeroed accumulator, so its value depends on (g, j) only.
-    
+
     The local buffer is reset at the start and at the end of every
     subset: what a subset offers must not depend on which thread ran it
     nor on the previous subsets (add_to_selection_buffer drops the entry
@@ -1411,7 +1405,7 @@ Subroutines / functions
        * :c:func:`select_connected`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void pt2_omp_walk(void)
 
 
@@ -1428,7 +1422,7 @@ Subroutines / functions
     Runs on a single thread, computes a window of pt2_omp_window
     positions in one parallel-do region, then consumes the positions of
     the window in order.
-    
+
     `E' is the total CI energy of the current state; `pos_warm' is the
     position already computed by the serial warm-up (skipped here);
     `nproc_target' is the size of the team, the walking thread included.
@@ -1438,7 +1432,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`n_det_generators`
        * :c:data:`n_states`
        * :c:data:`nthreads_pt2`
@@ -1471,7 +1464,7 @@ Subroutines / functions
        * :c:func:`pt2_stats_report`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void pt2_serialize(void)
 
 
@@ -1486,7 +1479,7 @@ Subroutines / functions
     the n x n overlap matrix of a pt2_type into x, in that
     order (3*n + n*n doubles).
 
- 
+
 .. c:function:: void pt2_stochastic(void)
 
 
@@ -1502,7 +1495,7 @@ Subroutines / functions
     allocates the per-state storage, runs the serial warm-up and the
     parallel region, then does the per-state epilogue and the final
     selection epilogue.
-    
+
     `E' is the total CI energy of each state (psi_energy_with_nucl_rep);
     `relative_error' is the target relative stochastic error on PT2;
     `N_in' is the number of determinants to select (0 for qp_run pt2).
@@ -1521,7 +1514,6 @@ Subroutines / functions
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
        * :c:data:`h0_type`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1576,8 +1568,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 
@@ -1617,7 +1609,7 @@ Subroutines / functions
        * :c:data:`threshold_davidson_pt2`
        * :c:data:`variance_match_weight`
 
- 
+
 .. c:function:: void remove_duplicates_in_selection_buffer(void)
 
 
@@ -1656,7 +1648,7 @@ Subroutines / functions
        * :c:func:`check_mem`
        * :c:func:`i8sort_big`
 
- 
+
 .. c:function:: void sort_selection_buffer(void)
 
 
@@ -1693,7 +1685,7 @@ Subroutines / functions
 
        * :c:func:`dsort_big`
 
- 
+
 .. c:function:: void testteethbuilding(void)
 
 
@@ -1727,7 +1719,7 @@ Subroutines / functions
 
        * :c:func:`check_mem`
 
- 
+
 .. c:function:: void update_pt2_and_variance_weights(void)
 
 

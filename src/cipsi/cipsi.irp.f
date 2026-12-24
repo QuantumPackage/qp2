@@ -1,6 +1,6 @@
 use sizet
 
-subroutine run_cipsi
+subroutine run_cipsi_status(status, reason)
  use sizet
 
   BEGIN_DOC
@@ -9,10 +9,13 @@ subroutine run_cipsi
   END_DOC
 
   use selection_types
-  use qp_json, only: json_add
 
   implicit none
+  character(len=*), intent(out) :: status, reason
   integer                        :: i,j,k
+  integer                        :: json_status
+  logical                        :: stop_requested, converged, json_error
+  character(len=32)              :: final_status, final_reason
   type(pt2_type)                 :: pt2_data, pt2_data_err
   double precision, allocatable  :: zeros(:)
   integer(size_t)                :: to_select
@@ -22,6 +25,12 @@ subroutine run_cipsi
   double precision :: rss
   double precision, external :: memory_of_double
   PROVIDE H_apply_buffer_allocated
+
+  status = 'failed'
+  reason = 'cipsi_not_finished'
+  stop_requested = .false.
+  converged = .false.
+  json_error = .false.
 
   threshold_generators = 1.d0
   SOFT_TOUCH threshold_generators
@@ -80,6 +89,7 @@ subroutine run_cipsi
         (maxval(abs(pt2_data % variance(1:N_states))) > variance_max) .and.     &
         (correlation_energy_ratio <= correlation_energy_ratio_max)   &
         )
+      write(*,'(A)')  '--------------------------------------------------------------------------------'
 
     to_select = int(sqrt(dble(N_states))*dble(N_det)*selection_factor, size_t)
     to_select = max(int(N_states_diag, size_t), to_select)
@@ -112,11 +122,18 @@ subroutine run_cipsi
     call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
 
     call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+    call print_extrapolated_energy()
     call print_mol_properties()
-    call json_add('/results/cipsi/algorithm', 'deterministic')
-    call write_cipsi_json(pt2_data,pt2_data_err)
+    converged = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+                (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) .or. &
+                (correlation_energy_ratio > correlation_energy_ratio_max)
+    call cipsi_json_iteration('deterministic', pt2_data, pt2_data_err, converged, json_status)
+    if (json_status /= 0) json_error = .true.
 
-    if (qp_stop()) exit
+    if (qp_stop()) then
+      stop_requested = .true.
+      exit
+    endif
 
     ! Add selected determinants
     call copy_H_apply_buffer_to_wf()
@@ -132,11 +149,16 @@ subroutine run_cipsi
     call diagonalize_CI
     call save_wavefunction
     call save_energy(psi_energy_with_nucl_rep, zeros)
-    if (qp_stop()) exit
+    if (qp_stop()) then
+      stop_requested = .true.
+      exit
+    endif
   enddo
 
+  if (.not. stop_requested) stop_requested = qp_stop()
+
   ! If stopped because N_det > N_det_max, do an extra iteration to compute the PT2
-  if ((.not.qp_stop()).and.                                          &
+  if ((.not. stop_requested).and.                                     &
         (N_det > N_det_max) .and.                                    &
         (maxval(abs(pt2_data % pt2(1:N_states))) > pt2_max) .and.    &
         (maxval(abs(pt2_data % variance(1:N_states))) > variance_max) .and.&
@@ -158,13 +180,47 @@ subroutine run_cipsi
     call print_summary(psi_energy_with_nucl_rep(1:N_states), &
       pt2_data, pt2_data_err, int(N_det,4),int(N_configuration,4),N_states,psi_s2)
     call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+    call print_extrapolated_energy()
     call print_mol_properties()
-    call write_cipsi_json(pt2_data,pt2_data_err)
+    converged = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+                (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) .or. &
+                (correlation_energy_ratio > correlation_energy_ratio_max)
+    call cipsi_json_iteration('deterministic', pt2_data, pt2_data_err, converged, json_status)
+    if (json_status /= 0) json_error = .true.
+    if (.not. stop_requested) stop_requested = qp_stop()
   endif
-  call print_cipsi_rule(N_states)
-  call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, int(N_det,4))
+
+  converged = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+              (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) .or. &
+              (correlation_energy_ratio > correlation_energy_ratio_max)
+  final_status = 'failed'
+  final_reason = 'cipsi_not_converged'
+  if (stop_requested) then
+    final_status = 'stopped'
+    final_reason = 'qp_stop'
+  else if (json_error) then
+    final_reason = 'json_transaction'
+  else if (converged) then
+    final_status = 'completed'
+    final_reason = ''
+  else if (N_det >= N_det_max) then
+    final_reason = 'n_det_max'
+  endif
+  status = trim(final_status)
+  reason = trim(final_reason)
+
   call pt2_dealloc(pt2_data)
   call pt2_dealloc(pt2_data_err)
 
-end
+end subroutine run_cipsi_status
+
+
+subroutine run_cipsi
+  implicit none
+  BEGIN_DOC
+! Legacy entry point; status is available through run_cipsi_status.
+  END_DOC
+  character(len=32) :: status, reason
+  call run_cipsi_status(status, reason)
+end subroutine run_cipsi
 

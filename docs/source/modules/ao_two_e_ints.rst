@@ -1,9 +1,9 @@
-.. _module_ao_two_e_ints: 
- 
-.. program:: ao_two_e_ints 
- 
-.. default-role:: option 
- 
+.. _module_ao_two_e_ints:
+
+.. program:: ao_two_e_ints
+
+.. default-role:: option
+
 ==================
 ao_two_e_ints
 ==================
@@ -28,63 +28,63 @@ The conventions are:
 
 * for |AO| integrals: :math:`(ij|kl) = (11|22) = \langle ik|jl
   \rangle = \langle 12|12 \rangle`
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: io_ao_two_e_integrals
- 
+
     Read/Write |AO| integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: io_ao_cholesky
- 
+
     Read/Write |AO| Cholesky integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: ao_integrals_threshold
- 
+
     If | (pq|rs) | < `ao_integrals_threshold` then (pq|rs) is zero
- 
+
     Default: 1.e-15
- 
+
 .. option:: ao_cholesky_threshold
- 
+
     If | (ii|jj) | < `ao_cholesky_threshold` then (ii|jj) is zero
- 
+
     Default: 1.e-12
- 
+
 .. option:: do_ao_cholesky
- 
+
     Perform Cholesky decomposition of AO integrals
- 
+
     Default: True
- 
+
 .. option:: io_ao_two_e_integrals_erf
- 
+
     Read/Write |AO| erf integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: use_only_lr
- 
+
     If true, use only the long range part of the two-electron integrals instead of 1/r12
- 
+
     Default: False
- 
- 
-Programs 
--------- 
- 
- * :ref:`test_libcint` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`test_libcint`
+
+Providers
+---------
+
 .. c:var:: double ao_2e_cgtos_schwartz
 
 
@@ -106,7 +106,7 @@ Providers
        * :c:data:`ao_prim_num`
 
 
- 
+
 .. c:var:: double ao_integrals_cache
 
 
@@ -135,7 +135,7 @@ Providers
 
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: int ao_integrals_cache_max
 
 
@@ -143,8 +143,8 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: ao_integrals_cache_min	
-        integer(size_t)	:: ao_integrals_cache_max	
+        integer(size_t)	:: ao_integrals_cache_min
+        integer(size_t)	:: ao_integrals_cache_max
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -165,7 +165,7 @@ Providers
        * :c:data:`ao_integrals_cache_periodic`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: int ao_integrals_cache_min
 
 
@@ -173,8 +173,8 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: ao_integrals_cache_min	
-        integer(size_t)	:: ao_integrals_cache_max	
+        integer(size_t)	:: ao_integrals_cache_min
+        integer(size_t)	:: ao_integrals_cache_max
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -195,7 +195,7 @@ Providers
        * :c:data:`ao_integrals_cache_periodic`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double _Complex ao_integrals_cache_periodic
 
 
@@ -218,7 +218,7 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
 
 
- 
+
 .. c:var:: double ao_integrals_erf_cache
 
 
@@ -241,7 +241,7 @@ Providers
        * :c:data:`ao_two_e_integrals_erf_in_map`
 
 
- 
+
 .. c:var:: int ao_integrals_erf_cache_max
 
 
@@ -249,8 +249,8 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: ao_integrals_erf_cache_min	
-        integer(size_t)	:: ao_integrals_erf_cache_max	
+        integer(size_t)	:: ao_integrals_erf_cache_min
+        integer(size_t)	:: ao_integrals_erf_cache_max
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -269,7 +269,7 @@ Providers
 
        * :c:data:`ao_integrals_erf_cache`
 
- 
+
 .. c:var:: int ao_integrals_erf_cache_min
 
 
@@ -277,8 +277,8 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: ao_integrals_erf_cache_min	
-        integer(size_t)	:: ao_integrals_erf_cache_max	
+        integer(size_t)	:: ao_integrals_erf_cache_min
+        integer(size_t)	:: ao_integrals_erf_cache_max
 
 
     Min and max values of the AOs for which the integrals are in the cache
@@ -297,7 +297,7 @@ Providers
 
        * :c:data:`ao_integrals_erf_cache`
 
- 
+
 .. c:var:: int ao_integrals_erf_map
 
 
@@ -305,7 +305,7 @@ Providers
 
     .. code:: fortran
 
-        type(map_type)	:: ao_integrals_erf_map	
+        type(map_type)	:: ao_integrals_erf_map
 
 
     |AO| integrals
@@ -325,7 +325,7 @@ Providers
        * :c:data:`ao_integrals_erf_cache`
        * :c:data:`ao_two_e_integrals_erf_in_map`
 
- 
+
 .. c:var:: int ao_integrals_map
 
 
@@ -333,7 +333,7 @@ Providers
 
     .. code:: fortran
 
-        type(map_type)	:: ao_integrals_map	
+        type(map_type)	:: ao_integrals_map
 
 
     AO integrals
@@ -355,7 +355,7 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double ao_two_e_integral_erf_schwartz
 
 
@@ -392,7 +392,7 @@ Providers
 
        * :c:data:`ao_two_e_integrals_erf_in_map`
 
- 
+
 .. c:var:: double ao_two_e_integral_schwartz
 
 
@@ -427,7 +427,7 @@ Providers
 
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double ao_two_e_integral_schwartz_cgtos
 
 
@@ -467,7 +467,7 @@ Providers
 
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: bool ao_two_e_integrals_erf_in_map
 
 
@@ -475,7 +475,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: ao_two_e_integrals_erf_in_map	
+        logical	:: ao_two_e_integrals_erf_in_map
 
 
     Map of Atomic integrals
@@ -511,7 +511,7 @@ Providers
 
        * :c:data:`ao_integrals_erf_cache`
 
- 
+
 .. c:var:: bool ao_two_e_integrals_in_map
 
 
@@ -519,7 +519,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: ao_two_e_integrals_in_map	
+        logical	:: ao_two_e_integrals_in_map
 
 
     Map of Atomic integrals
@@ -555,7 +555,7 @@ Providers
        * :c:data:`ao_integrals_cache_periodic`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double cholesky_ao
 
 
@@ -563,19 +563,19 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: cholesky_ao_num	
+        integer(size_t)	:: cholesky_ao_num
         double precision, allocatable	:: cholesky_ao	(ao_num,ao_num,1)
 
 
     Cholesky vectors in AO basis: (ik|a):
     <ij|kl> = (ik|jl) = sum_a (ik|a).(a|jl)
-    
+
     Last dimension of cholesky_ao is cholesky_ao_num
-    
+
     https://mogp-emulator.readthedocs.io/en/latest/methods/proc/ProcPivotedCholesky.html
-    
+
     https://doi.org/10.1016/j.apnum.2011.10.001 : Page 4, Algorithm 1
-    
+
     https://www.diva-portal.org/smash/get/diva2:396223/FULLTEXT01.pdf
 
     Needs:
@@ -604,7 +604,6 @@ Providers
        * :c:data:`do_direct_integrals`
        * :c:data:`elec_num`
        * :c:data:`ezfio_work_dir`
-       * :c:data:`human_quiet`
        * :c:data:`is_periodic`
        * :c:data:`mpi_master`
        * :c:data:`n_pt_max_integrals`
@@ -625,7 +624,7 @@ Providers
 
        * :c:data:`cholesky_ao_transp`
 
- 
+
 .. c:var:: int cholesky_ao_num
 
 
@@ -633,19 +632,19 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: cholesky_ao_num	
+        integer(size_t)	:: cholesky_ao_num
         double precision, allocatable	:: cholesky_ao	(ao_num,ao_num,1)
 
 
     Cholesky vectors in AO basis: (ik|a):
     <ij|kl> = (ik|jl) = sum_a (ik|a).(a|jl)
-    
+
     Last dimension of cholesky_ao is cholesky_ao_num
-    
+
     https://mogp-emulator.readthedocs.io/en/latest/methods/proc/ProcPivotedCholesky.html
-    
+
     https://doi.org/10.1016/j.apnum.2011.10.001 : Page 4, Algorithm 1
-    
+
     https://www.diva-portal.org/smash/get/diva2:396223/FULLTEXT01.pdf
 
     Needs:
@@ -674,7 +673,6 @@ Providers
        * :c:data:`do_direct_integrals`
        * :c:data:`elec_num`
        * :c:data:`ezfio_work_dir`
-       * :c:data:`human_quiet`
        * :c:data:`is_periodic`
        * :c:data:`mpi_master`
        * :c:data:`n_pt_max_integrals`
@@ -695,7 +693,7 @@ Providers
 
        * :c:data:`cholesky_ao_transp`
 
- 
+
 .. c:var:: double cholesky_ao_transp
 
 
@@ -717,7 +715,7 @@ Providers
        * :c:data:`cholesky_ao_num`
 
 
- 
+
 .. c:var:: bool do_direct_integrals
 
 
@@ -725,7 +723,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_direct_integrals	
+        logical	:: do_direct_integrals
 
 
     Compute integrals on the fly
@@ -744,7 +742,7 @@ Providers
 
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double gauleg_t2
 
 
@@ -767,7 +765,7 @@ Providers
        * :c:data:`n_pt_max_integrals`
 
 
- 
+
 .. c:var:: double gauleg_w
 
 
@@ -790,7 +788,7 @@ Providers
        * :c:data:`n_pt_max_integrals`
 
 
- 
+
 .. c:function:: void i_x1_new(void)
 
 
@@ -828,7 +826,7 @@ Providers
        * :c:func:`i_x1_new`
        * :c:func:`i_x2_new`
 
- 
+
 .. c:function:: void i_x1_new_cgtos(void)
 
 
@@ -865,7 +863,7 @@ Providers
        * :c:func:`i_x1_new_cgtos`
        * :c:func:`i_x2_new_cgtos`
 
- 
+
 .. c:function:: void i_x1_pol_mult_a1(void)
 
 
@@ -894,7 +892,7 @@ Providers
 
        * :c:func:`i_x2_pol_mult`
 
- 
+
 .. c:function:: void i_x1_pol_mult_a1_cgtos(void)
 
 
@@ -924,7 +922,7 @@ Providers
        * :c:func:`i_x2_pol_mult_cgtos`
        * :c:func:`multiply_cpoly`
 
- 
+
 .. c:function:: void i_x1_pol_mult_a2(void)
 
 
@@ -953,7 +951,7 @@ Providers
        * :c:func:`i_x1_pol_mult_a1`
        * :c:func:`i_x2_pol_mult`
 
- 
+
 .. c:function:: void i_x1_pol_mult_a2_cgtos(void)
 
 
@@ -983,7 +981,7 @@ Providers
        * :c:func:`i_x2_pol_mult_cgtos`
        * :c:func:`multiply_cpoly`
 
- 
+
 .. c:function:: void i_x1_pol_mult_recurs(void)
 
 
@@ -1013,7 +1011,7 @@ Providers
        * :c:func:`i_x1_pol_mult_a2`
        * :c:func:`i_x1_pol_mult_recurs`
 
- 
+
 .. c:function:: void i_x1_pol_mult_recurs_cgtos(void)
 
 
@@ -1044,7 +1042,7 @@ Providers
        * :c:func:`i_x1_pol_mult_recurs_cgtos`
        * :c:func:`multiply_cpoly`
 
- 
+
 .. c:function:: void i_x2_new(void)
 
 
@@ -1078,7 +1076,7 @@ Providers
 
        * :c:func:`i_x1_new`
 
- 
+
 .. c:function:: void i_x2_new_cgtos(void)
 
 
@@ -1112,7 +1110,7 @@ Providers
 
        * :c:func:`i_x1_new_cgtos`
 
- 
+
 .. c:function:: void i_x2_pol_mult(void)
 
 
@@ -1142,7 +1140,7 @@ Providers
 
        * :c:func:`i_x2_pol_mult`
 
- 
+
 .. c:function:: void i_x2_pol_mult_cgtos(void)
 
 
@@ -1173,11 +1171,11 @@ Providers
        * :c:func:`i_x2_pol_mult_cgtos`
        * :c:func:`multiply_cpoly`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void ao_2e_cgtos_schwartz_accel(void)
 
 
@@ -1213,7 +1211,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_cpoly_and_cgaussian_log`
 
- 
+
 .. c:function:: void ao_idx2_sq(void)
 
 
@@ -1237,7 +1235,7 @@ Subroutines / functions
 
        * :c:func:`two_e_integrals_index_2fold`
 
- 
+
 .. c:function:: void ao_idx2_sq_rev(void)
 
 
@@ -1257,7 +1255,7 @@ Subroutines / functions
 
        * :c:func:`two_e_integrals_index_reverse_2fold`
 
- 
+
 .. c:function:: void ao_idx2_tri_key(void)
 
 
@@ -1280,7 +1278,7 @@ Subroutines / functions
 
        * :c:func:`two_e_integrals_index_2fold`
 
- 
+
 .. c:function:: void ao_idx2_tri_rev_key(void)
 
 
@@ -1300,7 +1298,7 @@ Subroutines / functions
 
        * :c:func:`two_e_integrals_index_reverse_2fold`
 
- 
+
 .. c:function:: void ao_l4(void)
 
 
@@ -1320,7 +1318,7 @@ Subroutines / functions
 
        * :c:data:`ao_l`
 
- 
+
 .. c:function:: void ao_two_e_integral(void)
 
 
@@ -1355,7 +1353,7 @@ Subroutines / functions
 
        * :c:func:`cgtos_not_implemented`
 
- 
+
 .. c:function:: void ao_two_e_integral_cgtos(void)
 
 
@@ -1378,7 +1376,7 @@ Subroutines / functions
 
        * :c:data:`ao_prim_num`
 
- 
+
 .. c:function:: void ao_two_e_integral_cgtos_prim(void)
 
 
@@ -1415,7 +1413,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_cpoly_and_cgaussian_log`
 
- 
+
 .. c:function:: void ao_two_e_integral_erf(void)
 
 
@@ -1453,7 +1451,7 @@ Subroutines / functions
        * :c:func:`cgtos_not_implemented`
        * :c:func:`give_explicit_poly_and_gaussian`
 
- 
+
 .. c:function:: void ao_two_e_integral_general(void)
 
 
@@ -1487,7 +1485,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian`
 
- 
+
 .. c:function:: void ao_two_e_integral_schwartz_accel(void)
 
 
@@ -1522,7 +1520,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian`
 
- 
+
 .. c:function:: void ao_two_e_integral_schwartz_accel_erf(void)
 
 
@@ -1557,7 +1555,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian`
 
- 
+
 .. c:function:: void ao_two_e_integral_zero(void)
 
 
@@ -1592,7 +1590,7 @@ Subroutines / functions
        * :c:data:`read_ao_two_e_integrals`
        * :c:data:`use_cgtos`
 
- 
+
 .. c:function:: void clear_ao_erf_map(void)
 
 
@@ -1619,7 +1617,7 @@ Subroutines / functions
 
        * :c:func:`map_deinit`
 
- 
+
 .. c:function:: void clear_ao_map(void)
 
 
@@ -1646,7 +1644,7 @@ Subroutines / functions
 
        * :c:func:`map_deinit`
 
- 
+
 .. c:function:: void compute_ao_integrals_erf_jl(void)
 
 
@@ -1682,7 +1680,7 @@ Subroutines / functions
 
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void compute_ao_integrals_jl(void)
 
 
@@ -1717,7 +1715,7 @@ Subroutines / functions
 
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void compute_ao_two_e_integrals(void)
 
 
@@ -1737,7 +1735,7 @@ Subroutines / functions
 
        * :c:data:`ao_num`
 
- 
+
 .. c:function:: void compute_ao_two_e_integrals_erf(void)
 
 
@@ -1758,7 +1756,7 @@ Subroutines / functions
        * :c:data:`ao_num`
        * :c:data:`ao_two_e_integral_erf_schwartz`
 
- 
+
 .. c:function:: void do_schwartz_accel(void)
 
 
@@ -1779,7 +1777,7 @@ Subroutines / functions
        * :c:data:`ao_prim_num`
        * :c:data:`do_ao_cholesky`
 
- 
+
 .. c:function:: void dump_ao_integrals_erf(void)
 
 
@@ -1806,7 +1804,7 @@ Subroutines / functions
 
        * :c:func:`ezfio_set_work_empty`
 
- 
+
 .. c:function:: void eri(void)
 
 
@@ -1830,7 +1828,7 @@ Subroutines / functions
 
        * :c:func:`integrale_new`
 
- 
+
 .. c:function:: void eri_cgtos(void)
 
 
@@ -1854,7 +1852,7 @@ Subroutines / functions
 
        * :c:func:`integrale_new_cgtos`
 
- 
+
 .. c:function:: void eri_erf(void)
 
 
@@ -1866,12 +1864,12 @@ Subroutines / functions
 
 
     Atomic primtive two-electron integral between the 4 primitives :
-    
+
     * primitive 1 : $x_1^{a_x} y_1^{a_y} z_1^{a_z} \exp(-\alpha * r1^2)$
     * primitive 2 : $x_1^{b_x} y_1^{b_y} z_1^{b_z} \exp(- \beta * r1^2)$
     * primitive 3 : $x_2^{c_x} y_2^{c_y} z_2^{c_z} \exp(-\delta * r2^2)$
     * primitive 4 : $x_2^{d_x} y_2^{d_y} z_2^{d_z} \exp(-\gamma * r2^2)$
-    
+
 
     Needs:
 
@@ -1887,7 +1885,7 @@ Subroutines / functions
 
        * :c:func:`integrale_new_erf`
 
- 
+
 .. c:function:: void gauleg(void)
 
 
@@ -1907,7 +1905,7 @@ Subroutines / functions
 
        * :c:data:`gauleg_t2`
 
- 
+
 .. c:function:: void general_primitive_integral(void)
 
 
@@ -1930,7 +1928,7 @@ Subroutines / functions
        * :c:func:`add_poly_multiply`
        * :c:func:`give_polynom_mult_center_x`
 
- 
+
 .. c:function:: void general_primitive_integral_cgtos(void)
 
 
@@ -1942,9 +1940,9 @@ Subroutines / functions
                                                                   Q_new, Q_center, lfact_q, q, q_inv, iorder_q)
 
 
-    
+
     Computes the integral <pq|rs> where p,q,r,s are cos-cGTOS primitives
-    
+
     lfact_p, lfact_q: exponents of the Gaussian-product factors (see
     give_explicit_cpoly_and_cgaussian_log), combined with the Boys function in
     crint_sum_shift. The callers add to lfact_q the logarithm of the plane-wave
@@ -1952,7 +1950,7 @@ Subroutines / functions
     exp(lfact) and this prefactor overflow / underflow separately (e.g. Re lfact
     = k^2 Re(1/zeta) for the diagonal of a primitive), their product does not.
     Negligible pairs are marked by Re(p) or Re(q) = 1e14.
-    
+
 
     Calls:
 
@@ -1963,7 +1961,7 @@ Subroutines / functions
        * :c:func:`give_cpolynom_mult_center_x`
        * :c:func:`multiply_cpoly`
 
- 
+
 .. c:function:: void general_primitive_integral_erf(void)
 
 
@@ -1994,7 +1992,7 @@ Subroutines / functions
        * :c:func:`give_polynom_mult_center_x`
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void get_ao_erf_map_size(void)
 
 
@@ -2014,7 +2012,7 @@ Subroutines / functions
 
        * :c:data:`ao_integrals_erf_map`
 
- 
+
 .. c:function:: void get_ao_integ_chol(void)
 
 
@@ -2036,7 +2034,7 @@ Subroutines / functions
        * :c:data:`cholesky_ao_num`
        * :c:data:`cholesky_ao_transp`
 
- 
+
 .. c:function:: void get_ao_map_size(void)
 
 
@@ -2056,7 +2054,7 @@ Subroutines / functions
 
        * :c:data:`ao_integrals_map`
 
- 
+
 .. c:function:: void get_ao_two_e_integral(void)
 
 
@@ -2068,7 +2066,7 @@ Subroutines / functions
 
 
     Gets one AO bi-electronic integral from the AO map in PHYSICIST NOTATION
-    
+
     <1:k, 2:l \|1:i, 2:j>
 
     Needs:
@@ -2088,7 +2086,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_ao_two_e_integral_erf(void)
 
 
@@ -2120,7 +2118,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_ao_two_e_integral_periodic(void)
 
 
@@ -2151,7 +2149,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index_2fold`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals(void)
 
 
@@ -2174,7 +2172,7 @@ Subroutines / functions
        * :c:data:`ao_integrals_map`
        * :c:data:`ao_two_e_integrals_in_map`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals_erf(void)
 
 
@@ -2197,7 +2195,7 @@ Subroutines / functions
        * :c:data:`ao_integrals_threshold`
        * :c:data:`ao_two_e_integrals_erf_in_map`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals_erf_non_zero(void)
 
 
@@ -2229,7 +2227,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals_non_zero(void)
 
 
@@ -2260,7 +2258,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals_non_zero_jl(void)
 
 
@@ -2290,7 +2288,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals_non_zero_jl_from_list(void)
 
 
@@ -2320,7 +2318,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_ao_two_e_integrals_periodic(void)
 
 
@@ -2343,7 +2341,7 @@ Subroutines / functions
        * :c:data:`ao_integrals_map`
        * :c:data:`ao_two_e_integrals_in_map`
 
- 
+
 .. c:function:: void give_cpolynom_mult_center_x(void)
 
 
@@ -2357,7 +2355,7 @@ Subroutines / functions
 
     subroutine that returns the explicit polynom in term of the "t"
     variable of the following polynoms :
-    
+
     $I_{x_1}(a_x,d_x,p,q) \, I_{x_1}(a_y,d_y,p,q) \, I_{x_1}(a_z,d_z,p,q)$
 
     Called by:
@@ -2374,7 +2372,7 @@ Subroutines / functions
 
        * :c:func:`i_x1_pol_mult_cgtos`
 
- 
+
 .. c:function:: void give_polynom_mult_center_x(void)
 
 
@@ -2387,7 +2385,7 @@ Subroutines / functions
 
     subroutine that returns the explicit polynom in term of the "t"
     variable of the following polynomw :
-    
+
     $I_{x_1}(a_x,d_x,p,q) \, I_{x_1}(a_y,d_y,p,q) \, I_{x_1}(a_z,d_z,p,q)$
 
     Called by:
@@ -2405,7 +2403,7 @@ Subroutines / functions
 
        * :c:func:`i_x1_pol_mult`
 
- 
+
 .. c:function:: void i_x1_pol_mult(void)
 
 
@@ -2435,7 +2433,7 @@ Subroutines / functions
        * :c:func:`i_x1_pol_mult_recurs`
        * :c:func:`i_x2_pol_mult`
 
- 
+
 .. c:function:: void i_x1_pol_mult_cgtos(void)
 
 
@@ -2465,7 +2463,7 @@ Subroutines / functions
        * :c:func:`i_x1_pol_mult_recurs_cgtos`
        * :c:func:`i_x2_pol_mult_cgtos`
 
- 
+
 .. c:function:: void idx2_tri_int(void)
 
 
@@ -2480,7 +2478,7 @@ Subroutines / functions
     indices $(i,j)$: $ij = \min(i,j) + (\max(i,j)^2 - \max(i,j))/2$.
     The index is the same for $(i,j)$ and $(j,i)$.
 
- 
+
 .. c:function:: void idx2_tri_rev_int(void)
 
 
@@ -2493,7 +2491,7 @@ Subroutines / functions
 
     return i<=k
 
- 
+
 .. c:function:: void insert_into_ao_integrals_erf_map(void)
 
 
@@ -2527,7 +2525,7 @@ Subroutines / functions
 
        * :c:func:`map_append`
 
- 
+
 .. c:function:: void insert_into_ao_integrals_map(void)
 
 
@@ -2561,7 +2559,7 @@ Subroutines / functions
 
        * :c:func:`map_append`
 
- 
+
 .. c:function:: void integrale_new(void)
 
 
@@ -2573,7 +2571,7 @@ Subroutines / functions
 
 
     Calculates the integral of the polynomial :
-    
+
     $I_{x_1}(a_x+b_x,c_x+d_x,p,q) \, I_{x_1}(a_y+b_y,c_y+d_y,p,q) \, I_{x_1}(a_z+b_z,c_z+d_z,p,q)$
     in $( 0 ; 1)$
 
@@ -2599,7 +2597,7 @@ Subroutines / functions
 
        * :c:func:`i_x1_new`
 
- 
+
 .. c:function:: void integrale_new_cgtos(void)
 
 
@@ -2611,7 +2609,7 @@ Subroutines / functions
 
 
     Calculates the integral of the polynomial :
-    
+
     $I_{x_1}(a_x+b_x, c_x+d_x, p, q) \, I_{x_1}(a_y+b_y, c_y+d_y, p, q) \, I_{x_1}(a_z+b_z, c_z+d_z, p, q)$
     in $( 0 ; 1)$
 
@@ -2637,7 +2635,7 @@ Subroutines / functions
 
        * :c:func:`i_x1_new_cgtos`
 
- 
+
 .. c:function:: void integrale_new_erf(void)
 
 
@@ -2649,9 +2647,9 @@ Subroutines / functions
 
 
     Calculate the integral of the polynomial :
-    
+
     $I_x1(a_x+b_x, c_x+d_x,p,q) \, I_x1(a_y+b_y, c_y+d_y,p,q) \, I_x1(a_z+b_z, c_z+d_z,p,q)$
-    
+
     between $( 0 ; 1)$
 
     Needs:
@@ -2677,7 +2675,7 @@ Subroutines / functions
 
        * :c:func:`i_x1_new`
 
- 
+
 .. c:function:: void load_ao_integrals_erf(void)
 
 
@@ -2706,7 +2704,7 @@ Subroutines / functions
        * :c:func:`map_deinit`
        * :c:func:`map_sort`
 
- 
+
 .. c:function:: void multiply_poly_c2_inline_2e(void)
 
 
@@ -2720,7 +2718,7 @@ Subroutines / functions
     Multiply two polynomials
     D(t) =! D(t) +( B(t)*C(t))
 
- 
+
 .. c:function:: void multiply_poly_local(void)
 
 
@@ -2734,7 +2732,7 @@ Subroutines / functions
     Multiply two polynomials
     D(t) =! D(t) +( B(t)*C(t))
 
- 
+
 .. c:function:: void n_pt_sup(void)
 
 
@@ -2747,10 +2745,10 @@ Subroutines / functions
 
     Returns the upper boundary of the degree of the polynomial involved in the
     two-electron integral :
-    
+
     $I_x(a_x,b_x,c_x,d_x) \, I_y(a_y,b_y,c_y,d_y) \, I_z(a_z,b_z,c_z,d_z)$
 
- 
+
 .. c:function:: void save_erf_two_e_integrals_ao(void)
 
 
@@ -2785,7 +2783,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_work_empty`
        * :c:func:`map_save_to_disk`
 
- 
+
 .. c:function:: void save_erf_two_e_ints_ao_into_ints_ao(void)
 
 
@@ -2822,7 +2820,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_work_empty`
        * :c:func:`map_save_to_disk`
 
- 
+
 .. c:function:: void two_e_integrals_index(void)
 
 
@@ -2854,7 +2852,7 @@ Subroutines / functions
        * :c:func:`get_ao_two_e_integrals_non_zero_jl`
        * :c:func:`get_ao_two_e_integrals_non_zero_jl_from_list`
 
- 
+
 .. c:function:: void two_e_integrals_index_2fold(void)
 
 
@@ -2887,7 +2885,7 @@ Subroutines / functions
        * :c:func:`ao_idx2_sq`
        * :c:func:`ao_idx2_tri_key`
 
- 
+
 .. c:function:: void two_e_integrals_index_reverse(void)
 
 
@@ -2908,7 +2906,7 @@ Subroutines / functions
     This rule is applied 3 times. First for the symmetry of the
     pairs (i,k) and (j,l), and then for the symmetry within each pair.
 
- 
+
 .. c:function:: void two_e_integrals_index_reverse_2fold(void)
 
 

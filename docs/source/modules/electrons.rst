@@ -1,9 +1,9 @@
-.. _module_electrons: 
- 
-.. program:: electrons 
- 
-.. default-role:: option 
- 
+.. _module_electrons:
+
+.. program:: electrons
+
+.. default-role:: option
+
 =========
 electrons
 =========
@@ -23,32 +23,32 @@ Assumptions
 * `elec_alpha_num` >= 0
 * `elec_beta_num` >= 0
 * `elec_alpha_num` >= `elec_beta_num`
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: elec_alpha_num
- 
+
     Numbers of electrons alpha ("up")
- 
- 
+
+
 .. option:: elec_beta_num
- 
+
     Numbers of electrons beta ("down")
- 
- 
+
+
 .. option:: elec_num
- 
+
     Numbers total of electrons (alpha + beta)
- 
+
     Default: = electrons.elec_alpha_num + electrons.elec_beta_num
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: int elec_num
 
 
@@ -56,7 +56,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: elec_num	
+        integer	:: elec_num
         integer, allocatable	:: elec_num_tab	(2)
 
 
@@ -79,7 +79,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`ormas_max_e`
 
- 
+
 .. c:var:: int elec_num_tab
 
 
@@ -87,7 +87,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: elec_num	
+        integer	:: elec_num
         integer, allocatable	:: elec_num_tab	(2)
 
 

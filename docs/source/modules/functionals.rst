@@ -1,19 +1,19 @@
-.. _module_functionals: 
- 
-.. program:: functionals 
- 
-.. default-role:: option 
- 
+.. _module_functionals:
+
+.. program:: functionals
+
+.. default-role:: option
+
 functionals
 ===========
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-Providers 
---------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+Providers
+---------
+
 .. c:var:: double aos_d_vc_alpha_pbe_w
 
 
@@ -32,7 +32,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -56,7 +56,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_d_vc_alpha_sr_pbe_w
 
 
@@ -75,7 +75,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -100,7 +100,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_d_vc_beta_pbe_w
 
 
@@ -119,7 +119,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -143,7 +143,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_d_vc_beta_sr_pbe_w
 
 
@@ -162,7 +162,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -187,7 +187,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_d_vx_alpha_pbe_w
 
 
@@ -206,7 +206,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -230,7 +230,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_d_vx_alpha_sr_pbe_w
 
 
@@ -249,7 +249,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -274,7 +274,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_d_vx_beta_pbe_w
 
 
@@ -293,7 +293,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -317,7 +317,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_d_vx_beta_sr_pbe_w
 
 
@@ -336,7 +336,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -361,7 +361,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_d_vxc_alpha_pbe_w
 
 
@@ -398,7 +398,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_d_vxc_alpha_sr_pbe_w
 
 
@@ -436,7 +436,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_d_vxc_beta_pbe_w
 
 
@@ -473,7 +473,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_d_vxc_beta_sr_pbe_w
 
 
@@ -511,7 +511,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_sr_vc_alpha_lda_w
 
 
@@ -548,7 +548,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_sr_lda`
        * :c:data:`potential_x_alpha_ao_sr_lda`
 
- 
+
 .. c:var:: double aos_sr_vc_beta_lda_w
 
 
@@ -585,7 +585,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_sr_lda`
        * :c:data:`potential_x_alpha_ao_sr_lda`
 
- 
+
 .. c:var:: double aos_sr_vx_alpha_lda_w
 
 
@@ -622,7 +622,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_sr_lda`
        * :c:data:`potential_x_alpha_ao_sr_lda`
 
- 
+
 .. c:var:: double aos_sr_vx_beta_lda_w
 
 
@@ -659,7 +659,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_sr_lda`
        * :c:data:`potential_x_alpha_ao_sr_lda`
 
- 
+
 .. c:var:: double aos_sr_vxc_alpha_lda_w
 
 
@@ -693,7 +693,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_sr_lda`
 
- 
+
 .. c:var:: double aos_sr_vxc_beta_lda_w
 
 
@@ -727,7 +727,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_sr_lda`
 
- 
+
 .. c:var:: double aos_vc_alpha_lda_w
 
 
@@ -763,7 +763,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_lda`
        * :c:data:`potential_x_alpha_ao_lda`
 
- 
+
 .. c:var:: double aos_vc_alpha_pbe_w
 
 
@@ -782,7 +782,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -806,7 +806,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_vc_alpha_sr_pbe_w
 
 
@@ -825,7 +825,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -850,7 +850,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_vc_beta_lda_w
 
 
@@ -886,7 +886,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_lda`
        * :c:data:`potential_x_alpha_ao_lda`
 
- 
+
 .. c:var:: double aos_vc_beta_pbe_w
 
 
@@ -905,7 +905,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -929,7 +929,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_vc_beta_sr_pbe_w
 
 
@@ -948,7 +948,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -973,7 +973,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_vx_alpha_lda_w
 
 
@@ -1009,7 +1009,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_lda`
        * :c:data:`potential_x_alpha_ao_lda`
 
- 
+
 .. c:var:: double aos_vx_alpha_pbe_w
 
 
@@ -1028,7 +1028,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -1052,7 +1052,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_vx_alpha_sr_pbe_w
 
 
@@ -1071,7 +1071,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -1096,7 +1096,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_vx_beta_lda_w
 
 
@@ -1132,7 +1132,7 @@ Providers
        * :c:data:`potential_c_alpha_ao_lda`
        * :c:data:`potential_x_alpha_ao_lda`
 
- 
+
 .. c:var:: double aos_vx_beta_pbe_w
 
 
@@ -1151,7 +1151,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -1175,7 +1175,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_pbe`
        * :c:data:`pot_scal_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_vx_beta_sr_pbe_w
 
 
@@ -1194,7 +1194,7 @@ Providers
 
 
     intermediates to compute the sr_pbe potentials
-    
+
     aos_vxc_alpha_sr_pbe_w(j,i) = ao_i(r_j) * (v^x_alpha(r_j) + v^c_alpha(r_j)) * W(r_j)
 
     Needs:
@@ -1219,7 +1219,7 @@ Providers
        * :c:data:`pot_grad_x_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_vxc_alpha_lda_w
 
 
@@ -1252,7 +1252,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_lda`
 
- 
+
 .. c:var:: double aos_vxc_alpha_pbe_w
 
 
@@ -1289,7 +1289,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_vxc_alpha_sr_pbe_w
 
 
@@ -1327,7 +1327,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double aos_vxc_beta_lda_w
 
 
@@ -1360,7 +1360,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_lda`
 
- 
+
 .. c:var:: double aos_vxc_beta_pbe_w
 
 
@@ -1397,7 +1397,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double aos_vxc_beta_sr_pbe_w
 
 
@@ -1435,7 +1435,7 @@ Providers
        * :c:data:`pot_grad_xc_alpha_ao_sr_pbe`
        * :c:data:`pot_scal_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double energy_c_lda
 
 
@@ -1465,7 +1465,7 @@ Providers
 
        * :c:data:`energy_c`
 
- 
+
 .. c:var:: double energy_c_none
 
 
@@ -1492,7 +1492,7 @@ Providers
 
        * :c:data:`energy_c`
 
- 
+
 .. c:var:: double energy_c_pbe
 
 
@@ -1505,7 +1505,7 @@ Providers
 
 
     exchange / correlation energies  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
     exchange/correlation energy with the short range pbe functional
 
@@ -1527,7 +1527,7 @@ Providers
        * :c:data:`energy_c`
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double energy_c_sr_lda
 
 
@@ -1558,7 +1558,7 @@ Providers
 
        * :c:data:`energy_c`
 
- 
+
 .. c:var:: double energy_c_sr_pbe
 
 
@@ -1571,7 +1571,7 @@ Providers
 
 
     exchange / correlation energies  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
     exchange/correlation energy with the short range pbe functional
 
@@ -1594,7 +1594,7 @@ Providers
        * :c:data:`energy_c`
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double energy_x_lda
 
 
@@ -1624,7 +1624,7 @@ Providers
 
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double energy_x_none
 
 
@@ -1651,7 +1651,7 @@ Providers
 
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double energy_x_pbe
 
 
@@ -1664,7 +1664,7 @@ Providers
 
 
     exchange / correlation energies  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
     exchange/correlation energy with the short range pbe functional
 
@@ -1686,7 +1686,7 @@ Providers
        * :c:data:`energy_c`
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double energy_x_sr_lda
 
 
@@ -1717,7 +1717,7 @@ Providers
 
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double energy_x_sr_pbe
 
 
@@ -1730,7 +1730,7 @@ Providers
 
 
     exchange / correlation energies  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
     exchange/correlation energy with the short range pbe functional
 
@@ -1753,7 +1753,7 @@ Providers
        * :c:data:`energy_c`
        * :c:data:`energy_x`
 
- 
+
 .. c:var:: double pot_grad_c_alpha_ao_pbe
 
 
@@ -1787,7 +1787,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_grad_c_alpha_ao_sr_pbe
 
 
@@ -1821,7 +1821,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_grad_c_beta_ao_pbe
 
 
@@ -1855,7 +1855,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_grad_c_beta_ao_sr_pbe
 
 
@@ -1889,7 +1889,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_grad_x_alpha_ao_pbe
 
 
@@ -1923,7 +1923,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_grad_x_alpha_ao_sr_pbe
 
 
@@ -1957,7 +1957,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_grad_x_beta_ao_pbe
 
 
@@ -1991,7 +1991,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_grad_x_beta_ao_sr_pbe
 
 
@@ -2025,7 +2025,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_grad_xc_alpha_ao_pbe
 
 
@@ -2057,7 +2057,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_grad_xc_alpha_ao_sr_pbe
 
 
@@ -2089,7 +2089,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_grad_xc_beta_ao_pbe
 
 
@@ -2121,7 +2121,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_grad_xc_beta_ao_sr_pbe
 
 
@@ -2153,7 +2153,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_scal_c_alpha_ao_pbe
 
 
@@ -2187,7 +2187,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_scal_c_alpha_ao_sr_pbe
 
 
@@ -2221,7 +2221,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_scal_c_beta_ao_pbe
 
 
@@ -2255,7 +2255,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_scal_c_beta_ao_sr_pbe
 
 
@@ -2289,7 +2289,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_scal_x_alpha_ao_pbe
 
 
@@ -2323,7 +2323,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_scal_x_alpha_ao_sr_pbe
 
 
@@ -2357,7 +2357,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_scal_x_beta_ao_pbe
 
 
@@ -2391,7 +2391,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_scal_x_beta_ao_sr_pbe
 
 
@@ -2425,7 +2425,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_scal_xc_alpha_ao_pbe
 
 
@@ -2457,7 +2457,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_scal_xc_alpha_ao_sr_pbe
 
 
@@ -2489,7 +2489,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double pot_scal_xc_beta_ao_pbe
 
 
@@ -2521,7 +2521,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_pbe`
 
- 
+
 .. c:var:: double pot_scal_xc_beta_ao_sr_pbe
 
 
@@ -2553,7 +2553,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao_sr_pbe`
 
- 
+
 .. c:var:: double potential_c_alpha_ao_lda
 
 
@@ -2585,7 +2585,7 @@ Providers
 
        * :c:data:`potential_c_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_alpha_ao_none
 
 
@@ -2613,7 +2613,7 @@ Providers
 
        * :c:data:`potential_c_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_alpha_ao_pbe
 
 
@@ -2628,7 +2628,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -2649,7 +2649,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_alpha_ao_sr_lda
 
 
@@ -2681,7 +2681,7 @@ Providers
 
        * :c:data:`potential_c_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_alpha_ao_sr_pbe
 
 
@@ -2696,7 +2696,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -2717,7 +2717,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_beta_ao_lda
 
 
@@ -2749,7 +2749,7 @@ Providers
 
        * :c:data:`potential_c_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_beta_ao_none
 
 
@@ -2777,7 +2777,7 @@ Providers
 
        * :c:data:`potential_c_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_beta_ao_pbe
 
 
@@ -2792,7 +2792,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -2813,7 +2813,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_beta_ao_sr_lda
 
 
@@ -2845,7 +2845,7 @@ Providers
 
        * :c:data:`potential_c_alpha_ao`
 
- 
+
 .. c:var:: double potential_c_beta_ao_sr_pbe
 
 
@@ -2860,7 +2860,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -2881,7 +2881,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_alpha_ao_lda
 
 
@@ -2913,7 +2913,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_alpha_ao_none
 
 
@@ -2941,7 +2941,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_alpha_ao_pbe
 
 
@@ -2956,7 +2956,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -2977,7 +2977,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_alpha_ao_sr_lda
 
 
@@ -3009,7 +3009,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_alpha_ao_sr_pbe
 
 
@@ -3024,7 +3024,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -3045,7 +3045,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_beta_ao_lda
 
 
@@ -3077,7 +3077,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_beta_ao_none
 
 
@@ -3105,7 +3105,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_beta_ao_pbe
 
 
@@ -3120,7 +3120,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -3141,7 +3141,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_beta_ao_sr_lda
 
 
@@ -3173,7 +3173,7 @@ Providers
 
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_x_beta_ao_sr_pbe
 
 
@@ -3188,7 +3188,7 @@ Providers
 
 
     exchange / correlation potential for alpha / beta electrons  with the short-range version Perdew-Burke-Ernzerhof GGA functional
-    
+
     defined in Chem. Phys.329, 276 (2006)
 
     Needs:
@@ -3209,7 +3209,7 @@ Providers
        * :c:data:`potential_c_alpha_ao`
        * :c:data:`potential_x_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_alpha_ao_lda
 
 
@@ -3241,7 +3241,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_alpha_ao_none
 
 
@@ -3269,7 +3269,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_alpha_ao_pbe
 
 
@@ -3300,7 +3300,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_alpha_ao_sr_lda
 
 
@@ -3332,7 +3332,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_alpha_ao_sr_pbe
 
 
@@ -3363,7 +3363,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_beta_ao_lda
 
 
@@ -3395,7 +3395,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_beta_ao_none
 
 
@@ -3423,7 +3423,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_beta_ao_pbe
 
 
@@ -3454,7 +3454,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_beta_ao_sr_lda
 
 
@@ -3486,7 +3486,7 @@ Providers
 
        * :c:data:`potential_xc_alpha_ao`
 
- 
+
 .. c:var:: double potential_xc_beta_ao_sr_pbe
 
 

@@ -27,9 +27,9 @@ use qp_input::Engine;
 /// `tests/golden/contracts/check-mutated.json`.
 const CORPUS: [&str; 6] = ["h2", "h3", "c2h2", "b2", "h2g", "hcn"];
 
-/// The seven files `-c` must create for `hcn` (contract C3), sorted as a
-/// `BTreeMap` walks them.  `determinants/psi_{det,coef}_qp_edit.gz` are
-/// deliberately absent (contract C4).
+/// The seven determinant files `-c` must create for `hcn` (contract C3),
+/// sorted as a `BTreeMap` walks them.  `determinants/psi_{det,coef}_qp_edit.gz`
+/// are deliberately absent (contract C4).
 const HCN_CREATED: [&str; 7] = [
     "determinants/bit_kind",
     "determinants/expected_s2",
@@ -38,6 +38,16 @@ const HCN_CREATED: [&str; 7] = [
     "determinants/psi_coef.gz",
     "determinants/psi_det.gz",
     "determinants/state_average_weight.gz",
+];
+
+/// Defaults introduced by the current EZFIO registry.  Check mode renders
+/// every section, so these files are created in every fixture.
+const NEW_DEFAULTS: [&str; 5] = [
+    "davidson_keywords/store_h",
+    "perturbation/consecutive_target_rounds",
+    "perturbation/neighbourhood_cache",
+    "perturbation/pt2_seed_offset",
+    "trexio/export_wf",
 ];
 
 /// The four `nuclei` files the check-mode nuclei write-back (w12) re-emits on
@@ -259,9 +269,9 @@ fn c2_no_pre_existing_file_is_rewritten() {
 
 #[test]
 fn c3_missing_defaults_are_materialised() {
-    // The five fixtures without MOs get nothing: their determinants section
-    // returns `None` as soon as the two keys `qp_create_ezfio` left behind are
-    // present.
+    // The five fixtures without MOs still return `None` from the determinants
+    // section, but rendering every section materialises the new registry
+    // defaults.  The work/ scratch files are excluded by `snapshot`.
     for name in &CORPUS[..5] {
         let directory = fixture(name);
         let root = directory.path().join("ezfio");
@@ -269,17 +279,24 @@ fn c3_missing_defaults_are_materialised() {
         assert_silent_success(&check(directory.path()), name);
         let after = snapshot(&root);
         let created = created(&before, &after);
-        assert!(created.is_empty(), "{name}: check mode created {created:?}");
+        assert_eq!(
+            created,
+            NEW_DEFAULTS.to_vec(),
+            "{name}: unexpected created files"
+        );
     }
 
     // `hcn` has converged MOs, so the determinants getter materialises its
-    // whole record.
+    // whole record in addition to the new registry defaults.
     let directory = fixture("hcn");
     let root = directory.path().join("ezfio");
     let before = snapshot(&root);
     assert_silent_success(&check(directory.path()), "hcn");
     let after = snapshot(&root);
-    assert_eq!(created(&before, &after), HCN_CREATED.to_vec());
+    let mut expected = HCN_CREATED.to_vec();
+    expected.extend(NEW_DEFAULTS);
+    expected.sort_unstable();
+    assert_eq!(created(&before, &after), expected);
 
     let golden =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/transcripts/hcn/added");

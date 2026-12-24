@@ -1,9 +1,9 @@
-.. _module_fci: 
- 
-.. program:: fci 
- 
-.. default-role:: option 
- 
+.. _module_fci:
+
+.. program:: fci
+
+.. default-role:: option
+
 ===
 fci
 ===
@@ -63,32 +63,32 @@ This module was created with the :ref:`module_cipsi` module.
     The documentation of the :ref:`module_cipsi` module.
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Calculated Selected |FCI| energy
- 
- 
+
+
 .. option:: energy_pt2
- 
+
     Calculated |FCI| energy + |PT2|
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`fci` 
- * :ref:`pt2` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`fci`
+ * :ref:`pt2`
+
+Providers
+---------
+
 .. c:var:: bool do_ddci
 
 
@@ -96,15 +96,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the FCI case, all those are always false
 
 
- 
+
 .. c:var:: bool do_only_1h1p
 
 
@@ -112,15 +112,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the FCI case, all those are always false
 
 
- 
+
 .. c:var:: bool do_only_cas
 
 
@@ -128,19 +128,19 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the FCI case, all those are always false
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void run(void)
 
 
@@ -186,6 +186,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`cipsi_json_iteration`
+       * :c:func:`json_finalize`
        * :c:func:`json_init`
        * :c:func:`omp_selection`
        * :c:func:`pair_block_stats_report`
@@ -195,7 +197,6 @@ Subroutines / functions
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
        * :c:func:`wall_time`
-       * :c:func:`write_cipsi_json`
 
     Touches:
 
@@ -210,7 +211,7 @@ Subroutines / functions
        * :c:data:`threshold_davidson_pt2`
        * :c:data:`variance_match_weight`
 
- 
+
 .. c:function:: void save_energy(void)
 
 
@@ -236,8 +237,8 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run`
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 

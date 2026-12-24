@@ -1,64 +1,64 @@
-.. _module_mol_properties: 
- 
-.. program:: mol_properties 
- 
-.. default-role:: option 
- 
+.. _module_mol_properties:
+
+.. program:: mol_properties
+
+.. default-role:: option
+
 mol_properties
 ==============
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-EZFIO parameters 
----------------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+EZFIO parameters
+----------------
+
 .. option:: dft_grid_mo_dipole
- 
+
     If true, you compute the MO x/y/z dipole with DFT's grid
- 
+
     Default: false
- 
+
 .. option:: print_all_transitions
- 
+
     If true, print the transition between all the states
- 
+
     Default: false
- 
+
 .. option:: calc_dipole_moment
- 
+
     If true, the electric dipole moment will be computed
- 
+
     Default: false
- 
+
 .. option:: calc_tr_dipole_moment
- 
+
     If true and N_states > 1, the transition electric dipole moment will be computed
- 
+
     Default: false
- 
+
 .. option:: calc_osc_str
- 
+
     If true and N_states > 1, the oscillator strength will be computed
- 
+
     Default: false
- 
+
 .. option:: calc_energy_components
- 
+
     If true, the components of the energy (1e, 2e, kinetic) will be computed
- 
+
     Default: false
- 
- 
-Programs 
--------- 
- 
- * :ref:`properties` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`properties`
+
+Providers
+---------
+
 .. c:var:: double ci_energy_no_diag
 
 
@@ -82,7 +82,7 @@ Providers
        * :c:data:`psi_energy`
 
 
- 
+
 .. c:var:: double mo_deriv_1_x
 
 
@@ -116,7 +116,7 @@ Providers
 
        * :c:data:`multi_s_deriv_1`
 
- 
+
 .. c:var:: double mo_deriv_1_y
 
 
@@ -150,7 +150,7 @@ Providers
 
        * :c:data:`multi_s_deriv_1`
 
- 
+
 .. c:var:: double mo_deriv_1_z
 
 
@@ -184,7 +184,7 @@ Providers
 
        * :c:data:`multi_s_deriv_1`
 
- 
+
 .. c:var:: double mo_prop_dipole_x
 
 
@@ -221,7 +221,7 @@ Providers
 
        * :c:data:`multi_s_dipole_moment`
 
- 
+
 .. c:var:: double mo_prop_dipole_y
 
 
@@ -258,7 +258,7 @@ Providers
 
        * :c:data:`multi_s_dipole_moment`
 
- 
+
 .. c:var:: double mo_prop_dipole_z
 
 
@@ -295,7 +295,7 @@ Providers
 
        * :c:data:`multi_s_dipole_moment`
 
- 
+
 .. c:var:: double multi_s_deriv_1
 
 
@@ -331,7 +331,7 @@ Providers
        * :c:data:`one_e_tr_dm_mo`
 
 
- 
+
 .. c:var:: double multi_s_dipole_moment
 
 
@@ -350,7 +350,7 @@ Providers
     <\Psi_m|\mu_y|\Psi_n>
     <\Psi_m|\mu_z|\Psi_n>
     ||\mu|| = \sqrt{\mu_x^2 + \mu_y^2 + \mu_z^2}
-    
+
     <\Psi_n|x| \Psi_m > = \sum_p \gamma_{pp}^{nm} \bra{\phi_p} x \ket{\phi_p}
     + \sum_{pq, p \neq q} \gamma_{pq}^{nm} \bra{\phi_p} x \ket{\phi_q}
     \Psi\: wf
@@ -387,7 +387,7 @@ Providers
 
        * :c:data:`multi_s_x_dipole_moment_eigenvec`
 
- 
+
 .. c:var:: double multi_s_x_deriv_1
 
 
@@ -423,7 +423,7 @@ Providers
        * :c:data:`one_e_tr_dm_mo`
 
 
- 
+
 .. c:var:: double multi_s_x_dipole_moment
 
 
@@ -442,7 +442,7 @@ Providers
     <\Psi_m|\mu_y|\Psi_n>
     <\Psi_m|\mu_z|\Psi_n>
     ||\mu|| = \sqrt{\mu_x^2 + \mu_y^2 + \mu_z^2}
-    
+
     <\Psi_n|x| \Psi_m > = \sum_p \gamma_{pp}^{nm} \bra{\phi_p} x \ket{\phi_p}
     + \sum_{pq, p \neq q} \gamma_{pq}^{nm} \bra{\phi_p} x \ket{\phi_q}
     \Psi\: wf
@@ -479,7 +479,7 @@ Providers
 
        * :c:data:`multi_s_x_dipole_moment_eigenvec`
 
- 
+
 .. c:var:: double multi_s_x_dipole_moment_eigenval
 
 
@@ -514,7 +514,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double multi_s_x_dipole_moment_eigenvec
 
 
@@ -549,7 +549,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double multi_s_y_deriv_1
 
 
@@ -585,7 +585,7 @@ Providers
        * :c:data:`one_e_tr_dm_mo`
 
 
- 
+
 .. c:var:: double multi_s_y_dipole_moment
 
 
@@ -604,7 +604,7 @@ Providers
     <\Psi_m|\mu_y|\Psi_n>
     <\Psi_m|\mu_z|\Psi_n>
     ||\mu|| = \sqrt{\mu_x^2 + \mu_y^2 + \mu_z^2}
-    
+
     <\Psi_n|x| \Psi_m > = \sum_p \gamma_{pp}^{nm} \bra{\phi_p} x \ket{\phi_p}
     + \sum_{pq, p \neq q} \gamma_{pq}^{nm} \bra{\phi_p} x \ket{\phi_q}
     \Psi\: wf
@@ -641,7 +641,7 @@ Providers
 
        * :c:data:`multi_s_x_dipole_moment_eigenvec`
 
- 
+
 .. c:var:: double multi_s_y_dipole_moment_eigenval
 
 
@@ -676,7 +676,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double multi_s_y_dipole_moment_eigenvec
 
 
@@ -711,7 +711,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double multi_s_z_deriv_1
 
 
@@ -747,7 +747,7 @@ Providers
        * :c:data:`one_e_tr_dm_mo`
 
 
- 
+
 .. c:var:: double multi_s_z_dipole_moment
 
 
@@ -766,7 +766,7 @@ Providers
     <\Psi_m|\mu_y|\Psi_n>
     <\Psi_m|\mu_z|\Psi_n>
     ||\mu|| = \sqrt{\mu_x^2 + \mu_y^2 + \mu_z^2}
-    
+
     <\Psi_n|x| \Psi_m > = \sum_p \gamma_{pp}^{nm} \bra{\phi_p} x \ket{\phi_p}
     + \sum_{pq, p \neq q} \gamma_{pq}^{nm} \bra{\phi_p} x \ket{\phi_q}
     \Psi\: wf
@@ -803,7 +803,7 @@ Providers
 
        * :c:data:`multi_s_x_dipole_moment_eigenvec`
 
- 
+
 .. c:var:: double multi_s_z_dipole_moment_eigenval
 
 
@@ -838,7 +838,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double multi_s_z_dipole_moment_eigenvec
 
 
@@ -873,11 +873,11 @@ Providers
        * :c:data:`n_states`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void print_dipole_moment(void)
 
 
@@ -906,7 +906,7 @@ Subroutines / functions
 
        * :c:func:`print_mol_properties`
 
- 
+
 .. c:function:: void print_energy_components(void)
 
 
@@ -939,7 +939,7 @@ Subroutines / functions
 
        * :c:func:`print_mol_properties`
 
- 
+
 .. c:function:: void print_mol_properties(void)
 
 
@@ -980,7 +980,7 @@ Subroutines / functions
        * :c:func:`print_oscillator_strength`
        * :c:func:`print_transition_dipole_moment`
 
- 
+
 .. c:function:: void print_oscillator_strength(void)
 
 
@@ -1018,7 +1018,7 @@ Subroutines / functions
 
        * :c:func:`print_mol_properties`
 
- 
+
 .. c:function:: void print_transition_dipole_moment(void)
 
 

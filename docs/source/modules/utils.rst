@@ -1,9 +1,9 @@
-.. _module_utils: 
- 
-.. program:: utils 
- 
-.. default-role:: option 
- 
+.. _module_utils:
+
+.. program:: utils
+
+.. default-role:: option
+
 =====
 utils
 =====
@@ -38,22 +38,22 @@ General purpose utilities.
 * memory management (:c:func:`check_mem`, :c:func:`total_memory`,
   :c:data:`memory_of_double` and its variants) and sorting
   (:c:func:`set_order` and its variants)
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: restore_symm
- 
+
     If true, try to find symmetry in the MO coefficient matrices
- 
+
     Default: False
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double au_to_d
 
 
@@ -61,18 +61,18 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ha_to_ev	
-        double precision	:: au_to_d	
-        double precision	:: planck_cte	
-        double precision	:: light_speed	
-        double precision	:: ha_to_j	
-        double precision	:: ha_to_nm	
+        double precision	:: ha_to_ev
+        double precision	:: au_to_d
+        double precision	:: planck_cte
+        double precision	:: light_speed
+        double precision	:: ha_to_j
+        double precision	:: ha_to_nm
 
 
     Some conversion between different units
 
 
- 
+
 .. c:var:: double binom
 
 
@@ -93,7 +93,7 @@ Providers
 
        * :c:data:`binom_int`
 
- 
+
 .. c:var:: long binom_int
 
 
@@ -115,7 +115,7 @@ Providers
        * :c:data:`binom`
 
 
- 
+
 .. c:var:: long binom_int_transp
 
 
@@ -137,7 +137,7 @@ Providers
        * :c:data:`binom`
 
 
- 
+
 .. c:var:: double binom_transp
 
 
@@ -158,7 +158,7 @@ Providers
 
        * :c:data:`binom_int`
 
- 
+
 .. c:var:: int degree_max_integration_lebedev
 
 
@@ -166,7 +166,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: degree_max_integration_lebedev	
+        integer	:: degree_max_integration_lebedev
 
 
     integrate correctly a polynom of order "degree_max_integration_lebedev"
@@ -180,7 +180,7 @@ Providers
        * :c:data:`n_points_integration_angular_lebedev`
        * :c:data:`theta_angular_integration_lebedev`
 
- 
+
 .. c:function:: void dtranspose(void)
 
 
@@ -207,7 +207,7 @@ Providers
 
        * :c:func:`dtranspose`
 
- 
+
 .. c:var:: double fact_inv
 
 
@@ -221,7 +221,7 @@ Providers
     1/n!
 
 
- 
+
 .. c:var:: double ha_to_ev
 
 
@@ -229,18 +229,18 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ha_to_ev	
-        double precision	:: au_to_d	
-        double precision	:: planck_cte	
-        double precision	:: light_speed	
-        double precision	:: ha_to_j	
-        double precision	:: ha_to_nm	
+        double precision	:: ha_to_ev
+        double precision	:: au_to_d
+        double precision	:: planck_cte
+        double precision	:: light_speed
+        double precision	:: ha_to_j
+        double precision	:: ha_to_nm
 
 
     Some conversion between different units
 
 
- 
+
 .. c:var:: double ha_to_j
 
 
@@ -248,18 +248,18 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ha_to_ev	
-        double precision	:: au_to_d	
-        double precision	:: planck_cte	
-        double precision	:: light_speed	
-        double precision	:: ha_to_j	
-        double precision	:: ha_to_nm	
+        double precision	:: ha_to_ev
+        double precision	:: au_to_d
+        double precision	:: planck_cte
+        double precision	:: light_speed
+        double precision	:: ha_to_j
+        double precision	:: ha_to_nm
 
 
     Some conversion between different units
 
 
- 
+
 .. c:var:: double ha_to_nm
 
 
@@ -267,18 +267,18 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ha_to_ev	
-        double precision	:: au_to_d	
-        double precision	:: planck_cte	
-        double precision	:: light_speed	
-        double precision	:: ha_to_j	
-        double precision	:: ha_to_nm	
+        double precision	:: ha_to_ev
+        double precision	:: au_to_d
+        double precision	:: planck_cte
+        double precision	:: light_speed
+        double precision	:: ha_to_j
+        double precision	:: ha_to_nm
 
 
     Some conversion between different units
 
 
- 
+
 .. c:var:: bool human_quiet
 
 
@@ -286,18 +286,18 @@ Providers
 
     .. code:: fortran
 
-        logical	:: human_quiet	
-        double precision	:: human_t0	
+        logical	:: human_quiet
+        double precision	:: human_t0
 
 
     Human-facing output.
-    
+
     `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
     The summary stream (SCF table, CIPSI table, extrapolation, final box)
     is always printed; the legacy dump (startup provenance, per-iteration
     separators, MO and symmetry reports, time stamps) is printed only when
     human_quiet is false.
-    
+
     `human_t0` is the wall-clock origin of the summary. It is built with
     human_quiet, i.e. the first time a silenced writer runs, which is the
     beginning of the program's output. Elapsed times are
@@ -341,7 +341,7 @@ Providers
        * :c:data:`prim_normalization_factor`
        * :c:data:`qp_max_mem`
 
- 
+
 .. c:var:: double human_t0
 
 
@@ -349,62 +349,25 @@ Providers
 
     .. code:: fortran
 
-        logical	:: human_quiet	
-        double precision	:: human_t0	
+        double precision	:: human_t0
 
 
-    Human-facing output.
-    
-    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
-    The summary stream (SCF table, CIPSI table, extrapolation, final box)
-    is always printed; the legacy dump (startup provenance, per-iteration
-    separators, MO and symmetry reports, time stamps) is printed only when
-    human_quiet is false.
-    
-    `human_t0` is the wall-clock origin of the summary. It is built with
-    human_quiet, i.e. the first time a silenced writer runs, which is the
-    beginning of the program's output. Elapsed times are
-    `wall_time() - human_t0`.
+    Wall-clock origin for per-iteration JSON histories.
+
+    This provider is independent of human-facing output. It is initialized
+    on first use, and elapsed times are wall_time() - human_t0.
 
     Needed by:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`ao_ortho_canonical_coef`
-       * :c:data:`cholesky_ao_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`list_act`
-       * :c:data:`list_core_inact`
-       * :c:data:`list_core_inact_act`
-       * :c:data:`list_inact_act`
-       * :c:data:`mo_class`
-       * :c:data:`mo_coef`
-       * :c:data:`mo_coef_aux`
-       * :c:data:`mo_coef_imag`
-       * :c:data:`mo_integrals_cache_min`
-       * :c:data:`mo_integrals_map`
-       * :c:data:`mo_label`
-       * :c:data:`mo_num`
-       * :c:data:`mo_occ`
-       * :c:data:`mo_one_e_integrals`
-       * :c:data:`mo_two_e_integrals_erf_in_map`
-       * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`n_act_orb`
-       * :c:data:`n_core_orb`
-       * :c:data:`n_del_orb`
-       * :c:data:`n_inact_orb`
-       * :c:data:`n_int`
        * :c:data:`n_pts_charge`
-       * :c:data:`n_virt_orb`
-       * :c:data:`nthreads_davidson`
-       * :c:data:`nthreads_pt2`
        * :c:data:`nucl_coord`
        * :c:data:`nuclear_repulsion`
        * :c:data:`prim_normalization_factor`
-       * :c:data:`qp_max_mem`
 
- 
+
 .. c:var:: double inv_int
 
 
@@ -418,7 +381,7 @@ Providers
     1/i
 
 
- 
+
 .. c:var:: double light_speed
 
 
@@ -426,18 +389,18 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ha_to_ev	
-        double precision	:: au_to_d	
-        double precision	:: planck_cte	
-        double precision	:: light_speed	
-        double precision	:: ha_to_j	
-        double precision	:: ha_to_nm	
+        double precision	:: ha_to_ev
+        double precision	:: au_to_d
+        double precision	:: planck_cte
+        double precision	:: light_speed
+        double precision	:: ha_to_j
+        double precision	:: ha_to_nm
 
 
     Some conversion between different units
 
 
- 
+
 .. c:var:: long mem_available_bytes
 
 
@@ -445,12 +408,12 @@ Providers
 
     .. code:: fortran
 
-        integer*8	:: mem_available_bytes	
+        integer*8	:: mem_available_bytes
 
 
 
 
- 
+
 .. c:var:: long mem_commit_budget_bytes
 
 
@@ -458,12 +421,12 @@ Providers
 
     .. code:: fortran
 
-        integer*8	:: mem_commit_budget_bytes	
+        integer*8	:: mem_commit_budget_bytes
 
 
 
 
- 
+
 .. c:var:: int n_points_integration_angular_lebedev
 
 
@@ -471,7 +434,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_integration_angular_lebedev	
+        integer	:: n_points_integration_angular_lebedev
 
 
     Number of points needed for the angular integral
@@ -490,7 +453,7 @@ Providers
 
        * :c:data:`theta_angular_integration_lebedev`
 
- 
+
 .. c:var:: double phi_angular_integration_lebedev
 
 
@@ -516,7 +479,7 @@ Providers
        * :c:data:`n_points_integration_angular_lebedev`
 
 
- 
+
 .. c:var:: double planck_cte
 
 
@@ -524,18 +487,18 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ha_to_ev	
-        double precision	:: au_to_d	
-        double precision	:: planck_cte	
-        double precision	:: light_speed	
-        double precision	:: ha_to_j	
-        double precision	:: ha_to_nm	
+        double precision	:: ha_to_ev
+        double precision	:: au_to_d
+        double precision	:: planck_cte
+        double precision	:: light_speed
+        double precision	:: ha_to_j
+        double precision	:: ha_to_nm
 
 
     Some conversion between different units
 
 
- 
+
 .. c:var:: int qp_max_mem
 
 
@@ -543,7 +506,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: qp_max_mem	
+        integer	:: qp_max_mem
 
 
     Maximum memory in Gb
@@ -554,7 +517,6 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Needed by:
@@ -567,7 +529,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`pair_cache_mb`
 
- 
+
 .. c:var:: double shiftfact_op5_inv
 
 
@@ -578,12 +540,12 @@ Providers
         double precision, allocatable	:: shiftfact_op5_inv	(128)
 
 
-    
+
     1 / Gamma(n + 0.5)
-    
 
 
- 
+
+
 .. c:var:: double theta_angular_integration_lebedev
 
 
@@ -609,7 +571,7 @@ Providers
        * :c:data:`n_points_integration_angular_lebedev`
 
 
- 
+
 .. c:function:: void transpose(void)
 
 
@@ -636,7 +598,7 @@ Providers
 
        * :c:func:`transpose`
 
- 
+
 .. c:var:: double weights_angular_integration_lebedev
 
 
@@ -662,11 +624,11 @@ Providers
        * :c:data:`n_points_integration_angular_lebedev`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void add_cpoly(void)
 
 
@@ -680,7 +642,7 @@ Subroutines / functions
     Add two complex polynomials
     D(t) =! D(t) +( B(t) + C(t))
 
- 
+
 .. c:function:: void add_cpoly_multiply(void)
 
 
@@ -701,7 +663,7 @@ Subroutines / functions
 
        * :c:func:`general_primitive_integral_cgtos`
 
- 
+
 .. c:function:: void add_poly(void)
 
 
@@ -715,7 +677,7 @@ Subroutines / functions
     Add two polynomials
     D(t) =! D(t) +( B(t)+C(t))
 
- 
+
 .. c:function:: void add_poly_multiply(void)
 
 
@@ -737,7 +699,7 @@ Subroutines / functions
        * :c:func:`general_primitive_integral`
        * :c:func:`general_primitive_integral_erf`
 
- 
+
 .. c:function:: void apply_rotation(void)
 
 
@@ -757,7 +719,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void approx_dble(void)
 
 
@@ -769,7 +731,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void binom_func(void)
 
 
@@ -781,11 +743,11 @@ Subroutines / functions
 
 
     .. math                       ::
-    
-      \frac{i!}{j!(i-j)!}
-    
 
- 
+      \frac{i!}{j!(i-j)!}
+
+
+
 .. c:function:: void cgaussian_pair_bound(void)
 
 
@@ -801,7 +763,7 @@ Subroutines / functions
       exp( - Re(alpha) Re(beta) / (Re(alpha) + Re(beta)) |Ap - Bp|^2 )
     It only depends on the real parts of the exponents and on the (real) nuclear centers.
 
- 
+
 .. c:function:: void cgaussian_product(void)
 
 
@@ -822,7 +784,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
 
- 
+
 .. c:function:: void check_mem(void)
 
 
@@ -850,7 +812,7 @@ Subroutines / functions
        * :c:func:`print_memory_usage`
        * :c:func:`resident_memory`
 
- 
+
 .. c:function:: void check_sym(void)
 
 
@@ -866,7 +828,7 @@ Subroutines / functions
     sym") and the sum of squares of A(j,i) over the same
     positions (printed as "norm"). A is not modified.
 
- 
+
 .. c:function:: void cpx_erf_1(void)
 
 
@@ -877,13 +839,13 @@ Subroutines / functions
         complex*16 function cpx_erf_1(x, y)
 
 
-    
-    compute erf(z) for z = x + i y
-    
-    REF: Abramowitz and Stegun
-    
 
- 
+    compute erf(z) for z = x + i y
+
+    REF: Abramowitz and Stegun
+
+
+
 .. c:function:: void crint_1(void)
 
 
@@ -895,7 +857,7 @@ Subroutines / functions
 
 
     Complex Boys function $F_n(\rho) = \int_0^1 t^{2n} e^{-\rho t^2} dt$.
-    
+
     Series (crint_smallz) if $|\rho| < 3.5$ or $n > |\rho|$ (no cancellation
     there), else $F_0$ from erf and upward recursion (stable for
     $n \le |\rho|$).
@@ -907,7 +869,7 @@ Subroutines / functions
 
        * :c:func:`zboysfun00_1`
 
- 
+
 .. c:function:: void crint_1_vec(void)
 
 
@@ -921,7 +883,7 @@ Subroutines / functions
     Stores crint_1(n, rho) for n = 0, 1, ..., n_max in vals(0:n_max),
     where crint_1(n, rho) = $\int_0^1 t^{2n} \exp(-\rho t^2) dt$ for
     a complex argument rho.
-    
+
     $|\rho| < 3.5$: series for $F_{n_{max}}$ and downward recursion
     (crint_smallz_vec). Otherwise: $F_0$ from erf and upward recursion for
     $n \le |\rho|$, and for $|\rho| < n \le n_{max}$ the series for
@@ -945,7 +907,7 @@ Subroutines / functions
        * :c:func:`crint_smallz_vec`
        * :c:func:`zboysfun00_1`
 
- 
+
 .. c:function:: void crint_1_vec_scaled(void)
 
 
@@ -958,7 +920,7 @@ Subroutines / functions
 
     Scaled complex Boys functions $e^{\rho} F_n(\rho)$, $n = 0, \dots,
     n_{max}$, for $\Re\rho < 0$ (then $|e^{\rho} F_n(\rho)| \le 1$).
-    
+
     $\Re\rho > -700$: crint_1_vec times $e^{\rho}$. Otherwise the asymptotic
     series $e^{\rho} F_n(\rho) = -\frac{1}{2\rho} \sum_{k \ge 0}
     \frac{(a-1)(a-2)\cdots(a-k)}{\rho^k}$, $a = n + 1/2$, which neglects
@@ -978,7 +940,7 @@ Subroutines / functions
 
        * :c:func:`crint_1_vec`
 
- 
+
 .. c:function:: void crint_2(void)
 
 
@@ -998,7 +960,7 @@ Subroutines / functions
        * :c:func:`zboysfun`
        * :c:func:`zboysfunnrp`
 
- 
+
 .. c:function:: void crint_2_vec(void)
 
 
@@ -1026,7 +988,7 @@ Subroutines / functions
        * :c:func:`zboysfun`
        * :c:func:`zboysfunnrp`
 
- 
+
 .. c:function:: void crint_quad_1(void)
 
 
@@ -1042,7 +1004,7 @@ Subroutines / functions
     weights cycling 32, 12, 32, 14 with period 4 (indexed by i mod 4),
     weight 7 at the endpoint t = 1, factor 2/(45 n_quad).
 
- 
+
 .. c:function:: void crint_quad_12(void)
 
 
@@ -1065,7 +1027,7 @@ Subroutines / functions
 
        * :c:func:`crint_quad_12_vec`
 
- 
+
 .. c:function:: void crint_quad_12_vec(void)
 
 
@@ -1086,7 +1048,7 @@ Subroutines / functions
 
        * :c:func:`crint_quad_12`
 
- 
+
 .. c:function:: void crint_quad_2(void)
 
 
@@ -1103,7 +1065,7 @@ Subroutines / functions
     t = s^2: nodes t = i/n_quad, weights cycling 32, 12, 32, 14 with
     period 4, weight 7 at the endpoint t = 1, factor 1/(45 n_quad).
 
- 
+
 .. c:function:: void crint_smallz(void)
 
 
@@ -1119,7 +1081,7 @@ Subroutines / functions
       \frac{(2\rho)^k}{(2n+1)(2n+3)\cdots(2n+2k+1)}$.
     Accurate when $|\rho| < 3.5$ or $n > |\rho|$.
 
- 
+
 .. c:function:: void crint_smallz_vec(void)
 
 
@@ -1143,7 +1105,7 @@ Subroutines / functions
        * :c:func:`crint_1_vec`
        * :c:func:`crint_2_vec`
 
- 
+
 .. c:function:: void crint_sum(void)
 
 
@@ -1162,7 +1124,7 @@ Subroutines / functions
 
        * :c:func:`crint_1_vec`
 
- 
+
 .. c:function:: void crint_sum_shift(void)
 
 
@@ -1188,7 +1150,7 @@ Subroutines / functions
        * :c:func:`crint_1_vec`
        * :c:func:`crint_1_vec_scaled`
 
- 
+
 .. c:function:: void dble_fact(void)
 
 
@@ -1200,7 +1162,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void dble_fact_even(void)
 
 
@@ -1213,7 +1175,7 @@ Subroutines / functions
 
     n!!
 
- 
+
 .. c:function:: void dble_fact_odd(void)
 
 
@@ -1226,7 +1188,7 @@ Subroutines / functions
 
     n!!
 
- 
+
 .. c:function:: void dble_logfact(void)
 
 
@@ -1239,7 +1201,7 @@ Subroutines / functions
 
     n!!
 
- 
+
 .. c:function:: void derf_mu_x(void)
 
 
@@ -1251,7 +1213,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void diag_mat_per_fock_degen(void)
 
 
@@ -1262,19 +1224,19 @@ Subroutines / functions
         subroutine diag_mat_per_fock_degen(fock_diag, mat_ref, n, thr_d, thr_nd, thr_deg, leigvec, reigvec, eigval)
 
 
-    
+
     subroutine that diagonalizes a matrix mat_ref BY BLOCK
-    
+
     the blocks are defined by the elements having the SAME DEGENERACIES in the entries "fock_diag"
-    
+
     examples : all elements having degeneracy 1 in fock_diag (i.e. not being degenerated) will be treated together
-    
+
              : all elements having degeneracy 2 in fock_diag (i.e. two elements are equal) will be treated together
-    
+
              : all elements having degeneracy 3 in fock_diag (i.e. two elements are equal) will be treated together
-    
+
     etc... the advantage is to guarentee no spurious mixing because of numerical problems.
-    
+
 
     Calls:
 
@@ -1286,7 +1248,7 @@ Subroutines / functions
        * :c:func:`isort_big`
        * :c:func:`non_hrmt_bieig`
 
- 
+
 .. c:function:: void diag_mat_per_fock_degen_core(void)
 
 
@@ -1297,21 +1259,21 @@ Subroutines / functions
         subroutine diag_mat_per_fock_degen_core(fock_diag, mat_ref, listcore,ncore, n, thr_d, thr_nd, thr_deg, leigvec, reigvec, eigval)
 
 
-    
+
     subroutine that diagonalizes a matrix mat_ref BY BLOCK
-    
+
     the blocks are defined by the elements having the SAME DEGENERACIES in the entries "fock_diag"
-    
+
     the elements of listcore are untouched
-    
+
     examples : all elements having degeneracy 1 in fock_diag (i.e. not being degenerated) will be treated together
-    
+
              : all elements having degeneracy 2 in fock_diag (i.e. two elements are equal) will be treated together
-    
+
              : all elements having degeneracy 3 in fock_diag (i.e. two elements are equal) will be treated together
-    
+
     etc... the advantage is to guarentee no spurious mixing because of numerical problems.
-    
+
 
     Calls:
 
@@ -1323,7 +1285,7 @@ Subroutines / functions
        * :c:func:`isort_big`
        * :c:func:`non_hrmt_bieig`
 
- 
+
 .. c:function:: void diag_nonsym_right(void)
 
 
@@ -1349,7 +1311,7 @@ Subroutines / functions
        * :c:func:`dgeevx`
        * :c:func:`dsort_big`
 
- 
+
 .. c:function:: void diagonalize_sym_matrix(void)
 
 
@@ -1360,9 +1322,9 @@ Subroutines / functions
         subroutine diagonalize_sym_matrix(N, A, e)
 
 
-    
+
     Diagonalize a symmetric matrix
-    
+
 
     Calls:
 
@@ -1371,7 +1333,7 @@ Subroutines / functions
 
        * :c:func:`dsyev`
 
- 
+
 .. c:function:: void dset_order(void)
 
 
@@ -1393,7 +1355,7 @@ Subroutines / functions
        * :c:data:`ao_coef_norm_cgtos_ord`
        * :c:data:`ao_coef_normalized_ordered`
 
- 
+
 .. c:function:: void dset_order_big(void)
 
 
@@ -1416,7 +1378,7 @@ Subroutines / functions
 
        * :c:func:`restore_symmetry`
 
- 
+
 .. c:function:: void eigsvd(void)
 
 
@@ -1428,7 +1390,7 @@ Subroutines / functions
 
 
     Algorithm 3 of https://arxiv.org/pdf/1810.06860.pdf
-    
+
     A(m,n) = U(m,n) D(n) Vt(n,n) with m>n
 
     Calls:
@@ -1441,7 +1403,7 @@ Subroutines / functions
        * :c:func:`lapack_diagd`
        * :c:func:`svd`
 
- 
+
 .. c:function:: void erf_e(void)
 
 
@@ -1453,7 +1415,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void erf_f(void)
 
 
@@ -1465,7 +1427,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void erf_g(void)
 
 
@@ -1477,7 +1439,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void erf_h(void)
 
 
@@ -1489,7 +1451,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void exp_matrix(void)
 
 
@@ -1501,9 +1463,9 @@ Subroutines / functions
 
 
     exponential of the matrix X: X has to be ANTI HERMITIAN !!
-    
+
     taken from Hellgaker, jorgensen, Olsen book
-    
+
     section evaluation of matrix exponential (Eqs. 3.1.29 to 3.1.31)
 
     Calls:
@@ -1515,7 +1477,7 @@ Subroutines / functions
        * :c:func:`get_a_squared`
        * :c:func:`lapack_diagd`
 
- 
+
 .. c:function:: void exp_matrix_taylor(void)
 
 
@@ -1527,7 +1489,7 @@ Subroutines / functions
 
 
     exponential of a general real matrix X using the Taylor expansion of exp(X)
-    
+
     returns the logical converged which checks the convergence
     exponential of X using Taylor expansion
 
@@ -1538,7 +1500,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void extrapolate_data(void)
 
 
@@ -1558,7 +1520,7 @@ Subroutines / functions
 
        * :c:func:`get_pseudo_inverse`
 
- 
+
 .. c:function:: void f_integral(void)
 
 
@@ -1572,7 +1534,7 @@ Subroutines / functions
     function that calculates the following integral
     \int_{\-infty}^{+\infty} x^n \exp(-p x^2) dx
 
- 
+
 .. c:function:: void fact(void)
 
 
@@ -1585,7 +1547,7 @@ Subroutines / functions
 
     n!
 
- 
+
 .. c:function:: void fc_integral(void)
 
 
@@ -1600,7 +1562,7 @@ Subroutines / functions
     \int_{\-infty}^{+\infty} x^n \exp(-p x^2) dx
     for complex valued p
 
- 
+
 .. c:function:: void find_rotation(void)
 
 
@@ -1621,7 +1583,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`get_pseudo_inverse`
 
- 
+
 .. c:function:: void format_w_error(void)
 
 
@@ -1642,7 +1604,7 @@ Subroutines / functions
        * :c:func:`lock_io`
        * :c:func:`unlock_io`
 
- 
+
 .. c:function:: void gaussian_product(void)
 
 
@@ -1664,7 +1626,7 @@ Subroutines / functions
        * :c:func:`give_explicit_poly_and_gaussian`
        * :c:func:`give_explicit_poly_and_gaussian_double`
 
- 
+
 .. c:function:: void gaussian_product_v(void)
 
 
@@ -1675,12 +1637,12 @@ Subroutines / functions
         subroutine gaussian_product_v(a, xa, LD_xa, b, xb, k, p, xp, n_points)
 
 
-    
+
     Gaussian product in 1D.
     e^{-a (x-x_A)^2} e^{-b (x-x_B)^2} = K_{ab}^x e^{-p (x-x_P)^2}
-    
+
     Using multiple A centers
-    
+
 
     Called by:
 
@@ -1689,7 +1651,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian_v`
 
- 
+
 .. c:function:: void gaussian_product_x(void)
 
 
@@ -1710,7 +1672,7 @@ Subroutines / functions
 
        * :c:func:`overlap_gaussian_xyz`
 
- 
+
 .. c:function:: void gaussian_product_x_v(void)
 
 
@@ -1724,7 +1686,7 @@ Subroutines / functions
     Gaussian product in 1D with multiple xa
     e^{-a (x-x_A)^2} e^{-b (x-x_B)^2} = K_{ab}^x e^{-p (x-x_P)^2}
 
- 
+
 .. c:function:: void get_a_squared(void)
 
 
@@ -1751,7 +1713,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void get_ab_prod(void)
 
 
@@ -1771,7 +1733,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void get_inverse(void)
 
 
@@ -1799,7 +1761,7 @@ Subroutines / functions
        * :c:func:`dgetrf`
        * :c:func:`dgetri`
 
- 
+
 .. c:function:: void get_inverse_complex(void)
 
 
@@ -1820,7 +1782,7 @@ Subroutines / functions
        * :c:func:`zgetrf`
        * :c:func:`zgetri`
 
- 
+
 .. c:function:: void get_pseudo_inverse(void)
 
 
@@ -1852,7 +1814,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`dgesvd`
 
- 
+
 .. c:function:: void get_pseudo_inverse_complex(void)
 
 
@@ -1879,7 +1841,7 @@ Subroutines / functions
 
        * :c:func:`zgesvd`
 
- 
+
 .. c:function:: void get_total_available_memory(void)
 
 
@@ -1892,7 +1854,7 @@ Subroutines / functions
 
     Returns the total available memory on the current machine
 
- 
+
 .. c:function:: void give_degen(void)
 
 
@@ -1904,12 +1866,12 @@ Subroutines / functions
 
 
     returns n_degen_list :: the number of degenerated SET of elements (i.e. with \|A(i)-A(i+1)\| below shift)
-    
+
     for each of these sets, list_degen(1,i) = first degenerate element of the set i,
-    
+
                             list_degen(2,i) = last degenerate element of the set i.
 
- 
+
 .. c:function:: void give_degen_full_list(void)
 
 
@@ -1921,15 +1883,15 @@ Subroutines / functions
 
 
     you enter with an array A(n) and spits out all the elements degenerated up to thr
-    
+
     the elements of A(n) DON'T HAVE TO BE SORTED IN THE ENTRANCE: TOTALLY GENERAL
-    
+
     list_degen(i,0) = number of degenerate entries
-    
+
     list_degen(i,1) = index of the first degenerate entry
-    
+
     list_degen(i,2:list_degen(i,0)) = list of all other dengenerate entries
-    
+
     if list_degen(i,0) == 1 it means that there is no degeneracy for that element
 
     Called by:
@@ -1939,7 +1901,7 @@ Subroutines / functions
 
        * :c:func:`diag_mat_per_fock_degen`
 
- 
+
 .. c:function:: void give_degen_full_listcore(void)
 
 
@@ -1951,17 +1913,17 @@ Subroutines / functions
 
 
     you enter with an array A(n) and spits out all the elements degenerated up to thr
-    
+
     the elements of A(n) DON'T HAVE TO BE SORTED IN THE ENTRANCE: TOTALLY GENERAL
-    
+
     list_degen(i,0) = number of degenerate entries
-    
+
     list_degen(i,1) = index of the first degenerate entry
-    
+
     list_degen(i,2:list_degen(i,0)) = list of all other dengenerate entries
-    
+
     if list_degen(i,0) == 1 it means that there is no degeneracy for that element
-    
+
     if list_degen(i,0) >= 1000 it means that it is core orbitals
 
     Called by:
@@ -1971,7 +1933,7 @@ Subroutines / functions
 
        * :c:func:`diag_mat_per_fock_degen_core`
 
- 
+
 .. c:function:: void give_explicit_cpoly_and_cgaussian(void)
 
 
@@ -1983,22 +1945,22 @@ Subroutines / functions
                        alpha, beta, a, b, Ae_center, Be_center, Ap_center, Bp_center, dim)
 
 
-    
+
     Transforms the product of
-    
+
       (x - x_Ap)^a(1) (x - x_Bp)^b(1) exp(-alpha (x - x_Ae)^2) exp(-beta (x - x_Be)^2) x
       (y - y_Ap)^a(2) (y - y_Bp)^b(2) exp(-alpha (y - y_Ae)^2) exp(-beta (y - y_Be)^2) x
       (z - z_Ap)^a(3) (z - z_Bp)^b(3) exp(-alpha (z - z_Ae)^2) exp(-beta (z - z_Be)^2)
-    
+
     into
       fact_k * [sum (l_x = 0,i_order(1)) P_new(l_x,1) * (x-P_center(1))^l_x] exp (-p (x-P_center(1))^2)
              * [sum (l_y = 0,i_order(2)) P_new(l_y,2) * (y-P_center(2))^l_y] exp (-p (y-P_center(2))^2)
              * [sum (l_z = 0,i_order(3)) P_new(l_z,3) * (z-P_center(3))^l_z] exp (-p (z-P_center(3))^2)
-    
+
     WARNING ::: IF fact_k is too smal then:
     returns a "s" function centered in zero
     with an inifinite exponent and a zero polynom coef
-    
+
 
     Called by:
 
@@ -2017,7 +1979,7 @@ Subroutines / functions
        * :c:func:`multiply_cpoly`
        * :c:func:`recentered_cpoly2`
 
- 
+
 .. c:function:: void give_explicit_cpoly_and_cgaussian_log(void)
 
 
@@ -2051,7 +2013,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
 
- 
+
 .. c:function:: void give_explicit_poly_and_gaussian(void)
 
 
@@ -2068,7 +2030,7 @@ Subroutines / functions
            fact_k * [ sum (l_x = 0,i_order(1)) P_new(l_x,1) * (x-P_center(1))^l_x ] exp (- p (x-P_center(1))^2 )
                   * [ sum (l_y = 0,i_order(2)) P_new(l_y,2) * (y-P_center(2))^l_y ] exp (- p (y-P_center(2))^2 )
                   * [ sum (l_z = 0,i_order(3)) P_new(l_z,3) * (z-P_center(3))^l_z ] exp (- p (z-P_center(3))^2 )
-    
+
     WARNING ::: IF fact_k is too smal then:
     returns a "s" function centered in zero
     with an inifinite exponent and a zero polynom coef
@@ -2094,7 +2056,7 @@ Subroutines / functions
        * :c:func:`multiply_poly`
        * :c:func:`recentered_poly2`
 
- 
+
 .. c:function:: void give_explicit_poly_and_gaussian_double(void)
 
 
@@ -2108,7 +2070,7 @@ Subroutines / functions
     Transforms the product of
              (x-x_A)^a(1) (x-x_B)^b(1) (x-x_A)^a(2) (y-y_B)^b(2) (z-z_A)^a(3) (z-z_B)^b(3)
              exp(-(r-A)^2 alpha) exp(-(r-B)^2 beta) exp(-(r-Nucl_center)^2 gama
-    
+
     into
            fact_k * [ sum (l_x = 0,i_order(1)) P_new(l_x,1) * (x-P_center(1))^l_x ] exp (- p (x-P_center(1))^2 )
                   * [ sum (l_y = 0,i_order(2)) P_new(l_y,2) * (y-P_center(2))^l_y ] exp (- p (y-P_center(2))^2 )
@@ -2122,7 +2084,7 @@ Subroutines / functions
        * :c:func:`gaussian_product`
        * :c:func:`give_explicit_poly_and_gaussian`
 
- 
+
 .. c:function:: void give_explicit_poly_and_gaussian_v(void)
 
 
@@ -2139,7 +2101,7 @@ Subroutines / functions
            fact_k * [ sum (l_x = 0,i_order(1)) P_new(l_x,1) * (x-P_center(1))^l_x ] exp (- p (x-P_center(1))^2 )
                   * [ sum (l_y = 0,i_order(2)) P_new(l_y,2) * (y-P_center(2))^l_y ] exp (- p (y-P_center(2))^2 )
                   * [ sum (l_z = 0,i_order(3)) P_new(l_z,3) * (z-P_center(3))^l_z ] exp (- p (z-P_center(3))^2 )
-    
+
     WARNING                      :: : IF fact_k is too smal then:
     returns a "s" function centered in zero
     with an inifinite exponent and a zero polynom coef
@@ -2161,7 +2123,7 @@ Subroutines / functions
        * :c:func:`recentered_poly2_v`
        * :c:func:`recentered_poly2_v0`
 
- 
+
 .. c:function:: void give_explicit_poly_and_gaussian_x(void)
 
 
@@ -2192,7 +2154,7 @@ Subroutines / functions
        * :c:func:`multiply_poly`
        * :c:func:`recentered_poly2`
 
- 
+
 .. c:function:: void give_pol_in_r(void)
 
 
@@ -2204,7 +2166,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void hermite(void)
 
 
@@ -2217,7 +2179,7 @@ Subroutines / functions
 
     Hermite polynomial
 
- 
+
 .. c:function:: void i2set_order(void)
 
 
@@ -2231,7 +2193,7 @@ Subroutines / functions
     array A has already been sorted, and iorder has contains the new order of
     elements of A. This subroutine changes the order of x to match the new order of A.
 
- 
+
 .. c:function:: void i2set_order_big(void)
 
 
@@ -2247,7 +2209,7 @@ Subroutines / functions
     This is a version for very large arrays where the indices need
     to be in integer*8 format
 
- 
+
 .. c:function:: void i8set_order(void)
 
 
@@ -2261,7 +2223,7 @@ Subroutines / functions
     array A has already been sorted, and iorder has contains the new order of
     elements of A. This subroutine changes the order of x to match the new order of A.
 
- 
+
 .. c:function:: void i8set_order_big(void)
 
 
@@ -2284,7 +2246,7 @@ Subroutines / functions
 
        * :c:func:`restore_symmetry`
 
- 
+
 .. c:function:: void is_same_spin(void)
 
 
@@ -2295,11 +2257,11 @@ Subroutines / functions
         logical function is_same_spin(sigma_1, sigma_2)
 
 
-    
-    true if sgn(sigma_1) = sgn(sigma_2)
-    
 
- 
+    true if sgn(sigma_1) = sgn(sigma_2)
+
+
+
 .. c:function:: void iset_order(void)
 
 
@@ -2313,7 +2275,7 @@ Subroutines / functions
     array A has already been sorted, and iorder has contains the new order of
     elements of A. This subroutine changes the order of x to match the new order of A.
 
- 
+
 .. c:function:: void iset_order_big(void)
 
 
@@ -2329,7 +2291,7 @@ Subroutines / functions
     This is a version for very large arrays where the indices need
     to be in integer*8 format
 
- 
+
 .. c:function:: void isnan(void)
 
 
@@ -2342,7 +2304,7 @@ Subroutines / functions
 
     Return .true. if x is NaN (the test x /= x is true only for NaN).
 
- 
+
 .. c:function:: void kronecker_delta(void)
 
 
@@ -2355,7 +2317,7 @@ Subroutines / functions
 
     Kronecker Delta
 
- 
+
 .. c:function:: void lapack_diag(void)
 
 
@@ -2367,13 +2329,13 @@ Subroutines / functions
 
 
     Diagonalize matrix H
-    
+
     H is untouched between input and ouptut
-    
+
     eigevalues(i) = ith lowest eigenvalue of the H matrix
-    
+
     eigvectors(i,j) = <i|psi_j> where i is the basis function and psi_j is the j th eigenvector
-    
+
 
     Called by:
 
@@ -2389,7 +2351,7 @@ Subroutines / functions
 
        * :c:func:`dsyev`
 
- 
+
 .. c:function:: void lapack_diag_complex(void)
 
 
@@ -2401,13 +2363,13 @@ Subroutines / functions
 
 
     Diagonalize matrix H (complex)
-    
+
     H is untouched between input and ouptut
-    
+
     eigevalues(i) = ith lowest eigenvalue of the H matrix
-    
+
     eigvectors(i,j) = <i|psi_j> where i is the basis function and psi_j is the j th eigenvector
-    
+
 
     Calls:
 
@@ -2416,7 +2378,7 @@ Subroutines / functions
 
        * :c:func:`zheev`
 
- 
+
 .. c:function:: void lapack_diagd(void)
 
 
@@ -2428,13 +2390,13 @@ Subroutines / functions
 
 
     Diagonalize matrix H
-    
+
     H is untouched between input and ouptut
-    
+
     eigevalues(i) = ith lowest eigenvalue of the H matrix
-    
+
     eigvectors(i,j) = <i|psi_j> where i is the basis function and psi_j is the j th eigenvector
-    
+
 
     Called by:
 
@@ -2452,7 +2414,7 @@ Subroutines / functions
 
        * :c:func:`dsyevd`
 
- 
+
 .. c:function:: void lapack_diagd_complex(void)
 
 
@@ -2464,13 +2426,13 @@ Subroutines / functions
 
 
     Diagonalize matrix H(complex)
-    
+
     H is untouched between input and ouptut
-    
+
     eigevalues(i) = ith lowest eigenvalue of the H matrix
-    
+
     eigvectors(i,j) = <i|psi_j> where i is the basis function and psi_j is the j th eigenvector
-    
+
 
     Calls:
 
@@ -2479,7 +2441,7 @@ Subroutines / functions
 
        * :c:func:`zheevd`
 
- 
+
 .. c:function:: void lapack_diagd_diag_complex(void)
 
 
@@ -2491,13 +2453,13 @@ Subroutines / functions
 
 
     Diagonalize matrix H(complex)
-    
+
     H is untouched between input and ouptut
-    
+
     eigevalues(i) = ith lowest eigenvalue of the H matrix
-    
+
     eigvectors(i,j) = <i|psi_j> where i is the basis function and psi_j is the j th eigenvector
-    
+
 
     Calls:
 
@@ -2507,7 +2469,7 @@ Subroutines / functions
        * :c:func:`zheev`
        * :c:func:`zheevd`
 
- 
+
 .. c:function:: void lapack_diagd_diag_in_place_complex(void)
 
 
@@ -2519,13 +2481,13 @@ Subroutines / functions
 
 
     Diagonalize matrix H(complex)
-    
+
     H is untouched between input and ouptut
-    
+
     eigevalues(i) = ith lowest eigenvalue of the H matrix
-    
+
     eigvectors(i,j) = <i|psi_j> where i is the basis function and psi_j is the j th eigenvector
-    
+
 
     Calls:
 
@@ -2535,7 +2497,7 @@ Subroutines / functions
        * :c:func:`zheev`
        * :c:func:`zheevd`
 
- 
+
 .. c:function:: void logfact(void)
 
 
@@ -2548,7 +2510,7 @@ Subroutines / functions
 
     n!
 
- 
+
 .. c:function:: void lowercase(void)
 
 
@@ -2561,7 +2523,7 @@ Subroutines / functions
 
     Transform to lower case
 
- 
+
 .. c:function:: void map_load_from_disk(void)
 
 
@@ -2596,7 +2558,7 @@ Subroutines / functions
        * :c:func:`c_f_pointer`
        * :c:func:`mmap`
 
- 
+
 .. c:function:: void map_save_to_disk(void)
 
 
@@ -2638,7 +2600,7 @@ Subroutines / functions
        * :c:func:`mmap`
        * :c:func:`msync`
 
- 
+
 .. c:function:: void matrix_vector_product_complex(void)
 
 
@@ -2658,7 +2620,7 @@ Subroutines / functions
 
        * :c:func:`zhemv`
 
- 
+
 .. c:function:: void memory_of_double(void)
 
 
@@ -2671,7 +2633,7 @@ Subroutines / functions
 
     Computes the memory required for n double precision elements in gigabytes.
 
- 
+
 .. c:function:: void memory_of_double8(void)
 
 
@@ -2684,7 +2646,7 @@ Subroutines / functions
 
     Computes the memory required for n double precision elements in gigabytes.
 
- 
+
 .. c:function:: void memory_of_int(void)
 
 
@@ -2697,7 +2659,7 @@ Subroutines / functions
 
     Computes the memory required for n double precision elements in gigabytes.
 
- 
+
 .. c:function:: void memory_of_int8(void)
 
 
@@ -2710,7 +2672,7 @@ Subroutines / functions
 
     Computes the memory required for n double precision elements in gigabytes.
 
- 
+
 .. c:function:: void multiply_cpoly(void)
 
 
@@ -2739,7 +2701,7 @@ Subroutines / functions
        * :c:func:`i_x2_pol_mult_cgtos`
        * :c:func:`i_x2_pol_mult_one_e_cgtos`
 
- 
+
 .. c:function:: void multiply_poly(void)
 
 
@@ -2777,7 +2739,7 @@ Subroutines / functions
        * :c:func:`multiply_poly_c1`
        * :c:func:`multiply_poly_c2`
 
- 
+
 .. c:function:: void multiply_poly_b0(void)
 
 
@@ -2798,7 +2760,7 @@ Subroutines / functions
 
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void multiply_poly_b1(void)
 
 
@@ -2819,7 +2781,7 @@ Subroutines / functions
 
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void multiply_poly_b2(void)
 
 
@@ -2840,7 +2802,7 @@ Subroutines / functions
 
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void multiply_poly_c0(void)
 
 
@@ -2861,7 +2823,7 @@ Subroutines / functions
 
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void multiply_poly_c1(void)
 
 
@@ -2882,7 +2844,7 @@ Subroutines / functions
 
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void multiply_poly_c2(void)
 
 
@@ -2905,7 +2867,7 @@ Subroutines / functions
        * :c:func:`i_x2_pol_mult_one_e`
        * :c:func:`multiply_poly`
 
- 
+
 .. c:function:: void multiply_poly_v(void)
 
 
@@ -2926,7 +2888,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian_v`
 
- 
+
 .. c:function:: void normalize(void)
 
 
@@ -2946,7 +2908,7 @@ Subroutines / functions
 
        * :c:func:`dscal`
 
- 
+
 .. c:function:: void nullify_small_elements(void)
 
 
@@ -2969,7 +2931,7 @@ Subroutines / functions
 
        * :c:data:`mo_one_e_integrals`
 
- 
+
 .. c:function:: void ortho_canonical(void)
 
 
@@ -2981,20 +2943,20 @@ Subroutines / functions
 
 
     Compute C_new=C_old.U.s^-1/2 canonical orthogonalization.
-    
+
     overlap : overlap matrix
-    
+
     LDA : leftmost dimension of overlap array
-    
+
     N : Overlap matrix is NxN (array is (LDA,N) )
-    
+
     C : Coefficients of the vectors to orthogonalize. On exit,
         orthogonal vectors
-    
+
     LDC : leftmost dimension of C
-    
+
     m : Coefficients matrix is MxN, ( array is (LDC,N) )
-    
+
 
     Called by:
 
@@ -3011,7 +2973,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`svd`
 
- 
+
 .. c:function:: void ortho_canonical_complex(void)
 
 
@@ -3023,20 +2985,20 @@ Subroutines / functions
 
 
     Compute C_new=C_old.U.s^-1/2 canonical orthogonalization.
-    
+
     overlap : overlap matrix
-    
+
     LDA : leftmost dimension of overlap array
-    
+
     N : Overlap matrix is NxN (array is (LDA,N) )
-    
+
     C : Coefficients of the vectors to orthogonalize. On exit,
         orthogonal vectors
-    
+
     LDC : leftmost dimension of C
-    
+
     m : Coefficients matrix is MxN, ( array is (LDC,N) )
-    
+
 
     Calls:
 
@@ -3046,7 +3008,7 @@ Subroutines / functions
        * :c:func:`svd_complex`
        * :c:func:`zgemm`
 
- 
+
 .. c:function:: void ortho_lowdin(void)
 
 
@@ -3058,20 +3020,20 @@ Subroutines / functions
 
 
     Compute C_new=C_old.S^-1/2 orthogonalization.
-    
+
     overlap : overlap matrix
-    
+
     LDA : leftmost dimension of overlap array
-    
+
     N : Overlap matrix is NxN (array is (LDA,N) )
-    
+
     C : Coefficients of the vectors to orthogonalize. On exit,
         orthogonal vectors
-    
+
     LDC : leftmost dimension of C
-    
+
     M : Coefficients matrix is MxN, ( array is (LDC,N) )
-    
+
 
     Called by:
 
@@ -3089,7 +3051,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`svd`
 
- 
+
 .. c:function:: void ortho_lowdin_complex(void)
 
 
@@ -3101,20 +3063,20 @@ Subroutines / functions
 
 
     Compute C_new=C_old.S^-1/2 orthogonalization.
-    
+
     overlap : overlap matrix
-    
+
     LDA : leftmost dimension of overlap array
-    
+
     N : Overlap matrix is NxN (array is (LDA,N) )
-    
+
     C : Coefficients of the vectors to orthogonalize. On exit,
         orthogonal vectors
-    
+
     LDC : leftmost dimension of C
-    
+
     M : Coefficients matrix is MxN, ( array is (LDC,N) )
-    
+
 
     Calls:
 
@@ -3124,7 +3086,7 @@ Subroutines / functions
        * :c:func:`svd_complex`
        * :c:func:`zgemm`
 
- 
+
 .. c:function:: void ortho_qr(void)
 
 
@@ -3136,15 +3098,15 @@ Subroutines / functions
 
 
     Orthogonalization using Q.R factorization
-    
+
     A : matrix to orthogonalize
-    
+
     LDA : leftmost dimension of A
-    
+
     m : Number of rows of A
-    
+
     n : Number of columns of A
-    
+
 
     Called by:
 
@@ -3161,7 +3123,7 @@ Subroutines / functions
        * :c:func:`dgeqrf`
        * :c:func:`dorgqr`
 
- 
+
 .. c:function:: void ortho_qr_complex(void)
 
 
@@ -3173,15 +3135,15 @@ Subroutines / functions
 
 
     Orthogonalization using Q.R factorization
-    
+
     A : matrix to orthogonalize
-    
+
     LDA : leftmost dimension of A
-    
+
     n : Number of rows of A
-    
+
     m : Number of columns of A
-    
+
 
     Calls:
 
@@ -3191,7 +3153,7 @@ Subroutines / functions
        * :c:func:`zgeqrf`
        * :c:func:`zungqr`
 
- 
+
 .. c:function:: void ortho_qr_unblocked(void)
 
 
@@ -3203,15 +3165,15 @@ Subroutines / functions
 
 
     Orthogonalization using Q.R factorization
-    
+
     A : matrix to orthogonalize
-    
+
     LDA : leftmost dimension of A
-    
+
     n : Number of rows of A
-    
+
     m : Number of columns of A
-    
+
 
     Calls:
 
@@ -3221,7 +3183,7 @@ Subroutines / functions
        * :c:func:`dgeqr2`
        * :c:func:`dorg2r`
 
- 
+
 .. c:function:: void ortho_qr_unblocked_complex(void)
 
 
@@ -3233,17 +3195,17 @@ Subroutines / functions
 
 
     Orthogonalization using Q.R factorization
-    
-    A : matrix to orthogonalize
-    
-    LDA : leftmost dimension of A
-    
-    n : Number of rows of A
-    
-    m : Number of columns of A
-    
 
- 
+    A : matrix to orthogonalize
+
+    LDA : leftmost dimension of A
+
+    n : Number of rows of A
+
+    m : Number of columns of A
+
+
+
 .. c:function:: void ortho_svd(void)
 
 
@@ -3255,15 +3217,15 @@ Subroutines / functions
 
 
     Orthogonalization via fast SVD
-    
+
     A : matrix to orthogonalize
-    
+
     LDA : leftmost dimension of A
-    
+
     m : Number of rows of A
-    
+
     n : Number of columns of A
-    
+
 
     Called by:
 
@@ -3280,7 +3242,7 @@ Subroutines / functions
        * :c:func:`ortho_qr`
        * :c:func:`svd`
 
- 
+
 .. c:function:: void overlap_cgaussian_xyz(void)
 
 
@@ -3292,14 +3254,14 @@ Subroutines / functions
                                          Ap_center, Bp_center, overlap_x, overlap_y, overlap_z, overlap, dim)
 
 
-    
+
     S_x = \int (x - Ap_x)^{a_x} exp(-\alpha (x - Ae_x)^2)
                (x - Bp_x)^{b_x} exp(-\beta  (x - Be_x)^2) dx
-    
+
     S = S_x S_y S_z
-    
+
     for  complex arguments
-    
+
 
     Called by:
 
@@ -3315,7 +3277,7 @@ Subroutines / functions
 
        * :c:func:`overlap_cgaussian_xyz_lpref`
 
- 
+
 .. c:function:: void overlap_cgaussian_xyz_lpref(void)
 
 
@@ -3327,17 +3289,17 @@ Subroutines / functions
                                                Ap_center, Bp_center, lpref, overlap_x, overlap_y, overlap_z, overlap, dim)
 
 
-    
+
     Same as overlap_cgaussian_xyz, each 1D factor multiplied by exp(lpref(x)):
-    
+
       S_x = exp(lpref(x)) \int (x - Ap_x)^{a_x} exp(-\alpha (x - Ae_x)^2)
                                 (x - Bp_x)^{b_x} exp(-\beta  (x - Be_x)^2) dx
-    
+
     lpref is the logarithm of the plane-wave / phase prefactor of the pair,
     i(-phi_A -phi_B) - (k_{A,x}^2/alpha + k_{B,x}^2/beta)/4 per direction. It is added
     to the exponent of the Gaussian-product factor before exponentiation: with plane
     waves the two factors overflow / underflow separately (k^2 Re(1/zeta)/2 > 709).
-    
+
 
     Called by:
 
@@ -3356,7 +3318,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
 
- 
+
 .. c:function:: void overlap_gaussian_x(void)
 
 
@@ -3368,9 +3330,9 @@ Subroutines / functions
 
 
     .. math::
-    
+
      \sum_{-infty}^{+infty} (x-A_x)^ax (x-B_x)^bx exp(-alpha(x-A_x)^2) exp(-beta(x-B_X)^2) dx
-    
+
 
     Calls:
 
@@ -3379,7 +3341,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian_x`
 
- 
+
 .. c:function:: void overlap_gaussian_xyz(void)
 
 
@@ -3391,10 +3353,10 @@ Subroutines / functions
 
 
     .. math::
-    
+
        S_x = \int (x-A_x)^{a_x} exp(-\alpha(x-A_x)^2)  (x-B_x)^{b_x} exp(-beta(x-B_x)^2) dx \\
        S = S_x S_y S_z
-    
+
 
     Called by:
 
@@ -3418,7 +3380,7 @@ Subroutines / functions
        * :c:func:`gaussian_product_x`
        * :c:func:`give_explicit_poly_and_gaussian`
 
- 
+
 .. c:function:: void overlap_gaussian_xyz_v(void)
 
 
@@ -3430,10 +3392,10 @@ Subroutines / functions
 
 
     .. math::
-    
+
        S_x = \int (x-A_x)^{a_x} exp(-\alpha(x-A_x)^2) (x-B_x)^{b_x} exp(-beta(x-B_x)^2) dx \\
        S = S_x S_y S_z
-    
+
 
     Calls:
 
@@ -3442,7 +3404,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian_v`
 
- 
+
 .. c:function:: void overlap_x_abs(void)
 
 
@@ -3454,9 +3416,9 @@ Subroutines / functions
 
 
     .. math                      ::
-    
+
      \int_{-infty}^{+infty} (x-A_center)^(power_A) * (x-B_center)^power_B * exp(-alpha(x-A_center)^2) * exp(-beta(x-B_center)^2) dx
-    
+
 
     Called by:
 
@@ -3465,7 +3427,7 @@ Subroutines / functions
 
        * :c:data:`ao_overlap_abs`
 
- 
+
 .. c:function:: void pivoted_cholesky(void)
 
 
@@ -3479,7 +3441,7 @@ Subroutines / functions
     Cholesky factorization with complete pivoting (LAPACK dpstrf).
     On exit, A is destroyed and A = U * U**T, where U(ndim, 1:rank)
     is the unpermuted (rows restored to the original order) factor.
-    
+
     rank: on input, the number of columns of U; on output, the rank
     found for the given tol (tol < 0: LAPACK default).
 
@@ -3490,7 +3452,7 @@ Subroutines / functions
 
        * :c:func:`dpstrf`
 
- 
+
 .. c:function:: void pol_modif_center(void)
 
 
@@ -3501,12 +3463,12 @@ Subroutines / functions
         subroutine pol_modif_center(A_center, B_center, iorder, A_pol, B_pol)
 
 
-    
+
     Transform the pol centerd on A:
           [ \sum_i ax_i (x-x_A)^i ] [ \sum_j ay_j (y-y_A)^j ] [ \sum_k az_k (z-z_A)^k ]
     to a pol centered on B
           [ \sum_i bx_i (x-x_B)^i ] [ \sum_j by_j (y-y_B)^j ] [ \sum_k bz_k (z-z_B)^k ]
-    
+
 
     Calls:
 
@@ -3515,7 +3477,7 @@ Subroutines / functions
 
        * :c:func:`pol_modif_center_x`
 
- 
+
 .. c:function:: void pol_modif_center_x(void)
 
 
@@ -3526,15 +3488,15 @@ Subroutines / functions
         subroutine pol_modif_center_x(A_center, B_center, iorder, A_pol, B_pol)
 
 
-    
+
     Transform the pol centerd on A:
           [ \sum_i ax_i (x-x_A)^i ]
     to a pol centered on B
           [ \sum_i bx_i (x-x_B)^i ]
-    
+
     bx_i = \sum_{j=i}^{iorder} ax_j (x_B - x_A)^(j-i) j! / [ i! (j-i)! ]
          = \sum_{j=i}^{iorder} ax_j (x_B - x_A)^(j-i) binom_func(j,i)
-    
+
 
     Called by:
 
@@ -3543,7 +3505,7 @@ Subroutines / functions
 
        * :c:func:`pol_modif_center`
 
- 
+
 .. c:function:: void primitive_value_explicit(void)
 
 
@@ -3556,10 +3518,10 @@ Subroutines / functions
 
     Evaluates at "r" a primitive of type :
     (x - center_prim(1))**power_prim(1)  (y - center_prim(2))**power_prim(2) * (z - center_prim(3))**power_prim(3)
-    
+
     exp(-alpha * [(x - center_prim(1))**2 + (y - center_prim(2))**2 + (z - center_prim(3))**2] )
 
- 
+
 .. c:function:: void print_memory_usage(void)
 
 
@@ -3571,17 +3533,6 @@ Subroutines / functions
 
 
     Prints the memory usage in the output
-    
-    Silenced while the summary stream is on: the memory figures are legacy
-    provenance noise. Callers keep calling it (the OOM path still prints its
-    own message and stops).
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`human_quiet`
 
     Called by:
 
@@ -3600,7 +3551,7 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`total_memory`
 
- 
+
 .. c:function:: void qp_bug(void)
 
 
@@ -3628,7 +3579,7 @@ Subroutines / functions
        * :c:func:`pair_cache_verify_block`
        * :c:func:`pair_cache_verify_column`
 
- 
+
 .. c:function:: void qp_mem_budget(void)
 
 
@@ -3640,7 +3591,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void randomized_svd(void)
 
 
@@ -3652,15 +3603,15 @@ Subroutines / functions
 
 
     Randomized SVD: rank r, q power iterations
-    
+
     1. Sample column space of A with P: Z = A.P where P is random with r+p columns.
-    
+
     2. Power iterations : Z <- X . (Xt.Z)
-    
+
     3. Z = Q.R
-    
+
     4. Compute SVD on projected Qt.X = U' . S. Vt
-    
+
     5. U = Q U'
 
     Calls:
@@ -3673,7 +3624,7 @@ Subroutines / functions
        * :c:func:`random_number`
        * :c:func:`svd`
 
- 
+
 .. c:function:: void read_meminfo_kb(void)
 
 
@@ -3685,7 +3636,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void recentered_cpoly2(void)
 
 
@@ -3696,10 +3647,10 @@ Subroutines / functions
         subroutine recentered_cpoly2(P_A, x_A, x_P, a, P_B, x_B, x_Q, b)
 
 
-    
+
     write two complex polynomials (x-x_A)^a (x-x_B)^b
     as P_A(x-x_P) and P_B(x-x_Q)
-    
+
 
     Needs:
 
@@ -3715,7 +3666,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_cpoly_and_cgaussian`
 
- 
+
 .. c:function:: void recentered_poly2(void)
 
 
@@ -3726,15 +3677,15 @@ Subroutines / functions
         subroutine recentered_poly2(P_new, x_A, x_P, a, Q_new, x_B, x_Q, b)
 
 
-    
+
     Recenter two polynomials:
-    
+
       (x - x_A)^a -> \sum_{i=0}^{a} \binom{a}{i} (x_A - x_P)^{a-i} (x - x_P)^i
       (x - x_B)^b -> \sum_{i=0}^{b} \binom{b}{i} (x_B - x_Q)^{b-i} (x - x_Q)^i
-    
+
     where:
       \binom{a}{i} = \binom{a}{a-i} = a! / [i! (a-i)!]
-    
+
 
     Needs:
 
@@ -3751,7 +3702,7 @@ Subroutines / functions
        * :c:func:`give_explicit_poly_and_gaussian`
        * :c:func:`give_explicit_poly_and_gaussian_x`
 
- 
+
 .. c:function:: void recentered_poly2_v(void)
 
 
@@ -3778,7 +3729,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian_v`
 
- 
+
 .. c:function:: void recentered_poly2_v0(void)
 
 
@@ -3789,12 +3740,12 @@ Subroutines / functions
         subroutine recentered_poly2_v0(P_new, lda, x_A, LD_xA, x_P, a, n_points)
 
 
-    
+
     Recenter two polynomials. Special case for b=(0,0,0)
-    
+
     (x - A)^a (x - B)^0 = (x - P + P - A)^a  (x - Q + Q - B)^0
                         = (x - P + P - A)^a
-    
+
 
     Needs:
 
@@ -3810,7 +3761,7 @@ Subroutines / functions
 
        * :c:func:`give_explicit_poly_and_gaussian_v`
 
- 
+
 .. c:function:: void resident_memory(void)
 
 
@@ -3841,7 +3792,7 @@ Subroutines / functions
        * :c:func:`unlock_io`
        * :c:func:`usleep`
 
- 
+
 .. c:function:: void restore_symmetry(void)
 
 
@@ -3873,7 +3824,7 @@ Subroutines / functions
        * :c:func:`dsort_big`
        * :c:func:`i8set_order_big`
 
- 
+
 .. c:function:: void rint(void)
 
 
@@ -3885,11 +3836,11 @@ Subroutines / functions
 
 
     .. math::
-    
-      \int_0^1 dx \exp(-p x^2) x^n
-    
 
- 
+      \int_0^1 dx \exp(-p x^2) x^n
+
+
+
 .. c:function:: void rint1(void)
 
 
@@ -3910,7 +3861,7 @@ Subroutines / functions
        * :c:data:`fact_inv`
        * :c:data:`inv_int`
 
- 
+
 .. c:function:: void rint_large_n(void)
 
 
@@ -3923,7 +3874,7 @@ Subroutines / functions
 
     Version of rint for large values of n
 
- 
+
 .. c:function:: void rint_sum(void)
 
 
@@ -3936,7 +3887,7 @@ Subroutines / functions
 
     Needed for the calculation of two-electron integrals.
 
- 
+
 .. c:function:: void set_order(void)
 
 
@@ -3950,7 +3901,7 @@ Subroutines / functions
     array A has already been sorted, and iorder has contains the new order of
     elements of A. This subroutine changes the order of x to match the new order of A.
 
- 
+
 .. c:function:: void set_order_big(void)
 
 
@@ -3966,7 +3917,7 @@ Subroutines / functions
     This is a version for very large arrays where the indices need
     to be in integer*8 format
 
- 
+
 .. c:function:: void shank(void)
 
 
@@ -3979,7 +3930,7 @@ Subroutines / functions
 
     Applies one step of the Shanks transformation to the sequence of
     partial sums array: for i = 1, ..., n-1,
-    
+
     shank1(i-1) = array(i+1) - (array(i+1) - array(i))**2
                   / (array(i+1) - 2*array(i) + array(i-1)),
     or array(i+1) if the denominator is below 1.d-12 in modulus.
@@ -3991,7 +3942,7 @@ Subroutines / functions
 
        * :c:func:`shank_general`
 
- 
+
 .. c:function:: void shank_function(void)
 
 
@@ -4003,7 +3954,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void shank_general(void)
 
 
@@ -4022,7 +3973,7 @@ Subroutines / functions
 
        * :c:func:`shank`
 
- 
+
 .. c:function:: void sorted_dnumber(void)
 
 
@@ -4035,7 +3986,7 @@ Subroutines / functions
 
     Returns the number of sorted elements
 
- 
+
 .. c:function:: void sorted_i2number(void)
 
 
@@ -4048,7 +3999,7 @@ Subroutines / functions
 
     Returns the number of sorted elements
 
- 
+
 .. c:function:: void sorted_i8number(void)
 
 
@@ -4061,7 +4012,7 @@ Subroutines / functions
 
     Returns the number of sorted elements
 
- 
+
 .. c:function:: void sorted_inumber(void)
 
 
@@ -4074,7 +4025,7 @@ Subroutines / functions
 
     Returns the number of sorted elements
 
- 
+
 .. c:function:: void sorted_number(void)
 
 
@@ -4087,7 +4038,7 @@ Subroutines / functions
 
     Returns the number of sorted elements
 
- 
+
 .. c:function:: void sub_a_at(void)
 
 
@@ -4104,7 +4055,7 @@ Subroutines / functions
     lower triangle is set to the negative of the corresponding
     upper element. The loops are OpenMP-parallelized.
 
- 
+
 .. c:function:: void sum_a_at(void)
 
 
@@ -4120,7 +4071,7 @@ Subroutines / functions
     A(i,j) + A(j,i), then the lower triangle is copied from the
     upper one. The loops are OpenMP-parallelized.
 
- 
+
 .. c:function:: void svd(void)
 
 
@@ -4132,11 +4083,11 @@ Subroutines / functions
 
 
     Compute A = U.D.Vt
-    
+
     LDx : leftmost dimension of x
-    
+
     Dimension of A is m x n
-    
+
 
     Called by:
 
@@ -4161,7 +4112,7 @@ Subroutines / functions
 
        * :c:func:`dgesdd`
 
- 
+
 .. c:function:: void svd_complex(void)
 
 
@@ -4173,9 +4124,9 @@ Subroutines / functions
 
 
     Compute A = U.D.Vt
-    
+
     LDx : leftmost dimension of x
-    
+
     Dimension of A is m x n
     A,U,Vt are complex*16
     D is double precision
@@ -4195,7 +4146,7 @@ Subroutines / functions
 
        * :c:func:`zgesvd`
 
- 
+
 .. c:function:: void svd_symm(void)
 
 
@@ -4207,11 +4158,11 @@ Subroutines / functions
 
 
     Compute A = U.D.Vt
-    
+
     LDx : leftmost dimension of x
-    
+
     Dimension of A is m x n
-    
+
 
     Calls:
 
@@ -4222,7 +4173,7 @@ Subroutines / functions
        * :c:func:`dgesvd`
        * :c:func:`restore_symmetry`
 
- 
+
 .. c:function:: void total_memory(void)
 
 
@@ -4250,7 +4201,7 @@ Subroutines / functions
        * :c:func:`lock_io`
        * :c:func:`unlock_io`
 
- 
+
 .. c:function:: void u_dot_u(void)
 
 
@@ -4263,7 +4214,7 @@ Subroutines / functions
 
     Compute <u|u>
 
- 
+
 .. c:function:: void u_dot_v(void)
 
 
@@ -4276,7 +4227,7 @@ Subroutines / functions
 
     Compute <u|v>
 
- 
+
 .. c:function:: void v2_over_x(void)
 
 
@@ -4294,7 +4245,7 @@ Subroutines / functions
     2026-10-31); it differs from v**2/x at finite x by design;
     no caller in src/ today.
 
- 
+
 .. c:function:: void v_phi(void)
 
 
@@ -4306,10 +4257,10 @@ Subroutines / functions
 
 
     Computes the angular $\phi$ part of the nuclear attraction integral:
-    
+
     $\int_{0}^{2 \pi} \cos(\phi)^n \sin(\phi)^m d\phi$.
 
- 
+
 .. c:function:: void v_theta(void)
 
 
@@ -4321,10 +4272,10 @@ Subroutines / functions
 
 
     Computes the angular $\theta$ part of the nuclear attraction integral:
-    
+
     $\int_{0}^{\pi} \cos(\theta)^n \sin(\theta)^m d\theta$
 
- 
+
 .. c:function:: void wall_time(void)
 
 
@@ -4354,7 +4305,7 @@ Subroutines / functions
        * :c:func:`ecp_selfref_report`
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`get_mo_two_e_integrals_uncached`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`output_wall_time_0`
@@ -4368,7 +4319,7 @@ Subroutines / functions
 
        * :c:func:`system_clock`
 
- 
+
 .. c:function:: void wallis(void)
 
 
@@ -4380,10 +4331,10 @@ Subroutines / functions
 
 
     Wallis integral:
-    
+
     $\int_{0}^{\pi} \cos(\theta)^n d\theta$.
 
- 
+
 .. c:function:: void write_git_log(void)
 
 
@@ -4396,7 +4347,7 @@ Subroutines / functions
 
     Write the last git commit in file iunit.
 
- 
+
 .. c:function:: void zboysfun(void)
 
 
@@ -4407,16 +4358,16 @@ Subroutines / functions
         subroutine zboysfun(n_max, x, vals)
 
 
-    
+
     Computes values of the Boys function for n = 0, 1, ..., n_max
     for a complex valued argument
-    
+
     Input: x --- argument, complex*16, Re(x) >= 0
     Output: vals  --- values of the Boys function, n = 0, 1, ..., n_max
-    
+
     Beylkin & Sharma, J. Chem. Phys. 155, 174117 (2021)
     https://doi.org/10.1063/5.0062444
-    
+
 
     Called by:
 
@@ -4433,7 +4384,7 @@ Subroutines / functions
 
        * :c:func:`zboysfun00_2`
 
- 
+
 .. c:function:: void zboysfun00_1(void)
 
 
@@ -4447,7 +4398,7 @@ Subroutines / functions
     Computes 0.5 * sqrt(pi) * erf(sqrt(rho)) / sqrt(rho) for a complex
     argument rho, using the principal square root and the complex
     error function cpx_erf_1.
-    
+
     This is the n = 0 value of crint_1, used as the starting value of
     the recurrence in crint_1 and crint_1_vec for |rho| >= 3.5.
 
@@ -4459,7 +4410,7 @@ Subroutines / functions
        * :c:func:`crint_1`
        * :c:func:`crint_1_vec`
 
- 
+
 .. c:function:: void zboysfun00_2(void)
 
 
@@ -4470,16 +4421,16 @@ Subroutines / functions
         subroutine zboysfun00_2(z, val)
 
 
-    
+
     Computes values of the Boys function for n=0
     for a complex valued argument
-    
+
     Input: z  --- argument, complex*16, Real(z) >= 0
     Output: val  --- value of the Boys function n=0
-    
+
     Beylkin & Sharma, J. Chem. Phys. 155, 174117 (2021)
     https://doi.org/10.1063/5.0062444
-    
+
 
     Called by:
 
@@ -4488,7 +4439,7 @@ Subroutines / functions
 
        * :c:func:`zboysfun`
 
- 
+
 .. c:function:: void zboysfun00nrp(void)
 
 
@@ -4499,17 +4450,17 @@ Subroutines / functions
         subroutine zboysfun00nrp(z, val)
 
 
-    
+
     Computes values of the exp(z) F(0,z)
     (where F(0,z) is the Boys function)
     for a complex valued argument with Real(z)<=0
-    
+
     Input: z  --- argument, complex*16, !!! Real(z)<=0 !!!
     Output: val  --- value of the function !!! exp(z) F(0,z) !!!, where F(0,z) is the Boys function
-    
+
     Beylkin & Sharma, J. Chem. Phys. 155, 174117 (2021)
     https://doi.org/10.1063/5.0062444
-    
+
 
     Called by:
 
@@ -4518,7 +4469,7 @@ Subroutines / functions
 
        * :c:func:`zboysfunnrp`
 
- 
+
 .. c:function:: void zboysfunnrp(void)
 
 
@@ -4529,17 +4480,17 @@ Subroutines / functions
         subroutine zboysfunnrp(n_max, x, vals)
 
 
-    
+
     Computes values of e^z F(n,z) for n = 0, 1, ..., n_max
     (where F(n,z) are the Boys functions)
     for a complex valued argument WITH NEGATIVE REAL PART
-    
+
     Input: x  --- argument, complex \*16 Re(x)<=0
     Output: vals  --- values of e^z F(n,z), n = 0, 1, ..., n_max
-    
+
     Beylkin & Sharma, J. Chem. Phys. 155, 174117 (2021)
     https://doi.org/10.1063/5.0062444
-    
+
 
     Called by:
 

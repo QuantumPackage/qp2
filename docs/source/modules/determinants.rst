@@ -1,9 +1,9 @@
-.. _module_determinants: 
- 
-.. program:: determinants 
- 
-.. default-role:: option 
- 
+.. _module_determinants:
+
+.. program:: determinants
+
+.. default-role:: option
+
 ============
 determinants
 ============
@@ -53,155 +53,155 @@ database (`save_wavefunction`).
 
 For an example of how to use these routines and providers, take a
 look at :file:`example.irp.f`.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: n_det_max
- 
+
     Maximum number of determinants in the wave function
- 
+
     Default: 1000000
- 
+
 .. option:: n_det_print_wf
- 
+
     Maximum number of determinants to be printed with the program print_wf
- 
+
     Default: 10000
- 
+
 .. option:: n_states
- 
+
     Number of states to consider
- 
+
     Default: 1
- 
+
 .. option:: read_wf
- 
+
     If |true|, read the wave function from the |EZFIO| file
- 
+
     Default: False
- 
+
 .. option:: pruning
- 
+
     If p>0., remove p*Ndet determinants at every iteration
- 
+
     Default: 0.
- 
+
 .. option:: s2_eig
- 
+
     Force the wave function to be an eigenfunction of |S^2|
- 
+
     Default: True
- 
+
 .. option:: weight_one_e_dm
- 
+
     Weight used in the calculation of the one-electron density matrix. 0: 1./(c_0^2), 1: 1/N_states, 2: input state-average weight, 3: 1/(Norm_L3(Psi))
- 
+
     Default: 2
- 
+
 .. option:: weight_selection
- 
+
     Weight used in the selection. 0: input state-average weight, 1: 1./(c_0^2), 2: PT2 matching, 3: variance matching, 4: variance and PT2 matching, 5: variance minimization and matching, 6: CI coefficients 7: input state-average multiplied by variance and PT2 matching 8: input state-average multiplied by PT2 matching 9: input state-average multiplied by variance matching
- 
+
     Default: 1
- 
+
 .. option:: threshold_generators
- 
+
     Thresholds on generators (fraction of the square of the norm)
- 
+
     Default: 0.999
- 
+
 .. option:: n_int
- 
+
     Number of integers required to represent bitstrings (set in module :ref:`module_bitmask`)
- 
- 
+
+
 .. option:: bit_kind
- 
+
     (set in module :ref:`module_bitmask`)
- 
- 
+
+
 .. option:: mo_label
- 
+
     Label of the |MOs| on which the determinants are expressed
- 
- 
+
+
 .. option:: n_det
- 
+
     Number of determinants in the current wave function
- 
- 
+
+
 .. option:: n_det_qp_edit
- 
+
     Number of determinants to print in qp_edit
- 
- 
+
+
 .. option:: psi_coef
- 
+
     Coefficients of the wave function
- 
- 
+
+
 .. option:: psi_det
- 
+
     Determinants of the variational space
- 
- 
+
+
 .. option:: psi_coef_qp_edit
- 
+
     Coefficients of the wave function
- 
- 
+
+
 .. option:: psi_det_qp_edit
- 
+
     Determinants of the variational space
- 
- 
+
+
 .. option:: expected_s2
- 
+
     Expected value of |S^2|
- 
- 
+
+
 .. option:: target_energy
- 
+
     Energy that should be obtained when truncating the wave function (optional)
- 
+
     Default: 0.
- 
+
 .. option:: state_average_weight
- 
+
     Weight of the states in state-average calculations.
- 
- 
+
+
 .. option:: selection_factor
- 
+
     f such that the number of determinants to add is f * N_det * sqrt(N_states)
- 
+
     Default: 1.
- 
+
 .. option:: thresh_sym
- 
+
     Thresholds to check if a determinant is connected with HF
- 
+
     Default: 1.e-15
- 
+
 .. option:: pseudo_sym
- 
+
     If |true|, discard any Slater determinants with an interaction smaller than thresh_sym with HF.
- 
+
     Default: False
- 
+
 .. option:: save_threshold
- 
+
     Cut-off to apply to the CI coefficients when the wave function is stored
- 
+
     Default: 1.e-14
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double abs_psi_coef_max
 
 
@@ -222,13 +222,12 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double abs_psi_coef_min
 
 
@@ -249,13 +248,12 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double attachment_numbers_sorted
 
 
@@ -282,7 +280,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double attachment_orbitals
 
 
@@ -313,7 +311,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double barycentric_electronic_energy
 
 
@@ -324,7 +322,7 @@ Providers
         double precision, allocatable	:: barycentric_electronic_energy	(N_states)
 
 
-    :math:`E_n = \sum_i {c_i^{(n)}}^2 H_{ii}` 
+    :math:`E_n = \sum_i {c_i^{(n)}}^2 H_{ii}`
 
     Needs:
 
@@ -337,7 +335,7 @@ Providers
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double c0_weight
 
 
@@ -365,7 +363,7 @@ Providers
 
        * :c:data:`state_average_weight`
 
- 
+
 .. c:var:: double det_alpha_norm
 
 
@@ -378,8 +376,8 @@ Providers
 
 
     Norm of the :math:`\alpha`  and :math:`\beta`  spin determinants in the wave function:
-    
-    :math:`||D_\alpha||_i = \sum_j C_{ij}^2` 
+
+    :math:`||D_\alpha||_i = \sum_j C_{ij}^2`
 
     Needs:
 
@@ -394,7 +392,7 @@ Providers
        * :c:data:`state_average_weight`
 
 
- 
+
 .. c:var:: double det_beta_norm
 
 
@@ -407,8 +405,8 @@ Providers
 
 
     Norm of the :math:`\alpha`  and :math:`\beta`  spin determinants in the wave function:
-    
-    :math:`||D_\alpha||_i = \sum_j C_{ij}^2` 
+
+    :math:`||D_\alpha||_i = \sum_j C_{ij}^2`
 
     Needs:
 
@@ -423,7 +421,7 @@ Providers
        * :c:data:`state_average_weight`
 
 
- 
+
 .. c:var:: double dettachment_numbers_sorted
 
 
@@ -450,7 +448,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double dettachment_orbitals
 
 
@@ -481,7 +479,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double diagonal_h_matrix_on_psi_det
 
 
@@ -513,7 +511,7 @@ Providers
 
        * :c:data:`barycentric_electronic_energy`
 
- 
+
 .. c:var:: double difference_dm
 
 
@@ -542,7 +540,7 @@ Providers
 
        * :c:data:`difference_dm_eigvect`
 
- 
+
 .. c:var:: double difference_dm_eigval
 
 
@@ -574,7 +572,7 @@ Providers
        * :c:data:`attachment_orbitals`
        * :c:data:`n_attachment`
 
- 
+
 .. c:var:: double difference_dm_eigvect
 
 
@@ -606,7 +604,7 @@ Providers
        * :c:data:`attachment_orbitals`
        * :c:data:`n_attachment`
 
- 
+
 .. c:var:: int dominant_det
 
 
@@ -635,7 +633,7 @@ Providers
 
        * :c:data:`dominant_cfg`
 
- 
+
 .. c:var:: int double_exc_bitmask
 
 
@@ -647,13 +645,13 @@ Providers
 
 
     double_exc_bitmask(:,1,i) is the bitmask for holes of excitation 1
-    
+
     double_exc_bitmask(:,2,i) is the bitmask for particles of excitation 1
-    
+
     double_exc_bitmask(:,3,i) is the bitmask for holes of excitation 2
-    
+
     double_exc_bitmask(:,4,i) is the bitmask for particles of excitation 2
-    
+
     for a given couple of hole/particle excitations i.
 
     Needs:
@@ -666,7 +664,7 @@ Providers
        * :c:data:`n_int`
 
 
- 
+
 .. c:var:: double expected_s2
 
 
@@ -674,7 +672,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: expected_s2	
+        double precision	:: expected_s2
 
 
     Expected value of |S^2| : S*(S+1)
@@ -695,7 +693,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`n_csf`
 
- 
+
 .. c:var:: double fock_operator_closed_shell_ref_bitmask
 
 
@@ -726,7 +724,7 @@ Providers
        * :c:data:`ref_closed_shell_bitmask`
 
 
- 
+
 .. c:var:: double fock_wee_closed_shell
 
 
@@ -758,7 +756,7 @@ Providers
        * :c:data:`ref_closed_shell_bitmask`
 
 
- 
+
 .. c:var:: bool h_apply_buffer_allocated
 
 
@@ -766,7 +764,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: h_apply_buffer_allocated	
+        logical	:: h_apply_buffer_allocated
         integer(omp_lock_kind), allocatable	:: h_apply_buffer_lock	(64,0:nproc-1)
 
 
@@ -784,7 +782,7 @@ Providers
        * :c:data:`nproc`
 
 
- 
+
 .. c:var:: int h_apply_buffer_lock
 
 
@@ -792,7 +790,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: h_apply_buffer_allocated	
+        logical	:: h_apply_buffer_allocated
         integer(omp_lock_kind), allocatable	:: h_apply_buffer_lock	(64,0:nproc-1)
 
 
@@ -810,7 +808,7 @@ Providers
        * :c:data:`nproc`
 
 
- 
+
 .. c:var:: double h_matrix_all_dets
 
 
@@ -830,7 +828,6 @@ Providers
 
        * :c:data:`all_mo_integrals`
        * :c:data:`big_array_coulomb_integrals`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_map`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -844,7 +841,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_energy`
 
- 
+
 .. c:var:: double h_matrix_cas
 
 
@@ -878,7 +875,7 @@ Providers
        * :c:data:`psi_cas_energy`
        * :c:data:`psi_coef_cas_diagonalized`
 
- 
+
 .. c:var:: double h_matrix_diag_all_dets
 
 
@@ -904,7 +901,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: int idx_cas
 
 
@@ -915,7 +912,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_cas	(psi_det_size)
-        integer(size_t)	:: n_det_cas	
+        integer(size_t)	:: n_det_cas
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -928,7 +925,6 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -949,7 +945,7 @@ Providers
        * :c:data:`psi_non_cas`
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: int idx_non_cas
 
 
@@ -960,7 +956,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
-        integer(size_t)	:: n_det_non_cas	
+        integer(size_t)	:: n_det_non_cas
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -987,7 +983,7 @@ Providers
 
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: int list_attachment
 
 
@@ -1024,7 +1020,7 @@ Providers
        * :c:data:`attachment_numbers_sorted`
        * :c:data:`attachment_orbitals`
 
- 
+
 .. c:var:: int list_dettachment
 
 
@@ -1061,7 +1057,7 @@ Providers
        * :c:data:`attachment_numbers_sorted`
        * :c:data:`attachment_orbitals`
 
- 
+
 .. c:var:: int max_degree_exc
 
 
@@ -1069,7 +1065,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: max_degree_exc	
+        integer	:: max_degree_exc
 
 
     Maximum degree of excitation in the wave function with respect to the Hartree-Fock
@@ -1086,7 +1082,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: int n_attachment
 
 
@@ -1123,7 +1119,7 @@ Providers
        * :c:data:`attachment_numbers_sorted`
        * :c:data:`attachment_orbitals`
 
- 
+
 .. c:var:: int n_det
 
 
@@ -1131,7 +1127,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_det	
+        integer(size_t)	:: n_det
 
 
     Number of determinants in the wave function
@@ -1142,7 +1138,6 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_label`
        * :c:data:`mpi_master`
        * :c:data:`nproc`
@@ -1216,7 +1211,7 @@ Providers
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
- 
+
 .. c:var:: int n_det_alpha_unique
 
 
@@ -1225,7 +1220,7 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_alpha_unique	(N_int,psi_det_size)
-        integer(size_t)	:: n_det_alpha_unique	
+        integer(size_t)	:: n_det_alpha_unique
 
 
     Unique :math:`\alpha`  determinants
@@ -1235,7 +1230,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -1258,7 +1252,7 @@ Providers
        * :c:data:`singles_alpha_csc_idx`
        * :c:data:`singles_alpha_csc_map`
 
- 
+
 .. c:var:: int n_det_beta_unique
 
 
@@ -1267,7 +1261,7 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_beta_unique	(N_int,psi_det_size)
-        integer(size_t)	:: n_det_beta_unique	
+        integer(size_t)	:: n_det_beta_unique
 
 
     Unique :math:`\beta`  determinants
@@ -1277,7 +1271,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -1301,7 +1294,7 @@ Providers
        * :c:data:`singles_beta_csc_idx`
        * :c:data:`singles_beta_csc_map`
 
- 
+
 .. c:var:: int n_det_cas
 
 
@@ -1312,7 +1305,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_cas	(psi_det_size)
-        integer(size_t)	:: n_det_cas	
+        integer(size_t)	:: n_det_cas
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -1325,7 +1318,6 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -1346,7 +1338,7 @@ Providers
        * :c:data:`psi_non_cas`
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: int n_det_non_cas
 
 
@@ -1357,7 +1349,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
-        integer(size_t)	:: n_det_non_cas	
+        integer(size_t)	:: n_det_non_cas
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -1384,7 +1376,7 @@ Providers
 
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: int n_det_qp_edit
 
 
@@ -1392,7 +1384,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_det_qp_edit	
+        integer(size_t)	:: n_det_qp_edit
 
 
     Number of determinants to print in qp_edit
@@ -1405,7 +1397,7 @@ Providers
        * :c:data:`n_det`
 
 
- 
+
 .. c:var:: int n_dettachment
 
 
@@ -1442,7 +1434,7 @@ Providers
        * :c:data:`attachment_numbers_sorted`
        * :c:data:`attachment_orbitals`
 
- 
+
 .. c:var:: int n_double_exc_bitmasks
 
 
@@ -1450,7 +1442,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_double_exc_bitmasks	
+        integer	:: n_double_exc_bitmasks
 
 
     Number of double excitation bitmasks
@@ -1462,7 +1454,7 @@ Providers
 
        * :c:data:`double_exc_bitmask`
 
- 
+
 .. c:var:: int n_single_exc_bitmasks
 
 
@@ -1470,7 +1462,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_single_exc_bitmasks	
+        integer	:: n_single_exc_bitmasks
 
 
     Number of single excitation bitmasks
@@ -1482,7 +1474,7 @@ Providers
 
        * :c:data:`single_exc_bitmask`
 
- 
+
 .. c:var:: double one_e_dm_ao
 
 
@@ -1504,7 +1496,7 @@ Providers
        * :c:data:`one_e_dm_ao_alpha`
 
 
- 
+
 .. c:var:: double one_e_dm_ao_alpha
 
 
@@ -1535,7 +1527,7 @@ Providers
 
        * :c:data:`one_e_dm_ao`
 
- 
+
 .. c:var:: double one_e_dm_ao_alpha_nstates
 
 
@@ -1561,7 +1553,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double one_e_dm_ao_beta
 
 
@@ -1592,7 +1584,7 @@ Providers
 
        * :c:data:`one_e_dm_ao`
 
- 
+
 .. c:var:: double one_e_dm_ao_beta_nstates
 
 
@@ -1618,7 +1610,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double one_e_dm_dagger_mo_spin_index
 
 
@@ -1646,7 +1638,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double one_e_dm_mo
 
 
@@ -1668,7 +1660,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha_average`
 
 
- 
+
 .. c:var:: double one_e_dm_mo_alpha
 
 
@@ -1720,7 +1712,7 @@ Providers
        * :c:data:`v_ne_psi_energy`
        * :c:data:`z_dipole_moment`
 
- 
+
 .. c:var:: double one_e_dm_mo_alpha_average
 
 
@@ -1759,7 +1751,7 @@ Providers
        * :c:data:`state_av_full_occ_2_rdm_bb_mo`
        * :c:data:`state_av_occ_2_rdm_spin_trace_mo`
 
- 
+
 .. c:var:: double one_e_dm_mo_beta
 
 
@@ -1811,7 +1803,7 @@ Providers
        * :c:data:`v_ne_psi_energy`
        * :c:data:`z_dipole_moment`
 
- 
+
 .. c:var:: double one_e_dm_mo_beta_average
 
 
@@ -1850,7 +1842,7 @@ Providers
        * :c:data:`state_av_full_occ_2_rdm_bb_mo`
        * :c:data:`state_av_occ_2_rdm_spin_trace_mo`
 
- 
+
 .. c:var:: double one_e_dm_mo_diff
 
 
@@ -1873,7 +1865,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double one_e_dm_mo_spin_index
 
 
@@ -1898,7 +1890,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double one_e_spin_density_ao
 
 
@@ -1909,7 +1901,7 @@ Providers
         double precision, allocatable	:: one_e_spin_density_ao	(ao_num,ao_num)
 
 
-    One body spin density matrix on the |AO| basis : :math:`\rho_{AO}(\alpha) - \rho_{AO}(\beta)` 
+    One body spin density matrix on the |AO| basis : :math:`\rho_{AO}(\alpha) - \rho_{AO}(\beta)`
 
     Needs:
 
@@ -1922,7 +1914,7 @@ Providers
        * :c:data:`one_e_spin_density_mo`
 
 
- 
+
 .. c:var:: double one_e_spin_density_mo
 
 
@@ -1933,7 +1925,7 @@ Providers
         double precision, allocatable	:: one_e_spin_density_mo	(mo_num,mo_num)
 
 
-    :math:`\rho(\alpha) - \rho(\beta)` 
+    :math:`\rho(\alpha) - \rho(\beta)`
 
     Needs:
 
@@ -1950,7 +1942,7 @@ Providers
 
        * :c:data:`one_e_spin_density_ao`
 
- 
+
 .. c:var:: double one_e_tr_dm_mo
 
 
@@ -1981,7 +1973,7 @@ Providers
        * :c:data:`qp_max_mem`
 
 
- 
+
 .. c:var:: double one_e_tr_dm_mo_alpha
 
 
@@ -2012,7 +2004,7 @@ Providers
        * :c:data:`psi_det_beta_unique`
 
 
- 
+
 .. c:var:: double one_e_tr_dm_mo_beta
 
 
@@ -2043,7 +2035,7 @@ Providers
        * :c:data:`psi_det_beta_unique`
 
 
- 
+
 .. c:var:: bool pruned
 
 
@@ -2067,7 +2059,7 @@ Providers
        * :c:data:`psi_det_sorted`
 
 
- 
+
 .. c:var:: double psi_average_norm_contrib
 
 
@@ -2099,7 +2091,7 @@ Providers
        * :c:data:`pruned`
        * :c:data:`psi_det_sorted`
 
- 
+
 .. c:var:: double psi_average_norm_contrib_sorted
 
 
@@ -2114,7 +2106,7 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_order(i) -> k : index in psi_det
 
     Needs:
@@ -2137,7 +2129,7 @@ Providers
 
        * :c:data:`pruned`
 
- 
+
 .. c:var:: double psi_bilinear_matrix
 
 
@@ -2149,8 +2141,8 @@ Providers
 
 
     Coefficient matrix if the wave function is expressed in a bilinear form :
-    
-    :math:`D_\alpha^\dagger.C.D_\beta` 
+
+    :math:`D_\alpha^\dagger.C.D_\beta`
 
     Needs:
 
@@ -2164,7 +2156,7 @@ Providers
        * :c:data:`psi_det_beta_unique`
 
 
- 
+
 .. c:var:: int psi_bilinear_matrix_columns
 
 
@@ -2179,10 +2171,10 @@ Providers
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
-     :math:`D_\alpha^\dagger.C.D_\beta` 
-    
+     :math:`D_\alpha^\dagger.C.D_\beta`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` .
-    
+
     Order refers to psi_det
 
     Needs:
@@ -2221,7 +2213,7 @@ Providers
        * :c:data:`state_av_act_2_rdm_ab_mo`
        * :c:data:`state_av_act_2_rdm_bb_mo`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_columns_loc
 
 
@@ -2233,11 +2225,11 @@ Providers
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
-    
-    :math:`D_\alpha^\dagger.C.D_\beta` 
-    
+
+    :math:`D_\alpha^\dagger.C.D_\beta`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` .
-    
+
     Order refers to :c:data:`psi_det`
 
     Needs:
@@ -2250,7 +2242,7 @@ Providers
        * :c:data:`psi_det_beta_unique`
 
 
- 
+
 .. c:var:: int psi_bilinear_matrix_order
 
 
@@ -2265,10 +2257,10 @@ Providers
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
-     :math:`D_\alpha^\dagger.C.D_\beta` 
-    
+     :math:`D_\alpha^\dagger.C.D_\beta`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` .
-    
+
     Order refers to psi_det
 
     Needs:
@@ -2307,7 +2299,7 @@ Providers
        * :c:data:`state_av_act_2_rdm_ab_mo`
        * :c:data:`state_av_act_2_rdm_bb_mo`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_order_reverse
 
 
@@ -2342,7 +2334,7 @@ Providers
        * :c:data:`state_av_act_2_rdm_ab_mo`
        * :c:data:`state_av_act_2_rdm_bb_mo`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_order_transp_reverse
 
 
@@ -2365,7 +2357,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_transp_values`
 
 
- 
+
 .. c:var:: int psi_bilinear_matrix_rows
 
 
@@ -2380,10 +2372,10 @@ Providers
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
-     :math:`D_\alpha^\dagger.C.D_\beta` 
-    
+     :math:`D_\alpha^\dagger.C.D_\beta`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` .
-    
+
     Order refers to psi_det
 
     Needs:
@@ -2422,7 +2414,7 @@ Providers
        * :c:data:`state_av_act_2_rdm_ab_mo`
        * :c:data:`state_av_act_2_rdm_bb_mo`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_transp_columns
 
 
@@ -2437,9 +2429,9 @@ Providers
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
-    
-    :math:`D_\beta^\dagger.C^\dagger.D_\alpha` 
-    
+
+    :math:`D_\beta^\dagger.C^\dagger.D_\alpha`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` , but the matrix is stored in row major
     format.
 
@@ -2465,7 +2457,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_order_transp_reverse`
        * :c:data:`psi_bilinear_matrix_transp_rows_loc`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_transp_order
 
 
@@ -2480,9 +2472,9 @@ Providers
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
-    
-    :math:`D_\beta^\dagger.C^\dagger.D_\alpha` 
-    
+
+    :math:`D_\beta^\dagger.C^\dagger.D_\alpha`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` , but the matrix is stored in row major
     format.
 
@@ -2508,7 +2500,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_order_transp_reverse`
        * :c:data:`psi_bilinear_matrix_transp_rows_loc`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_transp_rows
 
 
@@ -2523,9 +2515,9 @@ Providers
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
-    
-    :math:`D_\beta^\dagger.C^\dagger.D_\alpha` 
-    
+
+    :math:`D_\beta^\dagger.C^\dagger.D_\alpha`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` , but the matrix is stored in row major
     format.
 
@@ -2551,7 +2543,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_order_transp_reverse`
        * :c:data:`psi_bilinear_matrix_transp_rows_loc`
 
- 
+
 .. c:var:: int psi_bilinear_matrix_transp_rows_loc
 
 
@@ -2574,7 +2566,7 @@ Providers
        * :c:data:`psi_det_alpha_unique`
 
 
- 
+
 .. c:var:: double psi_bilinear_matrix_transp_values
 
 
@@ -2589,9 +2581,9 @@ Providers
 
 
     Transpose of :c:data:`psi_bilinear_matrix`
-    
-    :math:`D_\beta^\dagger.C^\dagger.D_\alpha` 
-    
+
+    :math:`D_\beta^\dagger.C^\dagger.D_\alpha`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` , but the matrix is stored in row major
     format.
 
@@ -2617,7 +2609,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_order_transp_reverse`
        * :c:data:`psi_bilinear_matrix_transp_rows_loc`
 
- 
+
 .. c:var:: double psi_bilinear_matrix_values
 
 
@@ -2632,10 +2624,10 @@ Providers
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
-     :math:`D_\alpha^\dagger.C.D_\beta` 
-    
+     :math:`D_\alpha^\dagger.C.D_\beta`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` .
-    
+
     Order refers to psi_det
 
     Needs:
@@ -2674,7 +2666,7 @@ Providers
        * :c:data:`state_av_act_2_rdm_ab_mo`
        * :c:data:`state_av_act_2_rdm_bb_mo`
 
- 
+
 .. c:var:: int psi_cas
 
 
@@ -2685,7 +2677,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_cas	(psi_det_size)
-        integer(size_t)	:: n_det_cas	
+        integer(size_t)	:: n_det_cas
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -2698,7 +2690,6 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -2719,7 +2710,7 @@ Providers
        * :c:data:`psi_non_cas`
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: double psi_cas_coef
 
 
@@ -2730,7 +2721,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_cas	(psi_det_size)
-        integer(size_t)	:: n_det_cas	
+        integer(size_t)	:: n_det_cas
 
 
     |CAS| wave function, defined from the application of the |CAS| bitmask on the
@@ -2743,7 +2734,6 @@ Providers
 
        * :c:data:`act_bitmask`
        * :c:data:`hf_bitmask`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -2764,7 +2754,7 @@ Providers
        * :c:data:`psi_non_cas`
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: double psi_cas_coef_sorted_bit
 
 
@@ -2790,7 +2780,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: double psi_cas_energy
 
 
@@ -2813,7 +2803,7 @@ Providers
        * :c:data:`psi_cas`
 
 
- 
+
 .. c:var:: double psi_cas_energy_diagonalized
 
 
@@ -2842,7 +2832,7 @@ Providers
        * :c:data:`psi_cas`
 
 
- 
+
 .. c:var:: int psi_cas_sorted_bit
 
 
@@ -2868,7 +2858,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: double psi_coef
 
 
@@ -2931,7 +2921,7 @@ Providers
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
- 
+
 .. c:var:: double psi_coef_cas_diagonalized
 
 
@@ -2960,7 +2950,7 @@ Providers
        * :c:data:`psi_cas`
 
 
- 
+
 .. c:var:: double psi_coef_max
 
 
@@ -2981,13 +2971,12 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double psi_coef_min
 
 
@@ -3008,13 +2997,12 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_states`
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double psi_coef_sorted
 
 
@@ -3029,7 +3017,7 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_order(i) -> k : index in psi_det
 
     Needs:
@@ -3052,7 +3040,7 @@ Providers
 
        * :c:data:`pruned`
 
- 
+
 .. c:var:: double psi_coef_sorted_bit
 
 
@@ -3092,7 +3080,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_transp_values`
        * :c:data:`psi_bilinear_matrix_values`
 
- 
+
 .. c:var:: int psi_coef_sorted_bit_order
 
 
@@ -3132,7 +3120,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_transp_values`
        * :c:data:`psi_bilinear_matrix_values`
 
- 
+
 .. c:var:: int psi_det
 
 
@@ -3204,7 +3192,7 @@ Providers
        * :c:data:`s2_matrix_all_dets`
        * :c:data:`s2_values`
 
- 
+
 .. c:var:: int psi_det_alpha
 
 
@@ -3234,7 +3222,7 @@ Providers
 
        * :c:data:`psi_det_alpha_unique`
 
- 
+
 .. c:var:: int psi_det_alpha_unique
 
 
@@ -3243,7 +3231,7 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_alpha_unique	(N_int,psi_det_size)
-        integer(size_t)	:: n_det_alpha_unique	
+        integer(size_t)	:: n_det_alpha_unique
 
 
     Unique :math:`\alpha`  determinants
@@ -3253,7 +3241,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -3276,7 +3263,7 @@ Providers
        * :c:data:`singles_alpha_csc_idx`
        * :c:data:`singles_alpha_csc_map`
 
- 
+
 .. c:var:: int psi_det_beta
 
 
@@ -3306,7 +3293,7 @@ Providers
 
        * :c:data:`psi_det_beta_unique`
 
- 
+
 .. c:var:: int psi_det_beta_unique
 
 
@@ -3315,7 +3302,7 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_det_beta_unique	(N_int,psi_det_size)
-        integer(size_t)	:: n_det_beta_unique	
+        integer(size_t)	:: n_det_beta_unique
 
 
     Unique :math:`\beta`  determinants
@@ -3325,7 +3312,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -3349,7 +3335,7 @@ Providers
        * :c:data:`singles_beta_csc_idx`
        * :c:data:`singles_beta_csc_map`
 
- 
+
 .. c:var:: double psi_det_hii
 
 
@@ -3381,7 +3367,7 @@ Providers
 
        * :c:data:`psi_configuration_hii`
 
- 
+
 .. c:var:: int psi_det_size
 
 
@@ -3389,7 +3375,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: psi_det_size	
+        integer(size_t)	:: psi_det_size
 
 
     Size of the psi_det and psi_coef arrays
@@ -3400,7 +3386,6 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`read_wf`
 
@@ -3427,7 +3412,7 @@ Providers
        * :c:data:`psi_non_cas_sorted_bit`
        * :c:data:`s2_values`
 
- 
+
 .. c:var:: int psi_det_sorted
 
 
@@ -3442,7 +3427,7 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_order(i) -> k : index in psi_det
 
     Needs:
@@ -3465,7 +3450,7 @@ Providers
 
        * :c:data:`pruned`
 
- 
+
 .. c:var:: int psi_det_sorted_bit
 
 
@@ -3505,7 +3490,7 @@ Providers
        * :c:data:`psi_bilinear_matrix_transp_values`
        * :c:data:`psi_bilinear_matrix_values`
 
- 
+
 .. c:var:: int psi_det_sorted_order
 
 
@@ -3520,7 +3505,7 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_order(i) -> k : index in psi_det
 
     Needs:
@@ -3543,7 +3528,7 @@ Providers
 
        * :c:data:`pruned`
 
- 
+
 .. c:var:: double psi_energy_h_core
 
 
@@ -3554,8 +3539,8 @@ Providers
         double precision, allocatable	:: psi_energy_h_core	(N_states)
 
 
-    psi_energy_h_core = :math:`\langle \Psi | h_{core} |\Psi \rangle` 
-    
+    psi_energy_h_core = :math:`\langle \Psi | h_{core} |\Psi \rangle`
+
     computed using the :c:data:`one_e_dm_mo_alpha` +
     :c:data:`one_e_dm_mo_beta` and :c:data:`mo_one_e_integrals`
 
@@ -3572,7 +3557,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: int psi_non_cas
 
 
@@ -3583,7 +3568,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
-        integer(size_t)	:: n_det_non_cas	
+        integer(size_t)	:: n_det_non_cas
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -3610,7 +3595,7 @@ Providers
 
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: double psi_non_cas_coef
 
 
@@ -3621,7 +3606,7 @@ Providers
         integer(bit_kind), allocatable	:: psi_non_cas	(N_int,2,psi_det_size)
         double precision, allocatable	:: psi_non_cas_coef	(psi_det_size,n_states)
         integer(size_t), allocatable	:: idx_non_cas	(psi_det_size)
-        integer(size_t)	:: n_det_non_cas	
+        integer(size_t)	:: n_det_non_cas
 
 
     Set of determinants which are not part of the |CAS|, defined from the application
@@ -3648,7 +3633,7 @@ Providers
 
        * :c:data:`psi_non_cas_sorted_bit`
 
- 
+
 .. c:var:: double psi_non_cas_coef_sorted_bit
 
 
@@ -3675,7 +3660,7 @@ Providers
        * :c:data:`psi_non_cas`
 
 
- 
+
 .. c:var:: int psi_non_cas_sorted_bit
 
 
@@ -3702,7 +3687,7 @@ Providers
        * :c:data:`psi_non_cas`
 
 
- 
+
 .. c:var:: double ref_bitmask_energy
 
 
@@ -3710,7 +3695,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_energy	
+        double precision	:: ref_bitmask_energy
 
 
     Energy of the reference bitmask used in Slater rules
@@ -3731,7 +3716,7 @@ Providers
        * :c:data:`diagonal_h_matrix_on_psi_det`
        * :c:data:`psi_det_hii`
 
- 
+
 .. c:var:: double ref_bitmask_energy_aa
 
 
@@ -3739,9 +3724,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_energy_ab	
-        double precision	:: ref_bitmask_energy_bb	
-        double precision	:: ref_bitmask_energy_aa	
+        double precision	:: ref_bitmask_energy_ab
+        double precision	:: ref_bitmask_energy_bb
+        double precision	:: ref_bitmask_energy_aa
 
 
     Energy of the reference bitmask used in Slater rules
@@ -3758,7 +3743,7 @@ Providers
        * :c:data:`ref_bitmask`
 
 
- 
+
 .. c:var:: double ref_bitmask_energy_ab
 
 
@@ -3766,9 +3751,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_energy_ab	
-        double precision	:: ref_bitmask_energy_bb	
-        double precision	:: ref_bitmask_energy_aa	
+        double precision	:: ref_bitmask_energy_ab
+        double precision	:: ref_bitmask_energy_bb
+        double precision	:: ref_bitmask_energy_aa
 
 
     Energy of the reference bitmask used in Slater rules
@@ -3785,7 +3770,7 @@ Providers
        * :c:data:`ref_bitmask`
 
 
- 
+
 .. c:var:: double ref_bitmask_energy_bb
 
 
@@ -3793,9 +3778,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_energy_ab	
-        double precision	:: ref_bitmask_energy_bb	
-        double precision	:: ref_bitmask_energy_aa	
+        double precision	:: ref_bitmask_energy_ab
+        double precision	:: ref_bitmask_energy_bb
+        double precision	:: ref_bitmask_energy_aa
 
 
     Energy of the reference bitmask used in Slater rules
@@ -3812,7 +3797,7 @@ Providers
        * :c:data:`ref_bitmask`
 
 
- 
+
 .. c:var:: double ref_bitmask_kinetic_energy
 
 
@@ -3820,7 +3805,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_kinetic_energy	
+        double precision	:: ref_bitmask_kinetic_energy
 
 
     Kinetic energy of the reference bitmask used in Slater rules
@@ -3837,7 +3822,7 @@ Providers
        * :c:data:`ref_bitmask`
 
 
- 
+
 .. c:var:: double ref_bitmask_n_e_energy
 
 
@@ -3845,7 +3830,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_n_e_energy	
+        double precision	:: ref_bitmask_n_e_energy
 
 
     Nucleus-electron energy of the reference bitmask used in Slater rules
@@ -3862,7 +3847,7 @@ Providers
        * :c:data:`ref_bitmask`
 
 
- 
+
 .. c:var:: double ref_bitmask_one_e_energy
 
 
@@ -3870,7 +3855,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_one_e_energy	
+        double precision	:: ref_bitmask_one_e_energy
 
 
     One-electron energy of the reference bitmask used in Slater rules
@@ -3893,7 +3878,7 @@ Providers
 
        * :c:data:`ref_bitmask_energy`
 
- 
+
 .. c:var:: double ref_bitmask_two_e_energy
 
 
@@ -3901,7 +3886,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_bitmask_two_e_energy	
+        double precision	:: ref_bitmask_two_e_energy
 
 
     Energy of the reference bitmask used in Slater rules
@@ -3925,7 +3910,7 @@ Providers
        * :c:data:`psi_energy_two_e_trans`
        * :c:data:`ref_bitmask_energy`
 
- 
+
 .. c:var:: int ref_closed_shell_bitmask
 
 
@@ -3960,7 +3945,7 @@ Providers
        * :c:data:`fock_operator_closed_shell_ref_bitmask`
        * :c:data:`fock_wee_closed_shell`
 
- 
+
 .. c:var:: double s2_matrix_all_dets
 
 
@@ -3990,7 +3975,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_energy`
 
- 
+
 .. c:var:: double s2_values
 
 
@@ -4017,7 +4002,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: double s_values
 
 
@@ -4044,7 +4029,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: double s_z
 
 
@@ -4052,8 +4037,8 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: s_z	
-        double precision	:: s_z2_sz	
+        double precision	:: s_z
+        double precision	:: s_z2_sz
 
 
     z component of the Spin
@@ -4067,7 +4052,7 @@ Providers
        * :c:data:`elec_beta_num`
 
 
- 
+
 .. c:var:: double s_z2_sz
 
 
@@ -4075,8 +4060,8 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: s_z	
-        double precision	:: s_z2_sz	
+        double precision	:: s_z
+        double precision	:: s_z2_sz
 
 
     z component of the Spin
@@ -4090,7 +4075,7 @@ Providers
        * :c:data:`elec_beta_num`
 
 
- 
+
 .. c:var:: int single_exc_bitmask
 
 
@@ -4102,9 +4087,9 @@ Providers
 
 
     single_exc_bitmask(:,1,i) is the bitmask for holes
-    
+
     single_exc_bitmask(:,2,i) is the bitmask for particles
-    
+
     for a given couple of hole/particle excitations i.
 
     Needs:
@@ -4117,7 +4102,7 @@ Providers
        * :c:data:`n_single_exc_bitmasks`
 
 
- 
+
 .. c:var:: int singles_alpha_csc
 
 
@@ -4140,7 +4125,7 @@ Providers
        * :c:data:`singles_alpha_csc_idx`
 
 
- 
+
 .. c:var:: long singles_alpha_csc_idx
 
 
@@ -4149,11 +4134,11 @@ Providers
     .. code:: fortran
 
         integer*8, allocatable	:: singles_alpha_csc_idx	(N_det_alpha_unique+1)
-        integer*8	:: singles_alpha_csc_size	
+        integer*8	:: singles_alpha_csc_size
 
 
     singles_alpha_csc_size : Dimension of the :c:data:`singles_alpha_csc` array
-    
+
     singles_alpha_csc_idx  : Index where the single excitations of determinant i start
 
     Needs:
@@ -4172,7 +4157,7 @@ Providers
        * :c:data:`singles_alpha_csc`
        * :c:data:`singles_alpha_csc_map`
 
- 
+
 .. c:var:: int singles_alpha_csc_map
 
 
@@ -4180,7 +4165,7 @@ Providers
 
     .. code:: fortran
 
-        type(mmap_type)	:: singles_alpha_csc_map	
+        type(mmap_type)	:: singles_alpha_csc_map
 
 
     Indices of all single excitations
@@ -4195,7 +4180,7 @@ Providers
        * :c:data:`singles_alpha_csc_idx`
 
 
- 
+
 .. c:var:: long singles_alpha_csc_size
 
 
@@ -4204,11 +4189,11 @@ Providers
     .. code:: fortran
 
         integer*8, allocatable	:: singles_alpha_csc_idx	(N_det_alpha_unique+1)
-        integer*8	:: singles_alpha_csc_size	
+        integer*8	:: singles_alpha_csc_size
 
 
     singles_alpha_csc_size : Dimension of the :c:data:`singles_alpha_csc` array
-    
+
     singles_alpha_csc_idx  : Index where the single excitations of determinant i start
 
     Needs:
@@ -4227,7 +4212,7 @@ Providers
        * :c:data:`singles_alpha_csc`
        * :c:data:`singles_alpha_csc_map`
 
- 
+
 .. c:var:: int singles_beta_csc
 
 
@@ -4250,7 +4235,7 @@ Providers
        * :c:data:`singles_beta_csc_idx`
 
 
- 
+
 .. c:var:: long singles_beta_csc_idx
 
 
@@ -4259,11 +4244,11 @@ Providers
     .. code:: fortran
 
         integer*8, allocatable	:: singles_beta_csc_idx	(N_det_beta_unique+1)
-        integer*8	:: singles_beta_csc_size	
+        integer*8	:: singles_beta_csc_size
 
 
     singles_beta_csc_size : Dimension of the :c:data:`singles_beta_csc` array
-    
+
     singles_beta_csc_idx  : Index where the single excitations of determinant i start
 
     Needs:
@@ -4282,7 +4267,7 @@ Providers
        * :c:data:`singles_beta_csc`
        * :c:data:`singles_beta_csc_map`
 
- 
+
 .. c:var:: int singles_beta_csc_map
 
 
@@ -4290,7 +4275,7 @@ Providers
 
     .. code:: fortran
 
-        type(mmap_type)	:: singles_beta_csc_map	
+        type(mmap_type)	:: singles_beta_csc_map
 
 
     Indices of all single excitations
@@ -4305,7 +4290,7 @@ Providers
        * :c:data:`singles_beta_csc_idx`
 
 
- 
+
 .. c:var:: long singles_beta_csc_size
 
 
@@ -4314,11 +4299,11 @@ Providers
     .. code:: fortran
 
         integer*8, allocatable	:: singles_beta_csc_idx	(N_det_beta_unique+1)
-        integer*8	:: singles_beta_csc_size	
+        integer*8	:: singles_beta_csc_size
 
 
     singles_beta_csc_size : Dimension of the :c:data:`singles_beta_csc` array
-    
+
     singles_beta_csc_idx  : Index where the single excitations of determinant i start
 
     Needs:
@@ -4337,7 +4322,7 @@ Providers
        * :c:data:`singles_beta_csc`
        * :c:data:`singles_beta_csc_map`
 
- 
+
 .. c:var:: double state_average_weight
 
 
@@ -4375,7 +4360,7 @@ Providers
        * :c:data:`state_av_act_2_rdm_spin_trace_mo`
        * :c:data:`weight_configuration_average`
 
- 
+
 .. c:var:: double v_ne_psi_energy
 
 
@@ -4386,8 +4371,8 @@ Providers
         double precision, allocatable	:: v_ne_psi_energy	(N_states)
 
 
-    v_ne_psi_energy = :math:`\langle \Psi | v_ne |\Psi \rangle` 
-    
+    v_ne_psi_energy = :math:`\langle \Psi | v_ne |\Psi \rangle`
+
     computed using the :c:data:`one_e_dm_mo_alpha` +
     :c:data:`one_e_dm_mo_beta` and :c:data:`mo_one_e_integrals`
 
@@ -4404,7 +4389,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double x_dipole_moment
 
 
@@ -4433,7 +4418,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double y_dipole_moment
 
 
@@ -4462,7 +4447,7 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
+
 .. c:var:: double z_dipole_moment
 
 
@@ -4491,11 +4476,11 @@ Providers
        * :c:data:`one_e_dm_mo_alpha`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void a_operator(void)
 
 
@@ -4530,7 +4515,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void a_operator_two_e(void)
 
 
@@ -4564,7 +4549,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void ac_operator(void)
 
 
@@ -4600,7 +4585,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void ac_operator_two_e(void)
 
 
@@ -4634,7 +4619,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void apply_excitation(void)
 
 
@@ -4652,7 +4637,7 @@ Subroutines / functions
     occupied and all particles are virtual. res is not meaningful
     when ok is .false.
 
- 
+
 .. c:function:: void apply_hole(void)
 
 
@@ -4677,7 +4662,7 @@ Subroutines / functions
        * :c:func:`extract_n_spin`
        * :c:func:`get_fock_matrix_spin`
 
- 
+
 .. c:function:: void apply_holes(void)
 
 
@@ -4693,7 +4678,7 @@ Subroutines / functions
     in res. ok is .true. only if the orbital(s) were occupied. res
     is not meaningful when ok is .false.
 
- 
+
 .. c:function:: void apply_particle(void)
 
 
@@ -4708,7 +4693,7 @@ Subroutines / functions
     res. ok is .true. only if p1 was virtual. res is not meaningful
     when ok is .false.
 
- 
+
 .. c:function:: void apply_particles(void)
 
 
@@ -4724,7 +4709,7 @@ Subroutines / functions
     ok is .true. only if the orbital(s) were virtual. res is not
     meaningful when ok is .false.
 
- 
+
 .. c:function:: void bitstring_to_list_ab(void)
 
 
@@ -4781,7 +4766,7 @@ Subroutines / functions
        * :c:data:`ref_closed_shell_bitmask`
        * :c:func:`single_excitation_wee`
 
- 
+
 .. c:function:: void build_fock_tmp(void)
 
 
@@ -4815,7 +4800,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`debug_det`
 
- 
+
 .. c:function:: void build_singly_excited_wavefunction(void)
 
 
@@ -4848,7 +4833,7 @@ Subroutines / functions
        * :c:func:`do_single_excitation`
        * :c:func:`get_phase`
 
- 
+
 .. c:function:: void connected_to_hf(void)
 
 
@@ -4889,7 +4874,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void connected_to_ref(void)
 
 
@@ -4901,20 +4886,20 @@ Subroutines / functions
 
 
     input  : key : a given Slater determinant
-    
+
            : keys: a list of Slater determinants
-    
+
            : Ndet: the number of Slater determinants in keys
-    
+
            : N_past_in the number of Slater determinants for the connectivity research
-    
+
     output :   0 : key not connected to the N_past_in first Slater determinants in keys
-    
+
                i : key is connected to determinant i of keys
-    
+
               -i : key is the ith determinant of the reference wf keys
 
- 
+
 .. c:function:: void connected_to_ref_by_single(void)
 
 
@@ -4927,20 +4912,20 @@ Subroutines / functions
 
     Returns |true| is ``key`` is connected to the reference by a single excitation.
     input  : key : a given Slater determinant
-    
+
            : keys: a list of Slater determinants
-    
+
            : Ndet: the number of Slater determinants in keys
-    
+
            : N_past_in the number of Slater determinants for the connectivity research
-    
+
     output :   0 : key not connected by a MONO EXCITATION to the N_past_in first Slater determinants in keys
-    
+
                i : key is connected by a MONO EXCITATION to determinant i of keys
-    
+
               -i : key is the ith determinant of the reference wf keys
 
- 
+
 .. c:function:: void copy_h_apply_buffer_to_wf(void)
 
 
@@ -5000,7 +4985,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void copy_psi_bilinear_to_psi(void)
 
 
@@ -5024,7 +5009,7 @@ Subroutines / functions
        * :c:data:`psi_det_alpha_unique`
        * :c:data:`psi_det_beta_unique`
 
- 
+
 .. c:function:: void create_microlist(void)
 
 
@@ -5062,7 +5047,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list`
 
- 
+
 .. c:function:: void create_minilist(void)
 
 
@@ -5081,7 +5066,7 @@ Subroutines / functions
     If key_mask has no occupied orbital, fullList is copied
     unchanged.
 
- 
+
 .. c:function:: void create_minilist_find_previous(void)
 
 
@@ -5105,7 +5090,7 @@ Subroutines / functions
     2019-01-25 initial import of this repository, so no commit
     records it.
 
- 
+
 .. c:function:: void create_wf_of_psi_bilinear_matrix(void)
 
 
@@ -5145,7 +5130,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void decode_exc(void)
 
 
@@ -5170,7 +5155,7 @@ Subroutines / functions
        * :c:func:`diag_h_mat_elem_fock`
        * :c:func:`example_determinants`
 
- 
+
 .. c:function:: void decode_exc_spin(void)
 
 
@@ -5182,9 +5167,9 @@ Subroutines / functions
 
 
     Decodes the exc arrays returned by get_excitation.
-    
+
     h1,h2 : Holes
-    
+
     p1,p2 : Particles
 
     Called by:
@@ -5196,7 +5181,7 @@ Subroutines / functions
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
 
- 
+
 .. c:function:: void det_inf(void)
 
 
@@ -5209,7 +5194,7 @@ Subroutines / functions
 
     Ordering function for determinants.
 
- 
+
 .. c:function:: void det_search_key(void)
 
 
@@ -5229,7 +5214,7 @@ Subroutines / functions
 
        * :c:data:`elec_alpha_num`
 
- 
+
 .. c:function:: void detcmp(void)
 
 
@@ -5245,7 +5230,7 @@ Subroutines / functions
     the highest word index down, then the beta bitmask; within a
     word the bitstrings are compared as integers.
 
- 
+
 .. c:function:: void deteq(void)
 
 
@@ -5259,7 +5244,7 @@ Subroutines / functions
     Returns .true. if the determinants a and b (alpha and beta spin
     bitmasks) are bit-for-bit equal over the Nint words.
 
- 
+
 .. c:function:: void diag_h_mat_elem(void)
 
 
@@ -5290,7 +5275,7 @@ Subroutines / functions
        * :c:func:`ac_operator`
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void diag_h_mat_elem_fock(void)
 
 
@@ -5322,7 +5307,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void diag_h_mat_elem_fock_exc(void)
 
 
@@ -5346,7 +5331,7 @@ Subroutines / functions
        * :c:data:`mo_num`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:function:: void diag_h_mat_elem_one_e(void)
 
 
@@ -5373,7 +5358,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void diag_s_mat_elem(void)
 
 
@@ -5386,7 +5371,7 @@ Subroutines / functions
 
     Returns <i|S^2|i>
 
- 
+
 .. c:function:: void diag_wee_mat_elem(void)
 
 
@@ -5417,7 +5402,7 @@ Subroutines / functions
        * :c:func:`ac_operator_two_e`
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void do_single_excitation(void)
 
 
@@ -5450,7 +5435,7 @@ Subroutines / functions
        * :c:func:`build_singly_excited_wavefunction`
        * :c:func:`example_determinants`
 
- 
+
 .. c:function:: void example_determinants(void)
 
 
@@ -5486,7 +5471,7 @@ Subroutines / functions
        * :c:func:`i_h_j`
        * :c:func:`print_det`
 
- 
+
 .. c:function:: void example_determinants_psi_det(void)
 
 
@@ -5520,7 +5505,7 @@ Subroutines / functions
 
        * :c:data:`read_wf`
 
- 
+
 .. c:function:: void fill_h_apply_buffer_no_selection(void)
 
 
@@ -5560,7 +5545,7 @@ Subroutines / functions
        * :c:func:`omp_unset_lock`
        * :c:func:`resize_h_apply_buffer`
 
- 
+
 .. c:function:: void filter_connected(void)
 
 
@@ -5572,13 +5557,13 @@ Subroutines / functions
 
 
     Filters out the determinants that are not connected by H
-    
+
     returns the array idx which contains the index of the
-    
+
     determinants in the array key1 that interact
-    
+
     via the H operator with key2.
-    
+
     idx(0) is the number of determinants that interact with key1
 
     Called by:
@@ -5588,7 +5573,7 @@ Subroutines / functions
 
        * :c:func:`get_uj_s2_ui`
 
- 
+
 .. c:function:: void filter_connected_i_h_psi0(void)
 
 
@@ -5600,11 +5585,11 @@ Subroutines / functions
 
 
     Returns the array idx which contains the index of the
-    
+
     determinants in the array key1 that interact
-    
+
     via the H operator with key2.
-    
+
     idx(0) is the number of determinants that interact with key1
 
     Called by:
@@ -5616,7 +5601,7 @@ Subroutines / functions
        * :c:func:`i_h_psi_minilist`
        * :c:func:`i_s2_psi_minilist`
 
- 
+
 .. c:function:: void filter_not_connected(void)
 
 
@@ -5628,14 +5613,14 @@ Subroutines / functions
 
 
     Returns the array idx which contains the index of the
-    
+
     determinants in the array key1 that DO NOT interact
-    
+
     via the H operator with key2.
-    
+
     idx(0) is the number of determinants that DO NOT interact with key1
 
- 
+
 .. c:function:: void generate_all_alpha_beta_det_products(void)
 
 
@@ -5696,7 +5681,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void generate_cas_space(void)
 
 
@@ -5750,7 +5735,7 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
 
- 
+
 .. c:function:: void get_double_excitation(void)
 
 
@@ -5779,7 +5764,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_double_to_all_states_ab_dm_buffer`
        * :c:func:`orb_range_off_diag_double_to_all_states_ab_trans_rdm_buffer`
 
- 
+
 .. c:function:: void get_double_excitation_spin(void)
 
 
@@ -5812,7 +5797,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_double_to_all_states_bb_dm_buffer`
        * :c:func:`orb_range_off_diag_double_to_all_states_trans_rdm_bb_buffer`
 
- 
+
 .. c:function:: void get_excitation(void)
 
 
@@ -5842,7 +5827,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void get_excitation_degree(void)
 
 
@@ -5881,7 +5866,7 @@ Subroutines / functions
 
        * :c:func:`get_excitation_degree_c`
 
- 
+
 .. c:function:: void get_excitation_degree_ref(void)
 
 
@@ -5894,7 +5879,7 @@ Subroutines / functions
 
     Returns the excitation degree between two determinants.
 
- 
+
 .. c:function:: void get_excitation_degree_spin(void)
 
 
@@ -5917,7 +5902,7 @@ Subroutines / functions
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
 
- 
+
 .. c:function:: void get_excitation_degree_vector(void)
 
 
@@ -5937,7 +5922,7 @@ Subroutines / functions
 
        * :c:func:`routine_example_psi_det`
 
- 
+
 .. c:function:: void get_excitation_degree_vector_double_alpha_beta(void)
 
 
@@ -5951,7 +5936,7 @@ Subroutines / functions
     Applies get_excitation_degree to an array of determinants and return only the
     single excitations and the connections through exchange integrals.
 
- 
+
 .. c:function:: void get_excitation_degree_vector_single(void)
 
 
@@ -5965,7 +5950,7 @@ Subroutines / functions
     Applies get_excitation_degree to an array of determinants and returns only
     the single excitations.
 
- 
+
 .. c:function:: void get_excitation_degree_vector_single_or_exchange(void)
 
 
@@ -5979,7 +5964,7 @@ Subroutines / functions
     Applies get_excitation_degree to an array of determinants and return only the
     single excitations and the connections through exchange integrals.
 
- 
+
 .. c:function:: void get_excitation_degree_vector_single_or_exchange_verbose(void)
 
 
@@ -6007,7 +5992,7 @@ Subroutines / functions
 
        * :c:func:`debug_det`
 
- 
+
 .. c:function:: void get_excitation_spin(void)
 
 
@@ -6029,7 +6014,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree_spin`
        * :c:func:`get_single_excitation_spin`
 
- 
+
 .. c:function:: void get_holes_general(void)
 
 
@@ -6041,7 +6026,7 @@ Subroutines / functions
 
 
     returns the array, per spin, of holes between key_i and key_j
-    
+
     with the following convention: a_{hole}\|key_i> --> \|key_j>
 
     Needs:
@@ -6051,7 +6036,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void get_index_in_psi_det_alpha_unique(void)
 
 
@@ -6078,7 +6063,7 @@ Subroutines / functions
 
        * :c:func:`qp_bug`
 
- 
+
 .. c:function:: void get_index_in_psi_det_beta_unique(void)
 
 
@@ -6105,7 +6090,7 @@ Subroutines / functions
 
        * :c:func:`qp_bug`
 
- 
+
 .. c:function:: void get_index_in_psi_det_sorted_bit(void)
 
 
@@ -6127,7 +6112,7 @@ Subroutines / functions
        * :c:data:`n_det`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void get_occupation_from_dets(void)
 
 
@@ -6158,7 +6143,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void get_particles_general(void)
 
 
@@ -6170,7 +6155,7 @@ Subroutines / functions
 
 
     returns the array, per spin, of particles between key_i and key_j
-    
+
     with the following convention: a^dagger_{particle}\|key_i> --> \|key_j>
 
     Needs:
@@ -6187,7 +6172,7 @@ Subroutines / functions
 
        * :c:func:`debug_det`
 
- 
+
 .. c:function:: void get_phase(void)
 
 
@@ -6214,7 +6199,7 @@ Subroutines / functions
 
        * :c:func:`get_excitation`
 
- 
+
 .. c:function:: void get_phasemask_bit(void)
 
 
@@ -6237,7 +6222,7 @@ Subroutines / functions
     former call sites); kept at disposal if needed again
     (author, 2026-10-31).
 
- 
+
 .. c:function:: void get_s2(void)
 
 
@@ -6274,7 +6259,7 @@ Subroutines / functions
        * :c:func:`get_double_excitation`
        * :c:func:`get_excitation_degree`
 
- 
+
 .. c:function:: void get_single_excitation(void)
 
 
@@ -6310,7 +6295,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_dm_buffer`
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
 
- 
+
 .. c:function:: void get_single_excitation_from_fock(void)
 
 
@@ -6367,7 +6352,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`davidson_apply_stats_single`
 
- 
+
 .. c:function:: void get_single_excitation_spin(void)
 
 
@@ -6401,7 +6386,7 @@ Subroutines / functions
        * :c:data:`one_e_tr_dm_mo`
        * :c:data:`one_e_tr_dm_mo_alpha`
 
- 
+
 .. c:function:: void get_uj_s2_ui(void)
 
 
@@ -6430,7 +6415,7 @@ Subroutines / functions
        * :c:func:`filter_connected`
        * :c:func:`get_s2`
 
- 
+
 .. c:function:: void getmobiles(void)
 
 
@@ -6464,7 +6449,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list`
 
- 
+
 .. c:function:: void i_h_j(void)
 
 
@@ -6511,7 +6496,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation`
        * :c:func:`get_single_excitation_from_fock`
 
- 
+
 .. c:function:: void i_h_j_double_alpha_beta(void)
 
 
@@ -6556,7 +6541,7 @@ Subroutines / functions
 
        * :c:func:`get_single_excitation_spin`
 
- 
+
 .. c:function:: void i_h_j_double_alpha_beta_s2(void)
 
 
@@ -6604,7 +6589,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_i1j1`
        * :c:func:`get_single_excitation_spin`
 
- 
+
 .. c:function:: void i_h_j_double_alpha_beta_s2_sorted(void)
 
 
@@ -6637,7 +6622,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation_spin`
        * :c:func:`isort`
 
- 
+
 .. c:function:: void i_h_j_double_spin(void)
 
 
@@ -6692,7 +6677,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void i_h_j_mono_spin_one_e(void)
 
 
@@ -6720,7 +6705,7 @@ Subroutines / functions
 
        * :c:func:`get_single_excitation_spin`
 
- 
+
 .. c:function:: void i_h_j_one_e(void)
 
 
@@ -6749,7 +6734,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void i_h_j_s2(void)
 
 
@@ -6783,7 +6768,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation`
        * :c:func:`get_single_excitation_from_fock`
 
- 
+
 .. c:function:: void i_h_j_single_spin(void)
 
 
@@ -6838,7 +6823,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation_from_fock`
        * :c:func:`get_single_excitation_spin`
 
- 
+
 .. c:function:: void i_h_j_two_e(void)
 
 
@@ -6879,7 +6864,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation`
        * :c:func:`single_excitation_wee`
 
- 
+
 .. c:function:: void i_h_j_verbose(void)
 
 
@@ -6913,7 +6898,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void i_h_psi(void)
 
 
@@ -6925,7 +6910,7 @@ Subroutines / functions
 
 
     Computes $\langle i|H|Psi \rangle  = \sum_J c_J \langle i | H | J \rangle$.
-    
+
     Uses filter_connected_i_H_psi0 to get all the $|J \rangle$ to which $|i \rangle$
     is connected.
     The i_H_psi_minilist is much faster but requires to build the
@@ -6939,7 +6924,7 @@ Subroutines / functions
        * :c:func:`filter_connected_i_h_psi0`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void i_h_psi_minilist(void)
 
 
@@ -6951,7 +6936,7 @@ Subroutines / functions
 
 
     Computes $\langle i|H|\Psi \rangle = \sum_J c_J \langle i|H|J\rangle$.
-    
+
     Uses filter_connected_i_H_psi0 to get all the $|J \rangle$ to which $|i \rangle$
     is connected. The $|J\rangle$ are searched in short pre-computed lists.
 
@@ -6963,7 +6948,7 @@ Subroutines / functions
        * :c:func:`filter_connected_i_h_psi0`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void i_s2_psi_minilist(void)
 
 
@@ -6975,7 +6960,7 @@ Subroutines / functions
 
 
     Computes $\langle i|S^2|\Psi \rangle = \sum_J c_J \langle i|S^2|J \rangle$.
-    
+
     Uses filter_connected_i_H_psi0 to get all the $|J\rangle$ to which $|i\rangle$
     is connected. The $|J\rangle$ are searched in short pre-computed lists.
 
@@ -6987,7 +6972,7 @@ Subroutines / functions
        * :c:func:`filter_connected_i_h_psi0`
        * :c:func:`get_s2`
 
- 
+
 .. c:function:: void i_wee_j_single(void)
 
 
@@ -7027,7 +7012,7 @@ Subroutines / functions
        * :c:func:`get_single_excitation_spin`
        * :c:func:`single_excitation_wee`
 
- 
+
 .. c:function:: void is_connected_to(void)
 
 
@@ -7040,7 +7025,7 @@ Subroutines / functions
 
     Returns |true| if determinant ``key`` is connected to ``keys``
 
- 
+
 .. c:function:: void is_connected_to_by_single(void)
 
 
@@ -7053,7 +7038,7 @@ Subroutines / functions
 
     Returns |true| is ``key`` is connected to ``keys`` by a single excitation.
 
- 
+
 .. c:function:: void is_in_wavefunction(void)
 
 
@@ -7066,7 +7051,7 @@ Subroutines / functions
 
     |true| if the determinant ``det`` is in the wave function
 
- 
+
 .. c:function:: void is_spin_flip_possible(void)
 
 
@@ -7087,7 +7072,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void print_dipole_moments(void)
 
 
@@ -7109,7 +7094,7 @@ Subroutines / functions
        * :c:data:`n_states`
        * :c:data:`z_dipole_moment`
 
- 
+
 .. c:function:: void read_dets(void)
 
 
@@ -7138,7 +7123,7 @@ Subroutines / functions
        * :c:func:`ezfio_get_determinants_n_int`
        * :c:func:`ezfio_get_determinants_psi_det`
 
- 
+
 .. c:function:: void read_spindeterminants(void)
 
 
@@ -7206,7 +7191,7 @@ Subroutines / functions
        * :c:data:`psi_det_alpha_unique`
        * :c:data:`psi_det_beta_unique`
 
- 
+
 .. c:function:: void remove_duplicates_in_psi_det(void)
 
 
@@ -7254,7 +7239,7 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void replace_wf(void)
 
 
@@ -7303,7 +7288,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void resize_h_apply_buffer(void)
 
 
@@ -7342,7 +7327,7 @@ Subroutines / functions
 
        * :c:func:`abort`
 
- 
+
 .. c:function:: void routine_example_psi_det(void)
 
 
@@ -7382,7 +7367,7 @@ Subroutines / functions
        * :c:func:`get_excitation_degree_vector`
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void s2_u_0(void)
 
 
@@ -7394,9 +7379,9 @@ Subroutines / functions
 
 
     Computes v_0 = S^2|u_0>
-    
+
     n : number of determinants
-    
+
 
     Calls:
 
@@ -7405,7 +7390,7 @@ Subroutines / functions
 
        * :c:func:`s2_u_0_nstates`
 
- 
+
 .. c:function:: void s2_u_0_nstates(void)
 
 
@@ -7417,9 +7402,9 @@ Subroutines / functions
 
 
     Computes v_0  = S^2|u_0>
-    
+
     n : number of determinants
-    
+
 
     Needs:
 
@@ -7445,7 +7430,7 @@ Subroutines / functions
        * :c:func:`sort_dets_ab_v`
        * :c:func:`sort_dets_ba_v`
 
- 
+
 .. c:function:: void save_natural_mos(void)
 
 
@@ -7486,7 +7471,7 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_occ`
 
- 
+
 .. c:function:: void save_natural_mos_canon_label(void)
 
 
@@ -7527,7 +7512,7 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_occ`
 
- 
+
 .. c:function:: void save_natural_mos_no_ov_rot(void)
 
 
@@ -7568,7 +7553,7 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_occ`
 
- 
+
 .. c:function:: void save_ref_determinant(void)
 
 
@@ -7598,7 +7583,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general`
 
- 
+
 .. c:function:: void save_wavefunction(void)
 
 
@@ -7629,7 +7614,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general`
 
- 
+
 .. c:function:: void save_wavefunction_general(void)
 
 
@@ -7681,7 +7666,7 @@ Subroutines / functions
        * :c:func:`normalize`
        * :c:func:`write_int`
 
- 
+
 .. c:function:: void save_wavefunction_general_unormalized(void)
 
 
@@ -7721,7 +7706,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_determinants_psi_det_qp_edit`
        * :c:func:`write_int`
 
- 
+
 .. c:function:: void save_wavefunction_specified(void)
 
 
@@ -7760,7 +7745,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_determinants_psi_det_qp_edit`
        * :c:func:`write_int`
 
- 
+
 .. c:function:: void save_wavefunction_truncated(void)
 
 
@@ -7799,7 +7784,7 @@ Subroutines / functions
 
        * :c:data:`psi_coef`
 
- 
+
 .. c:function:: void save_wavefunction_unsorted(void)
 
 
@@ -7830,7 +7815,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general`
 
- 
+
 .. c:function:: void set_natorb_no_ov_rot(void)
 
 
@@ -7878,7 +7863,7 @@ Subroutines / functions
 
        * :c:data:`mo_occ`
 
- 
+
 .. c:function:: void set_natural_mos(void)
 
 
@@ -7926,7 +7911,7 @@ Subroutines / functions
 
        * :c:data:`mo_occ`
 
- 
+
 .. c:function:: void set_natural_mos_canon_label(void)
 
 
@@ -7974,7 +7959,7 @@ Subroutines / functions
 
        * :c:data:`mo_occ`
 
- 
+
 .. c:function:: void single_excitation_wee(void)
 
 
@@ -8027,7 +8012,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void sort_dets_ab(void)
 
 
@@ -8047,7 +8032,7 @@ Subroutines / functions
 
        * :c:func:`tamiser`
 
- 
+
 .. c:function:: void sort_dets_ab_v(void)
 
 
@@ -8075,7 +8060,7 @@ Subroutines / functions
 
        * :c:func:`tamiser`
 
- 
+
 .. c:function:: void sort_dets_ba_v(void)
 
 
@@ -8102,7 +8087,7 @@ Subroutines / functions
 
        * :c:func:`sort_dets_ab_v`
 
- 
+
 .. c:function:: void sort_dets_by_det_search_key(void)
 
 
@@ -8116,9 +8101,9 @@ Subroutines / functions
     Determinants are sorted according to their :c:func:`det_search_key`.
     Useful to accelerate the search of a random determinant in the wave
     function.
-    
+
     /!\ The first dimension of coef_out and coef_in need to be psi_det_size
-    
+
 
     Needs:
 
@@ -8143,7 +8128,7 @@ Subroutines / functions
 
        * :c:func:`i8sort_big`
 
- 
+
 .. c:function:: void spin_det_search_key(void)
 
 
@@ -8156,7 +8141,7 @@ Subroutines / functions
 
     Returns an integer(8) corresponding to a determinant index for searching
 
- 
+
 .. c:function:: void tamiser(void)
 
 
@@ -8181,7 +8166,7 @@ Subroutines / functions
        * :c:func:`sort_dets_ab`
        * :c:func:`sort_dets_ab_v`
 
- 
+
 .. c:function:: void u_0_s2_u_0(void)
 
 
@@ -8193,9 +8178,9 @@ Subroutines / functions
 
 
     Computes e_0 = <u_0|S2|u_0>/<u_0|u_0>
-    
+
     n : number of determinants
-    
+
 
     Called by:
 
@@ -8212,7 +8197,7 @@ Subroutines / functions
 
        * :c:func:`s2_u_0_nstates`
 
- 
+
 .. c:function:: void update_wf_of_psi_bilinear_matrix(void)
 
 
@@ -8263,7 +8248,7 @@ Subroutines / functions
        * :c:data:`psi_det_alpha_unique`
        * :c:data:`psi_det_beta_unique`
 
- 
+
 .. c:function:: void wf_of_psi_bilinear_matrix(void)
 
 
@@ -8308,7 +8293,7 @@ Subroutines / functions
        * :c:data:`psi_coef`
        * :c:data:`psi_det`
 
- 
+
 .. c:function:: void write_spindeterminants(void)
 
 

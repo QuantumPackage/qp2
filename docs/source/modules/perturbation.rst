@@ -1,9 +1,9 @@
-.. _module_perturbation: 
- 
-.. program:: perturbation 
- 
-.. default-role:: option 
- 
+.. _module_perturbation:
+
+.. program:: perturbation
+
+.. default-role:: option
+
 ============
 perturbation
 ============
@@ -68,76 +68,76 @@ The arguments of the `pt2_` are always:
 
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: do_pt2
- 
+
     If `True`, compute the |PT2| contribution
- 
+
     Default: True
- 
+
 .. option:: pt2_max
- 
+
     The selection process stops when the largest |PT2| (for all the state) is lower than `pt2_max` in absolute value
- 
+
     Default: 0.0001
- 
+
 .. option:: variance_max
- 
+
     The selection process stops when the largest variance (for all the state) is lower than `variance_max` in absolute value
- 
+
     Default: 0.0
- 
+
 .. option:: pt2_min_parallel_tasks
- 
+
     Minimum number of tasks in PT2 calculation
- 
+
     Default: 1
- 
+
 .. option:: pt2_seed_offset
- 
+
     Shift added to the fixed PT2 sampler seed (1,2,...,m). Default 0 reproduces the historical seed exactly; nonzero values give independent stochastic samples for error bars.
- 
+
     Default: 0
- 
+
 .. option:: consecutive_target_rounds
- 
+
     Number of consecutive rounds below the pt2/variance targets required before the CIPSI loop stops. 1 (default) stops at the first such round.
- 
+
     Default: 1
- 
+
 .. option:: neighbourhood_cache
- 
+
     If |true|, cache the per-generator 0-4-excitation prefilter lists (preinteresting/prefullinteresting) in a per-thread ring so that the pt2_F(g) fragments of one generator do not re-run the O(N_det) neighbourhood scan.
- 
+
     Default: False
- 
+
 .. option:: pt2_relative_error
- 
+
     Stop stochastic |PT2| when the relative error is smaller than `pT2_relative_error`
- 
+
     Default: 0.002
- 
+
 .. option:: correlation_energy_ratio_max
- 
+
     The selection process stops at a fixed correlation ratio (useful for getting same accuracy between molecules). Defined as :math:`(E_{CI}-E_{HF})/(E_{CI}+E_{PT2} - E_{HF})`.
- 
+
     Default: 1.00
- 
+
 .. option:: h0_type
- 
+
     Type of denominator in PT2. [EN | CFG | HF]
- 
+
     Default: EN
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double energy_by_projection
 
 
@@ -166,7 +166,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: int max_exc_pert
 
 
@@ -174,7 +174,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: max_exc_pert	
+        integer	:: max_exc_pert
 
 
     Constant integer provider, currently fixed to 0.
@@ -183,7 +183,7 @@ Providers
     because external plugins may use it.
 
 
- 
+
 .. c:var:: double selection_criterion
 
 
@@ -191,15 +191,15 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: selection_criterion	
-        double precision	:: selection_criterion_min	
-        double precision	:: selection_criterion_factor	
+        double precision	:: selection_criterion
+        double precision	:: selection_criterion_min
+        double precision	:: selection_criterion_factor
 
 
     Threshold to select determinants. Set by selection routines.
 
 
- 
+
 .. c:var:: double selection_criterion_factor
 
 
@@ -207,15 +207,15 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: selection_criterion	
-        double precision	:: selection_criterion_min	
-        double precision	:: selection_criterion_factor	
+        double precision	:: selection_criterion
+        double precision	:: selection_criterion_min
+        double precision	:: selection_criterion_factor
 
 
     Threshold to select determinants. Set by selection routines.
 
 
- 
+
 .. c:var:: double selection_criterion_min
 
 
@@ -223,15 +223,15 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: selection_criterion	
-        double precision	:: selection_criterion_min	
-        double precision	:: selection_criterion_factor	
+        double precision	:: selection_criterion
+        double precision	:: selection_criterion_min
+        double precision	:: selection_criterion_factor
 
 
     Threshold to select determinants. Set by selection routines.
 
 
- 
+
 .. c:var:: double var_pt2_ratio
 
 
@@ -239,7 +239,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: var_pt2_ratio	
+        double precision	:: var_pt2_ratio
 
 
     The selection process stops when the energy ratio variational/(variational+PT2)
@@ -253,11 +253,11 @@ Providers
        * :c:data:`correlation_energy_ratio_max`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void fill_h_apply_buffer_selection(void)
 
 
@@ -289,7 +289,7 @@ Subroutines / functions
        * :c:func:`omp_unset_lock`
        * :c:func:`resize_h_apply_buffer`
 
- 
+
 .. c:function:: void perturb_buffer_by_mono_dummy(void)
 
 
@@ -324,7 +324,7 @@ Subroutines / functions
        * :c:func:`create_minilist_find_previous`
        * :c:func:`pt2_dummy`
 
- 
+
 .. c:function:: void perturb_buffer_by_mono_epstein_nesbet(void)
 
 
@@ -359,7 +359,7 @@ Subroutines / functions
        * :c:func:`create_minilist_find_previous`
        * :c:func:`pt2_epstein_nesbet`
 
- 
+
 .. c:function:: void perturb_buffer_by_mono_epstein_nesbet_2x2(void)
 
 
@@ -394,7 +394,7 @@ Subroutines / functions
        * :c:func:`create_minilist_find_previous`
        * :c:func:`pt2_epstein_nesbet_2x2`
 
- 
+
 .. c:function:: void perturb_buffer_by_mono_epstein_nesbet_2x2_no_ci_diag(void)
 
 
@@ -429,7 +429,7 @@ Subroutines / functions
        * :c:func:`create_minilist_find_previous`
        * :c:func:`pt2_epstein_nesbet_2x2_no_ci_diag`
 
- 
+
 .. c:function:: void perturb_buffer_by_mono_moller_plesset(void)
 
 
@@ -464,7 +464,7 @@ Subroutines / functions
        * :c:func:`create_minilist_find_previous`
        * :c:func:`pt2_moller_plesset`
 
- 
+
 .. c:function:: void perturb_buffer_by_mono_qdpt(void)
 
 
@@ -499,7 +499,7 @@ Subroutines / functions
        * :c:func:`create_minilist_find_previous`
        * :c:func:`pt2_qdpt`
 
- 
+
 .. c:function:: void perturb_buffer_dummy(void)
 
 
@@ -535,7 +535,7 @@ Subroutines / functions
        * :c:func:`getmobiles`
        * :c:func:`pt2_dummy`
 
- 
+
 .. c:function:: void perturb_buffer_epstein_nesbet(void)
 
 
@@ -571,7 +571,7 @@ Subroutines / functions
        * :c:func:`getmobiles`
        * :c:func:`pt2_epstein_nesbet`
 
- 
+
 .. c:function:: void perturb_buffer_epstein_nesbet_2x2(void)
 
 
@@ -607,7 +607,7 @@ Subroutines / functions
        * :c:func:`getmobiles`
        * :c:func:`pt2_epstein_nesbet_2x2`
 
- 
+
 .. c:function:: void perturb_buffer_epstein_nesbet_2x2_no_ci_diag(void)
 
 
@@ -643,7 +643,7 @@ Subroutines / functions
        * :c:func:`getmobiles`
        * :c:func:`pt2_epstein_nesbet_2x2_no_ci_diag`
 
- 
+
 .. c:function:: void perturb_buffer_moller_plesset(void)
 
 
@@ -679,7 +679,7 @@ Subroutines / functions
        * :c:func:`getmobiles`
        * :c:func:`pt2_moller_plesset`
 
- 
+
 .. c:function:: void perturb_buffer_qdpt(void)
 
 
@@ -715,7 +715,7 @@ Subroutines / functions
        * :c:func:`getmobiles`
        * :c:func:`pt2_qdpt`
 
- 
+
 .. c:function:: void pt2_dummy(void)
 
 
@@ -754,7 +754,7 @@ Subroutines / functions
 
        * :c:func:`i_h_psi_minilist`
 
- 
+
 .. c:function:: void pt2_epstein_nesbet(void)
 
 
@@ -767,11 +767,11 @@ Subroutines / functions
 
     Compute the standard Epstein-Nesbet perturbative first order coefficient and
     second order energetic contribution for the various N_st states.
-    
+
     `c_pert(i)` = $\frac{\langle i|H|\alpha \rangle}{ E_n - \langle \alpha|H|\alpha \rangle }$.
-    
+
     `e_2_pert(i)` = $\frac{\langle i|H|\alpha \rangle^2}{ E_n - \langle \alpha|H|\alpha \rangle }$.
-    
+
 
     Needs:
 
@@ -799,7 +799,7 @@ Subroutines / functions
 
        * :c:func:`i_h_psi_minilist`
 
- 
+
 .. c:function:: void pt2_epstein_nesbet_2x2(void)
 
 
@@ -812,11 +812,11 @@ Subroutines / functions
 
     Computes the Epstein-Nesbet 2x2 diagonalization coefficient and energetic contribution
     for the various N_st states.
-    
+
     `e_2_pert(i)` = $\frac{1}{2} ( \langle \alpha|H|\alpha \rangle -  E_n) - \sqrt{ (\langle \alpha|H|\alpha \rangle -  E_n)^2 + 4 \langle i|H|\alpha \rangle^2 }$.
-    
+
     `c_pert(i)` = `e_2_pert(i)` $\times \frac{1}{ \langle i|H|\alpha \rangle}$.
-    
+
 
     Needs:
 
@@ -843,7 +843,7 @@ Subroutines / functions
 
        * :c:func:`i_h_psi`
 
- 
+
 .. c:function:: void pt2_epstein_nesbet_2x2_no_ci_diag(void)
 
 
@@ -855,13 +855,13 @@ Subroutines / functions
 
 
     compute the Epstein-Nesbet 2x2 diagonalization coefficient and energetic contribution
-    
+
     for the various N_st states.
-    
+
     e_2_pert(i) = 0.5 * (( <det_pert|H|det_pert> -  E(i) )  - sqrt( ( <det_pert|H|det_pert> -  E(i)) ^2 + 4 <psi(i)|H|det_pert>^2  )
-    
+
     c_pert(i) = e_2_pert(i)/ <psi(i)|H|det_pert>
-    
+
 
     Needs:
 
@@ -889,7 +889,7 @@ Subroutines / functions
 
        * :c:func:`i_h_psi`
 
- 
+
 .. c:function:: void pt2_moller_plesset(void)
 
 
@@ -902,11 +902,11 @@ Subroutines / functions
 
     Computes the standard Moller-Plesset perturbative first order coefficient and second
     order energetic contribution for the various N_st states.
-    
+
     `c_pert(i)` = $\frac{\langle i|H|\alpha \rangle}{\text{difference of orbital energies}}$.
-    
+
     `e_2_pert(i)` = $\frac{\langle i|H|\alpha \rangle^2}{\text{difference of orbital energies}}$.
-    
+
 
     Needs:
 
@@ -937,7 +937,7 @@ Subroutines / functions
        * :c:func:`get_excitation`
        * :c:func:`i_h_psi_minilist`
 
- 
+
 .. c:function:: void pt2_qdpt(void)
 
 
@@ -950,9 +950,9 @@ Subroutines / functions
 
     Computes the QDPT first order coefficient and second order energetic contribution
     for the various N_st states.
-    
+
     `c_pert(i)` = $\frac{\langle i|H|\alpha \rangle}{\langle i|H|i \rangle - \langle \alpha|H|\alpha \rangle}$.
-    
+
 
     Needs:
 
@@ -982,7 +982,7 @@ Subroutines / functions
        * :c:func:`i_h_j`
        * :c:func:`i_h_psi_minilist`
 
- 
+
 .. c:function:: void remove_small_contributions(void)
 
 
@@ -1026,6 +1026,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`

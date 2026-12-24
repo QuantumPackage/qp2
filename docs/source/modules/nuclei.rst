@@ -1,9 +1,9 @@
-.. _module_nuclei: 
- 
-.. program:: nuclei 
- 
-.. default-role:: option 
- 
+.. _module_nuclei:
+
+.. program:: nuclei
+
+.. default-role:: option
+
 ======
 nuclei
 ======
@@ -33,75 +33,75 @@ labels `nucl_label`. From them this module derives:
 * the point charges added to the potential:
   :c:data:`pts_charge_z`, :c:data:`pts_charge_coord`, and their
   interaction energy with the electrons and with the nuclei
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: nucl_num
- 
+
     Number of nuclei
- 
- 
+
+
 .. option:: nucl_label
- 
+
     Nuclear labels
- 
- 
+
+
 .. option:: nucl_charge
- 
+
     Nuclear charges
- 
- 
+
+
 .. option:: nucl_coord
- 
+
     Nuclear coordinates in the format (:, {x,y,z})
- 
- 
+
+
 .. option:: io_nuclear_repulsion
- 
+
     Read/Write Nuclear Repulsion from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: nuclear_repulsion
- 
+
     Nuclear repulsion (Computed automaticaly or Read in the |EZFIO|)
- 
- 
+
+
 .. option:: is_periodic
- 
+
     If true, the calculation uses periodic boundary conditions
- 
+
     Default: false
- 
+
 .. option:: n_pts_charge
- 
+
     Number of point charges to be added to the potential
- 
+
     Default: 0
- 
+
 .. option:: pts_charge_z
- 
+
     Charge associated to each point charge
- 
- 
+
+
 .. option:: pts_charge_coord
- 
+
     Coordinate of each point charge.
- 
- 
+
+
 .. option:: point_charges
- 
+
     If |true|, point charges (see nuclei/write_pt_charges.py) are added to the one-electron potential
- 
+
     Default: False
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double center_of_mass
 
 
@@ -131,7 +131,7 @@ Providers
 
        * :c:data:`inertia_tensor`
 
- 
+
 .. c:var:: double element_mass
 
 
@@ -160,7 +160,7 @@ Providers
        * :c:data:`center_of_mass`
        * :c:data:`inertia_tensor`
 
- 
+
 .. c:var:: char element_name
 
 
@@ -189,7 +189,7 @@ Providers
        * :c:data:`center_of_mass`
        * :c:data:`inertia_tensor`
 
- 
+
 .. c:var:: double inertia_tensor
 
 
@@ -220,7 +220,7 @@ Providers
 
        * :c:data:`inertia_tensor_eigenvectors`
 
- 
+
 .. c:var:: double inertia_tensor_eigenvalues
 
 
@@ -242,7 +242,7 @@ Providers
        * :c:data:`inertia_tensor`
 
 
- 
+
 .. c:var:: double inertia_tensor_eigenvectors
 
 
@@ -264,7 +264,7 @@ Providers
        * :c:data:`inertia_tensor`
 
 
- 
+
 .. c:var:: int n_pts_charge
 
 
@@ -272,7 +272,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_pts_charge	
+        integer(size_t)	:: n_pts_charge
 
 
     Number of point charges to be added to the potential
@@ -283,7 +283,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 
@@ -298,7 +298,7 @@ Providers
        * :c:data:`pts_charge_coord`
        * :c:data:`pts_charge_z`
 
- 
+
 .. c:var:: double nucl_coord
 
 
@@ -317,7 +317,7 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`nucl_charge`
        * :c:data:`nucl_label`
@@ -355,7 +355,7 @@ Providers
        * :c:data:`nuclear_repulsion`
        * :c:data:`pt_chrg_nuclei_interaction`
 
- 
+
 .. c:var:: double nucl_coord_transp
 
 
@@ -377,7 +377,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double nucl_dist
 
 
@@ -411,7 +411,7 @@ Providers
 
        * :c:data:`nucl_dist_inv`
 
- 
+
 .. c:var:: double nucl_dist_2
 
 
@@ -445,7 +445,7 @@ Providers
 
        * :c:data:`nucl_dist_inv`
 
- 
+
 .. c:var:: double nucl_dist_inv
 
 
@@ -467,7 +467,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double nucl_dist_vec_x
 
 
@@ -501,7 +501,7 @@ Providers
 
        * :c:data:`nucl_dist_inv`
 
- 
+
 .. c:var:: double nucl_dist_vec_y
 
 
@@ -535,7 +535,7 @@ Providers
 
        * :c:data:`nucl_dist_inv`
 
- 
+
 .. c:var:: double nucl_dist_vec_z
 
 
@@ -569,7 +569,7 @@ Providers
 
        * :c:data:`nucl_dist_inv`
 
- 
+
 .. c:var:: double nuclear_repulsion
 
 
@@ -577,7 +577,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: nuclear_repulsion	
+        double precision	:: nuclear_repulsion
 
 
     Nuclear repulsion energy
@@ -587,7 +587,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`io_nuclear_repulsion`
        * :c:data:`mpi_master`
        * :c:data:`nucl_charge`
@@ -605,7 +605,7 @@ Providers
        * :c:data:`core_energy`
        * :c:data:`core_energy_erf`
 
- 
+
 .. c:var:: double pt_chrg_interaction
 
 
@@ -613,7 +613,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: pt_chrg_interaction	
+        double precision	:: pt_chrg_interaction
 
 
     Interaction between the point charges
@@ -634,7 +634,7 @@ Providers
 
        * :c:data:`pt_chrg_nuclei_interaction`
 
- 
+
 .. c:var:: double pt_chrg_nuclei_interaction
 
 
@@ -642,7 +642,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: pt_chrg_nuclei_interaction	
+        double precision	:: pt_chrg_nuclei_interaction
 
 
     repulsion between the point charges and the nuclei
@@ -668,7 +668,7 @@ Providers
 
        * :c:data:`nuclear_repulsion`
 
- 
+
 .. c:var:: double pts_charge_coord
 
 
@@ -699,7 +699,7 @@ Providers
        * :c:data:`pt_chrg_interaction`
        * :c:data:`pt_chrg_nuclei_interaction`
 
- 
+
 .. c:var:: double pts_charge_z
 
 
@@ -730,7 +730,7 @@ Providers
        * :c:data:`pt_chrg_interaction`
        * :c:data:`pt_chrg_nuclei_interaction`
 
- 
+
 .. c:var:: double slater_bragg_radii
 
 
@@ -752,7 +752,7 @@ Providers
        * :c:data:`slater_bragg_radii_per_atom`
        * :c:data:`slater_bragg_radii_ua`
 
- 
+
 .. c:var:: double slater_bragg_radii_per_atom
 
 
@@ -783,7 +783,7 @@ Providers
 
        * :c:data:`slater_bragg_type_inter_distance`
 
- 
+
 .. c:var:: double slater_bragg_radii_per_atom_ua
 
 
@@ -813,7 +813,7 @@ Providers
 
        * :c:data:`slater_bragg_type_inter_distance_ua`
 
- 
+
 .. c:var:: double slater_bragg_radii_ua
 
 
@@ -842,7 +842,7 @@ Providers
 
        * :c:data:`slater_bragg_radii_per_atom_ua`
 
- 
+
 .. c:var:: double slater_bragg_type_inter_distance
 
 
@@ -875,7 +875,7 @@ Providers
        * :c:data:`slater_bragg_radii_per_atom`
 
 
- 
+
 .. c:var:: double slater_bragg_type_inter_distance_ua
 
 

@@ -1,9 +1,9 @@
-.. _module_mo_guess: 
- 
-.. program:: mo_guess 
- 
-.. default-role:: option 
- 
+.. _module_mo_guess:
+
+.. program:: mo_guess
+
+.. default-role:: option
+
 ========
 mo_guess
 ========
@@ -25,12 +25,12 @@ attraction integrals in them, as a starting point for the |SCF|:
   attraction in that basis
 * :c:data:`ao_canonical_nucl_elec_ints` for the nuclear
   attraction in the canonical orthonormalized |AO| basis
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double ao_canonical_nucl_elec_ints
 
 
@@ -60,7 +60,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double ao_ortho_lowdin_coef
 
 
@@ -92,7 +92,7 @@ Providers
        * :c:data:`ao_ortho_lowdin_nucl_elec_integrals`
        * :c:data:`ao_ortho_lowdin_overlap`
 
- 
+
 .. c:var:: double ao_ortho_lowdin_nucl_elec_integrals
 
 
@@ -122,7 +122,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double ao_ortho_lowdin_overlap
 
 
@@ -146,11 +146,11 @@ Providers
        * :c:data:`ao_overlap`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void hcore_guess(void)
 
 

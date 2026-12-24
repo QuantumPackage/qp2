@@ -1,9 +1,9 @@
-.. _module_mo_two_e_ints: 
- 
-.. program:: mo_two_e_ints 
- 
-.. default-role:: option 
- 
+.. _module_mo_two_e_ints:
+
+.. program:: mo_two_e_ints
+
+.. default-role:: option
+
 ==================
 mo_two_e_ints
 ==================
@@ -16,7 +16,7 @@ the large number of two-electron integrals that arise in quantum chemical calcul
 Key Features
 ------------
 
-1. **Convention Awareness**: 
+1. **Convention Awareness**:
    - AO integrals use the chemists' convention: (ik|jl) = (11|22)
    - MO integrals use the physicist's convention: <ij|kl> = <12|12>
 
@@ -112,58 +112,58 @@ provides the integrals as part of the standard quantum package environment.
 
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: do_mo_cholesky
- 
+
     Use Cholesky decomposition of MO integrals in CI calculations
- 
+
     Default: False
- 
+
 .. option:: io_mo_cholesky
- 
+
     Read/Write |MO| Cholesky integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: io_mo_two_e_integrals
- 
+
     Read/Write |MO| integrals from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: mo_integrals_cache_shift
- 
+
     Adjusts the size of the MO integrals cache. 2: 2KB, 3: 32KB, 4: 512KB, 5: 8MB, 6: 128MB, 7: 2GB, 8: 32GB, 9: 512GB
- 
+
     Default: 7
- 
+
 .. option:: mo_integrals_threshold
- 
+
     If | <ij|kl> | < `mo_integrals_threshold` then <ij|kl> is zero
- 
+
     Default: 1.e-15
- 
+
 .. option:: io_mo_two_e_integrals_erf
- 
+
     Read/Write MO integrals with the long range interaction from/to disk [    Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: mo_cholesky_double
- 
+
     Use double precision to build integrals from Cholesky vectors
- 
+
     Default: True
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: bool all_mo_integrals
 
 
@@ -171,7 +171,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: all_mo_integrals	
+        logical	:: all_mo_integrals
 
 
     Used to provide everything needed before using MO integrals
@@ -196,7 +196,7 @@ Providers
        * :c:data:`pair_cache_mb`
 
 
- 
+
 .. c:var:: bool banned_excitation
 
 
@@ -205,7 +205,7 @@ Providers
     .. code:: fortran
 
         logical, allocatable	:: banned_excitation	(mo_num,mo_num)
-        logical	:: use_banned_excitation	
+        logical	:: use_banned_excitation
 
 
     If true, the excitation is banned in the selection. Useful with local MOs.
@@ -225,7 +225,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: double big_array_coulomb_integrals
 
 
@@ -238,7 +238,7 @@ Providers
 
 
     big_array_coulomb_integrals(j,i,k)  = <ij|kj> = (ik|jj)
-    
+
     big_array_exchange_integrals(j,i,k) = <ij|jk> = (ij|kj)
 
     Needs:
@@ -264,7 +264,7 @@ Providers
        * :c:data:`h_core_ri`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: double big_array_exchange_integrals
 
 
@@ -277,7 +277,7 @@ Providers
 
 
     big_array_coulomb_integrals(j,i,k)  = <ij|kj> = (ik|jj)
-    
+
     big_array_exchange_integrals(j,i,k) = <ij|jk> = (ij|kj)
 
     Needs:
@@ -303,7 +303,7 @@ Providers
        * :c:data:`h_core_ri`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: double cholesky_mo
 
 
@@ -326,7 +326,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: int cholesky_mo_num
 
 
@@ -334,7 +334,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: cholesky_mo_num	
+        integer(size_t)	:: cholesky_mo_num
         integer(size_t), allocatable	:: cholesky_mo_num_split	(1:5)
 
 
@@ -366,7 +366,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int cholesky_mo_num_split
 
 
@@ -374,7 +374,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: cholesky_mo_num	
+        integer(size_t)	:: cholesky_mo_num
         integer(size_t), allocatable	:: cholesky_mo_num_split	(1:5)
 
 
@@ -406,7 +406,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: float cholesky_mo_sp
 
 
@@ -429,7 +429,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double cholesky_mo_transp
 
 
@@ -442,9 +442,9 @@ Providers
 
 
     Cholesky vectors in MO basis. Warning: it is transposed wrt cholesky_ao:
-    
+
     - cholesky_ao        is (ao_num^2 x cholesky_ao_num)
-    
+
     - cholesky_mo_transp is (cholesky_mo_num x mo_num^2)
 
     Needs:
@@ -458,7 +458,6 @@ Providers
        * :c:data:`cholesky_mo_num`
        * :c:data:`ezfio_work_dir`
        * :c:data:`gpu_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
        * :c:data:`read_mo_cholesky`
@@ -477,7 +476,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int cholesky_mo_transp_d
 
 
@@ -490,9 +489,9 @@ Providers
 
 
     Cholesky vectors in MO basis. Warning: it is transposed wrt cholesky_ao:
-    
+
     - cholesky_ao        is (ao_num^2 x cholesky_ao_num)
-    
+
     - cholesky_mo_transp is (cholesky_mo_num x mo_num^2)
 
     Needs:
@@ -506,7 +505,6 @@ Providers
        * :c:data:`cholesky_mo_num`
        * :c:data:`ezfio_work_dir`
        * :c:data:`gpu_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_num`
        * :c:data:`read_mo_cholesky`
@@ -525,7 +523,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: float cholesky_mo_transp_sp
 
 
@@ -537,9 +535,9 @@ Providers
 
 
     Cholesky vectors in MO basis in s. Warning: it is transposed wrt cholesky_ao:
-    
+
     - cholesky_ao        is (ao_num^2 x cholesky_ao_num)
-    
+
     - cholesky_mo_transp is (cholesky_mo_num x mo_num^2)
 
     Needs:
@@ -561,7 +559,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int cholesky_mo_transp_sp_d
 
 
@@ -585,7 +583,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double cholesky_semi_mo_transp_simple
 
 
@@ -610,7 +608,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double core_energy
 
 
@@ -618,7 +616,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: core_energy	
+        double precision	:: core_energy
 
 
     energy from the core : contains all core-core contributions
@@ -635,7 +633,7 @@ Providers
        * :c:data:`nuclear_repulsion`
 
 
- 
+
 .. c:var:: double core_energy_erf
 
 
@@ -643,7 +641,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: core_energy_erf	
+        double precision	:: core_energy_erf
 
 
     energy from the core : contains all core-core contributionswith the erf interaction
@@ -659,7 +657,7 @@ Providers
        * :c:data:`nuclear_repulsion`
 
 
- 
+
 .. c:var:: double core_fock_operator
 
 
@@ -696,7 +694,7 @@ Providers
        * :c:data:`n_core_orb`
 
 
- 
+
 .. c:var:: double core_fock_operator_erf
 
 
@@ -725,7 +723,7 @@ Providers
        * :c:data:`n_core_orb`
 
 
- 
+
 .. c:var:: int gpu_integral_buffer1
 
 
@@ -757,7 +755,7 @@ Providers
 
        * :c:data:`all_mo_integrals`
 
- 
+
 .. c:var:: int gpu_integral_buffer2
 
 
@@ -789,7 +787,7 @@ Providers
 
        * :c:data:`all_mo_integrals`
 
- 
+
 .. c:var:: int gpu_integral_buffer_sp1
 
 
@@ -821,7 +819,7 @@ Providers
 
        * :c:data:`all_mo_integrals`
 
- 
+
 .. c:var:: int gpu_integral_buffer_sp2
 
 
@@ -853,7 +851,7 @@ Providers
 
        * :c:data:`all_mo_integrals`
 
- 
+
 .. c:var:: double h_core_ri
 
 
@@ -865,8 +863,8 @@ Providers
 
 
     Core Hamiltonian with 3-index exchange integrals:
-    
-    :math:`\tilde{h}{pq} = h_{pq} - \frac{1}{2}\sum_{k} g(pk,kq)` 
+
+    :math:`\tilde{h}{pq} = h_{pq} - \frac{1}{2}\sum_{k} g(pk,kq)`
 
     Needs:
 
@@ -878,7 +876,7 @@ Providers
        * :c:data:`mo_one_e_integrals`
 
 
- 
+
 .. c:var:: double int_erf_3_index
 
 
@@ -891,7 +889,7 @@ Providers
 
 
     int_erf_3_index(i,j)     = <ij|ij> = (ii|jj) with the erf interaction
-    
+
     int_erf_3_index_exc(i,j) = <ij|ji> = (ij|ij) with the erf interaction
 
     Needs:
@@ -906,7 +904,7 @@ Providers
        * :c:data:`mo_two_e_integrals_erf_in_map`
 
 
- 
+
 .. c:var:: double int_erf_3_index_exc
 
 
@@ -919,7 +917,7 @@ Providers
 
 
     int_erf_3_index(i,j)     = <ij|ij> = (ii|jj) with the erf interaction
-    
+
     int_erf_3_index_exc(i,j) = <ij|ji> = (ij|ij) with the erf interaction
 
     Needs:
@@ -934,7 +932,7 @@ Providers
        * :c:data:`mo_two_e_integrals_erf_in_map`
 
 
- 
+
 .. c:var:: double mo_integrals_cache
 
 
@@ -970,7 +968,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int mo_integrals_cache_max
 
 
@@ -978,10 +976,10 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: mo_integrals_cache_min	
-        integer(size_t)	:: mo_integrals_cache_max	
-        integer	:: mo_integrals_cache_size	
-        integer*8	:: mo_integrals_cache_size_8	
+        integer(size_t)	:: mo_integrals_cache_min
+        integer(size_t)	:: mo_integrals_cache_max
+        integer	:: mo_integrals_cache_size
+        integer*8	:: mo_integrals_cache_size_8
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -992,7 +990,6 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1005,7 +1002,7 @@ Providers
        * :c:data:`mo_integrals_cache`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int mo_integrals_cache_min
 
 
@@ -1013,10 +1010,10 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: mo_integrals_cache_min	
-        integer(size_t)	:: mo_integrals_cache_max	
-        integer	:: mo_integrals_cache_size	
-        integer*8	:: mo_integrals_cache_size_8	
+        integer(size_t)	:: mo_integrals_cache_min
+        integer(size_t)	:: mo_integrals_cache_max
+        integer	:: mo_integrals_cache_size
+        integer*8	:: mo_integrals_cache_size_8
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1027,7 +1024,6 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1040,7 +1036,7 @@ Providers
        * :c:data:`mo_integrals_cache`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: int mo_integrals_cache_size
 
 
@@ -1048,10 +1044,10 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: mo_integrals_cache_min	
-        integer(size_t)	:: mo_integrals_cache_max	
-        integer	:: mo_integrals_cache_size	
-        integer*8	:: mo_integrals_cache_size_8	
+        integer(size_t)	:: mo_integrals_cache_min
+        integer(size_t)	:: mo_integrals_cache_max
+        integer	:: mo_integrals_cache_size
+        integer*8	:: mo_integrals_cache_size_8
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1062,7 +1058,6 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1075,7 +1070,7 @@ Providers
        * :c:data:`mo_integrals_cache`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: long mo_integrals_cache_size_8
 
 
@@ -1083,10 +1078,10 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: mo_integrals_cache_min	
-        integer(size_t)	:: mo_integrals_cache_max	
-        integer	:: mo_integrals_cache_size	
-        integer*8	:: mo_integrals_cache_size_8	
+        integer(size_t)	:: mo_integrals_cache_min
+        integer(size_t)	:: mo_integrals_cache_max
+        integer	:: mo_integrals_cache_size
+        integer*8	:: mo_integrals_cache_size_8
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1097,7 +1092,6 @@ Providers
        :columns: 3
 
        * :c:data:`elec_alpha_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
 
@@ -1110,7 +1104,7 @@ Providers
        * :c:data:`mo_integrals_cache`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: double mo_integrals_erf_cache
 
 
@@ -1141,7 +1135,7 @@ Providers
        * :c:data:`int_erf_3_index`
        * :c:data:`mo_two_e_int_erf_jj`
 
- 
+
 .. c:var:: int mo_integrals_erf_cache_max
 
 
@@ -1149,8 +1143,8 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: mo_integrals_erf_cache_min	
-        integer(size_t)	:: mo_integrals_erf_cache_max	
+        integer(size_t)	:: mo_integrals_erf_cache_min
+        integer(size_t)	:: mo_integrals_erf_cache_max
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1173,7 +1167,7 @@ Providers
        * :c:data:`mo_integrals_erf_cache`
        * :c:data:`mo_two_e_int_erf_jj`
 
- 
+
 .. c:var:: int mo_integrals_erf_cache_min
 
 
@@ -1181,8 +1175,8 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: mo_integrals_erf_cache_min	
-        integer(size_t)	:: mo_integrals_erf_cache_max	
+        integer(size_t)	:: mo_integrals_erf_cache_min
+        integer(size_t)	:: mo_integrals_erf_cache_max
 
 
     Min and max values of the MOs for which the integrals are in the cache
@@ -1205,7 +1199,7 @@ Providers
        * :c:data:`mo_integrals_erf_cache`
        * :c:data:`mo_two_e_int_erf_jj`
 
- 
+
 .. c:var:: int mo_integrals_erf_map
 
 
@@ -1213,7 +1207,7 @@ Providers
 
     .. code:: fortran
 
-        type(map_type)	:: mo_integrals_erf_map	
+        type(map_type)	:: mo_integrals_erf_map
 
 
     |MO| integrals
@@ -1236,7 +1230,7 @@ Providers
        * :c:data:`mo_two_e_int_erf_jj`
        * :c:data:`mo_two_e_integrals_erf_in_map`
 
- 
+
 .. c:var:: int mo_integrals_map
 
 
@@ -1244,7 +1238,7 @@ Providers
 
     .. code:: fortran
 
-        type(map_type)	:: mo_integrals_map	
+        type(map_type)	:: mo_integrals_map
 
 
     MO integrals
@@ -1254,7 +1248,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
 
     Needed by:
@@ -1268,7 +1261,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: double mo_two_e_int_erf_jj
 
 
@@ -1303,7 +1296,7 @@ Providers
 
        * :c:data:`core_energy_erf`
 
- 
+
 .. c:var:: double mo_two_e_int_erf_jj_anti
 
 
@@ -1338,7 +1331,7 @@ Providers
 
        * :c:data:`core_energy_erf`
 
- 
+
 .. c:var:: double mo_two_e_int_erf_jj_anti_from_ao
 
 
@@ -1371,7 +1364,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_two_e_int_erf_jj_exchange
 
 
@@ -1406,7 +1399,7 @@ Providers
 
        * :c:data:`core_energy_erf`
 
- 
+
 .. c:var:: double mo_two_e_int_erf_jj_exchange_from_ao
 
 
@@ -1439,7 +1432,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_two_e_int_erf_jj_from_ao
 
 
@@ -1472,7 +1465,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: bool mo_two_e_integrals_erf_in_map
 
 
@@ -1480,7 +1473,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: mo_two_e_integrals_erf_in_map	
+        logical	:: mo_two_e_integrals_erf_in_map
 
 
     If True, the map of MO two-electron integrals is provided
@@ -1495,7 +1488,6 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`ezfio_filename`
        * :c:data:`full_ijkl_bitmask_4`
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_coef`
        * :c:data:`mo_coef_transp`
@@ -1517,7 +1509,7 @@ Providers
        * :c:data:`mo_integrals_erf_cache`
        * :c:data:`mo_two_e_int_erf_jj`
 
- 
+
 .. c:var:: bool mo_two_e_integrals_in_map
 
 
@@ -1525,7 +1517,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: mo_two_e_integrals_in_map	
+        logical	:: mo_two_e_integrals_in_map
 
 
     If True, the map of MO two-electron integrals is provided
@@ -1546,7 +1538,6 @@ Providers
        * :c:data:`ezfio_filename`
        * :c:data:`full_ijkl_bitmask_4`
        * :c:data:`gpu_num`
-       * :c:data:`human_quiet`
        * :c:data:`mo_cholesky_double`
        * :c:data:`mo_class`
        * :c:data:`mo_coef`
@@ -1569,7 +1560,7 @@ Providers
        * :c:data:`mo_integrals_cache`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
+
 .. c:var:: double mo_two_e_integrals_jj
 
 
@@ -1615,7 +1606,7 @@ Providers
        * :c:data:`all_mo_integrals`
        * :c:data:`core_energy`
 
- 
+
 .. c:var:: double mo_two_e_integrals_jj_anti
 
 
@@ -1661,7 +1652,7 @@ Providers
        * :c:data:`all_mo_integrals`
        * :c:data:`core_energy`
 
- 
+
 .. c:var:: double mo_two_e_integrals_jj_exchange
 
 
@@ -1707,7 +1698,7 @@ Providers
        * :c:data:`all_mo_integrals`
        * :c:data:`core_energy`
 
- 
+
 .. c:var:: int n_pair_cache
 
 
@@ -1715,10 +1706,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pair_cache	
-        integer	:: n_pair_cache_padded	
-        integer	:: pair_cache_nhash	
-        integer	:: pair_cache_used	
+        integer	:: n_pair_cache
+        integer	:: n_pair_cache_padded
+        integer	:: pair_cache_nhash
+        integer	:: pair_cache_used
         integer, allocatable	:: pair_cache_check	(2)
 
 
@@ -1726,17 +1717,17 @@ Providers
     arithmetically and before any array dimension is evaluated: IRPF90 emits
     allocate(...,stat=) and carries on after a failure, so an over-large cap
     has to be impossible rather than caught.
-    
+
     This block must stay separate from the arrays below.  IRPF90 emits the
     allocations of a provider block before its body, so a dimension written
     here would be read while it is still 0.
-    
+
     pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
     the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
     n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
     life of the process, so a probe always ends at one, and it is the slot
     pool, not the bucket table, that runs out.
-    
+
     pair_cache_check(i) is 1 once class i has run its once-per-process
     comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
     an environment variable: one branch on a zero flag per hit is free, and
@@ -1760,7 +1751,7 @@ Providers
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_key`
 
- 
+
 .. c:var:: int n_pair_cache_padded
 
 
@@ -1768,10 +1759,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pair_cache	
-        integer	:: n_pair_cache_padded	
-        integer	:: pair_cache_nhash	
-        integer	:: pair_cache_used	
+        integer	:: n_pair_cache
+        integer	:: n_pair_cache_padded
+        integer	:: pair_cache_nhash
+        integer	:: pair_cache_used
         integer, allocatable	:: pair_cache_check	(2)
 
 
@@ -1779,17 +1770,17 @@ Providers
     arithmetically and before any array dimension is evaluated: IRPF90 emits
     allocate(...,stat=) and carries on after a failure, so an over-large cap
     has to be impossible rather than caught.
-    
+
     This block must stay separate from the arrays below.  IRPF90 emits the
     allocations of a provider block before its body, so a dimension written
     here would be read while it is still 0.
-    
+
     pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
     the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
     n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
     life of the process, so a probe always ends at one, and it is the slot
     pool, not the bucket table, that runs out.
-    
+
     pair_cache_check(i) is 1 once class i has run its once-per-process
     comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
     an environment variable: one branch on a zero flag per hit is free, and
@@ -1813,7 +1804,7 @@ Providers
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_key`
 
- 
+
 .. c:var:: double pair_cache
 
 
@@ -1827,7 +1818,7 @@ Providers
     pair_cache(i,j,slot) is <ij|kl> for the pair (k,l) whose key sits in the
     bucket that points at slot.  Column j of the block is column j of this
     array, so a column request is pair_cache(1:sze,j,slot).
-    
+
     The allocate does not zero the array: its pages are touched only by the
     fills, so the RSS of a run follows the blocks it cached, not the cap.
 
@@ -1847,7 +1838,7 @@ Providers
 
        * :c:data:`all_mo_integrals`
 
- 
+
 .. c:var:: int pair_cache_check
 
 
@@ -1855,10 +1846,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pair_cache	
-        integer	:: n_pair_cache_padded	
-        integer	:: pair_cache_nhash	
-        integer	:: pair_cache_used	
+        integer	:: n_pair_cache
+        integer	:: n_pair_cache_padded
+        integer	:: pair_cache_nhash
+        integer	:: pair_cache_used
         integer, allocatable	:: pair_cache_check	(2)
 
 
@@ -1866,17 +1857,17 @@ Providers
     arithmetically and before any array dimension is evaluated: IRPF90 emits
     allocate(...,stat=) and carries on after a failure, so an over-large cap
     has to be impossible rather than caught.
-    
+
     This block must stay separate from the arrays below.  IRPF90 emits the
     allocations of a provider block before its body, so a dimension written
     here would be read while it is still 0.
-    
+
     pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
     the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
     n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
     life of the process, so a probe always ends at one, and it is the slot
     pool, not the bucket table, that runs out.
-    
+
     pair_cache_check(i) is 1 once class i has run its once-per-process
     comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
     an environment variable: one branch on a zero flag per hit is free, and
@@ -1900,7 +1891,7 @@ Providers
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_key`
 
- 
+
 .. c:var:: int pair_cache_key
 
 
@@ -1927,7 +1918,7 @@ Providers
        * :c:data:`n_pair_cache`
 
 
- 
+
 .. c:var:: int pair_cache_mb
 
 
@@ -1935,18 +1926,18 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pair_cache_mb	
+        integer	:: pair_cache_mb
 
 
     Memory cap in MB for the pair-block cache.
-    
+
     The cap is half of qp_max_mem, the target memory the rest of
     QP already sizes itself against (physical RAM minus 1 GB, or QP_MAXMEM
     when set).  Half is the share cholesky.irp.f gives its temporary AO
     buffer, and the two do not overlap in time; the cache's array is not
     zeroed by the allocate, so the cap is a ceiling on the fills and not a
     reservation of that many pages.
-    
+
     The cap comes from qp_max_mem and not from the memory free at this
     instant, deliberately.  Once the pool is smaller than the demand, which
     pairs are admitted depends on the slot count; if the slot count depended
@@ -1954,7 +1945,7 @@ Providers
     of the same input would differ in the last ulp of the PT2 row.  A stable
     budget is worth more than a precise one.  QP_MAXMEM is the way to shrink
     it on a shared machine.
-    
+
     There is no per-run override.  The switch existed for the A/B that
     validated the cache, and it was removed once those arms were read: the cap
     is a deduction from the machine's budget, not a policy knob, and a knob
@@ -1981,7 +1972,7 @@ Providers
        * :c:data:`n_pair_cache`
        * :c:data:`pair_cache`
 
- 
+
 .. c:var:: int pair_cache_nhash
 
 
@@ -1989,10 +1980,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pair_cache	
-        integer	:: n_pair_cache_padded	
-        integer	:: pair_cache_nhash	
-        integer	:: pair_cache_used	
+        integer	:: n_pair_cache
+        integer	:: n_pair_cache_padded
+        integer	:: pair_cache_nhash
+        integer	:: pair_cache_used
         integer, allocatable	:: pair_cache_check	(2)
 
 
@@ -2000,17 +1991,17 @@ Providers
     arithmetically and before any array dimension is evaluated: IRPF90 emits
     allocate(...,stat=) and carries on after a failure, so an over-large cap
     has to be impossible rather than caught.
-    
+
     This block must stay separate from the arrays below.  IRPF90 emits the
     allocations of a provider block before its body, so a dimension written
     here would be read while it is still 0.
-    
+
     pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
     the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
     n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
     life of the process, so a probe always ends at one, and it is the slot
     pool, not the bucket table, that runs out.
-    
+
     pair_cache_check(i) is 1 once class i has run its once-per-process
     comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
     an environment variable: one branch on a zero flag per hit is free, and
@@ -2034,7 +2025,7 @@ Providers
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_key`
 
- 
+
 .. c:var:: int pair_cache_slot
 
 
@@ -2061,7 +2052,7 @@ Providers
        * :c:data:`n_pair_cache`
 
 
- 
+
 .. c:var:: int pair_cache_used
 
 
@@ -2069,10 +2060,10 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pair_cache	
-        integer	:: n_pair_cache_padded	
-        integer	:: pair_cache_nhash	
-        integer	:: pair_cache_used	
+        integer	:: n_pair_cache
+        integer	:: n_pair_cache_padded
+        integer	:: pair_cache_nhash
+        integer	:: pair_cache_used
         integer, allocatable	:: pair_cache_check	(2)
 
 
@@ -2080,17 +2071,17 @@ Providers
     arithmetically and before any array dimension is evaluated: IRPF90 emits
     allocate(...,stat=) and carries on after a failure, so an over-large cap
     has to be impossible rather than caught.
-    
+
     This block must stay separate from the arrays below.  IRPF90 emits the
     allocations of a provider block before its body, so a dimension written
     here would be read while it is still 0.
-    
+
     pair_cache_used counts the slots claimed so far, 0..n_pair_cache.  It is
     the freeze test: with 2*n_pair_cache_padded+1 buckets and at most
     n_pair_cache keys, at least n_pair_cache+1 buckets stay empty for the
     life of the process, so a probe always ends at one, and it is the slot
     pool, not the bucket table, that runs out.
-    
+
     pair_cache_check(i) is 1 once class i has run its once-per-process
     comparison: i = 1 a block hit, i = 2 a column hit.  They are not gated on
     an environment variable: one branch on a zero flag per hit is free, and
@@ -2114,7 +2105,7 @@ Providers
        * :c:data:`pair_cache`
        * :c:data:`pair_cache_key`
 
- 
+
 .. c:var:: bool use_banned_excitation
 
 
@@ -2123,7 +2114,7 @@ Providers
     .. code:: fortran
 
         logical, allocatable	:: banned_excitation	(mo_num,mo_num)
-        logical	:: use_banned_excitation	
+        logical	:: use_banned_excitation
 
 
     If true, the excitation is banned in the selection. Useful with local MOs.
@@ -2143,11 +2134,11 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`mo_two_e_integrals_jj`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void add_integrals_to_map(void)
 
 
@@ -2193,7 +2184,7 @@ Subroutines / functions
        * :c:func:`mo_two_e_integrals_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void add_integrals_to_map_cholesky(void)
 
 
@@ -2245,7 +2236,7 @@ Subroutines / functions
        * :c:func:`map_unique`
        * :c:func:`mo_two_e_integrals_index`
 
- 
+
 .. c:function:: void add_integrals_to_map_cholesky_sp(void)
 
 
@@ -2295,7 +2286,7 @@ Subroutines / functions
        * :c:func:`mo_two_e_integrals_index`
        * :c:func:`sgemm`
 
- 
+
 .. c:function:: void add_integrals_to_map_erf(void)
 
 
@@ -2315,7 +2306,6 @@ Subroutines / functions
 
        * :c:data:`ao_num`
        * :c:data:`ao_two_e_integrals_in_map`
-       * :c:data:`human_quiet`
        * :c:data:`mo_coef`
        * :c:data:`mo_coef_transp`
        * :c:data:`mo_integrals_erf_map`
@@ -2344,7 +2334,7 @@ Subroutines / functions
        * :c:func:`mo_two_e_integrals_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void clear_mo_erf_map(void)
 
 
@@ -2371,7 +2361,7 @@ Subroutines / functions
 
        * :c:func:`map_deinit`
 
- 
+
 .. c:function:: void clear_mo_map(void)
 
 
@@ -2398,7 +2388,7 @@ Subroutines / functions
 
        * :c:func:`map_deinit`
 
- 
+
 .. c:function:: void dump_mo_integrals(void)
 
 
@@ -2426,7 +2416,7 @@ Subroutines / functions
 
        * :c:func:`ezfio_set_work_empty`
 
- 
+
 .. c:function:: void four_idx_dgemm(void)
 
 
@@ -2475,7 +2465,7 @@ Subroutines / functions
        * :c:func:`map_unique`
        * :c:func:`mo_two_e_integrals_index`
 
- 
+
 .. c:function:: void four_idx_dgemm_erf(void)
 
 
@@ -2523,7 +2513,7 @@ Subroutines / functions
        * :c:func:`map_unique`
        * :c:func:`mo_two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_erf_map_size(void)
 
 
@@ -2543,7 +2533,7 @@ Subroutines / functions
 
        * :c:data:`mo_integrals_erf_map`
 
- 
+
 .. c:function:: void get_mo_map_size(void)
 
 
@@ -2563,7 +2553,7 @@ Subroutines / functions
 
        * :c:data:`mo_integrals_map`
 
- 
+
 .. c:function:: void get_mo_two_e_integral_erf(void)
 
 
@@ -2593,7 +2583,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals(void)
 
 
@@ -2606,7 +2596,7 @@ Subroutines / functions
 
     Returns multiple integrals <ij|kl> in the MO basis, all
     i for j,k,l fixed.
-    
+
     Served from the pair-block cache when the block (k,l) is cached: this is
     then column j of that block.  Otherwise, and always when the cache is
     disabled, the call is get_mo_two_e_integrals_uncached, unchanged.
@@ -2638,7 +2628,7 @@ Subroutines / functions
        * :c:func:`pair_cache_probe`
        * :c:func:`pair_cache_verify_column`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_cache(void)
 
 
@@ -2670,7 +2660,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`get_mo_two_e_integrals_uncached`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_erf(void)
 
 
@@ -2699,7 +2689,7 @@ Subroutines / functions
        * :c:func:`map_get_many`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_erf_coulomb_ii(void)
 
 
@@ -2711,7 +2701,7 @@ Subroutines / functions
 
 
     Returns multiple integrals $\langle ki|li \rangle$
-    
+
     k(1)i(2) 1/r12 l(1)i(2) :: out_val(i1)
     for k,l fixed.
 
@@ -2730,7 +2720,7 @@ Subroutines / functions
        * :c:func:`map_get_many`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_erf_exch_ii(void)
 
 
@@ -2742,7 +2732,7 @@ Subroutines / functions
 
 
     Returns multiple integrals $\langle ki|il \rangle$
-    
+
     $\int k(1)i(2) \frac{1}{r_{12}} i(1)l(2)$ :: out_val(i1)
     for k,l fixed.
 
@@ -2761,7 +2751,7 @@ Subroutines / functions
        * :c:func:`map_get_many`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_erf_i1j1(void)
 
 
@@ -2795,7 +2785,7 @@ Subroutines / functions
        * :c:func:`map_get_many`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_erf_ij(void)
 
 
@@ -2829,7 +2819,7 @@ Subroutines / functions
        * :c:func:`map_get_many`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_i1j1(void)
 
 
@@ -2875,7 +2865,7 @@ Subroutines / functions
        * :c:func:`gpu_unset_busy`
        * :c:func:`qp_bug`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_ij(void)
 
 
@@ -2889,7 +2879,7 @@ Subroutines / functions
     Returns multiple integrals <ij|kl> in the MO basis, all
     i(1)j(2) 1/r12 k(1)l(2)
     i, j for k,l fixed.
-    
+
     Served from the pair-block cache when the block (k,l) is cached.
     Otherwise, and always when the cache is disabled, the call is
     get_mo_two_e_integrals_ij_uncached, unchanged.
@@ -2914,7 +2904,7 @@ Subroutines / functions
        * :c:func:`pair_cache_probe`
        * :c:func:`pair_cache_verify_block`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_ij_uncached(void)
 
 
@@ -2975,7 +2965,7 @@ Subroutines / functions
        * :c:func:`sgemm`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void get_mo_two_e_integrals_uncached(void)
 
 
@@ -3037,7 +3027,7 @@ Subroutines / functions
        * :c:func:`sgemv`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void get_two_e_integral(void)
 
 
@@ -3075,7 +3065,7 @@ Subroutines / functions
        * :c:func:`map_get`
        * :c:func:`two_e_integrals_index`
 
- 
+
 .. c:function:: void get_two_e_integral_cache(void)
 
 
@@ -3088,7 +3078,7 @@ Subroutines / functions
 
     Returns one integral <ij|kl> in the MO basis taken from the cache
 
- 
+
 .. c:function:: void insert_into_mo_integrals_erf_map(void)
 
 
@@ -3123,7 +3113,7 @@ Subroutines / functions
 
        * :c:func:`map_update`
 
- 
+
 .. c:function:: void insert_into_mo_integrals_map(void)
 
 
@@ -3158,7 +3148,7 @@ Subroutines / functions
 
        * :c:func:`map_update`
 
- 
+
 .. c:function:: void load_mo_integrals(void)
 
 
@@ -3189,7 +3179,7 @@ Subroutines / functions
        * :c:func:`map_sort`
        * :c:func:`unlock_io`
 
- 
+
 .. c:function:: void load_mo_integrals_erf(void)
 
 
@@ -3218,7 +3208,7 @@ Subroutines / functions
        * :c:func:`map_deinit`
        * :c:func:`map_sort`
 
- 
+
 .. c:function:: void mo_two_e_integral(void)
 
 
@@ -3239,7 +3229,7 @@ Subroutines / functions
        * :c:data:`all_mo_integrals`
        * :c:data:`mo_integrals_map`
 
- 
+
 .. c:function:: void mo_two_e_integral_erf(void)
 
 
@@ -3261,7 +3251,7 @@ Subroutines / functions
        * :c:data:`mo_integrals_erf_map`
        * :c:data:`mo_two_e_integrals_erf_in_map`
 
- 
+
 .. c:function:: void mo_two_e_integrals_erf_index(void)
 
 
@@ -3274,7 +3264,7 @@ Subroutines / functions
 
     Computes an unique index for i,j,k,l integrals
 
- 
+
 .. c:function:: void mo_two_e_integrals_index(void)
 
 
@@ -3299,7 +3289,7 @@ Subroutines / functions
        * :c:func:`four_idx_dgemm`
        * :c:func:`four_idx_dgemm_erf`
 
- 
+
 .. c:function:: void pair_cache_claim(void)
 
 
@@ -3313,7 +3303,7 @@ Subroutines / functions
     Must be called under CRITICAL(pair_cache_probe).  Re-walks the chain,
     because the state may have changed since the lock-free probe, and claims
     the first empty bucket if the slot pool still has room.
-    
+
     slot =  0: the pool is exhausted and the table is frozen; the caller
                 computes uncached and stores nothing.
     slot = -1: the block is there, or another thread is filling it; either way
@@ -3337,7 +3327,7 @@ Subroutines / functions
 
        * :c:func:`get_mo_two_e_integrals_ij`
 
- 
+
 .. c:function:: void pair_cache_probe(void)
 
 
@@ -3368,7 +3358,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals`
        * :c:func:`get_mo_two_e_integrals_ij`
 
- 
+
 .. c:function:: void pair_cache_verify_block(void)
 
 
@@ -3410,7 +3400,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_ij_uncached`
        * :c:func:`qp_bug`
 
- 
+
 .. c:function:: void pair_cache_verify_column(void)
 
 
@@ -3451,7 +3441,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_uncached`
        * :c:func:`qp_bug`
 
- 
+
 .. c:function:: void provide_all_mo_integrals_erf(void)
 
 
@@ -3479,7 +3469,7 @@ Subroutines / functions
        * :c:data:`mo_two_e_int_erf_jj`
        * :c:data:`mo_two_e_integrals_erf_in_map`
 
- 
+
 .. c:function:: void save_erf_two_e_integrals_mo(void)
 
 
@@ -3514,7 +3504,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_work_empty`
        * :c:func:`map_save_to_disk`
 
- 
+
 .. c:function:: void save_erf_two_e_ints_mo_into_ints_mo(void)
 
 

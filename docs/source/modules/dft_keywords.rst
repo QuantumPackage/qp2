@@ -1,14 +1,14 @@
-.. _module_dft_keywords: 
- 
-.. program:: dft_keywords 
- 
-.. default-role:: option 
- 
+.. _module_dft_keywords:
+
+.. program:: dft_keywords
+
+.. default-role:: option
+
 ============
 dft_keywords
 ============
 
-This module contains the main keywords related to a DFT calculation or RS-DFT calculation. 
+This module contains the main keywords related to a DFT calculation or RS-DFT calculation.
 These keywords are related to the following programs of the |QP| core modules:
 
 * :ref:`ks_scf` : Kohn-Sham |DFT|
@@ -17,14 +17,14 @@ These keywords are related to the following programs of the |QP| core modules:
 
 Modifying the exchange/correlation functionals
 ----------------------------------------------
-To modify the exchange/correlation functionals, see the following keywords: 
+To modify the exchange/correlation functionals, see the following keywords:
 
 * :option:`dft_keywords exchange_functional`: type of exchange functionals
-* :option:`dft_keywords correlation_functional`: type of correlation functionals 
+* :option:`dft_keywords correlation_functional`: type of correlation functionals
 
-Each of these keywords can have the following value: 
-* "LDA" or "short_range_LDA" for, respectively the |LDA| and its short-range version 
-* "PBE" or "short_range_PBE" for, respectively the |PBE| and its short-range version 
+Each of these keywords can have the following value:
+* "LDA" or "short_range_LDA" for, respectively the |LDA| and its short-range version
+* "PBE" or "short_range_PBE" for, respectively the |PBE| and its short-range version
 
 
 Modifying the amount of |HF| exchange
@@ -37,40 +37,40 @@ Other related keywords not defined in :ref:`module_dft_keywords`
 The keyword for the **range separation parameter**  :math:`\mu` is the :option:`mu_erf` keyword.
 
 The keyword for the **type of density used in RS-DFT** calculation with a **multi-configurational wave function** is the :option:`density_for_dft density_for_dft` keyword.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: exchange_functional
- 
+
     name of the exchange functional
- 
+
     Default: sr_pbe
- 
+
 .. option:: correlation_functional
- 
+
     name of the correlation functional
- 
+
     Default: sr_pbe
- 
+
 .. option:: HF_exchange
- 
+
     Percentage of HF exchange in the DFT model
- 
+
     Default: 0.
- 
+
 .. option:: mu_dft_type
- 
+
     type of mu(r) for rsdft [ cst ]
- 
+
     Default: cst
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: char dft_type
 
 
@@ -78,7 +78,7 @@ Providers
 
     .. code:: fortran
 
-        character*(32)	:: dft_type	
+        character*(32)	:: dft_type
 
 
     defines the type of DFT applied: LDA, GGA etc ...
@@ -92,7 +92,7 @@ Providers
        * :c:data:`exchange_functional`
 
 
- 
+
 .. c:var:: bool same_xc_func
 
 
@@ -100,7 +100,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: same_xc_func	
+        logical	:: same_xc_func
 
 
     true if the exchange and correlation functionals are the same

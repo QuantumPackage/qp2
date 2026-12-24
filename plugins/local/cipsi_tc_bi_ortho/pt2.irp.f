@@ -1,13 +1,18 @@
 use sizet
 
-subroutine tc_pt2
+subroutine tc_pt2_status(status, reason)
   use selection_types
   use sizet
   implicit none
   BEGIN_DOC
 ! Selected Full Configuration Interaction with Stochastic selection and PT2.
   END_DOC
+  character(len=*), intent(out) :: status, reason
   integer                        :: j, k
+  integer                        :: json_status
+  logical                        :: stop_requested, json_error
+  character(len=10)              :: algorithm
+  character(len=32)              :: final_status, final_reason
   integer(size_t)                  :: i, ndet
   double precision, allocatable  :: zeros(:)
   integer                        :: to_select
@@ -26,7 +31,16 @@ subroutine tc_pt2
   do i = 1, mo_num
    write(*,*)i,Fock_matrix_tc_mo_tot(i,i)
   enddo
-  N_iter = 1
+  status = 'failed'
+  reason = 'pt2_not_finished'
+  stop_requested = .false.
+  json_error = .false.
+  if (do_pt2) then
+    algorithm = 'stochastic'
+  else
+    algorithm = 'deterministic'
+  endif
+
   threshold_generators = 1.d0
   SOFT_TOUCH threshold_generators
 
@@ -76,9 +90,37 @@ subroutine tc_pt2
   call provide_for_tc_pt2
   call pt2_stochastic(E_tc, pt2_data, pt2_data_err, &
        relative_error, int(0, size_t)) ! Stochastic PT2 and selection
-  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
   call print_summary_tc(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
        int(N_det,4), int(N_configuration,4), N_states, psi_s2)
+  call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+  call print_extrapolated_energy()
+  call cipsi_tc_json_iteration(trim(algorithm), pt2_data, pt2_data_err, .true., json_status)
+  if (json_status /= 0) json_error = .true.
+  stop_requested = qp_stop()
+  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
 
-end
+  if (stop_requested) then
+    final_status = 'stopped'
+    final_reason = 'qp_stop'
+  else if (json_error) then
+    final_status = 'failed'
+    final_reason = 'json_transaction'
+  else
+    final_status = 'completed'
+    final_reason = ''
+  endif
+  status = trim(final_status)
+  reason = trim(final_reason)
+
+end subroutine tc_pt2_status
+
+
+subroutine tc_pt2
+  implicit none
+  BEGIN_DOC
+! Legacy entry point; status is available through tc_pt2_status.
+  END_DOC
+  character(len=32) :: status, reason
+  call tc_pt2_status(status, reason)
+end subroutine tc_pt2
 

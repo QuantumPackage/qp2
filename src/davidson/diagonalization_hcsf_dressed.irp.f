@@ -117,7 +117,7 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   double precision, allocatable  :: s_tmp(:,:), prev_y(:,:)
   double precision               :: diag_h_mat_elem
   double precision, allocatable  :: residual_norm(:)
-  character*(16384)              :: write_buffer
+  character(len=:), allocatable :: write_buffer
   double precision               :: to_print(2,N_st)
   double precision               :: cpu, wall
   integer                        :: shift, shift2, itermax, istate
@@ -163,12 +163,10 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   PROVIDE nuclear_repulsion expected_s2 psi_bilinear_matrix_order psi_bilinear_matrix_order_reverse threshold_davidson_pt2 threshold_davidson_from_pt2
 
   call write_time(6)
-  if (.not.human_quiet) then
     write(6,'(A)') ''
     write(6,'(A)') 'Davidson Diagonalization'
     write(6,'(A)') '------------------------'
     write(6,'(A)') ''
-  endif
 
   ! Find max number of cores to fit in memory
   ! -----------------------------------------
@@ -232,24 +230,28 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
 
   !---------------
 
-  if (.not.human_quiet) then
     write(6,'(A)') ''
     write_buffer = '====='
     do i=1,N_st
       write_buffer = trim(write_buffer)//' ================ ==========='
     enddo
+    write_buffer = write_buffer // &
+        repeat(' ', max(0, 6+41*N_st-len(write_buffer)))
     write(6,'(A)') write_buffer(1:6+41*N_st)
     write_buffer = 'Iter'
     do i=1,N_st
       write_buffer = trim(write_buffer)//'       Energy        Residual '
     enddo
+    write_buffer = write_buffer // &
+        repeat(' ', max(0, 6+41*N_st-len(write_buffer)))
     write(6,'(A)') write_buffer(1:6+41*N_st)
     write_buffer = '====='
     do i=1,N_st
       write_buffer = trim(write_buffer)//' ================ ==========='
     enddo
+    write_buffer = write_buffer // &
+        repeat(' ', max(0, 6+41*N_st-len(write_buffer)))
     write(6,'(A)') write_buffer(1:6+41*N_st)
-  endif
 
 
   if (disk_based) then
@@ -587,9 +589,8 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
       else
         call davidson_json_step(iter-1, to_print(1,1:N_st), &
             to_print(2,1:N_st), N_st)
-        if (.not.human_quiet) then
+        call davidson_json_step_commit()
           write(*,'(1X,I3,1X,100(1X,F16.10,1X,ES11.3))') iter-1, to_print(1:2,1:N_st)
-        endif
       endif
 
       ! Check convergence
@@ -660,10 +661,8 @@ subroutine davidson_diag_csf_hjj(dets_in,u_in,H_jj,energies,dim_in,sze,sze_csf,N
   do i=1,N_st
     write_buffer = trim(write_buffer)//' ================ ==========='
   enddo
-  if (.not.human_quiet) then
     write(6,'(A)') trim(write_buffer)
     write(6,'(A)') ''
-  endif
   call write_time(6)
 
   if (disk_based)then

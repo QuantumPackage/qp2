@@ -73,8 +73,11 @@ end
 
 subroutine run_cipsi_tc()
 
+  use qp_json, only: json_finalize
   implicit none
 
+  character(len=32) :: cipsi_status, cipsi_reason
+  integer :: json_status
 
   if(.True.)then! DO NOT REMOVE THE IF(.TRUE.) !! 
    ! this has to be provided before mo_bi_ortho_tc_two_e to avoid twice the computation of ao_two_e_tc_tot
@@ -96,12 +99,15 @@ subroutine run_cipsi_tc()
   FREE int2_grad1_u12_bimo_transp 
 
   call json_init('fci_tc_bi_ortho')
+  cipsi_status = 'failed'
+  cipsi_reason = 'cipsi_not_finished'
 
   if(do_pt2) then
-    call run_stochastic_cipsi()
+    call run_stochastic_cipsi_status(cipsi_status,cipsi_reason)
   else
-    call run_cipsi()
+    call run_cipsi_status(cipsi_status,cipsi_reason)
   endif
+  call json_finalize(cipsi_status, cipsi_reason, json_status)
 
 
 end

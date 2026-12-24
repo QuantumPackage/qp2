@@ -1,47 +1,47 @@
-.. _module_mo_optimization_utils: 
- 
-.. program:: mo_optimization_utils 
- 
-.. default-role:: option 
- 
+.. _module_mo_optimization_utils:
+
+.. program:: mo_optimization_utils
+
+.. default-role:: option
+
 mo_optimization_utils
 =====================
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-EZFIO parameters 
----------------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+EZFIO parameters
+----------------
+
 .. option:: optimization_method
- 
+
     Define the kind of hessian for the orbital optimization full : full hessian, diag : diagonal hessian, none : no hessian
- 
+
     Default: diag
- 
+
 .. option:: n_det_max_opt
- 
+
     Maximal number of the determinants in the wf for the orbital optimization (to stop the optimization if n_det > n_det_max_opt)
- 
+
     Default: 200000
- 
+
 .. option:: optimization_max_nb_iter
- 
+
     Maximal number of iterations for the orbital optimization
- 
+
     Default: 10
- 
+
 .. option:: thresh_opt_max_elem_grad
- 
+
     Threshold for the convergence, the optimization exits when the biggest element in the gradient is smaller than thresh_optimization_max_elem_grad
- 
+
     Default: 1.e-5
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void diag_hessian_list_opt(void)
 
 
@@ -86,7 +86,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void diag_hessian_opt(void)
 
 
@@ -130,7 +130,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void diagonalization_hessian(void)
 
 
@@ -171,7 +171,7 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void first_diag_hessian_list_opt(void)
 
 
@@ -215,7 +215,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void first_diag_hessian_opt(void)
 
 
@@ -259,7 +259,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void first_gradient_list_opt(void)
 
 
@@ -302,7 +302,7 @@ Subroutines / functions
 
        * :c:func:`vec_to_mat_index`
 
- 
+
 .. c:function:: void first_gradient_opt(void)
 
 
@@ -345,7 +345,7 @@ Subroutines / functions
 
        * :c:func:`vec_to_mat_index`
 
- 
+
 .. c:function:: void first_hessian_list_opt(void)
 
 
@@ -389,7 +389,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void first_hessian_opt(void)
 
 
@@ -434,7 +434,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void gradient_list_opt(void)
 
 
@@ -481,7 +481,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void gradient_opt(void)
 
 
@@ -527,7 +527,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void hessian_list_opt(void)
 
 
@@ -574,7 +574,7 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void hessian_opt(void)
 
 
@@ -620,7 +620,40 @@ Subroutines / functions
        * :c:func:`vec_to_mat_index`
        * :c:func:`wall_time`
 
- 
+
+.. c:function:: void mo_opt_json_iteration(void)
+
+
+    File : :file:`mo_optimization_utils/routine_opt_mos.irp.f`
+
+    .. code:: fortran
+
+        subroutine mo_opt_json_iteration(iteration,n_det_value,e_cipsi,e_opt,delta_e,complete, &
+            istat)
+
+
+    Publish one complete MO-optimization cycle and its committed history
+    in a single outer transaction.  Failed transactions are aborted and
+    their history row is rolled back; numerical execution continues.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_optimization_mos_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`json_add`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
+
+
 .. c:function:: void run_optimization_mos_cipsi(void)
 
 
@@ -628,7 +661,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine run_optimization_mos_CIPSI
+        subroutine run_optimization_mos_CIPSI(status, reason)
 
 
     Orbital optimization with a wave function that grows as the
@@ -664,9 +697,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`json_add`
+       * :c:func:`mo_opt_json_iteration`
        * :c:func:`run_orb_opt_trust_v2`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_stochastic_cipsi_status`
        * :c:func:`state_average_energy`
 
     Touches:
@@ -674,6 +707,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
@@ -703,7 +737,7 @@ Subroutines / functions
        * :c:data:`two_e_dm_mo`
        * :c:data:`variance_match_weight`
 
- 
+
 .. c:function:: void run_orb_opt_trust_v2(void)
 
 
@@ -775,6 +809,7 @@ Subroutines / functions
 
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
@@ -786,7 +821,7 @@ Subroutines / functions
        * :c:data:`state_average_weight`
        * :c:data:`two_e_dm_mo`
 
- 
+
 .. c:function:: void state_average_energy(void)
 
 
@@ -821,7 +856,7 @@ Subroutines / functions
        * :c:func:`run_optimization_mos_cipsi`
        * :c:func:`run_orb_opt_trust_v2`
 
- 
+
 .. c:function:: void state_weight_normalization(void)
 
 
@@ -857,7 +892,7 @@ Subroutines / functions
 
        * :c:data:`state_average_weight`
 
- 
+
 .. c:function:: void update_parameters(void)
 
 
@@ -904,6 +939,7 @@ Subroutines / functions
 
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`mo_coef`
@@ -912,7 +948,7 @@ Subroutines / functions
        * :c:data:`psi_energy`
        * :c:data:`psi_energy`
 
- 
+
 .. c:function:: void update_st_av_ci_energy(void)
 
 

@@ -1,9 +1,9 @@
-.. _module_hartree_fock: 
- 
-.. program:: hartree_fock 
- 
-.. default-role:: option 
- 
+.. _module_hartree_fock:
+
+.. program:: hartree_fock
+
+.. default-role:: option
+
 ============
 hartree_fock
 ============
@@ -16,45 +16,45 @@ The :ref:`scf` program performs *Restricted* Hartree-Fock
 calculations (the spatial part of the |MOs| is common for alpha and beta
 spinorbitals).
 
-.. seealso:: 
-   To see the keywords/options associated to the |SCF| algorithm itself,  
-   see the documentation of the :ref:`module_scf_utils` module. 
+.. seealso::
+   To see the keywords/options associated to the |SCF| algorithm itself,
+   see the documentation of the :ref:`module_scf_utils` module.
 
 
 More advanced description
 -------------------------
 
 The Hartree-Fock algorithm is a |SCF| and therefore is based on the
-:ref:`module_scf_utils` module. 
+:ref:`module_scf_utils` module.
 
 The Fock matrix is defined in :file:`fock_matrix_hf.irp.f`.
 
 
-.. seealso:: 
-   For a more detailed description of the |SCF| structure, 
-   see the documentation of the :ref:`module_scf_utils` module. 
+.. seealso::
+   For a more detailed description of the |SCF| structure,
+   see the documentation of the :ref:`module_scf_utils` module.
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Energy HF
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`scf` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`scf`
+
+Providers
+---------
+
 .. c:var:: double ao_two_e_integral_alpha
 
 
@@ -104,7 +104,7 @@ Providers
        * :c:data:`fock_matrix_ao_alpha`
        * :c:data:`hf_energy`
 
- 
+
 .. c:var:: double ao_two_e_integral_alpha_chol
 
 
@@ -139,7 +139,7 @@ Providers
 
        * :c:data:`ao_two_e_integral_alpha`
 
- 
+
 .. c:var:: double ao_two_e_integral_beta
 
 
@@ -189,7 +189,7 @@ Providers
        * :c:data:`fock_matrix_ao_alpha`
        * :c:data:`hf_energy`
 
- 
+
 .. c:var:: double ao_two_e_integral_beta_chol
 
 
@@ -224,7 +224,7 @@ Providers
 
        * :c:data:`ao_two_e_integral_alpha`
 
- 
+
 .. c:var:: double extra_e_contrib_density
 
 
@@ -232,13 +232,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: extra_e_contrib_density	
+        double precision	:: extra_e_contrib_density
 
 
     Extra contribution to the SCF energy coming from the density.
-    
+
     For a Hartree-Fock calculation: extra_e_contrib_density = 0
-    
+
     For a Kohn-Sham or Range-separated Kohn-Sham: the exchange/correlation - trace of the V_xc potential
 
     Needed by:
@@ -248,7 +248,7 @@ Providers
 
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double fock_matrix_ao_alpha
 
 
@@ -281,7 +281,7 @@ Providers
        * :c:data:`fock_matrix_mo_beta`
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double fock_matrix_ao_beta
 
 
@@ -314,7 +314,7 @@ Providers
        * :c:data:`fock_matrix_mo_beta`
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double hf_energy
 
 
@@ -322,9 +322,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: hf_energy	
-        double precision	:: hf_two_electron_energy	
-        double precision	:: hf_one_electron_energy	
+        double precision	:: hf_energy
+        double precision	:: hf_two_electron_energy
+        double precision	:: hf_one_electron_energy
 
 
     Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -342,7 +342,7 @@ Providers
        * :c:data:`scf_density_matrix_ao_beta`
 
 
- 
+
 .. c:var:: double hf_kinetic_energy
 
 
@@ -350,8 +350,8 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: hf_kinetic_energy	
-        double precision	:: hf_n_e_energy	
+        double precision	:: hf_kinetic_energy
+        double precision	:: hf_n_e_energy
 
 
     Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -368,7 +368,7 @@ Providers
        * :c:data:`scf_density_matrix_ao_beta`
 
 
- 
+
 .. c:var:: double hf_n_e_energy
 
 
@@ -376,8 +376,8 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: hf_kinetic_energy	
-        double precision	:: hf_n_e_energy	
+        double precision	:: hf_kinetic_energy
+        double precision	:: hf_n_e_energy
 
 
     Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -394,7 +394,7 @@ Providers
        * :c:data:`scf_density_matrix_ao_beta`
 
 
- 
+
 .. c:var:: double hf_one_electron_energy
 
 
@@ -402,9 +402,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: hf_energy	
-        double precision	:: hf_two_electron_energy	
-        double precision	:: hf_one_electron_energy	
+        double precision	:: hf_energy
+        double precision	:: hf_two_electron_energy
+        double precision	:: hf_one_electron_energy
 
 
     Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -422,7 +422,7 @@ Providers
        * :c:data:`scf_density_matrix_ao_beta`
 
 
- 
+
 .. c:var:: double hf_two_electron_energy
 
 
@@ -430,9 +430,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: hf_energy	
-        double precision	:: hf_two_electron_energy	
-        double precision	:: hf_one_electron_energy	
+        double precision	:: hf_energy
+        double precision	:: hf_two_electron_energy
+        double precision	:: hf_one_electron_energy
 
 
     Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -450,11 +450,11 @@ Providers
        * :c:data:`scf_density_matrix_ao_beta`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void create_guess(void)
 
 
@@ -507,7 +507,7 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_label`
 
- 
+
 .. c:function:: void run(void)
 
 
@@ -545,6 +545,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ezfio_set_hartree_fock_energy`
+       * :c:func:`json_finalize`
        * :c:func:`json_init`
        * :c:func:`pg_print_mo_energies`
        * :c:func:`pg_report_mo_symmetry`

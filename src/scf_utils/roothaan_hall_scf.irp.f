@@ -1,20 +1,21 @@
 use sizet
 
-subroutine Roothaan_Hall_SCF
+subroutine Roothaan_Hall_SCF(status, reason)
  use sizet
 
 BEGIN_DOC
 ! Roothaan-Hall algorithm for SCF Hartree-Fock calculation
 END_DOC
 
-  use qp_json, only: json_add
+  use qp_json, only: json_add, json_txn_begin, json_txn_commit, json_txn_abort
   use c_functions, only: qp_epoch_c
   implicit none
 
+  character(len=*), intent(out) :: status, reason
+  integer                        :: json_status
+  logical                        :: stop_requested
   double precision               :: energy_SCF,energy_SCF_previous,Delta_energy_SCF
   double precision               :: max_error_DIIS,max_error_DIIS_alpha,max_error_DIIS_beta
-  double precision               :: scf_t0, scf_t1, scf_tcf
-  character*(8)                  :: tbuf
   double precision, allocatable  :: Fock_matrix_DIIS(:,:,:),error_matrix_DIIS(:,:,:)
 
   integer                        :: iteration_SCF,dim_DIIS,index_dim_DIIS
@@ -54,9 +55,13 @@ END_DOC
 
   call write_time(6)
 
-  write(6,'(A,F13.8,A)') '  SCF       guess E =', SCF_energy, ' Ha'
-  write(6,'(A)') '   it            E(HF)            dE'
-  write(6,'(A)') repeat('-',36)
+  print*,'Energy of the guess = ',SCF_energy
+  write(6,'(A4, 1X, A16, 1X, A16, 1X, A16, 1X, A16)')  &
+    '====','================','================','================','================'
+  write(6,'(A4, 1X, A16, 1X, A16, 1X, A16, 1X, A16)')  &
+    '  N ', 'Energy  ', 'Energy diff  ',  'DIIS error  ', 'Level shift   '
+  write(6,'(A4, 1X, A16, 1X, A16, 1X, A16, 1X, A16)')  &
+    '====','================','================','================','================'
 
 ! Initialize energies and density matrices
   energy_SCF_previous = SCF_energy
@@ -67,7 +72,6 @@ END_DOC
   max_error_DIIS      = 1.d0
   n_level_shift_try   = 5
 
-  call wall_time(scf_t0)
 
 !
 ! Start of main SCF loop
@@ -80,6 +84,7 @@ END_DOC
   endif
   
   converged = .False.
+  stop_requested = .False.
   do while ( .not.converged .and. (iteration_SCF < n_it_SCF_max) )
 
 ! Increment cycle number
@@ -183,7 +188,7 @@ END_DOC
           max_error_DIIS = maxval(Abs(FPS_SPF_Matrix_MO))
        enddo
        if (n_retry == n_level_shift_try .and. Delta_Energy_SCF > 0.d0) then
-          if (.not.human_quiet) write(6,'(A,I2,A)') ' Level shift: no downhill step after ', &
+          write(6,'(A,I2,A)') ' Level shift: no downhill step after ', &
              n_retry, ' tries, keeping the last one'
        endif
        if (n_retry > 0) then
@@ -198,17 +203,10 @@ END_DOC
 
 !   Print results at the end of each iteration
 
-    write(6,'(1X,I4,1X,F16.8,SP,F14.8)') iteration_SCF, energy_SCF, Delta_energy_SCF
+    write(6,'(I4, 1X, F16.10, 1X, F16.10, 1X, F16.10, 1X, F16.10, 1X, I3)')  &
+      iteration_SCF, energy_SCF, Delta_energy_SCF, max_error_DIIS, level_shift, dim_DIIS
 
-!   Write data in JSON file
-
-    call json_add('/results/scf/iteration', iteration_SCF)
-    call json_add('/results/scf/energy', energy_SCF)
-    call json_add('/results/scf/delta_energy', Delta_energy_SCF)
-    call json_add('/results/scf/max_error_diis', max_error_DIIS)
-    call json_add('/results/scf/level_shift', level_shift)
-    call json_add('/results/scf/dim_diis', dim_DIIS)
-    call json_add('/results/scf/converged', converged)
+!   Keep the history in memory even when JSON publication is unavailable.
 
     nhist = nhist + 1
     h_e(nhist)     = energy_SCF
@@ -223,29 +221,61 @@ END_DOC
     call resident_memory(mem)
     h_mem(nhist)   = mem
 
+!   Publish the current values and the complete history atomically.
+
+    call json_txn_begin(json_status)
+    if (json_status == 0) then
+      call json_add('/results/scf/iteration', iteration_SCF)
+      call json_add('/results/scf/energy', energy_SCF)
+      call json_add('/results/scf/delta_energy', Delta_energy_SCF)
+      call json_add('/results/scf/max_error_diis', max_error_DIIS)
+      call json_add('/results/scf/level_shift', level_shift)
+      call json_add('/results/scf/dim_diis', dim_DIIS)
+      call json_add('/results/scf/converged', converged)
+      call json_add('/results/scf/history/energy', h_e(1:nhist))
+      call json_add('/results/scf/history/delta_energy', h_de(1:nhist))
+      call json_add('/results/scf/history/max_error_diis', h_diis(1:nhist))
+      call json_add('/results/scf/history/level_shift', h_shift(1:nhist))
+      call json_add('/results/scf/history/dim_diis', h_dim(1:nhist))
+      call json_add('/results/scf/history/converged', h_conv(1:nhist))
+      call json_add('/results/scf/history/epoch', h_epoch(1:nhist))
+      call json_add('/results/scf/history/wall_time', h_wall(1:nhist))
+      call json_add('/results/scf/history/memory', h_mem(1:nhist))
+      call json_txn_commit('/results/scf', iteration_SCF, nhist, converged, &
+          json_status)
+      if (json_status /= 0) then
+        call json_txn_abort(json_status)
+        nhist = nhist - 1
+      endif
+    else
+      ! Do not republish an uncommitted iteration in a later history.
+      nhist = nhist - 1
+    endif
+
     if (Delta_energy_SCF < 0.d0) then
       call save_mos
     endif
 
-    if (qp_stop()) exit
+    if (qp_stop()) then
+      stop_requested = .True.
+      exit
+    endif
 
   enddo
 
-  call wall_time(scf_t1)
-
-  if (nhist > 0) then
-    call json_add('/results/scf/history/energy', h_e(1:nhist))
-    call json_add('/results/scf/history/delta_energy', h_de(1:nhist))
-    call json_add('/results/scf/history/max_error_diis', h_diis(1:nhist))
-    call json_add('/results/scf/history/level_shift', h_shift(1:nhist))
-    call json_add('/results/scf/history/dim_diis', h_dim(1:nhist))
-    call json_add('/results/scf/history/converged', h_conv(1:nhist))
-    call json_add('/results/scf/history/epoch', h_epoch(1:nhist))
-    call json_add('/results/scf/history/wall_time', h_wall(1:nhist))
-    call json_add('/results/scf/history/memory', h_mem(1:nhist))
+  if (.not. stop_requested) then
+    stop_requested = qp_stop()
   endif
-
-  scf_tcf = scf_t1 - scf_t0
+  if (stop_requested) then
+    status = 'stopped'
+    reason = 'qp_stop'
+  else if (converged) then
+    status = 'completed'
+    reason = ''
+  else
+    status = 'failed'
+    reason = 'max_iterations'
+  endif
 
  if (iteration_SCF < n_it_SCF_max) then
    mo_label = 'Canonical'
@@ -257,12 +287,11 @@ END_DOC
 ! End of Main SCF loop
 !
 
-  write(6,'(A)') repeat('-',36)
+  write(6,'(A4, 1X, A16, 1X, A16, 1X, A16, 1X, A16)')  &
+    '====','================','================','================','================'
+  write(6,*)
   if (converged) then
-    write(tbuf,'(F8.1)') scf_tcf
-    write(6,'(A,F13.8,A,I0,A,A,A)') '  converged   E(HF) =', energy_SCF, &
-      ' Ha   (', iteration_SCF, ' iterations, ', trim(adjustl(tbuf)), ' s)'
-    write(6,'(A)')
+    write(6,*) 'SCF converged'
     call sleep(1)   ! When too fast, the MOs aren't saved.
   endif
 

@@ -395,9 +395,8 @@ arm B = campaign tip (ca99a1c3).  Same fixture (N2 cc-pVDZ, map
 apply, do_pt2=false, 32 threads, n_det_max 1e6): a cross-check
 that the campaign branch does not move the deterministic result
 at scale.  (Consequence of the fork: the two binaries' summary
-output formats differ — upstream added QP_VERBOSE/human.irp.f —
-so the comparison is on the per-round N_det/E/E+PT2 numbers,
-which both formats carry.)
+output formats differ, so the comparison is on the per-round
+N_det/E/E+PT2 numbers, which both formats carry.)
 
 * 1st attempt (363745 / 363609, 12:00:00 cap — mine, too short):
   both TIMEOUT.  At the wall, a was at 866 133 dets (E+PT2

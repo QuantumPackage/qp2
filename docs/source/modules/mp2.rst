@@ -1,9 +1,9 @@
-.. _module_mp2: 
- 
-.. program:: mp2 
- 
-.. default-role:: option 
- 
+.. _module_mp2:
+
+.. program:: mp2
+
+.. default-role:: option
+
 ===
 mp2
 ===
@@ -18,17 +18,17 @@ of the :option:`determinants n_states` states. The
 computation, and the `h_apply_mp2` variants apply the Hamiltonian in
 the |MP2| space, including the variants restricted to the selected
 determinants.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`mp2` 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`mp2`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void compute_mp2(void)
 
 
@@ -78,7 +78,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_i1j1`
        * :c:func:`get_mo_two_e_integrals_ij`
 
- 
+
 .. c:function:: void h_apply_mp2(void)
 
 
@@ -120,7 +120,7 @@ Subroutines / functions
        * :c:func:`h_apply_mp2_monoexc`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_apply_mp2_diexc(void)
 
 
@@ -165,7 +165,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_mp2_diexcp`
 
- 
+
 .. c:function:: void h_apply_mp2_diexcorg(void)
 
 
@@ -209,7 +209,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`perturb_buffer_moller_plesset`
 
- 
+
 .. c:function:: void h_apply_mp2_diexcp(void)
 
 
@@ -254,7 +254,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_mp2_diexcorg`
 
- 
+
 .. c:function:: void h_apply_mp2_monoexc(void)
 
 
@@ -298,7 +298,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`perturb_buffer_moller_plesset`
 
- 
+
 .. c:function:: void h_apply_mp2_selection(void)
 
 
@@ -365,7 +365,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void h_apply_mp2_selection_diexc(void)
 
 
@@ -414,7 +414,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_mp2_selection_diexcp`
 
- 
+
 .. c:function:: void h_apply_mp2_selection_diexcorg(void)
 
 
@@ -459,7 +459,7 @@ Subroutines / functions
        * :c:func:`fill_h_apply_buffer_selection`
        * :c:func:`perturb_buffer_moller_plesset`
 
- 
+
 .. c:function:: void h_apply_mp2_selection_diexcp(void)
 
 
@@ -508,7 +508,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_mp2_selection_diexcorg`
 
- 
+
 .. c:function:: void h_apply_mp2_selection_monoexc(void)
 
 
@@ -553,7 +553,7 @@ Subroutines / functions
        * :c:func:`fill_h_apply_buffer_selection`
        * :c:func:`perturb_buffer_moller_plesset`
 
- 
+
 .. c:function:: void run(void)
 
 

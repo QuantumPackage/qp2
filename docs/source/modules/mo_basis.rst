@@ -1,9 +1,9 @@
-.. _module_mo_basis: 
- 
-.. program:: mo_basis 
- 
-.. default-role:: option 
- 
+.. _module_mo_basis:
+
+.. program:: mo_basis
+
+.. default-role:: option
+
 ========
 mo_basis
 ========
@@ -28,71 +28,71 @@ this is done with the script named :file:`save_current_mos.sh` in the
 
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: mo_num
- 
+
     Total number of |MOs|
- 
- 
+
+
 .. option:: mo_coef
- 
+
     Coefficient of the i-th |AO| on the j-th |MO|
- 
- 
+
+
 .. option:: mo_coef_aux
- 
+
     AUX Coefficient of the i-th |AO| on the j-th |MO|
- 
- 
+
+
 .. option:: mo_coef_imag
- 
+
     Imaginary part of the MO coefficient of the i-th |AO| on the j-th |MO|
- 
- 
+
+
 .. option:: mo_label
- 
+
     Label characterizing the MOS (Local, Canonical, Natural, *etc*)
- 
- 
+
+
 .. option:: mo_occ
- 
+
     |MO| occupation numbers
- 
- 
+
+
 .. option:: mo_symmetry
- 
+
     MOs with the same integer belong to the same irrep.
- 
- 
+
+
 .. option:: mo_symmetry_name
- 
+
     Irrep name of each |MO|, in the order of the |MOs|. Written together with :c:data:`mo_symmetry`.
- 
- 
+
+
 .. option:: mo_energy
- 
+
     |MO| energies, in the order of the |MOs| (the canonical orbital energies of a converged |SCF|). Written at the end of the |SCF|; stale after any later rotation of the |MOs|.
- 
- 
+
+
 .. option:: mo_class
- 
+
     [ Core | Inactive | Active | Virtual | Deleted ], as defined by :ref:`qp_set_mo_class`
- 
- 
+
+
 .. option:: ao_md5
- 
+
     MD5 checksum characterizing the |AO| basis set.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: char mo_class
 
 
@@ -111,7 +111,6 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -135,7 +134,7 @@ Providers
        * :c:data:`n_inact_orb`
        * :c:data:`n_virt_orb`
 
- 
+
 .. c:var:: double mo_coef
 
 
@@ -147,7 +146,7 @@ Providers
 
 
     Molecular orbital coefficients on |AO| basis set
-    
+
     mo_coef(i,j) = coefficient of the i-th |AO| on the jth |MO|
 
     Needs:
@@ -158,7 +157,6 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -187,7 +185,7 @@ Providers
        * :c:data:`s_mo_coef`
        * :c:data:`s_mo_sphe_coef`
 
- 
+
 .. c:var:: double mo_coef_aux
 
 
@@ -201,7 +199,7 @@ Providers
     Auxiliary MO coefficients, same (ao_num,mo_num) layout as
     mo_coef: coefficient of the i-th AO on the j-th aux MO.
     Read from the EZFIO database if the entry exists (master
-    reads), otherwise set to the :math:`S^{-1/2}` 
+    reads), otherwise set to the :math:`S^{-1/2}`
     canonical orthonormalized AOs (ao_ortho_canonical_coef).
     Auxiliary basis, probably to go beyond the basis set for
     integral evaluation (author's reading, 2026-10-31); introduced
@@ -215,12 +213,11 @@ Providers
        * :c:data:`ao_num`
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
 
- 
+
 .. c:var:: double mo_coef_imag
 
 
@@ -232,7 +229,7 @@ Providers
 
 
     Molecular orbital coefficients on |AO| basis set
-    
+
     mo_coef_imag(i,j) = coefficient of the i-th |AO| on the jth |MO|
 
     Needs:
@@ -242,12 +239,11 @@ Providers
 
        * :c:data:`ao_num`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
 
- 
+
 .. c:var:: double mo_coef_in_ao_ortho_basis
 
 
@@ -259,8 +255,8 @@ Providers
 
 
     |MO| coefficients in orthogonalized |AO| basis
-    
-    :math:`C^{-1}.C_{mo}` 
+
+    :math:`C^{-1}.C_{mo}`
 
     Needs:
 
@@ -273,7 +269,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_coef_transp
 
 
@@ -305,7 +301,7 @@ Providers
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
 
- 
+
 .. c:var:: char mo_label
 
 
@@ -313,11 +309,11 @@ Providers
 
     .. code:: fortran
 
-        character*(64)	:: mo_label	
+        character*(64)	:: mo_label
 
 
     |MO| coefficients on |AO| basis set
-    
+
     mo_label : Label characterizing the |MOs| (local, canonical, natural, etc)
 
     Needs:
@@ -326,11 +322,10 @@ Providers
        :columns: 3
 
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
 
- 
+
 .. c:var:: int mo_num
 
 
@@ -338,7 +333,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: mo_num	
+        integer	:: mo_num
 
 
     Number of MOs
@@ -350,7 +345,6 @@ Providers
 
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Needed by:
@@ -428,7 +422,7 @@ Providers
        * :c:data:`s_mo_coef`
        * :c:data:`s_mo_sphe_coef`
 
- 
+
 .. c:var:: double mo_occ
 
 
@@ -449,12 +443,11 @@ Providers
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
 
- 
+
 .. c:var:: double mo_sphe_coef
 
 
@@ -486,7 +479,7 @@ Providers
 
        * :c:data:`s_mo_sphe_coef`
 
- 
+
 .. c:var:: int mo_symmetry
 
 
@@ -509,7 +502,7 @@ Providers
        * :c:data:`mpi_master`
 
 
- 
+
 .. c:var:: double partial_occupation
 
 
@@ -532,11 +525,11 @@ Providers
        * :c:data:`mo_num`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void ao_ortho_cano_to_ao(void)
 
 
@@ -548,7 +541,7 @@ Subroutines / functions
 
 
     Transform A from the |AO| basis to the orthogonal |AO| basis
-    
+
     $C^{-1}.A_{ao}.C^{\dagger-1}$
 
     Needs:
@@ -566,7 +559,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void ao_to_mo(void)
 
 
@@ -578,7 +571,7 @@ Subroutines / functions
 
 
     Transform A from the |AO| basis to the |MO| basis
-    
+
     $C^\dagger.A_{ao}.C$
 
     Needs:
@@ -613,7 +606,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`restore_symmetry`
 
- 
+
 .. c:function:: void give_all_mos_and_grad_and_lapl_at_r(void)
 
 
@@ -646,7 +639,7 @@ Subroutines / functions
 
        * :c:func:`give_all_aos_and_grad_and_lapl_at_r`
 
- 
+
 .. c:function:: void give_all_mos_and_grad_at_r(void)
 
 
@@ -676,7 +669,7 @@ Subroutines / functions
 
        * :c:func:`give_all_aos_and_grad_at_r`
 
- 
+
 .. c:function:: void give_all_mos_at_r(void)
 
 
@@ -706,7 +699,7 @@ Subroutines / functions
        * :c:func:`dgemv`
        * :c:func:`give_all_aos_at_r`
 
- 
+
 .. c:function:: void mix_mo_jk(void)
 
 
@@ -718,11 +711,11 @@ Subroutines / functions
 
 
     Rotates the j-th |MO| with the k-th |MO| to give two new |MOs| that are
-    
+
     * $+ = \frac{1}{\sqrt{2}} ( | j\rangle +  | k\rangle)$
-    
+
     * $- = \frac{1}{\sqrt{2}} ( | j\rangle -  | k\rangle)$
-    
+
     by convention, the '+' |MO| is in the lowest  index (min(j,k))
     by convention, the '-' |MO| is in the highest index (max(j,k))
 
@@ -734,7 +727,7 @@ Subroutines / functions
        * :c:data:`ao_num`
        * :c:data:`mo_coef`
 
- 
+
 .. c:function:: void mo_as_eigvectors_of_mo_matrix(void)
 
 
@@ -773,7 +766,7 @@ Subroutines / functions
        * :c:func:`lapack_diag`
        * :c:func:`write_time`
 
- 
+
 .. c:function:: void mo_as_svd_vectors_of_mo_matrix(void)
 
 
@@ -810,7 +803,7 @@ Subroutines / functions
        * :c:func:`svd`
        * :c:func:`write_time`
 
- 
+
 .. c:function:: void mo_as_svd_vectors_of_mo_matrix_eig(void)
 
 
@@ -846,7 +839,7 @@ Subroutines / functions
        * :c:func:`svd`
        * :c:func:`write_time`
 
- 
+
 .. c:function:: void mo_coef_new_as_svd_vectors_of_mo_matrix_eig(void)
 
 
@@ -858,7 +851,7 @@ Subroutines / functions
 
 
     You enter with matrix in the MO basis defined with the mo_coef_before.
-    
+
     You SVD the matrix and set the eigenvectors as mo_coef_new ordered by increasing singular values
 
     Needs:
@@ -878,7 +871,7 @@ Subroutines / functions
        * :c:func:`svd`
        * :c:func:`write_time`
 
- 
+
 .. c:function:: void save_mos(void)
 
 
@@ -924,7 +917,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_mo_basis_mo_num`
        * :c:func:`ezfio_set_mo_basis_mo_occ`
 
- 
+
 .. c:function:: void save_mos_no_occ(void)
 
 
@@ -955,7 +948,7 @@ Subroutines / functions
 
        * :c:func:`ezfio_set_mo_basis_mo_coef`
 
- 
+
 .. c:function:: void save_mos_truncated(void)
 
 

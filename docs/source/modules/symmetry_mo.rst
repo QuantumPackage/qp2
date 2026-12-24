@@ -1,9 +1,9 @@
-.. _module_symmetry_mo: 
- 
-.. program:: symmetry_mo 
- 
-.. default-role:: option 
- 
+.. _module_symmetry_mo:
+
+.. program:: symmetry_mo
+
+.. default-role:: option
+
 ===========
 symmetry_mo
 ===========
@@ -231,17 +231,17 @@ on its own gates.
 The cost of the mixed path is one diagonal projector per printed
 determinant, and the usual family projectors for the states; both are
 estimated in :ref:`module_symmetry_det`.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`symmetry_mo` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`symmetry_mo`
+
+Providers
+---------
+
 .. c:var:: bool pg_ao_ok
 
 
@@ -249,19 +249,19 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_ao_ok	
+        logical	:: pg_ao_ok
 
 
     True when the AO basis is invariant under the detected point group
     and every shell's coefficients factorize as A_j*B_p, i.e. when the
     MO representation matrices of ao_transform.irp.f are exact
     (:c:data:`pg_basis_ierr` = 0).
-    
+
     :c:data:`pg_basis_ierr` is the full test: :c:func:`pg_check_ao_factor` alone would
     miss the shell-to-shell matching failures (ierr 1 and 2), which only
     :c:func:`pg_ao_rep_ex` would turn into a zero matrix, later and with a second
     message.
-    
+
     Being a provider, the diagnostic is printed once per process: an early
     return still sets the built flag, so the message is cached with the
     value and never re-printed until a TOUCH.
@@ -275,7 +275,7 @@ Providers
        * :c:data:`pg_shell_target`
 
 
- 
+
 .. c:var:: int pg_basis_ierr
 
 
@@ -284,8 +284,8 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
-        integer	:: pg_basis_ierr	
-        character*(512)	:: pg_basis_msg	
+        integer	:: pg_basis_ierr
+        character*(512)	:: pg_basis_msg
 
 
     ``pg_shell_target(s,g)`` is the unique shell on the atom
@@ -295,7 +295,7 @@ Providers
     shell; otherwise it is 1 (no unique image shell), 2 (ambiguous image
     shell) or 3 (the primitive factor depends on the AO powers) and
     :c:data:`pg_basis_msg` says which atom, shell, angular momentum and element.
-    
+
     Reporting is left to the caller (:c:data:`pg_ao_ok` and the gate report): a
     provider that stops cannot be reported on.
 
@@ -321,7 +321,7 @@ Providers
 
        * :c:data:`pg_ao_ok`
 
- 
+
 .. c:var:: char pg_basis_msg
 
 
@@ -330,8 +330,8 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
-        integer	:: pg_basis_ierr	
-        character*(512)	:: pg_basis_msg	
+        integer	:: pg_basis_ierr
+        character*(512)	:: pg_basis_msg
 
 
     ``pg_shell_target(s,g)`` is the unique shell on the atom
@@ -341,7 +341,7 @@ Providers
     shell; otherwise it is 1 (no unique image shell), 2 (ambiguous image
     shell) or 3 (the primitive factor depends on the AO powers) and
     :c:data:`pg_basis_msg` says which atom, shell, angular momentum and element.
-    
+
     Reporting is left to the caller (:c:data:`pg_ao_ok` and the gate report): a
     provider that stops cannot be reported on.
 
@@ -367,7 +367,7 @@ Providers
 
        * :c:data:`pg_ao_ok`
 
- 
+
 .. c:var:: double pg_col_diag
 
 
@@ -377,13 +377,13 @@ Providers
 
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
-        integer	:: pg_n_mo_block	
+        integer	:: pg_n_mo_block
         integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
     the symmetry blocks of the MO set.
-    
+
     A block is a connected component of the graph on the MOs with an edge
     (i,j), i /= j, when :math:`|X_g(j,i)|^2` > pg_thresh for SOME element g. The edge
     test is on a WEIGHT, the same number and the same units as the label cut:
@@ -391,11 +391,11 @@ Providers
     between two MOs of different irreps is sqrt(delta_MO). A
     block is an irrep space: two different copies of the same irrep stay
     separate because X_g is block diagonal in the symmetry-adapted basis.
-    
+
     ``pg_mo_block(i)`` is the component id, renumbered 1..:c:data:`pg_n_mo_block` in
     order of first appearance so that the report is deterministic;
     ``pg_mo_block_dim(i)`` is the size of the block of i.
-    
+
     Nothing here is stored across the group: one X_g at a time, one pass.
     The guard on mo_num == 0 keeps a nuclei-only EZFIO (no ao_basis, hence no
     MOs) from reaching any of this.
@@ -419,7 +419,7 @@ Providers
 
        * :c:data:`pg_mo_weight`
 
- 
+
 .. c:var:: int pg_irrep_weight
 
 
@@ -435,12 +435,12 @@ Providers
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
     pg_col_diag(i,c), the expectation value of the projector P^a on MO i.
-    
+
     ``pg_mo_irrep(i)`` = argmax_a p_a(i), or 0 when max_a p_a(i) <
     1 - pg_thresh: a mixed MO must not get a best-guess label.
     ``pg_mo_purity(i)`` = max_a p_a(i), 1 for a symmetry-adapted MO and 1 for
     every partner of a degenerate block (P^a is the identity there).
-    
+
     ``pg_irrep_weight(a)`` = nint(sum_i p_a(i)) = tr P^a, the number of times
     irrep a appears. It is the SUM OF THE ROWS OF :c:data:`pg_mo_weight`, never a
     second trace formula built from the characters: two mathematically equal
@@ -465,7 +465,7 @@ Providers
 
        * :c:data:`pg_n_mo_mixed`
 
- 
+
 .. c:var:: int pg_mo_block
 
 
@@ -475,13 +475,13 @@ Providers
 
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
-        integer	:: pg_n_mo_block	
+        integer	:: pg_n_mo_block
         integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
     the symmetry blocks of the MO set.
-    
+
     A block is a connected component of the graph on the MOs with an edge
     (i,j), i /= j, when :math:`|X_g(j,i)|^2` > pg_thresh for SOME element g. The edge
     test is on a WEIGHT, the same number and the same units as the label cut:
@@ -489,11 +489,11 @@ Providers
     between two MOs of different irreps is sqrt(delta_MO). A
     block is an irrep space: two different copies of the same irrep stay
     separate because X_g is block diagonal in the symmetry-adapted basis.
-    
+
     ``pg_mo_block(i)`` is the component id, renumbered 1..:c:data:`pg_n_mo_block` in
     order of first appearance so that the report is deterministic;
     ``pg_mo_block_dim(i)`` is the size of the block of i.
-    
+
     Nothing here is stored across the group: one X_g at a time, one pass.
     The guard on mo_num == 0 keeps a nuclei-only EZFIO (no ao_basis, hence no
     MOs) from reaching any of this.
@@ -517,7 +517,7 @@ Providers
 
        * :c:data:`pg_mo_weight`
 
- 
+
 .. c:var:: int pg_mo_block_dim
 
 
@@ -527,13 +527,13 @@ Providers
 
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
-        integer	:: pg_n_mo_block	
+        integer	:: pg_n_mo_block
         integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
     the symmetry blocks of the MO set.
-    
+
     A block is a connected component of the graph on the MOs with an edge
     (i,j), i /= j, when :math:`|X_g(j,i)|^2` > pg_thresh for SOME element g. The edge
     test is on a WEIGHT, the same number and the same units as the label cut:
@@ -541,11 +541,11 @@ Providers
     between two MOs of different irreps is sqrt(delta_MO). A
     block is an irrep space: two different copies of the same irrep stay
     separate because X_g is block diagonal in the symmetry-adapted basis.
-    
+
     ``pg_mo_block(i)`` is the component id, renumbered 1..:c:data:`pg_n_mo_block` in
     order of first appearance so that the report is deterministic;
     ``pg_mo_block_dim(i)`` is the size of the block of i.
-    
+
     Nothing here is stored across the group: one X_g at a time, one pass.
     The guard on mo_num == 0 keeps a nuclei-only EZFIO (no ao_basis, hence no
     MOs) from reaching any of this.
@@ -569,7 +569,7 @@ Providers
 
        * :c:data:`pg_mo_weight`
 
- 
+
 .. c:var:: int pg_mo_irrep
 
 
@@ -585,12 +585,12 @@ Providers
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
     pg_col_diag(i,c), the expectation value of the projector P^a on MO i.
-    
+
     ``pg_mo_irrep(i)`` = argmax_a p_a(i), or 0 when max_a p_a(i) <
     1 - pg_thresh: a mixed MO must not get a best-guess label.
     ``pg_mo_purity(i)`` = max_a p_a(i), 1 for a symmetry-adapted MO and 1 for
     every partner of a degenerate block (P^a is the identity there).
-    
+
     ``pg_irrep_weight(a)`` = nint(sum_i p_a(i)) = tr P^a, the number of times
     irrep a appears. It is the SUM OF THE ROWS OF :c:data:`pg_mo_weight`, never a
     second trace formula built from the characters: two mathematically equal
@@ -615,7 +615,7 @@ Providers
 
        * :c:data:`pg_n_mo_mixed`
 
- 
+
 .. c:var:: double pg_mo_purity
 
 
@@ -631,12 +631,12 @@ Providers
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
     pg_col_diag(i,c), the expectation value of the projector P^a on MO i.
-    
+
     ``pg_mo_irrep(i)`` = argmax_a p_a(i), or 0 when max_a p_a(i) <
     1 - pg_thresh: a mixed MO must not get a best-guess label.
     ``pg_mo_purity(i)`` = max_a p_a(i), 1 for a symmetry-adapted MO and 1 for
     every partner of a degenerate block (P^a is the identity there).
-    
+
     ``pg_irrep_weight(a)`` = nint(sum_i p_a(i)) = tr P^a, the number of times
     irrep a appears. It is the SUM OF THE ROWS OF :c:data:`pg_mo_weight`, never a
     second trace formula built from the characters: two mathematically equal
@@ -661,7 +661,7 @@ Providers
 
        * :c:data:`pg_n_mo_mixed`
 
- 
+
 .. c:var:: double pg_mo_weight
 
 
@@ -677,12 +677,12 @@ Providers
 
     ``pg_mo_weight(i,a)`` = p_a(i) = (d_a/(mult_a*:math:`|G|`)) * sum_c chi_a(c)
     pg_col_diag(i,c), the expectation value of the projector P^a on MO i.
-    
+
     ``pg_mo_irrep(i)`` = argmax_a p_a(i), or 0 when max_a p_a(i) <
     1 - pg_thresh: a mixed MO must not get a best-guess label.
     ``pg_mo_purity(i)`` = max_a p_a(i), 1 for a symmetry-adapted MO and 1 for
     every partner of a degenerate block (P^a is the identity there).
-    
+
     ``pg_irrep_weight(a)`` = nint(sum_i p_a(i)) = tr P^a, the number of times
     irrep a appears. It is the SUM OF THE ROWS OF :c:data:`pg_mo_weight`, never a
     second trace formula built from the characters: two mathematically equal
@@ -707,7 +707,7 @@ Providers
 
        * :c:data:`pg_n_mo_mixed`
 
- 
+
 .. c:var:: int pg_n_mo_block
 
 
@@ -717,13 +717,13 @@ Providers
 
         double precision, allocatable	:: pg_col_diag	(mo_num,pg_n_col)
         integer, allocatable	:: pg_mo_block	(mo_num)
-        integer	:: pg_n_mo_block	
+        integer	:: pg_n_mo_block
         integer(size_t), allocatable	:: pg_mo_block_dim	(mo_num)
 
 
     ``pg_col_diag(i,c)`` = sum over the ELEMENTS of column ``c`` of X_g(i,i), and
     the symmetry blocks of the MO set.
-    
+
     A block is a connected component of the graph on the MOs with an edge
     (i,j), i /= j, when :math:`|X_g(j,i)|^2` > pg_thresh for SOME element g. The edge
     test is on a WEIGHT, the same number and the same units as the label cut:
@@ -731,11 +731,11 @@ Providers
     between two MOs of different irreps is sqrt(delta_MO). A
     block is an irrep space: two different copies of the same irrep stay
     separate because X_g is block diagonal in the symmetry-adapted basis.
-    
+
     ``pg_mo_block(i)`` is the component id, renumbered 1..:c:data:`pg_n_mo_block` in
     order of first appearance so that the report is deterministic;
     ``pg_mo_block_dim(i)`` is the size of the block of i.
-    
+
     Nothing here is stored across the group: one X_g at a time, one pass.
     The guard on mo_num == 0 keeps a nuclei-only EZFIO (no ao_basis, hence no
     MOs) from reaching any of this.
@@ -759,7 +759,7 @@ Providers
 
        * :c:data:`pg_mo_weight`
 
- 
+
 .. c:var:: int pg_n_mo_mixed
 
 
@@ -767,13 +767,13 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: pg_n_mo_mixed	
+        integer(size_t)	:: pg_n_mo_mixed
 
 
     Number of MOs with :c:data:`pg_mo_irrep` = 0, i.e. ``max_a p_a < 1 - pg_thresh``.
     This is the single definition every report and the warning of the
     determinant labelling use; it used to be recomputed in five places.
-    
+
     It counts MOs, never blocks: the partners of a degenerate block of a
     symmetry-adapted set all carry a label, so they contribute 0 here. A
     nonzero count means that the basis is not symmetry adapted, and then
@@ -788,7 +788,7 @@ Providers
        * :c:data:`pg_mo_weight`
 
 
- 
+
 .. c:var:: double pg_proj_coef
 
 
@@ -803,7 +803,7 @@ Providers
     projector on irrep ``a``: ONE definition, shared by
     :c:data:`pg_mo_weight`, the determinant/state projector and
     :c:data:`pg_proj_w`.
-    
+
     It is :math:`d_a/m_a` and not :math:`d_a`: the stored row of a
     complex-conjugate pair is twice the real part of a single row, so the
     factor 2 belongs to ``mult_a``.
@@ -823,7 +823,7 @@ Providers
 
        * :c:data:`pg_mo_weight`
 
- 
+
 .. c:var:: int pg_shell_target
 
 
@@ -832,8 +832,8 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: pg_shell_target	(shell_num,pg_n_elem)
-        integer	:: pg_basis_ierr	
-        character*(512)	:: pg_basis_msg	
+        integer	:: pg_basis_ierr
+        character*(512)	:: pg_basis_msg
 
 
     ``pg_shell_target(s,g)`` is the unique shell on the atom
@@ -843,7 +843,7 @@ Providers
     shell; otherwise it is 1 (no unique image shell), 2 (ambiguous image
     shell) or 3 (the primitive factor depends on the AO powers) and
     :c:data:`pg_basis_msg` says which atom, shell, angular momentum and element.
-    
+
     Reporting is left to the caller (:c:data:`pg_ao_ok` and the gate report): a
     provider that stops cannot be reported on.
 
@@ -869,11 +869,11 @@ Providers
 
        * :c:data:`pg_ao_ok`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void pg_ao_ratio(void)
 
 
@@ -889,7 +889,7 @@ Subroutines / functions
     carrying the largest ``ao_coef_normalized(q,j)`` so that the division is by
     the largest coefficient available (:c:func:`pg_check_ao_factor` has already
     proved that the ratio does not depend on ``j``).
-    
+
     This is exact in both EZFIO conventions. In the pre-2025 one
     :c:data:`ao_coef_normalization_factor` is NOT B_p: the primitive factor there
     carries a power-dependent part, so using it would make a d shell not
@@ -903,7 +903,7 @@ Subroutines / functions
        * :c:data:`ao_coef_normalized`
        * :c:data:`ao_prim_num`
 
- 
+
 .. c:function:: void pg_ao_rep(void)
 
 
@@ -940,7 +940,7 @@ Subroutines / functions
 
        * :c:func:`pg_ao_rep_ex`
 
- 
+
 .. c:function:: void pg_ao_rep_ex(void)
 
 
@@ -982,7 +982,7 @@ Subroutines / functions
 
        * :c:func:`pg_monomial_rep`
 
- 
+
 .. c:function:: void pg_check_ao_factor(void)
 
 
@@ -1018,7 +1018,7 @@ Subroutines / functions
 
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:function:: void pg_g2_pair(void)
 
 
@@ -1055,7 +1055,7 @@ Subroutines / functions
 
        * :c:func:`pg_get_mo_rep`
 
- 
+
 .. c:function:: void pg_get_mo_rep(void)
 
 
@@ -1069,7 +1069,7 @@ Subroutines / functions
     ``x`` = C^T S M_g C, the matrix of group element ``ig`` in the MO basis.
     Nothing is kept between calls: the caller loops on
     the elements and holds one ``x`` at a time.
-    
+
     ``matmul``, not ``dgemm``: the matrices are at most a few hundred wide in
     practice and correctness matters more than the constant. Three dgemms
     replace it verbatim if a production run ever makes this the hot spot.
@@ -1101,7 +1101,7 @@ Subroutines / functions
 
        * :c:func:`pg_ao_rep`
 
- 
+
 .. c:function:: void pg_mo_labels_ok(void)
 
 
@@ -1116,7 +1116,7 @@ Subroutines / functions
     ``pg_mo_irrep(i)`` is positive for all i. Called only after
     :c:func:`pg_symmetry_ready` returned true, so the representation matrices are
     already built.
-    
+
     This is the guard that keeps a labelling of a basis that is not
     symmetry adapted away from the Davidson fast path and from the
     ``mo_symmetry`` write. The reports themselves accept such a basis and
@@ -1130,7 +1130,7 @@ Subroutines / functions
        * :c:data:`mo_num`
        * :c:data:`pg_mo_weight`
 
- 
+
 .. c:function:: void pg_mo_top2(void)
 
 
@@ -1162,7 +1162,7 @@ Subroutines / functions
 
        * :c:func:`pg_report_mo`
 
- 
+
 .. c:function:: void pg_monomial_rep(void)
 
 
@@ -1177,12 +1177,12 @@ Subroutines / functions
     ``v_p(r) = r_x^a r_y^b r_z^c`` and ``U_g f(r) = f(R^-1 r)``.
     ``R(j,i)`` appears with the *row* index running over x,y,z: expanding
     ``(sum_j R(j,i) r_j)^p_i``, the coefficient of ``r_j`` is ``R(j,i)``.
-    
+
     The product is accumulated as p_i successive multiplications by the
     linear form ``sum_j R(j,i) r_j``, which needs no factorials and no
     hardcoded degree: it is the same expansion as the multinomial formula,
     only cheaper to get right.
-    
+
     ``powp``, ``powq`` and ``t`` are declared with their *full* extent (nmax = 55
     monomials for lmax = 9), not with (3,np) and (nq,np): Fortran associates
     an explicit-shape dummy with the actual argument by sequence, so a dummy
@@ -1197,7 +1197,7 @@ Subroutines / functions
 
        * :c:func:`pg_ao_rep_ex`
 
- 
+
 .. c:function:: void pg_perm_string(void)
 
 
@@ -1218,7 +1218,7 @@ Subroutines / functions
 
        * :c:func:`pg_report`
 
- 
+
 .. c:function:: void pg_print_mo_energies(void)
 
 
@@ -1231,26 +1231,19 @@ Subroutines / functions
 
     Prints the MO energies, with the irrep label of each MO next to the
     value, in the order of the MOs.
-    
+
     ``e(1:n)`` are the MO energies; :c:data:`mo_num` is not used here, so a
     program may print the eigenvalues of any MO set of size ``n`` with the
     tables it already has.
-    
+
     Same two-step guard as :c:func:`pg_report_mo_symmetry`: this body names
     only :c:func:`pg_symmetry_ready`, so with :c:data:`auto_symmetry` = F not one
     provider of the detection chain is built and the table falls back to
     the plain energy-only form. That fallback keeps the output a
     pre-symmetry version of QP2 produced, byte for byte.
-    
+
     Printed by the master rank only: the table is a report, and every
     rank runs the same SCF.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`human_quiet`
 
     Calls:
 
@@ -1260,7 +1253,7 @@ Subroutines / functions
        * :c:func:`pg_print_mo_energies_labelled`
        * :c:func:`pg_print_mo_energies_plain`
 
- 
+
 .. c:function:: void pg_print_mo_energies_labelled(void)
 
 
@@ -1272,11 +1265,11 @@ Subroutines / functions
 
 
     ``Eigenvalues`` plus one irrep label per MO.
-    
+
     Entered only after :c:func:`pg_symmetry_ready` returned true, so naming
     :c:data:`pg_mo_irrep` and :c:data:`pg_irrep_name` here is safe: IRPF90 hoists
     their build to the ENTRY of this procedure, that is, after the guard.
-    
+
     Falls back to the plain table when the MO labels are incomplete (a
     basis that is not symmetry adapted): :c:func:`pg_report_mo_symmetry`
     prints the reason right after, so this routine stays silent. Also
@@ -1307,7 +1300,7 @@ Subroutines / functions
 
        * :c:func:`pg_print_mo_energies_plain`
 
- 
+
 .. c:function:: void pg_print_mo_energies_plain(void)
 
 
@@ -1336,7 +1329,7 @@ Subroutines / functions
        * :c:func:`pg_print_mo_energies`
        * :c:func:`pg_print_mo_energies_labelled`
 
- 
+
 .. c:function:: void pg_ready_columns(void)
 
 
@@ -1349,7 +1342,7 @@ Subroutines / functions
 
     ``ok`` is true when the AO basis supports the group and the character
     table of :c:data:`pg_group_name` could be parsed and validated. Never stops.
-    
+
     :c:data:`pg_n_irrep` prints the missing-table diagnostic itself, and a table
     that fails a validation check sets :c:data:`pg_detection_failed` and leaves
     the count at 0.
@@ -1371,7 +1364,7 @@ Subroutines / functions
 
        * :c:func:`pg_symmetry_ready`
 
- 
+
 .. c:function:: void pg_ready_detection(void)
 
 
@@ -1383,13 +1376,13 @@ Subroutines / functions
 
 
     ``ok`` is true when a group name could be measured. Never stops.
-    
+
     :c:data:`pg_inertia_eval` comes first: it rejects a geometry with no
     nucleus, or all nuclei at the centre, before any enumeration. The
     group name is a second step because a geometry that only looks
     symmetric gives up later, in the invariants, and an empty name must
     not be reported as ready.
-    
+
     C1 deliberately passes: it is a legitimate group with a one-row
     table, so the report has one line per irrep and no extra branch.
 
@@ -1409,7 +1402,7 @@ Subroutines / functions
 
        * :c:func:`pg_symmetry_ready`
 
- 
+
 .. c:function:: void pg_report(void)
 
 
@@ -1473,7 +1466,7 @@ Subroutines / functions
 
        * :c:data:`mo_symmetry`
 
- 
+
 .. c:function:: void pg_report_ao(void)
 
 
@@ -1485,27 +1478,27 @@ Subroutines / functions
 
 
     Prints the AO basis summary, then the gates:
-    
+
     ``G-iso``
         M_g^T S M_g = S. Authoritative test of the AO transform, with S the
         RAW ao_overlap of the EZFIO, tolerance 1e-7; needs no MOs, so it
         runs on a nuclei+AO EZFIO.
-    
+
     ``G1``
         C^T S C = 1. Orthonormality of the MO set in the AO metric; no group
         element enters it, and it runs whether or not the MO space is
         complete.
-    
+
     ``G2``
         X_g X_h = X_gh. Only meaningful when mo_num == ao_num.
-    
+
     delta_MO = max_g ``X_g^T X_g - 1`` is printed and NOT gated: it is G-iso
     transported into the MO metric (see the identity at the measurement).
-    
+
     Each gate prints the measured deviation and stops on failure. The 1e-7
     bound of G-iso is not machine precision: :c:data:`ao_overlap` itself is only
     group symmetric to ~3e-9 (see the comment at the measurement below).
-    
+
     ``delta_mo`` is returned so that the MO report can size its G5 window:
     it is the accuracy floor of every MO purity.
 
@@ -1543,7 +1536,7 @@ Subroutines / functions
        * :c:func:`pg_g2_pair`
        * :c:func:`pg_get_mo_rep`
 
- 
+
 .. c:function:: void pg_report_mo(void)
 
 
@@ -1555,21 +1548,21 @@ Subroutines / functions
 
 
     Prints the label of every MO and the last four MO purity gates:
-    
+
     ``G3``
         every tr P^a is an integer (1e-6) and a multiple of d_a, i.e. n_a
         copies of irrep a. Authoritative test of the column matching:
         a sv/sd swap in an Abelian group changes n_a and is invisible to
         every earlier test.
-    
+
     ``G4``
         sum_a tr P^a = mo_num (1e-6).
-    
+
     ``G5``
         0 <= p_a(i) <= 1 (w5), sum_a p_a(i) = 1 (1e-6) and
         max_a p_a(i) = 1 (w5), with w5 = max(1e-8, 10*delta_MO). The last
         one is the MO-set-is-symmetry-adapted test.
-    
+
     ``G6``
         P^a P^a v = P^a v and sum_a P^a v = v (1e-6) for a fixed
         pseudo-random v: one pass over the group to build P^a v, then a
@@ -1577,11 +1570,11 @@ Subroutines / functions
         For an irrep with w_a = 0 the ratio is pure representation noise,
         so the deviation of that projector is tested absolutely against
         the same 1e-6 (stricter than the ratio).
-    
+
     Every gate prints its measured value; a failing gate prints FAILED and
     the subroutine keeps going, so that one run shows every number. It stops
     with status 1 only at the very end.
-    
+
     The 1e-6 bound is not machine precision and must not be lowered: every
     X_g is built from the stored *representative* of an element, which is
     only as good as the geometry tolerance (measured: 2.3e-8 on X_g X_gh for
@@ -1589,7 +1582,7 @@ Subroutines / functions
     combination of X_g, so :math:`||P^2 - P||` grows as (d_a/mult_a)^2 times that
     floor. A wrong column matching, a wrong mult_a or a
     missing irrep is O(1) in these gates.
-    
+
     ``delta_mo`` is the representation floor measured by the AO report (the
     diagnostic max_g ``X_g^T X_g - 1``, implied by G-iso). It sizes the G5
     window, so that a well-conditioned but wide basis cannot fail G5 on
@@ -1632,7 +1625,7 @@ Subroutines / functions
 
        * :c:data:`mo_symmetry`
 
- 
+
 .. c:function:: void pg_report_mo_symmetry(void)
 
 
@@ -1647,7 +1640,7 @@ Subroutines / functions
     MOs per irrep, and writes ``mo_basis/mo_symmetry`` when every MO has a
     definite irrep. Never stops, prints nothing when :c:data:`auto_symmetry` is
     false.
-    
+
     This body names :c:func:`pg_symmetry_ready` only, so the guard runs before any
     provider of the chain is entered.
 
@@ -1665,7 +1658,7 @@ Subroutines / functions
 
        * :c:data:`mo_symmetry`
 
- 
+
 .. c:function:: void pg_report_mo_symmetry_work(void)
 
 
@@ -1678,18 +1671,18 @@ Subroutines / functions
 
     Worker of :c:func:`pg_report_mo_symmetry`: names the chain, so it may only be
     called once :c:func:`pg_symmetry_ready` returned true.
-    
+
     The count printed per irrep is :c:data:`pg_irrep_weight`, the row sum of the
     projector weights: it is the very number the gates test, and for a
     symmetry-adapted set it equals the number of MOs carrying the label.
-    
+
     A mixed MO has :c:data:`pg_mo_irrep` = 0 and nothing is written: :c:data:`mo_symmetry`
     only carries "same integer = same irrep", so writing 0 would declare
     all the mixed MOs to be one single irrep.
-    
+
     The mixed count runs on every rank; only the printing and the EZFIO
     write are under :c:data:`mpi_master`, as in save_wavefunction_general.
-    
+
     The two linear groups are finite models (C31v, D31h): their tables
     carry 17 and 34 irreps, and an angular momentum above Gamma, which
     no basis set reaches in practice, would print with a generic
@@ -1734,7 +1727,7 @@ Subroutines / functions
 
        * :c:data:`mo_symmetry`
 
- 
+
 .. c:function:: void pg_shell_same(void)
 
 
@@ -1768,7 +1761,7 @@ Subroutines / functions
 
        * :c:func:`pg_sorted_contraction`
 
- 
+
 .. c:function:: void pg_sorted_contraction(void)
 
 
@@ -1801,7 +1794,7 @@ Subroutines / functions
 
        * :c:func:`pg_shell_same`
 
- 
+
 .. c:function:: void pg_symmetry_ready(void)
 
 
@@ -1815,7 +1808,7 @@ Subroutines / functions
     True when the point group was detected, its character table is
     usable and the AO basis supports the group: the MOs can be labelled
     and ``mo_basis/mo_symmetry`` written.
-    
+
     Never stops. :c:data:`auto_symmetry` = F is silent; a failed detection has
     already printed its reason.
 
@@ -1835,7 +1828,7 @@ Subroutines / functions
        * :c:func:`pg_ready_columns`
        * :c:func:`pg_ready_detection`
 
- 
+
 .. c:function:: void pg_write_mo_symmetry(void)
 
 
@@ -1849,16 +1842,16 @@ Subroutines / functions
     Writes :c:data:`pg_mo_irrep` into ``mo_basis/mo_symmetry`` of the EZFIO,
     and the irrep names into ``mo_basis/mo_symmetry_name``, so that
     :ref:`qp_edit` can label the MOs without rebuilding the character table.
-    
+
     :c:data:`mo_symmetry` is an existing QP2 provider (src/mo_basis/mo_class.irp.f)
     and IRPF90 forbids filling it from another module, so it cannot be a
     provider of this one. The user's program must call
     ``call pg_write_mo_symmetry()`` explicitly; no provider writes EZFIO.
-    
+
     A mixed MO has ``pg_mo_irrep = 0``, and :c:data:`mo_symmetry` only carries "same
     integer = same irrep": writing 0 would silently declare all mixed MOs to
     be one irrep. Nothing is written in that case, and the count is printed.
-    
+
     :c:data:`mo_symmetry` is usually built (all-1 default) before this point, so the
     EZFIO write alone would leave the in-memory provider stale: the
     ``soft_touch`` invalidates it without building it when it is not built.

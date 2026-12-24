@@ -1,9 +1,9 @@
-.. _module_ezfio_files: 
- 
-.. program:: ezfio_files 
- 
-.. default-role:: option 
- 
+.. _module_ezfio_files:
+
+.. program:: ezfio_files
+
+.. default-role:: option
+
 ===========
 ezfio_files
 ===========
@@ -29,22 +29,22 @@ The other providers and subroutines of this module are:
 * the clean stopping of the calculation: :c:data:`qp_stop`,
   :c:data:`qp_stop_variable`, :c:data:`qp_stop_filename` and
   :c:data:`qp_kill_filename`
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: ezfio_convention
- 
+
     Version of the EZFIO conventions (20250211 is the only supported version; input files with an older convention are rejected at runtime, recreate them with qp_create_ezfio)
- 
+
     Default: 20250211
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: char ezfio_filename
 
 
@@ -52,7 +52,7 @@ Providers
 
     .. code:: fortran
 
-        character*(1024)	:: ezfio_filename	
+        character*(1024)	:: ezfio_filename
 
 
     Name of EZFIO file. It is obtained from the QPACKAGE_INPUT environment
@@ -177,7 +177,7 @@ Providers
        * :c:data:`use_libcint`
        * :c:data:`use_only_lr`
 
- 
+
 .. c:var:: char ezfio_work_dir
 
 
@@ -185,7 +185,7 @@ Providers
 
     .. code:: fortran
 
-        character*(1024)	:: ezfio_work_dir	
+        character*(1024)	:: ezfio_work_dir
 
 
     EZFIO/work/
@@ -207,7 +207,7 @@ Providers
        * :c:data:`cholesky_mo_transp`
        * :c:data:`ezfio_work_dir_pid`
 
- 
+
 .. c:var:: char ezfio_work_dir_pid
 
 
@@ -215,7 +215,7 @@ Providers
 
     .. code:: fortran
 
-        character*(1024)	:: ezfio_work_dir_pid	
+        character*(1024)	:: ezfio_work_dir_pid
 
 
     EZFIO/work/pid\_
@@ -228,7 +228,7 @@ Providers
        * :c:data:`ezfio_work_dir`
 
 
- 
+
 .. c:var:: int file_lock
 
 
@@ -236,7 +236,7 @@ Providers
 
     .. code:: fortran
 
-        integer(omp_lock_kind)	:: file_lock	
+        integer(omp_lock_kind)	:: file_lock
 
 
     OpenMP Lock for I/O
@@ -252,7 +252,7 @@ Providers
        * :c:data:`nthreads_pt2`
        * :c:data:`qp_max_mem`
 
- 
+
 .. c:var:: int nproc
 
 
@@ -260,7 +260,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: nproc	
+        integer	:: nproc
 
 
     Number of default OpenMP threads
@@ -276,7 +276,7 @@ Providers
        * :c:data:`nthreads_davidson`
        * :c:data:`nthreads_pt2`
 
- 
+
 .. c:var:: int nproc_max
 
 
@@ -284,7 +284,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: nproc_max	
+        integer	:: nproc_max
 
 
     Max number of threads
@@ -305,7 +305,7 @@ Providers
 
        * :c:data:`gpu_integral_buffer1`
 
- 
+
 .. c:var:: int nthreads_davidson
 
 
@@ -313,7 +313,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: nthreads_davidson	
+        integer	:: nthreads_davidson
 
 
     Number of threads for Davidson
@@ -324,7 +324,6 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`nproc`
 
@@ -335,7 +334,7 @@ Providers
 
        * :c:data:`nproc_max`
 
- 
+
 .. c:var:: int nthreads_pt2
 
 
@@ -343,7 +342,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: nthreads_pt2	
+        integer	:: nthreads_pt2
 
 
     Number of threads for Davidson
@@ -354,7 +353,6 @@ Providers
        :columns: 3
 
        * :c:data:`file_lock`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`nproc`
 
@@ -367,7 +365,7 @@ Providers
        * :c:data:`gpu_num`
        * :c:data:`nproc_max`
 
- 
+
 .. c:var:: double output_cpu_time_0
 
 
@@ -375,8 +373,8 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: output_wall_time_0	
-        double precision	:: output_cpu_time_0	
+        double precision	:: output_wall_time_0
+        double precision	:: output_cpu_time_0
 
 
     Initial CPU and wall times when printing in the output files
@@ -392,7 +390,7 @@ Providers
        * :c:data:`nuclear_repulsion`
        * :c:data:`prim_normalization_factor`
 
- 
+
 .. c:var:: double output_wall_time_0
 
 
@@ -400,8 +398,8 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: output_wall_time_0	
-        double precision	:: output_cpu_time_0	
+        double precision	:: output_wall_time_0
+        double precision	:: output_cpu_time_0
 
 
     Initial CPU and wall times when printing in the output files
@@ -417,7 +415,7 @@ Providers
        * :c:data:`nuclear_repulsion`
        * :c:data:`prim_normalization_factor`
 
- 
+
 .. c:var:: char qp_kill_filename
 
 
@@ -425,9 +423,9 @@ Providers
 
     .. code:: fortran
 
-        character*(256)	:: qp_stop_filename	
-        character*(256)	:: qp_kill_filename	
-        integer	:: qp_stop_variable	
+        character*(256)	:: qp_stop_filename
+        character*(256)	:: qp_kill_filename
+        integer	:: qp_stop_variable
 
 
     Name of the file to check for qp stop
@@ -440,7 +438,7 @@ Providers
        * :c:data:`ezfio_filename`
 
 
- 
+
 .. c:var:: char qp_stop_filename
 
 
@@ -448,9 +446,9 @@ Providers
 
     .. code:: fortran
 
-        character*(256)	:: qp_stop_filename	
-        character*(256)	:: qp_kill_filename	
-        integer	:: qp_stop_variable	
+        character*(256)	:: qp_stop_filename
+        character*(256)	:: qp_kill_filename
+        integer	:: qp_stop_variable
 
 
     Name of the file to check for qp stop
@@ -463,7 +461,7 @@ Providers
        * :c:data:`ezfio_filename`
 
 
- 
+
 .. c:var:: int qp_stop_variable
 
 
@@ -471,9 +469,9 @@ Providers
 
     .. code:: fortran
 
-        character*(256)	:: qp_stop_filename	
-        character*(256)	:: qp_kill_filename	
-        integer	:: qp_stop_variable	
+        character*(256)	:: qp_stop_filename
+        character*(256)	:: qp_kill_filename
+        integer	:: qp_stop_variable
 
 
     Name of the file to check for qp stop
@@ -486,11 +484,11 @@ Providers
        * :c:data:`ezfio_filename`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void getunitandopen(void)
 
 
@@ -505,10 +503,10 @@ Subroutines / functions
     on which file `f` is opened in the mode given by `mode`.
     In modes 'r' and 'R', a missing file is created as empty
     before the file is opened for reading.
-    
+
     :f:
        file name
-    
+
     :mode:
        'R' : READ, UNFORMATTED
        'W' : WRITE, UNFORMATTED
@@ -517,9 +515,9 @@ Subroutines / functions
        'w' : WRITE, FORMATTED
        'a' : APPEND, FORMATTED
        'x' : READ/WRITE, FORMATTED
-    
 
- 
+
+
 .. c:function:: void lock_io(void)
 
 
@@ -561,7 +559,7 @@ Subroutines / functions
 
        * :c:func:`omp_set_lock`
 
- 
+
 .. c:function:: void qp_stop(void)
 
 
@@ -581,7 +579,7 @@ Subroutines / functions
 
        * :c:data:`qp_stop_filename`
 
- 
+
 .. c:function:: void unlock_io(void)
 
 
@@ -623,7 +621,7 @@ Subroutines / functions
 
        * :c:func:`omp_unset_lock`
 
- 
+
 .. c:function:: void write_bool(void)
 
 
@@ -641,10 +639,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
- 
+
 .. c:function:: void write_double(void)
 
 
@@ -662,7 +659,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Called by:
@@ -673,7 +669,7 @@ Subroutines / functions
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`nuclear_repulsion`
 
- 
+
 .. c:function:: void write_int(void)
 
 
@@ -691,7 +687,6 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
 
     Called by:
@@ -710,7 +705,7 @@ Subroutines / functions
        * :c:data:`nthreads_pt2`
        * :c:data:`qp_max_mem`
 
- 
+
 .. c:function:: void write_time(void)
 
 
@@ -722,18 +717,13 @@ Subroutines / functions
 
 
     Write a time stamp in the output for chronological reconstruction
-    
-    In the human summary the timestamp stream is suppressed (human_quiet);
-    the summary carries its own timing (the `t(s)` column and the `wall
-    time` row of the final box). Under QP_VERBOSE the legacy behaviour is
-    restored, including the print_memory_usage call.
 
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 

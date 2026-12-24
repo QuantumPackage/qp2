@@ -1,9 +1,9 @@
-.. _module_selectors_utils: 
- 
-.. program:: selectors_utils 
- 
-.. default-role:: option 
- 
+.. _module_selectors_utils:
+
+.. program:: selectors_utils
+
+.. default-role:: option
+
 ===============
 selectors_utils
 ===============
@@ -25,12 +25,12 @@ From the selectors of the wave function, this module computes:
   double excitations, :c:data:`e_corr_double_only`
 * the diagonal elements of the Hamiltonian matrix for each selector,
   :c:data:`psi_selectors_diag_h_mat`
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double coef_hf_selector
 
 
@@ -38,23 +38,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -73,7 +73,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: double delta_e_per_selector
 
 
@@ -81,23 +81,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -116,7 +116,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: int double_index_selectors
 
 
@@ -126,14 +126,14 @@ Providers
 
         integer, allocatable	:: exc_degree_per_selectors	(N_det_selectors)
         integer, allocatable	:: double_index_selectors	(N_det_selectors)
-        integer	:: n_double_selectors	
+        integer	:: n_double_selectors
 
 
     Degree of excitation respect to Hartree Fock for the wave function
     for the all the selectors determinants.
-    
+
     double_index_selectors = list of the index of the double excitations
-    
+
     n_double_selectors = number of double excitations in the selectors determinants
 
     Needs:
@@ -153,7 +153,7 @@ Providers
 
        * :c:data:`coef_hf_selector`
 
- 
+
 .. c:var:: double e_corr_double_only
 
 
@@ -161,23 +161,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -196,7 +196,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: double e_corr_per_selectors
 
 
@@ -204,23 +204,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -239,7 +239,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: double e_corr_second_order
 
 
@@ -247,23 +247,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -282,7 +282,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: int exc_degree_per_selectors
 
 
@@ -292,14 +292,14 @@ Providers
 
         integer, allocatable	:: exc_degree_per_selectors	(N_det_selectors)
         integer, allocatable	:: double_index_selectors	(N_det_selectors)
-        integer	:: n_double_selectors	
+        integer	:: n_double_selectors
 
 
     Degree of excitation respect to Hartree Fock for the wave function
     for the all the selectors determinants.
-    
+
     double_index_selectors = list of the index of the double excitations
-    
+
     n_double_selectors = number of double excitations in the selectors determinants
 
     Needs:
@@ -319,7 +319,7 @@ Providers
 
        * :c:data:`coef_hf_selector`
 
- 
+
 .. c:var:: double i_h_hf_per_selectors
 
 
@@ -327,23 +327,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -362,7 +362,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: double inv_selectors_coef_hf
 
 
@@ -370,23 +370,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -405,7 +405,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: double inv_selectors_coef_hf_squared
 
 
@@ -413,23 +413,23 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: coef_hf_selector	
-        double precision	:: inv_selectors_coef_hf	
-        double precision	:: inv_selectors_coef_hf_squared	
+        double precision	:: coef_hf_selector
+        double precision	:: inv_selectors_coef_hf
+        double precision	:: inv_selectors_coef_hf_squared
         double precision, allocatable	:: e_corr_per_selectors	(N_det_selectors)
         double precision, allocatable	:: i_h_hf_per_selectors	(N_det_selectors)
         double precision, allocatable	:: delta_e_per_selector	(N_det_selectors)
-        double precision	:: e_corr_double_only	
-        double precision	:: e_corr_second_order	
+        double precision	:: e_corr_double_only
+        double precision	:: e_corr_second_order
 
 
     Correlation energy per determinant with respect to the Hartree-Fock determinant
     for the all the double excitations in the selectors determinants.
-    
+
     E_corr_per_selectors(i) = :math:`\langle D_i | H | \text{HF}\rangle  c(D_i)/c(HF)` if :math:`| D_i \rangle` is a double excitation.
-    
+
     E_corr_per_selectors(i) = -1000.d0 if it is not a double excitation
-    
+
     coef_hf_selector = coefficient of the Hartree Fock determinant in the selectors determinants
 
     Needs:
@@ -448,7 +448,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: int n_double_selectors
 
 
@@ -458,14 +458,14 @@ Providers
 
         integer, allocatable	:: exc_degree_per_selectors	(N_det_selectors)
         integer, allocatable	:: double_index_selectors	(N_det_selectors)
-        integer	:: n_double_selectors	
+        integer	:: n_double_selectors
 
 
     Degree of excitation respect to Hartree Fock for the wave function
     for the all the selectors determinants.
-    
+
     double_index_selectors = list of the index of the double excitations
-    
+
     n_double_selectors = number of double excitations in the selectors determinants
 
     Needs:
@@ -485,7 +485,7 @@ Providers
 
        * :c:data:`coef_hf_selector`
 
- 
+
 .. c:var:: double psi_selectors_coef_transp
 
 
@@ -509,7 +509,7 @@ Providers
        * :c:data:`psi_selectors_size`
 
 
- 
+
 .. c:var:: double psi_selectors_diag_h_mat
 
 
@@ -536,7 +536,7 @@ Providers
        * :c:data:`ref_bitmask_energy`
 
 
- 
+
 .. c:var:: int psi_selectors_size
 
 
@@ -544,7 +544,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: psi_selectors_size	
+        integer(size_t)	:: psi_selectors_size
 
 
     Number of determinants (selectors) in the wave function,

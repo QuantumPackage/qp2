@@ -1,0 +1,13 @@
+[package]
+name = "qp-json"
+description = "Independent QP3 JSON result reader and compact summary renderer"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,9 +1,9 @@
-.. _module_trexio: 
- 
-.. program:: trexio 
- 
-.. default-role:: option 
- 
+.. _module_trexio:
+
+.. program:: trexio
+
+.. default-role:: option
+
 ======
 trexio
 ======
@@ -23,107 +23,107 @@ The program :ref:`import_trexio_integrals` imports the one- and
 two-electron integrals from a TREXIO file into the |EZFIO| database,
 and :ref:`import_trexio_determinants` imports determinants from a
 TREXIO file.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: backend
- 
+
     Back-end used in TREXIO. 0: HDF5, 1:Text
- 
+
     Default: 0
- 
+
 .. option:: trexio_file
- 
+
     Name of the exported TREXIO file
- 
+
     Default: None
- 
+
 .. option:: export_basis
- 
+
     If True, export basis set and AOs
- 
+
     Default: True
- 
+
 .. option:: export_mos
- 
+
     If True, export MO coefficients
- 
+
     Default: True
- 
+
 .. option:: export_wf
- 
+
     If True, export the wave function (determinants and coefficients)
- 
+
     Default: True
- 
+
 .. option:: export_cartesian
- 
+
     If False, export everything in the spherical AO basis
- 
+
     Default: True
- 
+
 .. option:: export_ao_one_e_ints
- 
+
     If True, export one-electron integrals in AO basis
- 
+
     Default: False
- 
+
 .. option:: export_ao_two_e_ints
- 
+
     If True, export two-electron integrals in AO basis
- 
+
     Default: False
- 
+
 .. option:: export_ao_two_e_ints_cholesky
- 
+
     If True, export Cholesky-decomposed two-electron integrals in AO basis
- 
+
     Default: False
- 
+
 .. option:: export_mo_one_e_ints
- 
+
     If True, export one-electron integrals in MO basis
- 
+
     Default: False
- 
+
 .. option:: export_mo_two_e_ints
- 
+
     If True, export two-electron integrals in MO basis
- 
+
     Default: False
- 
+
 .. option:: export_mo_two_e_ints_cholesky
- 
+
     If True, export Cholesky-decomposed two-electron integrals in MO basis
- 
+
     Default: False
- 
+
 .. option:: export_rdm
- 
+
     If True, export two-body reduced density matrix
- 
+
     Default: False
- 
+
 .. option:: export_csf
- 
+
     If True, export wave function in CSF instead of determinants
- 
+
     Default: False
- 
- 
-Programs 
--------- 
- 
- * :ref:`export_trexio` 
- * :ref:`import_trexio_determinants` 
- * :ref:`import_trexio_integrals` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`export_trexio`
+ * :ref:`import_trexio_determinants`
+ * :ref:`import_trexio_integrals`
+
+Providers
+---------
+
 .. c:var:: char trexio_filename
 
 
@@ -131,7 +131,7 @@ Providers
 
     .. code:: fortran
 
-        character*(1024)	:: trexio_filename	
+        character*(1024)	:: trexio_filename
 
 
     Name of the TREXIO file
@@ -147,11 +147,11 @@ Providers
        * :c:data:`trexio_file`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void export_trexio_subroutine(void)
 
 
@@ -284,7 +284,7 @@ Subroutines / functions
        * :c:func:`system`
        * :c:func:`trexio_assert`
 
- 
+
 .. c:function:: void run(void)
 
 

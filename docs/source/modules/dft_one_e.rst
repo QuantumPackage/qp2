@@ -1,44 +1,44 @@
-.. _module_dft_one_e: 
- 
-.. program:: dft_one_e 
- 
-.. default-role:: option 
- 
+.. _module_dft_one_e:
+
+.. program:: dft_one_e
+
+.. default-role:: option
+
 dft_one_e
 =========
 
-This module defines the most important providers needed for the |DFT| and |RSDFT| calculations: 
+This module defines the most important providers needed for the |DFT| and |RSDFT| calculations:
 
 * :c:data:`energy_x` and :c:data:`energy_c` : the *exchange* and *correlation* energy functionals (see :file:`e_xc_general.irp.f`)
 
 * :c:data:`potential_x_alpha_ao` and :c:data:`potential_x_beta_ao` : the exchange potential for alpha/beta electrons  (see :file:`pot_general.irp.f`)
 
-* :c:data:`potential_c_alpha_ao` and :c:data:`potential_c_beta_ao` : the correlation potential for alpha/beta electrons (see :file:`pot_general.irp.f`)  
+* :c:data:`potential_c_alpha_ao` and :c:data:`potential_c_beta_ao` : the correlation potential for alpha/beta electrons (see :file:`pot_general.irp.f`)
 
 
-These providers are then used in the :ref:`ks_scf` and :ref:`rs_ks_scf` programs, together within some |RSDFT| external 
-plugins (see `<https://gitlab.com/eginer/qp_plugins_eginer>`_). 
+These providers are then used in the :ref:`ks_scf` and :ref:`rs_ks_scf` programs, together within some |RSDFT| external
+plugins (see `<https://gitlab.com/eginer/qp_plugins_eginer>`_).
 
-The flexibility of the functionals is handle by the two following keywords (see :ref:`module_dft_keywords`): 
+The flexibility of the functionals is handle by the two following keywords (see :ref:`module_dft_keywords`):
 
-* :option:`dft_keywords exchange_functional` : defines which *exchange* functionals will be set 
+* :option:`dft_keywords exchange_functional` : defines which *exchange* functionals will be set
 
-* :option:`dft_keywords correlation_functional` : defines which *correlation* functionals will be set 
+* :option:`dft_keywords correlation_functional` : defines which *correlation* functionals will be set
 
 
-In the core modules of the |QP|, two functionals are implemented: 
+In the core modules of the |QP|, two functionals are implemented:
 
  * "LDA" or "short_range_LDA" for, respectively the |LDA| and its short-range version
 
  * "PBE" or "short_range_PBE" for, respectively the |PBE| and its short-range version
 
 
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double ao_effective_one_e_potential
 
 
@@ -50,14 +50,14 @@ Providers
         double precision, allocatable	:: ao_effective_one_e_potential_without_kin	(ao_num,ao_num,N_states)
 
 
-    Effective_one_e_potential(i,j) = :math:`\rangle i_{AO}| v_{H}^{sr} |j_{AO}\rangle  + \rangle i_{AO}| h_{core} |j_{AO}\rangle  + \rangle i_{AO}|v_{xc} |j_{AO}\rangle` 
-    
+    Effective_one_e_potential(i,j) = :math:`\rangle i_{AO}| v_{H}^{sr} |j_{AO}\rangle  + \rangle i_{AO}| h_{core} |j_{AO}\rangle  + \rangle i_{AO}|v_{xc} |j_{AO}\rangle`
+
     on the |MO| basis
-    
+
     Taking the expectation value does not provide any energy, but
-    
+
     ao_effective_one_e_potential(i,j) is the potential coupling DFT and WFT parts
-    
+
     and it is used in any RS-DFT based calculations
 
     Needs:
@@ -78,7 +78,7 @@ Providers
 
        * :c:data:`ao_effective_one_e_potential_sa`
 
- 
+
 .. c:var:: double ao_effective_one_e_potential_sa
 
 
@@ -103,7 +103,7 @@ Providers
        * :c:data:`state_average_weight`
 
 
- 
+
 .. c:var:: double ao_effective_one_e_potential_without_kin
 
 
@@ -115,14 +115,14 @@ Providers
         double precision, allocatable	:: ao_effective_one_e_potential_without_kin	(ao_num,ao_num,N_states)
 
 
-    Effective_one_e_potential(i,j) = :math:`\rangle i_{AO}| v_{H}^{sr} |j_{AO}\rangle  + \rangle i_{AO}| h_{core} |j_{AO}\rangle  + \rangle i_{AO}|v_{xc} |j_{AO}\rangle` 
-    
+    Effective_one_e_potential(i,j) = :math:`\rangle i_{AO}| v_{H}^{sr} |j_{AO}\rangle  + \rangle i_{AO}| h_{core} |j_{AO}\rangle  + \rangle i_{AO}|v_{xc} |j_{AO}\rangle`
+
     on the |MO| basis
-    
+
     Taking the expectation value does not provide any energy, but
-    
+
     ao_effective_one_e_potential(i,j) is the potential coupling DFT and WFT parts
-    
+
     and it is used in any RS-DFT based calculations
 
     Needs:
@@ -143,7 +143,7 @@ Providers
 
        * :c:data:`ao_effective_one_e_potential_sa`
 
- 
+
 .. c:var:: double ao_effective_one_e_potential_without_kin_sa
 
 
@@ -168,7 +168,7 @@ Providers
        * :c:data:`state_average_weight`
 
 
- 
+
 .. c:var:: double effective_one_e_potential
 
 
@@ -180,14 +180,14 @@ Providers
         double precision, allocatable	:: effective_one_e_potential_without_kin	(mo_num,mo_num,N_states)
 
 
-    Effective_one_e_potential(i,j) = :math:`\rangle i_{MO}| v_{H}^{sr} |j_{MO}\rangle  + \rangle i_{MO}| h_{core} |j_{MO}\rangle  + \rangle i_{MO}|v_{xc} |j_{MO}\rangle` 
-    
+    Effective_one_e_potential(i,j) = :math:`\rangle i_{MO}| v_{H}^{sr} |j_{MO}\rangle  + \rangle i_{MO}| h_{core} |j_{MO}\rangle  + \rangle i_{MO}|v_{xc} |j_{MO}\rangle`
+
     on the |MO| basis
-    
+
     Taking the expectation value does not provide any energy, but
-    
+
     effective_one_e_potential(i,j) is the potential coupling DFT and WFT parts
-    
+
     and it is used in any RS-DFT based calculations
 
     Needs:
@@ -212,7 +212,7 @@ Providers
        * :c:data:`effective_one_e_potential_sa`
        * :c:data:`ref_vhxc`
 
- 
+
 .. c:var:: double effective_one_e_potential_sa
 
 
@@ -237,7 +237,7 @@ Providers
        * :c:data:`state_average_weight`
 
 
- 
+
 .. c:var:: double effective_one_e_potential_without_kin
 
 
@@ -249,14 +249,14 @@ Providers
         double precision, allocatable	:: effective_one_e_potential_without_kin	(mo_num,mo_num,N_states)
 
 
-    Effective_one_e_potential(i,j) = :math:`\rangle i_{MO}| v_{H}^{sr} |j_{MO}\rangle  + \rangle i_{MO}| h_{core} |j_{MO}\rangle  + \rangle i_{MO}|v_{xc} |j_{MO}\rangle` 
-    
+    Effective_one_e_potential(i,j) = :math:`\rangle i_{MO}| v_{H}^{sr} |j_{MO}\rangle  + \rangle i_{MO}| h_{core} |j_{MO}\rangle  + \rangle i_{MO}|v_{xc} |j_{MO}\rangle`
+
     on the |MO| basis
-    
+
     Taking the expectation value does not provide any energy, but
-    
+
     effective_one_e_potential(i,j) is the potential coupling DFT and WFT parts
-    
+
     and it is used in any RS-DFT based calculations
 
     Needs:
@@ -281,7 +281,7 @@ Providers
        * :c:data:`effective_one_e_potential_sa`
        * :c:data:`ref_vhxc`
 
- 
+
 .. c:var:: double effective_one_e_potential_without_kin_sa
 
 
@@ -306,7 +306,7 @@ Providers
        * :c:data:`state_average_weight`
 
 
- 
+
 .. c:var:: double energy_c
 
 
@@ -339,7 +339,7 @@ Providers
 
        * :c:data:`e_correlation_dft`
 
- 
+
 .. c:var:: double energy_x
 
 
@@ -373,7 +373,7 @@ Providers
 
        * :c:data:`e_exchange_dft`
 
- 
+
 .. c:var:: double mu_erf_dft
 
 
@@ -381,11 +381,11 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: mu_erf_dft	
+        double precision	:: mu_erf_dft
 
 
     range separation parameter used in RS-DFT.
-    
+
     It is set to mu_erf in order to be consistent with the module "hamiltonian"
 
     Needs:
@@ -402,7 +402,7 @@ Providers
 
        * :c:data:`mu_of_r_dft`
 
- 
+
 .. c:var:: double mu_grad_rho
 
 
@@ -435,7 +435,7 @@ Providers
 
        * :c:data:`mu_of_r_dft`
 
- 
+
 .. c:var:: double mu_of_r_dft
 
 
@@ -477,7 +477,7 @@ Providers
        * :c:data:`energy_x_sr_pbe`
        * :c:data:`mu_of_r_dft_average`
 
- 
+
 .. c:var:: double mu_of_r_dft_average
 
 
@@ -485,7 +485,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: mu_of_r_dft_average	
+        double precision	:: mu_of_r_dft_average
 
 
     Sum over the final grid of rho(i) * mu_of_r_dft(i) *
@@ -511,7 +511,7 @@ Providers
        * :c:data:`one_e_dm_alpha_ao_for_dft`
 
 
- 
+
 .. c:var:: double mu_rsc_of_r
 
 
@@ -546,7 +546,7 @@ Providers
 
        * :c:data:`mu_of_r_dft`
 
- 
+
 .. c:var:: double potential_c_alpha_ao
 
 
@@ -583,7 +583,7 @@ Providers
        * :c:data:`ao_potential_alpha_xc`
        * :c:data:`potential_c_alpha_mo`
 
- 
+
 .. c:var:: double potential_c_alpha_mo
 
 
@@ -616,7 +616,7 @@ Providers
        * :c:data:`effective_one_e_potential`
        * :c:data:`trace_v_xc`
 
- 
+
 .. c:var:: double potential_c_beta_ao
 
 
@@ -653,7 +653,7 @@ Providers
        * :c:data:`ao_potential_alpha_xc`
        * :c:data:`potential_c_alpha_mo`
 
- 
+
 .. c:var:: double potential_c_beta_mo
 
 
@@ -686,7 +686,7 @@ Providers
        * :c:data:`effective_one_e_potential`
        * :c:data:`trace_v_xc`
 
- 
+
 .. c:var:: double potential_x_alpha_ao
 
 
@@ -724,7 +724,7 @@ Providers
        * :c:data:`ao_potential_alpha_xc`
        * :c:data:`potential_x_alpha_mo`
 
- 
+
 .. c:var:: double potential_x_alpha_mo
 
 
@@ -757,7 +757,7 @@ Providers
        * :c:data:`effective_one_e_potential`
        * :c:data:`trace_v_xc`
 
- 
+
 .. c:var:: double potential_x_beta_ao
 
 
@@ -795,7 +795,7 @@ Providers
        * :c:data:`ao_potential_alpha_xc`
        * :c:data:`potential_x_alpha_mo`
 
- 
+
 .. c:var:: double potential_x_beta_mo
 
 
@@ -828,7 +828,7 @@ Providers
        * :c:data:`effective_one_e_potential`
        * :c:data:`trace_v_xc`
 
- 
+
 .. c:var:: double potential_xc_alpha_ao
 
 
@@ -865,7 +865,7 @@ Providers
        * :c:data:`ao_potential_alpha_xc`
        * :c:data:`potential_xc_alpha_mo`
 
- 
+
 .. c:var:: double potential_xc_alpha_mo
 
 
@@ -900,7 +900,7 @@ Providers
 
        * :c:data:`trace_v_xc_new`
 
- 
+
 .. c:var:: double potential_xc_beta_ao
 
 
@@ -937,7 +937,7 @@ Providers
        * :c:data:`ao_potential_alpha_xc`
        * :c:data:`potential_xc_alpha_mo`
 
- 
+
 .. c:var:: double potential_xc_beta_mo
 
 
@@ -972,7 +972,7 @@ Providers
 
        * :c:data:`trace_v_xc_new`
 
- 
+
 .. c:var:: double psi_dft_energy_h_core
 
 
@@ -1002,7 +1002,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
 
- 
+
 .. c:var:: double psi_dft_energy_kinetic
 
 
@@ -1032,7 +1032,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
 
- 
+
 .. c:var:: double psi_dft_energy_nuclear_elec
 
 
@@ -1062,7 +1062,7 @@ Providers
        * :c:data:`one_e_dm_mo_beta_for_dft`
 
 
- 
+
 .. c:var:: double ref_vhxc
 
 
@@ -1070,7 +1070,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ref_vhxc	
+        double precision	:: ref_vhxc
 
 
     Sums effective_one_e_potential(i,i,1) (state 1) with weight 2
@@ -1090,7 +1090,7 @@ Providers
        * :c:data:`elec_beta_num`
 
 
- 
+
 .. c:var:: double regular_range_hartree
 
 
@@ -1102,11 +1102,11 @@ Providers
         double precision, allocatable	:: regular_range_hartree	(N_states)
 
 
-    regular_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}` 
-    
-    regular_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{regular_range_Hartree_operator}(i,j)` 
-    
-                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}` 
+    regular_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}`
+
+    regular_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{regular_range_Hartree_operator}(i,j)`
+
+                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}`
 
     Needs:
 
@@ -1129,7 +1129,7 @@ Providers
        * :c:data:`one_e_dm_mo_for_dft`
 
 
- 
+
 .. c:var:: double regular_range_hartree_operator
 
 
@@ -1141,11 +1141,11 @@ Providers
         double precision, allocatable	:: regular_range_hartree	(N_states)
 
 
-    regular_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}` 
-    
-    regular_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{regular_range_Hartree_operator}(i,j)` 
-    
-                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}` 
+    regular_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}`
+
+    regular_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{regular_range_Hartree_operator}(i,j)`
+
+                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}`
 
     Needs:
 
@@ -1168,7 +1168,7 @@ Providers
        * :c:data:`one_e_dm_mo_for_dft`
 
 
- 
+
 .. c:var:: double short_range_hartree
 
 
@@ -1180,11 +1180,11 @@ Providers
         double precision, allocatable	:: short_range_hartree	(N_states)
 
 
-    short_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}` 
-    
-    short_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{short_range_Hartree_operator}(i,j)` 
-    
-                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}` 
+    short_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}`
+
+    short_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{short_range_Hartree_operator}(i,j)`
+
+                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}`
 
     Needs:
 
@@ -1216,7 +1216,7 @@ Providers
        * :c:data:`effective_one_e_potential`
        * :c:data:`trace_v_xc`
 
- 
+
 .. c:var:: double short_range_hartree_operator
 
 
@@ -1228,11 +1228,11 @@ Providers
         double precision, allocatable	:: short_range_hartree	(N_states)
 
 
-    short_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}` 
-    
-    short_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{short_range_Hartree_operator}(i,j)` 
-    
-                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}` 
+    short_range_Hartree_operator(i,j) = :math:`\int dr i(r)j(r) \int r' \rho(r') W_{ee}^{sr}`
+
+    short_range_Hartree = :math:`1/2  \sum_{i,j} \rho_{ij} \mathtt{short_range_Hartree_operator}(i,j)`
+
+                        = :math:`1/2  \int dr \int r' \rho(r) \rho(r') W_{ee}^{sr}`
 
     Needs:
 
@@ -1264,7 +1264,7 @@ Providers
        * :c:data:`effective_one_e_potential`
        * :c:data:`trace_v_xc`
 
- 
+
 .. c:var:: double trace_v_h
 
 
@@ -1295,7 +1295,7 @@ Providers
        * :c:data:`short_range_hartree_operator`
 
 
- 
+
 .. c:var:: double trace_v_hxc
 
 
@@ -1326,7 +1326,7 @@ Providers
        * :c:data:`short_range_hartree_operator`
 
 
- 
+
 .. c:var:: double trace_v_xc
 
 
@@ -1357,7 +1357,7 @@ Providers
        * :c:data:`short_range_hartree_operator`
 
 
- 
+
 .. c:var:: double trace_v_xc_new
 
 

@@ -1,9 +1,9 @@
-.. _module_davidson: 
- 
-.. program:: davidson 
- 
-.. default-role:: option 
- 
+.. _module_davidson:
+
+.. program:: davidson
+
+.. default-role:: option
+
 ========
 davidson
 ========
@@ -454,12 +454,67 @@ measured at 375071 determinants:
    time at 4 threads is **unknown**, and the 18.86x replay figure is a
    16-thread BeeGFS version-1 measurement, not a prediction for this
    format on this machine.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
+.. c:var:: bool ci_converged
+
+
+    File : :file:`davidson/diagonalize_ci.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: ci_electronic_energy	(N_states_diag)
+        double precision, allocatable	:: ci_eigenvectors	(N_det,N_states_diag)
+        double precision, allocatable	:: ci_s2	(N_states_diag)
+        logical	:: ci_converged
+
+
+    Eigenvectors/values of the |CI| matrix and its convergence status
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`all_mo_integrals`
+       * :c:data:`csf_based`
+       * :c:data:`diag_algorithm`
+       * :c:data:`dressing_column_h`
+       * :c:data:`expected_s2`
+       * :c:data:`h_matrix_all_dets`
+       * :c:data:`mpi_master`
+       * :c:data:`n_csf`
+       * :c:data:`n_det`
+       * :c:data:`n_int`
+       * :c:data:`n_states`
+       * :c:data:`n_states_diag`
+       * :c:data:`nthreads_davidson`
+       * :c:data:`only_expected_s2`
+       * :c:data:`pg_irrep_allowed`
+       * :c:data:`pg_irrep_filter`
+       * :c:data:`pg_label_ierr`
+       * :c:data:`pg_n_col`
+       * :c:data:`pg_n_col`
+       * :c:data:`pg_thresh`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det`
+       * :c:data:`s2_eig`
+       * :c:data:`s2_matrix_all_dets`
+       * :c:data:`state_following`
+       * :c:data:`threshold_davidson`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ci_energy`
+
+
 .. c:var:: double ci_eigenvectors
 
 
@@ -470,9 +525,10 @@ Providers
         double precision, allocatable	:: ci_electronic_energy	(N_states_diag)
         double precision, allocatable	:: ci_eigenvectors	(N_det,N_states_diag)
         double precision, allocatable	:: ci_s2	(N_states_diag)
+        logical	:: ci_converged
 
 
-    Eigenvectors/values of the |CI| matrix
+    Eigenvectors/values of the |CI| matrix and its convergence status
 
     Needs:
 
@@ -485,7 +541,6 @@ Providers
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`h_matrix_all_dets`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_csf`
        * :c:data:`n_det`
@@ -514,7 +569,7 @@ Providers
 
        * :c:data:`ci_energy`
 
- 
+
 .. c:var:: double ci_electronic_energy
 
 
@@ -525,9 +580,10 @@ Providers
         double precision, allocatable	:: ci_electronic_energy	(N_states_diag)
         double precision, allocatable	:: ci_eigenvectors	(N_det,N_states_diag)
         double precision, allocatable	:: ci_s2	(N_states_diag)
+        logical	:: ci_converged
 
 
-    Eigenvectors/values of the |CI| matrix
+    Eigenvectors/values of the |CI| matrix and its convergence status
 
     Needs:
 
@@ -540,7 +596,6 @@ Providers
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`h_matrix_all_dets`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_csf`
        * :c:data:`n_det`
@@ -569,7 +624,7 @@ Providers
 
        * :c:data:`ci_energy`
 
- 
+
 .. c:var:: double ci_energy
 
 
@@ -588,7 +643,7 @@ Providers
        :columns: 3
 
        * :c:data:`ci_electronic_energy`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_states`
@@ -598,7 +653,7 @@ Providers
        * :c:data:`pg_n_col`
 
 
- 
+
 .. c:var:: double ci_s2
 
 
@@ -609,9 +664,10 @@ Providers
         double precision, allocatable	:: ci_electronic_energy	(N_states_diag)
         double precision, allocatable	:: ci_eigenvectors	(N_det,N_states_diag)
         double precision, allocatable	:: ci_s2	(N_states_diag)
+        logical	:: ci_converged
 
 
-    Eigenvectors/values of the |CI| matrix
+    Eigenvectors/values of the |CI| matrix and its convergence status
 
     Needs:
 
@@ -624,7 +680,6 @@ Providers
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`h_matrix_all_dets`
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`n_csf`
        * :c:data:`n_det`
@@ -653,7 +708,7 @@ Providers
 
        * :c:data:`ci_energy`
 
- 
+
 .. c:var:: char diag_algorithm
 
 
@@ -661,7 +716,7 @@ Providers
 
     .. code:: fortran
 
-        character*(64)	:: diag_algorithm	
+        character*(64)	:: diag_algorithm
 
 
     Diagonalization algorithm (Davidson or Lapack)
@@ -682,7 +737,7 @@ Providers
 
        * :c:data:`ci_electronic_energy`
 
- 
+
 .. c:var:: int dressed_column_idx
 
 
@@ -705,7 +760,7 @@ Providers
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double overlap_states
 
 
@@ -717,10 +772,10 @@ Providers
         double precision, allocatable	:: overlap_states_inv	(N_states,N_states)
 
 
-    
+
     S_kl = ck.T x cl
          = psi_coef(:,k).T x psi_coef(:,l)
-    
+
 
     Needs:
 
@@ -732,7 +787,7 @@ Providers
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double overlap_states_inv
 
 
@@ -744,10 +799,10 @@ Providers
         double precision, allocatable	:: overlap_states_inv	(N_states,N_states)
 
 
-    
+
     S_kl = ck.T x cl
          = psi_coef(:,k).T x psi_coef(:,l)
-    
+
 
     Needs:
 
@@ -759,7 +814,7 @@ Providers
        * :c:data:`psi_coef`
 
 
- 
+
 .. c:var:: double psi_energy
 
 
@@ -771,9 +826,9 @@ Providers
         double precision, allocatable	:: psi_s2	(N_states)
 
 
-    psi_energy(i) = :math:`\langle \Psi_i | H | \Psi_i \rangle` 
-    
-    psi_s2(i) = :math:`\langle \Psi_i | S^2 | \Psi_i \rangle` 
+    psi_energy(i) = :math:`\langle \Psi_i | H | \Psi_i \rangle`
+
+    psi_s2(i) = :math:`\langle \Psi_i | S^2 | \Psi_i \rangle`
 
     Needs:
 
@@ -797,7 +852,7 @@ Providers
 
        * :c:data:`psi_energy_with_nucl_rep`
 
- 
+
 .. c:var:: double psi_energy_two_e
 
 
@@ -823,7 +878,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: double psi_energy_two_e_trans
 
 
@@ -852,7 +907,7 @@ Providers
        * :c:data:`ref_bitmask_two_e_energy`
 
 
- 
+
 .. c:var:: double psi_energy_with_nucl_rep
 
 
@@ -875,7 +930,7 @@ Providers
        * :c:data:`psi_energy`
 
 
- 
+
 .. c:var:: double psi_s2
 
 
@@ -887,9 +942,9 @@ Providers
         double precision, allocatable	:: psi_s2	(N_states)
 
 
-    psi_energy(i) = :math:`\langle \Psi_i | H | \Psi_i \rangle` 
-    
-    psi_s2(i) = :math:`\langle \Psi_i | S^2 | \Psi_i \rangle` 
+    psi_energy(i) = :math:`\langle \Psi_i | H | \Psi_i \rangle`
+
+    psi_s2(i) = :math:`\langle \Psi_i | S^2 | \Psi_i \rangle`
 
     Needs:
 
@@ -913,11 +968,11 @@ Providers
 
        * :c:data:`psi_energy_with_nucl_rep`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void davidson_diag_csf_hjj(void)
 
 
@@ -929,22 +984,22 @@ Subroutines / functions
 
 
     Davidson diagonalization with specific diagonal elements of the H matrix
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     dets_in : bitmasks corresponding to determinants
-    
+
     u_in : guess coefficients on the various states. Overwritten
       on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
 
     Needs:
@@ -957,7 +1012,6 @@ Subroutines / functions
        * :c:data:`dressed_column_idx`
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
-       * :c:data:`human_quiet`
        * :c:data:`n_csf`
        * :c:data:`n_det`
        * :c:data:`n_int`
@@ -993,6 +1047,7 @@ Subroutines / functions
        * :c:func:`davidson_json_begin`
        * :c:func:`davidson_json_end`
        * :c:func:`davidson_json_step`
+       * :c:func:`davidson_json_step_commit`
        * :c:func:`dgemm`
        * :c:func:`dswap`
        * :c:func:`dsygv`
@@ -1015,7 +1070,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_diag_h_csf(void)
 
 
@@ -1027,18 +1082,18 @@ Subroutines / functions
 
 
     Davidson diagonalization.
-    
+
     dets_in : bitmasks corresponding to determinants
-    
+
     u_in : guess coefficients on the various states. Overwritten
       on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     Initial guess vectors are not necessarily orthonormal
 
     Needs:
@@ -1070,7 +1125,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_diag_hjj_sjj(void)
 
 
@@ -1082,24 +1137,24 @@ Subroutines / functions
 
 
     Davidson diagonalization with specific diagonal elements of the H matrix
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     S2_out : Output : s^2
-    
+
     dets_in : bitmasks corresponding to determinants
-    
+
     u_in : guess coefficients on the various states. Overwritten
       on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
 
     Needs:
@@ -1114,7 +1169,6 @@ Subroutines / functions
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
        * :c:data:`mo_integrals_cache_shift`
        * :c:data:`mo_num`
        * :c:data:`n_det`
@@ -1156,6 +1210,7 @@ Subroutines / functions
        * :c:func:`davidson_json_begin`
        * :c:func:`davidson_json_end`
        * :c:func:`davidson_json_step`
+       * :c:func:`davidson_json_step_commit`
        * :c:func:`dgemm`
        * :c:func:`dswap`
        * :c:func:`dsygv`
@@ -1184,7 +1239,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_diag_hs2(void)
 
 
@@ -1196,18 +1251,18 @@ Subroutines / functions
 
 
     Davidson diagonalization.
-    
+
     dets_in : bitmasks corresponding to determinants
-    
+
     u_in : guess coefficients on the various states. Overwritten
       on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     Initial guess vectors are not necessarily orthonormal
 
     Needs:
@@ -1239,7 +1294,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_diag_nonsym_h(void)
 
 
@@ -1250,21 +1305,21 @@ Subroutines / functions
         subroutine davidson_diag_nonsym_h(dets_in, u_in, dim_in, energies, sze, N_st, N_st_diag, Nint, dressing_state, converged)
 
 
-    
+
     non-sym Davidson diagonalization.
-    
+
     dets_in : bitmasks corresponding to determinants
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
 
     Needs:
 
@@ -1289,7 +1344,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_diag_nonsym_hjj(void)
 
 
@@ -1300,25 +1355,25 @@ Subroutines / functions
         subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, N_st, N_st_diag_in, Nint, dressing_state, converged)
 
 
-    
+
     non-sym Davidson diagonalization with specific diagonal elements of the H matrix
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     dets_in : bitmasks corresponding to determinants
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
 
     Needs:
 
@@ -1330,7 +1385,6 @@ Subroutines / functions
        * :c:data:`dressing_column_h`
        * :c:data:`expected_s2`
        * :c:data:`ezfio_work_dir`
-       * :c:data:`human_quiet`
        * :c:data:`n_det`
        * :c:data:`n_int`
        * :c:data:`nproc`
@@ -1365,6 +1419,7 @@ Subroutines / functions
        * :c:func:`davidson_json_begin`
        * :c:func:`davidson_json_end`
        * :c:func:`davidson_json_step`
+       * :c:func:`davidson_json_step_commit`
        * :c:func:`dgemm`
        * :c:func:`diag_nonsym_right`
        * :c:func:`h_u_0_nstates_openmp`
@@ -1386,7 +1441,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_json_end(void)
 
 
@@ -1397,14 +1452,11 @@ Subroutines / functions
         subroutine davidson_json_end(itertot, converged)
 
 
-    Writes the JSON block of the Davidson solve opened by
+    Finish the JSON block of the Davidson solve opened by
     :c:func:`davidson_json_begin` and filled by :c:func:`davidson_json_step`.
-    
-    `itertot` is the final value of the routine's outer-loop counter and
-    `converged` its exit status.  The step arrays are written only when at least
-    one step was recorded; the header keys (`algorithm`, `n_state`, `epoch`) and
-    `itertot`, `converged`, `wall_time` always are.
-    
+    The final fields and the complete=converged commit metadata are published in
+    one transaction, including when no step was recorded.
+
     This is a plain procedure of an `.irp.f` file so that it may use `qp_json`
     and `c_functions`: its state module `davidson_json` is a plain `.f90` module,
     and a plain module may not use another project module because the build does
@@ -1425,9 +1477,80 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`davidson_json_base`
+       * :c:func:`davidson_json_write_current`
+       * :c:func:`json_add`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
+
+
+.. c:function:: void davidson_json_step_commit(void)
+
+
+    File : :file:`davidson/davidson_json_end.irp.f`
+
+    .. code:: fortran
+
+        subroutine davidson_json_step_commit
+
+
+    Publish the history accumulated by davidson_json_step as one atomic
+    generation.  A failed transaction is aborted without a legacy fallback and
+    the pending step is rolled back to the last committed array state.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`davidson_diag_csf_hjj`
+       * :c:func:`davidson_diag_hjj_sjj`
+       * :c:func:`davidson_diag_nonsym_hjj`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`davidson_json_base`
+       * :c:func:`davidson_json_rollback`
+       * :c:func:`davidson_json_step_committed`
+       * :c:func:`davidson_json_write_current`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
+
+
+.. c:function:: void davidson_json_write_current(void)
+
+
+    File : :file:`davidson/davidson_json_end.irp.f`
+
+    .. code:: fortran
+
+        subroutine davidson_json_write_current
+
+
+    Stage the header and all accumulated arrays in the open JSON transaction.
+    The arrays remain flat with the state index fastest.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`davidson_json_end`
+       * :c:func:`davidson_json_step_commit`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`davidson_json_base`
        * :c:func:`json_add`
 
- 
+
 .. c:function:: void diagonalize_ci(void)
 
 
@@ -1448,6 +1571,7 @@ Subroutines / functions
 
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`n_det`
@@ -1463,13 +1587,14 @@ Subroutines / functions
 
        * :c:data:`ci_electronic_energy`
        * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
        * :c:data:`ci_energy`
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_coef`
        * :c:data:`psi_energy`
        * :c:data:`psi_energy`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp(void)
 
 
@@ -1481,9 +1606,9 @@ Subroutines / functions
 
 
     Computes $v_0 = H | u_0\rangle$ and $s_0 = S^2  | u_0\rangle$.
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Needs:
@@ -1523,7 +1648,7 @@ Subroutines / functions
        * :c:func:`h_store_conn_acc_add`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_fingerprint(void)
 
 
@@ -1560,7 +1685,7 @@ Subroutines / functions
 
        * :c:func:`h_store_set_det_fingerprint`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work(void)
 
 
@@ -1572,7 +1697,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t\rangle$ and $s_t = S^2  | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -1603,7 +1728,7 @@ Subroutines / functions
        * :c:func:`h_s2_u_0_nstates_openmp_work_4`
        * :c:func:`h_s2_u_0_nstates_openmp_work_n_int`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1(void)
 
 
@@ -1615,7 +1740,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -1663,7 +1788,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_cholesky(void)
 
 
@@ -1675,7 +1800,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -1733,7 +1858,7 @@ Subroutines / functions
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_gather(void)
 
 
@@ -1749,12 +1874,12 @@ Subroutines / functions
     angle$
      computed as a row-complete GATHER, one finished row per determinant
      for the streaming writer of h_store.
-    
+
      Same four connection families and the same elements as the Cholesky
      walk (1_cholesky), but each row's own connections are enumerated
      once, from the row itself, so the row is final when the visit ends and
      the writer never has to hold an accumulator proportional to nnz:
-    
+
        alpha/beta doubles  row-batched i_H_j_double_alpha_beta_s2 over the
                            alpha partners of one beta column; it returns
                            both H and S^2 (the mutual-exchange term)
@@ -1763,11 +1888,11 @@ Subroutines / functions
        beta singles       i_H_j_single_spin, spin 2
        beta doubles       i_H_j_double_spin on the beta spin keys
        diagonal           diag_H_mat_elem / diag_S_mat_elem, emitted last
-    
+
      The order above is the order the merged map body uses and the order
      the stored row documents; the diagonal is last, which is what closes
      the row at the writer (h_store_diag -> h_store_flush_row).
-    
+
      Rows are visited over blocks of BLK_ROWS rows, block-parallel, in
      determinant order inside a block.  The order is required: the beta
      single-excitation list comes from one get_all_spin_singles over the
@@ -1775,7 +1900,7 @@ Subroutines / functions
      (kcol_prev) -- once per column instead of once per row.  It is also
      what makes the writer's window nthreads blocks wide instead of
      thousands: a thread owns one block at a time.
-    
+
      Cost: ~2 walk applies per build at one thread (the same-spin families
      pay one or two ddot(cholesky_mo_num) per element where the walk reads
      a slab-resident array), paid once per determinant space; the replays
@@ -1819,7 +1944,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2(void)
 
 
@@ -1831,7 +1956,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -1879,7 +2004,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_cholesky(void)
 
 
@@ -1891,7 +2016,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -1949,7 +2074,7 @@ Subroutines / functions
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_gather(void)
 
 
@@ -1965,12 +2090,12 @@ Subroutines / functions
     angle$
      computed as a row-complete GATHER, one finished row per determinant
      for the streaming writer of h_store.
-    
+
      Same four connection families and the same elements as the Cholesky
      walk (2_cholesky), but each row's own connections are enumerated
      once, from the row itself, so the row is final when the visit ends and
      the writer never has to hold an accumulator proportional to nnz:
-    
+
        alpha/beta doubles  row-batched i_H_j_double_alpha_beta_s2 over the
                            alpha partners of one beta column; it returns
                            both H and S^2 (the mutual-exchange term)
@@ -1979,11 +2104,11 @@ Subroutines / functions
        beta singles       i_H_j_single_spin, spin 2
        beta doubles       i_H_j_double_spin on the beta spin keys
        diagonal           diag_H_mat_elem / diag_S_mat_elem, emitted last
-    
+
      The order above is the order the merged map body uses and the order
      the stored row documents; the diagonal is last, which is what closes
      the row at the writer (h_store_diag -> h_store_flush_row).
-    
+
      Rows are visited over blocks of BLK_ROWS rows, block-parallel, in
      determinant order inside a block.  The order is required: the beta
      single-excitation list comes from one get_all_spin_singles over the
@@ -1991,7 +2116,7 @@ Subroutines / functions
      (kcol_prev) -- once per column instead of once per row.  It is also
      what makes the writer's window nthreads blocks wide instead of
      thousands: a thread owns one block at a time.
-    
+
      Cost: ~2 walk applies per build at one thread (the same-spin families
      pay one or two ddot(cholesky_mo_num) per element where the walk reads
      a slab-resident array), paid once per determinant space; the replays
@@ -2035,7 +2160,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3(void)
 
 
@@ -2047,7 +2172,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2095,7 +2220,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_cholesky(void)
 
 
@@ -2107,7 +2232,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2165,7 +2290,7 @@ Subroutines / functions
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_gather(void)
 
 
@@ -2181,12 +2306,12 @@ Subroutines / functions
     angle$
      computed as a row-complete GATHER, one finished row per determinant
      for the streaming writer of h_store.
-    
+
      Same four connection families and the same elements as the Cholesky
      walk (3_cholesky), but each row's own connections are enumerated
      once, from the row itself, so the row is final when the visit ends and
      the writer never has to hold an accumulator proportional to nnz:
-    
+
        alpha/beta doubles  row-batched i_H_j_double_alpha_beta_s2 over the
                            alpha partners of one beta column; it returns
                            both H and S^2 (the mutual-exchange term)
@@ -2195,11 +2320,11 @@ Subroutines / functions
        beta singles       i_H_j_single_spin, spin 2
        beta doubles       i_H_j_double_spin on the beta spin keys
        diagonal           diag_H_mat_elem / diag_S_mat_elem, emitted last
-    
+
      The order above is the order the merged map body uses and the order
      the stored row documents; the diagonal is last, which is what closes
      the row at the writer (h_store_diag -> h_store_flush_row).
-    
+
      Rows are visited over blocks of BLK_ROWS rows, block-parallel, in
      determinant order inside a block.  The order is required: the beta
      single-excitation list comes from one get_all_spin_singles over the
@@ -2207,7 +2332,7 @@ Subroutines / functions
      (kcol_prev) -- once per column instead of once per row.  It is also
      what makes the writer's window nthreads blocks wide instead of
      thousands: a thread owns one block at a time.
-    
+
      Cost: ~2 walk applies per build at one thread (the same-spin families
      pay one or two ddot(cholesky_mo_num) per element where the walk reads
      a slab-resident array), paid once per determinant space; the replays
@@ -2251,7 +2376,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4(void)
 
 
@@ -2263,7 +2388,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2311,7 +2436,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_cholesky(void)
 
 
@@ -2323,7 +2448,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2381,7 +2506,7 @@ Subroutines / functions
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_gather(void)
 
 
@@ -2397,12 +2522,12 @@ Subroutines / functions
     angle$
      computed as a row-complete GATHER, one finished row per determinant
      for the streaming writer of h_store.
-    
+
      Same four connection families and the same elements as the Cholesky
      walk (4_cholesky), but each row's own connections are enumerated
      once, from the row itself, so the row is final when the visit ends and
      the writer never has to hold an accumulator proportional to nnz:
-    
+
        alpha/beta doubles  row-batched i_H_j_double_alpha_beta_s2 over the
                            alpha partners of one beta column; it returns
                            both H and S^2 (the mutual-exchange term)
@@ -2411,11 +2536,11 @@ Subroutines / functions
        beta singles       i_H_j_single_spin, spin 2
        beta doubles       i_H_j_double_spin on the beta spin keys
        diagonal           diag_H_mat_elem / diag_S_mat_elem, emitted last
-    
+
      The order above is the order the merged map body uses and the order
      the stored row documents; the diagonal is last, which is what closes
      the row at the writer (h_store_diag -> h_store_flush_row).
-    
+
      Rows are visited over blocks of BLK_ROWS rows, block-parallel, in
      determinant order inside a block.  The order is required: the beta
      single-excitation list comes from one get_all_spin_singles over the
@@ -2423,7 +2548,7 @@ Subroutines / functions
      (kcol_prev) -- once per column instead of once per row.  It is also
      what makes the writer's window nthreads blocks wide instead of
      thousands: a thread owns one block at a time.
-    
+
      Cost: ~2 walk applies per build at one thread (the same-spin families
      pay one or two ddot(cholesky_mo_num) per element where the walk reads
      a slab-resident array), paid once per determinant space; the replays
@@ -2467,7 +2592,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int(void)
 
 
@@ -2479,7 +2604,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2527,7 +2652,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_cholesky(void)
 
 
@@ -2539,7 +2664,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2597,7 +2722,7 @@ Subroutines / functions
        * :c:func:`i_h_j_single_spin`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_gather(void)
 
 
@@ -2613,12 +2738,12 @@ Subroutines / functions
     angle$
      computed as a row-complete GATHER, one finished row per determinant
      for the streaming writer of h_store.
-    
+
      Same four connection families and the same elements as the Cholesky
      walk (N_int_cholesky), but each row's own connections are enumerated
      once, from the row itself, so the row is final when the visit ends and
      the writer never has to hold an accumulator proportional to nnz:
-    
+
        alpha/beta doubles  row-batched i_H_j_double_alpha_beta_s2 over the
                            alpha partners of one beta column; it returns
                            both H and S^2 (the mutual-exchange term)
@@ -2627,11 +2752,11 @@ Subroutines / functions
        beta singles       i_H_j_single_spin, spin 2
        beta doubles       i_H_j_double_spin on the beta spin keys
        diagonal           diag_H_mat_elem / diag_S_mat_elem, emitted last
-    
+
      The order above is the order the merged map body uses and the order
      the stored row documents; the diagonal is last, which is what closes
      the row at the writer (h_store_diag -> h_store_flush_row).
-    
+
      Rows are visited over blocks of BLK_ROWS rows, block-parallel, in
      determinant order inside a block.  The order is required: the beta
      single-excitation list comes from one get_all_spin_singles over the
@@ -2639,7 +2764,7 @@ Subroutines / functions
      (kcol_prev) -- once per column instead of once per row.  It is also
      what makes the writer's window nthreads blocks wide instead of
      thousands: a thread owns one block at a time.
-    
+
      Cost: ~2 walk applies per build at one thread (the same-spin families
      pay one or two ddot(cholesky_mo_num) per element where the walk reads
      a slab-resident array), paid once per determinant space; the replays
@@ -2683,7 +2808,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp(void)
 
 
@@ -2695,9 +2820,9 @@ Subroutines / functions
 
 
     Computes $v_0 = H | u_0\rangle$ and $s_0 = S^2 | u_0\rangle$
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Needs:
@@ -2725,7 +2850,7 @@ Subroutines / functions
        * :c:func:`dtranspose`
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work(void)
 
 
@@ -2737,7 +2862,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t\rangle$ and $s_t = S^2 | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2767,7 +2892,7 @@ Subroutines / functions
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_4`
        * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_n_int`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_1(void)
 
 
@@ -2779,7 +2904,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2  | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2817,7 +2942,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_wee_j_single`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_2(void)
 
 
@@ -2829,7 +2954,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2  | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2867,7 +2992,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_wee_j_single`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_3(void)
 
 
@@ -2879,7 +3004,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2  | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2917,7 +3042,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_wee_j_single`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_4(void)
 
 
@@ -2929,7 +3054,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2  | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -2967,7 +3092,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_wee_j_single`
 
- 
+
 .. c:function:: void h_s2_u_0_two_e_nstates_openmp_work_n_int(void)
 
 
@@ -2979,7 +3104,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$ and $s_t = S^2  | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3017,7 +3142,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_wee_j_single`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp(void)
 
 
@@ -3029,9 +3154,9 @@ Subroutines / functions
 
 
     Computes $v_0 = H | u_0\rangle$.
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Needs:
@@ -3061,7 +3186,7 @@ Subroutines / functions
        * :c:func:`dtranspose`
        * :c:func:`h_u_0_nstates_openmp_work`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp_work(void)
 
 
@@ -3073,7 +3198,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3103,7 +3228,7 @@ Subroutines / functions
        * :c:func:`h_u_0_nstates_openmp_work_4`
        * :c:func:`h_u_0_nstates_openmp_work_n_int`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp_work_1(void)
 
 
@@ -3115,7 +3240,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3156,7 +3281,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp_work_2(void)
 
 
@@ -3168,7 +3293,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3209,7 +3334,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp_work_3(void)
 
 
@@ -3221,7 +3346,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3262,7 +3387,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp_work_4(void)
 
 
@@ -3274,7 +3399,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3315,7 +3440,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void h_u_0_nstates_openmp_work_n_int(void)
 
 
@@ -3327,7 +3452,7 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -3368,7 +3493,7 @@ Subroutines / functions
        * :c:func:`i_h_j_double_spin`
        * :c:func:`i_h_j_single_spin`
 
- 
+
 .. c:function:: void u_0_h_u_0(void)
 
 
@@ -3380,9 +3505,9 @@ Subroutines / functions
 
 
     Computes $E_0 = \frac{\langle u_0 | H | u_0 \rangle}{\langle u_0 | u_0 \rangle}$
-    
+
     n : number of determinants
-    
+
 
     Needs:
 
@@ -3399,7 +3524,7 @@ Subroutines / functions
 
        * :c:func:`h_u_0_nstates_openmp`
 
- 
+
 .. c:function:: void u_0_h_u_0_two_e(void)
 
 
@@ -3411,9 +3536,9 @@ Subroutines / functions
 
 
     Computes $E_0 = \frac{ \langle u_0 | H | u_0\rangle}{\langle u_0 | u_0 \rangle}$.
-    
+
     n : number of determinants
-    
+
 
     Called by:
 
@@ -3429,7 +3554,7 @@ Subroutines / functions
 
        * :c:func:`h_s2_u_0_two_e_nstates_openmp`
 
- 
+
 .. c:function:: void u_0_hs2_u_0(void)
 
 
@@ -3441,11 +3566,11 @@ Subroutines / functions
 
 
     Computes $E_0 = \frac{\langle u_0 | H | u_0 \rangle}{\langle u_0 | u_0 \rangle}$
-    
+
     and      $S_0 = \frac{\langle u_0 | S^2 | u_0 \rangle}{\langle u_0 | u_0 \rangle}$
-    
+
     n : number of determinants
-    
+
 
     Needs:
 

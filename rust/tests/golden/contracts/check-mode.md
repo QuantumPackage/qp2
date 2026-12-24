@@ -86,13 +86,23 @@ reference's own create self-verify.
 that are absent from the directory are written, because
 `bin/qp_reset:114` relies on `qp_edit --check` leaving a usable
 directory after it deletes the determinants. The set is fixture
-dependent: it is exactly the keys of the `Determinants_by_hand` section
-(`read ~full:false`) that the fixture lacks. The other five fixtures
-have no MOs, so that `read` returns `None` after `read_n_det` and
-`read_n_det_qp_edit`; those two keys are already present (every fixture
-was produced by `qp_create_ezfio`, which ends with its own `qp_edit -c`),
-so they get nothing. For `fixtures/hcn`, which has converged SCF MOs, it
-is seven files:
+dependent. The current registry also introduces five defaults that are
+absent from every committed fixture and are materialised when their
+sections are rendered:
+
+| path | default |
+| --- | --- |
+| `davidson_keywords/store_h` | `False` |
+| `perturbation/consecutive_target_rounds` | `1` |
+| `perturbation/neighbourhood_cache` | `False` |
+| `perturbation/pt2_seed_offset` | `0` |
+| `trexio/export_wf` | `True` |
+
+The first five fixtures have no MOs, so their determinants section
+returns `None` after `read_n_det` and `read_n_det_qp_edit`; those two
+keys are already present, but the five files above are still created.
+For `fixtures/hcn`, which has converged SCF MOs, the determinants getter
+additionally materialises seven files:
 
 | path | content |
 | --- | --- |

@@ -1,18 +1,20 @@
 ! ---
 
-subroutine rh_tcscf_diis()
+subroutine rh_tcscf_diis(status, reason)
 
-  use qp_json, only: json_add
+  use qp_json, only: json_add, json_txn_begin, json_txn_commit, json_txn_abort
   use diis_history_module
 
   implicit none
 
+  character(len=*), intent(out) :: status, reason
   type(diis_history)          :: history
   integer                        :: info, inserted_slot, it
   integer                        :: history_count
+  integer                        :: json_status
   integer, parameter             :: max_level_shift_tries = 5
   integer                        :: n_retry
-  logical                        :: converged
+  logical                        :: converged, stop_requested, saved_iteration
   double precision               :: etc_tot, etc_1e, etc_2e, etc_3e
   double precision               :: e_save, e_delta
   double precision               :: level_shift_save, rate_th
@@ -94,6 +96,7 @@ subroutine rh_tcscf_diis()
   PROVIDE FQS_SQF_ao Fock_matrix_tc_ao_tot
 
   converged = .false.
+  stop_requested = .false.
   call ezfio_set_tc_scf_converged_tcscf(converged)
 
   do while(.not. converged)
@@ -234,38 +237,44 @@ subroutine rh_tcscf_diis()
     write(6, '(I4,1X, F16.10,1X, F16.10,1X, F16.10,1X, F16.10,1X, F16.10,1X, F16.10,1X, F16.10,1X, I4,1X, F8.2)')  &
       it, etc_tot, etc_1e, etc_2e, etc_3e, e_delta, er_DIIS, level_shift_tcscf, history_count, (t1-t0)/60.d0
 
-    call lock_io
-    call json_add('/results/tc_scf/iteration', it)
-    call json_add('/results/tc_scf/scf_tc_energy', etc_tot)
-    call json_add('/results/tc_scf/energy_1e', etc_1e)
-    call json_add('/results/tc_scf/energy_2e', etc_2e)
-    call json_add('/results/tc_scf/energy_3e', etc_3e)
-    call json_add('/results/tc_scf/ao_residual', ao_residual)
-    call json_add('/results/tc_scf/delta_energy', e_delta)
-    call json_add('/results/tc_scf/diis_error', er_DIIS)
-    call json_add('/results/tc_scf/level_shift', level_shift_tcscf)
-    call json_add('/results/tc_scf/diis_size', history_count)
-    call json_add('/results/tc_scf/wall_time_min', (t1-t0)/60.d0)
-    call unlock_io
-
-    if(er_delta .lt. 0.d0) then
+    saved_iteration = er_delta .lt. 0.d0
+    if(saved_iteration) then
       call ezfio_set_tc_scf_tcscf_energy(etc_tot)
       call ezfio_set_bi_ortho_mos_mo_l_coef(mo_l_coef)
       call ezfio_set_bi_ortho_mos_mo_r_coef(mo_r_coef)
-      call json_add('/results/tc_scf/saved', .true.)
-    else
-      call json_add('/results/tc_scf/saved', .false.)
     endif
-    call lock_io
+
+    call json_txn_begin(json_status)
+    if (json_status == 0) then
+      call json_add('/results/tc_scf/iteration', it)
+      call json_add('/results/tc_scf/scf_tc_energy', etc_tot)
+      call json_add('/results/tc_scf/energy_1e', etc_1e)
+      call json_add('/results/tc_scf/energy_2e', etc_2e)
+      call json_add('/results/tc_scf/energy_3e', etc_3e)
+      call json_add('/results/tc_scf/ao_residual', ao_residual)
+      call json_add('/results/tc_scf/delta_energy', e_delta)
+      call json_add('/results/tc_scf/diis_error', er_DIIS)
+      call json_add('/results/tc_scf/level_shift', level_shift_tcscf)
+      call json_add('/results/tc_scf/diis_size', history_count)
+      call json_add('/results/tc_scf/wall_time_min', (t1-t0)/60.d0)
+      call json_add('/results/tc_scf/saved', saved_iteration)
+      call json_add('/results/tc_scf/converged', converged)
+      call json_txn_commit('/results/tc_scf', it - 1, -1, converged, &
+                           json_status)
+      if (json_status /= 0) then
+        call json_txn_abort(json_status)
+      endif
+    endif
 
     if(converged) then
-      call json_add('/results/tc_scf/converged', .true.)
+      call lock_io
       call ezfio_set_tc_scf_converged_tcscf(converged)
-    else
-      call json_add('/results/tc_scf/converged', .false.)
+      call unlock_io
     endif
-    call unlock_io
-    if(qp_stop()) exit
+    if(qp_stop()) then
+      stop_requested = .true.
+      exit
+    endif
   enddo
 
   if(converged) then
@@ -281,6 +290,23 @@ subroutine rh_tcscf_diis()
   call ezfio_set_tc_scf_tcscf_energy(TC_HF_energy)
   call ezfio_set_bi_ortho_mos_mo_l_coef(mo_l_coef)
   call ezfio_set_bi_ortho_mos_mo_r_coef(mo_r_coef)
+
+  if (.not. stop_requested) then
+    stop_requested = qp_stop()
+  endif
+  if (stop_requested) then
+    status = 'stopped'
+    reason = 'qp_stop'
+  else if (converged) then
+    status = 'completed'
+    reason = ''
+  else if (it > n_it_TCSCF_max) then
+    status = 'failed'
+    reason = 'max_iterations'
+  else
+    status = 'failed'
+    reason = 'not_converged'
+  endif
 
 end
 

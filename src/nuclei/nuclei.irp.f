@@ -163,7 +163,7 @@ BEGIN_PROVIDER [ double precision, nuclear_repulsion ]
          print *, 'nuclei/nuclear_repulsion not found in EZFIO file'
          stop 1
        endif
-       if (.not.human_quiet) print*, 'Read nuclear_repulsion'
+       print*, 'Read nuclear_repulsion'
      endif
 
 
