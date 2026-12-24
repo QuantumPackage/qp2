@@ -568,7 +568,6 @@ Index of Providers
     * :c:data:`hf_n_e_energy`
     * :c:data:`hf_one_electron_energy`
     * :c:data:`hf_two_electron_energy`
-    * :c:data:`human_quiet`
     * :c:data:`human_t0`
     * :c:data:`i_h_hf_per_selectors`
     * :c:data:`i_x1_new`
@@ -2311,7 +2310,6 @@ Index of Subroutines/Functions
     * :c:func:`primitive_value`
     * :c:func:`primitive_value_explicit`
     * :c:func:`print_ci_vectors`
-    * :c:func:`print_cipsi_rule`
     * :c:func:`print_det`
     * :c:func:`print_det_one_dimension`
     * :c:func:`print_detweights`

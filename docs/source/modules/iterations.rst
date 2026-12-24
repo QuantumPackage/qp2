@@ -179,31 +179,6 @@ Subroutines / functions
        * :c:func:`extrapolate_data`
 
 
-.. c:function:: void print_cipsi_rule(void)
-
-
-    File : :file:`iterations/print_summary.irp.f`
-
-    .. code:: fortran
-
-        subroutine print_cipsi_rule(n_st)
-
-
-    Rule of the CIPSI table of the summary stream.
-
-    The header rule and the rule that closes the table have the width of one
-    row of :c:func:`print_summary`, so the two cannot drift apart.
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`print_summary`
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
-
-
 .. c:function:: void print_extrapolated_energy(void)
 
 

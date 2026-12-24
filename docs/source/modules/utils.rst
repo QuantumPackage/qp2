@@ -279,69 +279,6 @@ Providers
 
 
 
-.. c:var:: bool human_quiet
-
-
-    File : :file:`utils/human.irp.f`
-
-    .. code:: fortran
-
-        logical	:: human_quiet
-        double precision	:: human_t0
-
-
-    Human-facing output.
-
-    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
-    The summary stream (SCF table, CIPSI table, extrapolation, final box)
-    is always printed; the legacy dump (startup provenance, per-iteration
-    separators, MO and symmetry reports, time stamps) is printed only when
-    human_quiet is false.
-
-    `human_t0` is the wall-clock origin of the summary. It is built with
-    human_quiet, i.e. the first time a silenced writer runs, which is the
-    beginning of the program's output. Elapsed times are
-    `wall_time() - human_t0`.
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`ao_ortho_canonical_coef`
-       * :c:data:`cholesky_ao_num`
-       * :c:data:`cholesky_mo_transp`
-       * :c:data:`list_act`
-       * :c:data:`list_core_inact`
-       * :c:data:`list_core_inact_act`
-       * :c:data:`list_inact_act`
-       * :c:data:`mo_class`
-       * :c:data:`mo_coef`
-       * :c:data:`mo_coef_aux`
-       * :c:data:`mo_coef_imag`
-       * :c:data:`mo_integrals_cache_min`
-       * :c:data:`mo_integrals_map`
-       * :c:data:`mo_label`
-       * :c:data:`mo_num`
-       * :c:data:`mo_occ`
-       * :c:data:`mo_one_e_integrals`
-       * :c:data:`mo_two_e_integrals_erf_in_map`
-       * :c:data:`mo_two_e_integrals_in_map`
-       * :c:data:`n_act_orb`
-       * :c:data:`n_core_orb`
-       * :c:data:`n_del_orb`
-       * :c:data:`n_inact_orb`
-       * :c:data:`n_int`
-       * :c:data:`n_pts_charge`
-       * :c:data:`n_virt_orb`
-       * :c:data:`nthreads_davidson`
-       * :c:data:`nthreads_pt2`
-       * :c:data:`nucl_coord`
-       * :c:data:`nuclear_repulsion`
-       * :c:data:`prim_normalization_factor`
-       * :c:data:`qp_max_mem`
-
-
 .. c:var:: double human_t0
 
 
