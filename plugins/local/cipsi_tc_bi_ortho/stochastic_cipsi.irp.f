@@ -145,7 +145,8 @@ subroutine run_stochastic_cipsi_status(status, reason)
     ! E_tc = TC eigenvalue (with the nuclear repulsion) of the current
     ! wave function. psi_energy_with_nucl_rep is not used: psi_energy may
     ! be re-provided (non-TC expectation value) after diagonalize_CI_tc.
-    call print_summary_tc(E_tc, pt2_data, pt2_data_err, N_det, N_configuration, N_states, psi_s2)
+    call print_summary_tc(E_tc, pt2_data, pt2_data_err, &
+         int(N_det,4), int(N_configuration,4), N_states, psi_s2)
 
     call save_energy(E_tc, pt2_data % pt2)
 
@@ -189,7 +190,8 @@ subroutine run_stochastic_cipsi_status(status, reason)
   ! E_tc = TC eigenvalue (with the nuclear repulsion) of the current
   ! wave function: psi_energy_with_nucl_rep may be re-provided (non-TC
   ! expectation value) after diagonalize_CI_tc.
-  call print_summary_tc(E_tc, pt2_data, pt2_data_err, N_det, N_configuration, N_states, psi_s2)
+  call print_summary_tc(E_tc, pt2_data, pt2_data_err, &
+       int(N_det,4), int(N_configuration,4), N_states, psi_s2)
   call increment_n_iter(E_tc, pt2_data)
   call print_extrapolated_energy()
   converged = maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max
