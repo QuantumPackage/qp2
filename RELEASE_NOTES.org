@@ -73,6 +73,12 @@
     with casts at the boundary.  Energies are unchanged on the
     verification suite: bit-identical on the deterministic replay,
     within the statistical error bar on the stochastic PT2.
+  - Davidson gained an opt-in stored-Hamiltonian cache through
+    ~davidson_keywords/store_h~, ~store_h_file~ and ~store_h_io~.
+    It supports both integral representations and buffered, mmap and
+    direct replay, with reuse restricted to the current Davidson call.
+    The experimental ~distributed_davidson~ keyword and its chunked
+    dispatchers were removed.
 
 * Version 2.3
 

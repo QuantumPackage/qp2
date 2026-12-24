@@ -339,21 +339,9 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
         ! Compute |W_k> = \sum_i |i><i|H|u_k>
         ! -----------------------------------
 
-        if( (sze > 100000) .and. distributed_davidson ) then
-          ! W and U are (sze, N_st_diag*itermax) column-major work spaces;
-          ! the two callees want v_0(sze,N_st_diag). The (1,shift+1) ELEMENT
-          ! used to be passed as a sequence-association head, which is
-          ! rejected as soon as the interface is visible (W is a POINTER:
-          ! "Element of assumed-shape or pointer array passed to array
-          ! dummy argument"). The contiguous block of N_st_diag columns
-          ! starting at shift+1 is the same storage, with the right shape.
-          call H_u_0_nstates   (W(:,shift+1:shift+N_st_diag), &
-                                U(:,shift+1:shift+N_st_diag), N_st_diag, sze)
-        else
-          call H_u_0_nstates_openmp(W(:,shift+1:shift+N_st_diag), &
-                                    U(:,shift+1:shift+N_st_diag), &
-                                    N_st_diag, sze)
-        endif
+        call H_u_0_nstates_openmp(W(:,shift+1:shift+N_st_diag), &
+                                  U(:,shift+1:shift+N_st_diag), &
+                                  N_st_diag, sze)
 !      else
 !         ! Already computed in update below
 !         continue

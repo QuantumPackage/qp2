@@ -1297,6 +1297,8 @@ Index of Providers
     * :c:data:`state_av_full_occ_2_rdm_bb_mo` 
     * :c:data:`state_av_occ_2_rdm_spin_trace_mo` 
     * :c:data:`state_average_weight` 
+    * :c:data:`store_h_file` 
+    * :c:data:`store_h_io` 
     * :c:data:`super_ci_dm` 
     * :c:data:`superci_nat_occ` 
     * :c:data:`superci_natorb` 
@@ -1926,19 +1928,24 @@ Index of Subroutines/Functions
     * :c:func:`h_apply_mp2_selection_diexcp` 
     * :c:func:`h_apply_mp2_selection_monoexc` 
     * :c:func:`h_func` 
-    * :c:func:`h_s2_u_0_nstates` 
     * :c:func:`h_s2_u_0_nstates_openmp` 
+    * :c:func:`h_s2_u_0_nstates_openmp_fingerprint` 
     * :c:func:`h_s2_u_0_nstates_openmp_work` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_1` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky` 
+    * :c:func:`h_s2_u_0_nstates_openmp_work_1_gather` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_2` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_2_cholesky` 
+    * :c:func:`h_s2_u_0_nstates_openmp_work_2_gather` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_3` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_3_cholesky` 
+    * :c:func:`h_s2_u_0_nstates_openmp_work_3_gather` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_4` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_4_cholesky` 
+    * :c:func:`h_s2_u_0_nstates_openmp_work_4_gather` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_n_int` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_cholesky` 
+    * :c:func:`h_s2_u_0_nstates_openmp_work_n_int_gather` 
     * :c:func:`h_s2_u_0_two_e_nstates_openmp` 
     * :c:func:`h_s2_u_0_two_e_nstates_openmp_work` 
     * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_1` 
@@ -1946,7 +1953,6 @@ Index of Subroutines/Functions
     * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_3` 
     * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_4` 
     * :c:func:`h_s2_u_0_two_e_nstates_openmp_work_n_int` 
-    * :c:func:`h_u_0_nstates` 
     * :c:func:`h_u_0_nstates_openmp` 
     * :c:func:`h_u_0_nstates_openmp_work` 
     * :c:func:`h_u_0_nstates_openmp_work_1` 

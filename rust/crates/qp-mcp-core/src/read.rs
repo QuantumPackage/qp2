@@ -6,8 +6,7 @@
 //! argv array and no shell; the rest reads the filesystem through
 //! `qp-ezfio`, which is the one EZFIO implementation of the build.
 
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 use qp_cli::GitStamp;
@@ -70,14 +69,11 @@ pub fn env_report(env: &Env, gates: Gates) -> Result<Value> {
 /// [`Error::Io`] when a source file cannot be read; the JSON flag is derived
 /// from the sources, so a permission error is reported rather than hidden.
 pub fn programs(env: &Env) -> Result<Value> {
-    let mut json_modules: HashMap<String, bool> = HashMap::new();
     let mut entries = Vec::new();
     for name in env.programs().visible() {
         let binary = env.programs().find(name).unwrap_or_default().to_string();
         let module = module_of(env.root(), &binary).unwrap_or_default();
-        let writes_json = *json_modules
-            .entry(module.clone())
-            .or_insert_with(|| module_calls_json_init(env.root(), &module));
+        let writes_json = program_calls_json_init(env.root(), &module, name);
         entries.push(json!({
             "name": name,
             "module": module,
@@ -105,7 +101,7 @@ pub fn describe(env: &Env, program: &str) -> Result<Value> {
     } else {
         None
     };
-    let writes_json = module_calls_json_init(env.root(), &module);
+    let writes_json = program_calls_json_init(env.root(), &module, program);
     let mut report = json!({
         "name": program,
         "module": module,
@@ -346,34 +342,64 @@ fn module_of(root: &Path, binary: &str) -> Option<String> {
     }
 }
 
-/// Whether any source file of `module` calls `json_init`.
+/// Whether `program` itself calls `json_init` in its own source file.
 ///
-/// The declaration lives next to the call, not in a table: a program writes a
-/// record exactly when its code (or the routine it calls, in the same module)
-/// opens one with `json_init`. Re-deriving it from the sources keeps the
-/// answer true when a program gains or loses its record, instead of freezing
-/// the ~10-program list of 2026-12.
-fn module_calls_json_init(root: &Path, module: &str) -> bool {
-    if module.is_empty() {
+/// Comments and string literals are ignored, and whitespace and case are
+/// normalized. The program's own file is used so one JSON program cannot
+/// mark every program in its module as JSON-producing.
+fn program_calls_json_init(root: &Path, module: &str, program: &str) -> bool {
+    if module.is_empty() || program.is_empty() {
         return false;
     }
-    let directory = root.join("src").join(module);
-    let Ok(entries) = std::fs::read_dir(&directory) else {
+    let path = root.join("src").join(module).join(format!("{program}.irp.f"));
+    let Ok(text) = std::fs::read_to_string(path) else {
         return false;
     };
-    let mut paths: Vec<PathBuf> = entries
-        .filter_map(std::result::Result::ok)
-        .map(|entry| entry.path())
-        .filter(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.ends_with(".irp.f"))
+    let needle = format!("calljson_init('{}')", program.to_lowercase());
+    text.lines().any(|line| {
+        let mut normalized = String::new();
+        let mut outside = Vec::new();
+        let mut quote = None;
+        let mut chars = line.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c == '!' && quote.is_none() {
+                break;
+            }
+            if Some(c) == quote {
+                if chars.peek() == Some(&c) {
+                    normalized.push(c);
+                    outside.push(false);
+                    normalized.push(c);
+                    outside.push(false);
+                    chars.next();
+                    continue;
+                }
+                quote = None;
+                normalized.push(c);
+                outside.push(false);
+                continue;
+            }
+            if quote.is_some() {
+                normalized.push(c.to_lowercase().next().unwrap());
+                outside.push(false);
+                continue;
+            }
+            if c == '\'' || c == '"' {
+                quote = Some(c);
+                normalized.push(c);
+                outside.push(true);
+                continue;
+            }
+            if c.is_whitespace() {
+                continue;
+            }
+            normalized.push(c.to_lowercase().next().unwrap());
+            outside.push(true);
+        }
+        normalized.match_indices(&needle).any(|(start, _)| {
+            outside.get(start).copied().unwrap_or(false)
         })
-        .collect();
-    paths.sort();
-    paths
-        .iter()
-        .any(|path| std::fs::read_to_string(path).is_ok_and(|text| text.contains("json_init")))
+    })
 }
 
 /// Run one shipped Python helper and parse its JSON output.
@@ -519,6 +545,62 @@ mod tests {
         assert_eq!(names, ["orb_opt", "scf"]);
         assert_eq!(listed[1]["json"], true);
         assert_eq!(listed[0]["json"], false);
+    }
+
+    fn json_tree() -> (tempfile::TempDir, Env) {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let root = dir.path().join("qp3");
+        std::fs::create_dir_all(root.join("data")).expect("data");
+        std::fs::create_dir_all(root.join("src/tools")).expect("tools");
+        std::fs::create_dir_all(root.join("src/mo_optimization")).expect("mo");
+        std::fs::create_dir_all(root.join("src/mo_optimization_utils")).expect("utils");
+        std::fs::write(
+            root.join("data").join("executables"),
+            "diagonalize_h $QP_ROOT/src/tools/diagonalize_h\nprint_wf $QP_ROOT/src/tools/print_wf\ncipsi_orb_opt $QP_ROOT/src/mo_optimization/cipsi_orb_opt\n",
+        )
+        .expect("write");
+        std::fs::write(
+            root.join("src/tools/diagonalize_h.irp.f"),
+            "program diagonalize_h\n  call json_init('diagonalize_h')\n",
+        )
+        .expect("write");
+        std::fs::write(
+            root.join("src/tools/print_wf.irp.f"),
+            "program print_wf\n  ! call json_init('print_wf')\n",
+        )
+        .expect("write");
+        std::fs::write(
+            root.join("src/mo_optimization/cipsi_orb_opt.irp.f"),
+            "program cipsi_orb_opt\n  call json_init('cipsi_orb_opt')\n",
+        )
+        .expect("write");
+        std::fs::write(
+            root.join("src/mo_optimization_utils/routine_opt_mos.irp.f"),
+            "subroutine run_optimization_mos_CIPSI\nend subroutine\n",
+        )
+        .expect("write");
+        let env = Env::new(&root).expect("env");
+        (dir, env)
+    }
+
+    #[test]
+    fn json_detection_is_per_program() {
+        let (_dir, env) = json_tree();
+        let listed = programs(&env).expect("programs");
+        let entries = listed.as_array().expect("array");
+        let get = |name: &str| {
+            entries
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .unwrap_or_else(|| panic!("missing {name}"))
+        };
+        assert_eq!(get("diagonalize_h")["json"], true);
+        assert_eq!(get("print_wf")["json"], false);
+        assert_eq!(get("cipsi_orb_opt")["json"], true);
+        assert!(get("print_wf").get("json_schema").is_none());
+        assert_eq!(describe(&env, "diagonalize_h").expect("describe")["json_schema"], "qp3/1");
+        assert!(describe(&env, "print_wf").expect("describe").get("json_schema").is_none());
+        assert_eq!(describe(&env, "cipsi_orb_opt").expect("describe")["json_schema"], "qp3/1");
     }
 
     /// The helper's stderr tail is what the caller sees, bounded to four

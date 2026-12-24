@@ -18,7 +18,7 @@ subroutine run_stochastic_cipsi(Ev,PT2)
 
   double precision :: rss
   double precision, external :: memory_of_double
-  PROVIDE H_apply_buffer_allocated distributed_davidson all_mo_integrals
+  PROVIDE H_apply_buffer_allocated all_mo_integrals
 
   threshold_generators = 1.d0
   SOFT_TOUCH threshold_generators

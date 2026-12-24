@@ -45,7 +45,7 @@ payloads for every type, rank 1–3.
 | `src/layout.rs` | `ElementType` (`Character`/`Integer`/`Integer64`/`Logical`/`Real`), the `Element` trait and its four `ezfio_core` conversions (`Scalar` and `ArrayData`, both ways). No formatter, no parser |
 | `src/ezfio.rs` | `EzFio` handle: open/create, `.version`, groups/keys/has/remove, scalar and array get/set over `ezfio_core::ops`, registry checks, `DimResolver` |
 | `src/registry.rs` | `KeySpec`, `Registry` trait, `StaticRegistry` (binary search), `DimExpr` parser/evaluator |
-| `src/keys.rs` | generated table: **332 attributes** from the 43 tracked `src/*/EZFIO.cfg` |
+| `src/keys.rs` | generated table: **338 attributes** from the 42 tracked `src/*/EZFIO.cfg` |
 | `src/error.rs` | `Error` (`Io`, `Core`, `NotEzFio`, `NotSet`, `Kind`, `Malformed`, `TypeMismatch`, `Shape`, `InconsistentArray`, `IndexOutOfBounds`, `Dim`, `Rank`, `DimensionTooLarge`, `InvalidName`) |
 | `tools/gen_keys.py` | regenerates `keys.rs`; `--check` and `--cross-check` modes |
 | `tests/fixtures/` | 29 reference-produced payloads, both generators, `README.md` (producers, commands, deviations) |
@@ -101,7 +101,7 @@ All gzip work is inside `ezfio_core`.
 - `get`/`get_array`/`DimResolver::resolve` open the payload once to surface an
   OS-level failure as `Error::Io` (the core folds "cannot open" and "cannot
   parse" into one `IoError` and drops the `io::Error`); the core re-opens it.
-- Registry lookup: O(log 332); each `DimExpr` is parsed per call (O(expression
+- Registry lookup: O(log 338); each `DimExpr` is parsed per call (O(expression
   length)) and each named reference costs one small file read.
 - No allocation per element beyond the core's own string building; the crate
   adds none. No benchmark was run because the spec asks for no performance

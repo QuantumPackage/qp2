@@ -28,6 +28,7 @@ cipsi_orb_opt
  .. hlist:: 
     :columns: 3 
  
+    * :c:func:`json_init` 
     * :c:func:`run_optimization_mos_cipsi` 
  
  Touches: 
