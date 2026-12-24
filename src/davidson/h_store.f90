@@ -210,10 +210,10 @@ module h_store_mod
       character(kind=c_char), intent(in) :: path(*)
       integer(c_int) :: rc
     end function c_rmdir
-    function c_errno_loc() bind(C, name="__errno_location") result(p)
-      import :: c_ptr
-      type(c_ptr) :: p
-    end function c_errno_loc
+    function c_errno() bind(C, name="qp_errno") result(rc)
+      import :: c_int
+      integer(c_int) :: rc
+    end function c_errno
   end interface
 
   ! The size_t kind WITHOUT `use sizet`: the merged tree's ninja
@@ -541,7 +541,7 @@ contains
   end subroutine h_store_cleanup_call
 
   logical function h_store_maybe_begin(N_st, N_det, N_int, u_t, cholesky, &
-       n_det_max_full, qp_max_mem)
+       n_det_max_full, qp_max_mem, nthreads)
     ! Called by BOTH apply entries, before the apply's work, with u_t
     ! already transposed (u_t(N_st, N_det) in standard determinant
     ! order).  Returns .true. only if this apply is the BUILD apply.
@@ -568,9 +568,9 @@ contains
     !              the rest of this Davidson call, state stays 0,
     !              return .false. (the gate re-evaluates at the
     !              next call; see h_reject_live)
-    !   (3) allocate the per-thread buffers (size
-    !       omp_get_max_threads(), 4-tuples, x2 realloc growth, start
-    !       65536), zero hrowcount + the diag arrays; h_state = 1
+    !   (3) allocate the per-thread buffers (size nthreads, 4-tuples,
+    !       x2 realloc growth, start 65536), zero hrowcount + the diag
+    !       arrays; h_state = 1
     !       (BUILDING); mode HS_RECORD; return .true.  The entry's
     !       work call(s) that follow are the build apply.
     !
@@ -578,7 +578,7 @@ contains
     ! the estimate pass can be run here (the entry pads stay three
     ! lines in both entries); the provider values are passed rather
     ! than referenced (gfortran 7 rejects variable externals here).
-    integer, intent(in) :: N_st, n_det_max_full, qp_max_mem
+    integer, intent(in) :: N_st, n_det_max_full, qp_max_mem, nthreads
     integer(size_t), intent(in) :: N_det, N_int
     logical, intent(in) :: cholesky
     logical :: f_exists
@@ -620,13 +620,13 @@ contains
           endif
        endif
        call h_store_free_all()
-       n_threads = omp_get_max_threads()
+       n_threads = max(1, nthreads)
        allocate(hbuf(n_threads))
        do i = 1, n_threads
           allocate(hbuf(i)%row(BUF_INIT), hbuf(i)%col(BUF_INIT), &
                    hbuf(i)%val(BUF_INIT), hbuf(i)%sval(BUF_INIT))
        enddo
-       call h_store_writer_arm(N_det, N_int, N_st, repr, ierr_arm)
+       call h_store_writer_arm(N_det, N_int, N_st, repr, nthreads, ierr_arm)
        if (ierr_arm /= 0) then
           call h_store_free_all()
           return
@@ -686,7 +686,7 @@ contains
     endif
 
     ! (3) arm the record pass
-    n_threads = omp_get_max_threads()
+    n_threads = max(1, nthreads)
     allocate(hbuf(n_threads))
     do i = 1, n_threads
        allocate(hbuf(i)%row(BUF_INIT), hbuf(i)%col(BUF_INIT), &
@@ -1101,11 +1101,11 @@ contains
   ! ceil((h_last+d)/8) bytes of the high unary bit vector (bit
   ! p = h_i + i - 1 set), with L = floor(log2(N_det/d)).
   !
-  ! Rows reach the writer one at a time and in determinant order (map
-  ! single pass), so the writer keeps at most f_win blocks open -- the
-  ! reorder window, 2 x threads for a map build, 32 by default
-  ! (QP_STORE_H_WINDOW overrides) -- and writes a block as soon as its
-  ! last row lands, at the current end of the file: one walk pass, memory
+  ! Rows reach the writer one at a time and in determinant order.  Map
+  ! recording and the Cholesky gather ship whole BLK_ROWS chunks, so the
+  ! reorder window is max(2, threads) by default (QP_STORE_H_WINDOW
+  ! overrides) -- and writes a block as soon as its last row lands, at the
+  ! current end of the file: one walk pass, memory
   ! O(window x block), no allocation proportional to nnz.  The three
   ! replay tiers all read
   ! block by block -- buf through positioned reads on a buffered
@@ -1240,13 +1240,13 @@ contains
   ! Writer: one walk pass, blocks written as they complete
   ! ------------------------------------------------------------------
 
-  subroutine h_store_writer_arm(N_det, N_int, N_st, repr, ierr)
+  subroutine h_store_writer_arm(N_det, N_int, N_st, repr, nthreads, ierr)
     ! Arm the streaming writer for this build: index guard, file,
     ! block table, reorder window, per-thread row buffers.  repr is the
     ! integral representation of the walk that is recording (HS_REPR_*),
     ! written into the header so a mismatched replay can be refused.
     integer(size_t), intent(in) :: N_det, N_int
-    integer, intent(in) :: N_st, repr
+    integer, intent(in) :: N_st, repr, nthreads
     integer, intent(out) :: ierr
     integer*8 :: nd, nblk
     integer :: i, ios
@@ -1275,8 +1275,8 @@ contains
     ! Reorder window.  A build hands rows to the writer one complete row at
     ! a time, in determinant order inside each block, so the window only
     ! has to cover the blocks in flight at any instant:
-    !   map body      : rows are shipped per 64-row chunk, and one chunk
-    !                   straddles at most two blocks, hence 2*threads;
+    !   map recording : rows are shipped in whole BLK_ROWS chunks, one
+    !                   block per thread, hence threads;
     !   Cholesky gather: rows are shipped whole BLK_ROWS blocks at a time,
     !                   one block per thread, hence threads.
     ! That replaces the 32-block default, which existed to absorb a walk
@@ -1288,13 +1288,9 @@ contains
     ! knob (h_store_flush_row) instead of writing a wrong table.
     ! QP_STORE_H_WINDOW overrides both.
     if (.not. h_win_env) then
-       if (repr == HS_REPR_MAP) then
-          f_win = max(2, 2*omp_get_max_threads())
-       else
-          f_win = max(2, omp_get_max_threads())
-       endif
+       f_win = max(2, nthreads)
        write(6,'(2(A,I0))') 'store_h: reorder window = ', f_win, &
-            ' blocks, threads = ', omp_get_max_threads()
+            ' blocks, threads = ', nthreads
     endif
     allocate(wblk(f_win))
     w_nnz = 0_8
@@ -2200,12 +2196,8 @@ contains
   end subroutine h_store_free_tiers
 
   integer function h_store_errno()
-    ! Current POSIX errno (glibc exposes it through __errno_location).
-    type(c_ptr) :: p
-    integer(c_int), pointer :: pe
-    p = c_errno_loc()
-    call c_f_pointer(p, pe)
-    h_store_errno = int(pe)
+    ! Current POSIX errno, returned by the portable C helper.
+    h_store_errno = int(c_errno())
   end function h_store_errno
 
   subroutine h_store_unlink_best(path)

@@ -30,6 +30,7 @@ diagonalize_h
  .. hlist:: 
     :columns: 3 
  
+    * :c:func:`json_init` 
     * :c:func:`routine` 
  
  Touches: 

@@ -1929,6 +1929,7 @@ Index of Subroutines/Functions
     * :c:func:`h_apply_mp2_selection_monoexc` 
     * :c:func:`h_func` 
     * :c:func:`h_s2_u_0_nstates_openmp` 
+    * :c:func:`h_s2_u_0_nstates_openmp_fingerprint` 
     * :c:func:`h_s2_u_0_nstates_openmp_work` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_1` 
     * :c:func:`h_s2_u_0_nstates_openmp_work_1_cholesky` 

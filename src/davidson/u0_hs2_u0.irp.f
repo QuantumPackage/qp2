@@ -112,7 +112,7 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   integer :: k
   double precision, allocatable  :: u_t(:,:), v_t(:,:), s_t(:,:)
   double precision :: st0, st1
-  PROVIDE psi_det mo_num
+  PROVIDE N_int nthreads_davidson store_h
   allocate(u_t(N_st,N_det),v_t(N_st,N_det),s_t(N_st,N_det))
 
   do k=1,N_st
@@ -130,10 +130,11 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   call wall_time(st1)
   call davidson_apply_stats_add('transp_in', st1-st0)
 
-  call h_store_set_det_fingerprint(h_store_det_fingerprint(psi_det(1,1,1), &
-       int(N_int, 8), int(N_det, 8), mo_num))
+  if (store_h) then
+    call H_S2_u_0_nstates_openmp_fingerprint(N_int, N_det)
+  endif
   if (h_store_maybe_begin(N_st, N_det, N_int, u_t, do_mo_cholesky, &
-       n_det_max_full, qp_max_mem)) then
+       n_det_max_full, qp_max_mem, nthreads_davidson)) then
   endif
   call H_S2_u_0_nstates_openmp_work(v_t,s_t,u_t,N_st,sze,1_size_t,N_det,0,1)
   call h_store_conn_acc_add(davidson_apply_stats_conn_kept_total())
@@ -163,6 +164,22 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
     call dset_order_big(u_0(1,k),psi_bilinear_matrix_order_reverse,N_det)
   enddo
 
+end
+
+
+subroutine H_S2_u_0_nstates_openmp_fingerprint(n_int_in,n_det_in)
+ use sizet
+  use h_store_mod
+  implicit none
+  BEGIN_DOC
+  ! Compute and record the determinant-set fingerprint for the stored-H file.
+  ! This callee owns the determinant providers; the dispatcher calls it only
+  ! when store_h is enabled, so the disabled path does not build psi_det.
+  END_DOC
+  integer(size_t), intent(in) :: n_int_in, n_det_in
+  PROVIDE psi_det mo_num
+  call h_store_set_det_fingerprint(h_store_det_fingerprint(psi_det(1,1,1), &
+       int(n_int_in, 8), int(n_det_in, 8), mo_num))
 end
 
 
@@ -215,7 +232,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
 
   double precision               :: hij, sij
   integer(size_t)                :: i,j,k
-  integer(size_t)                :: l, kk
+  integer(size_t)                :: l, kk, nzero
   integer(size_t)                :: k_a, k_b, l_a, l_b
   integer                        :: m_a, m_b
   integer                        :: istate
@@ -249,6 +266,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   double precision, allocatable  :: utl(:,:)
   integer, parameter             :: block_size=8192
   logical                        :: u_is_sparse
+  integer                        :: schedule_chunk
   double precision, allocatable  :: hij_block(:), sij_block(:)
 
   ! T1 step 3: stored apply.  If the store for this Davidson call was
@@ -287,6 +305,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
 
   if (.not.compute_singles) then
     provide singles_alpha_csc
+    provide singles_alpha_csc_idx
     provide singles_beta_csc
     provide singles_beta_csc_idx
   endif
@@ -303,7 +322,9 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   ! -------------------------------------------------
 
   PROVIDE N_int nthreads_davidson
-  !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads_davidson)        &
+  schedule_chunk = merge(BLK_ROWS, 64, h_hook_record)
+  nzero = 1
+  !$OMP PARALLEL DEFAULT(NONE) NUM_THREADS(nthreads_davidson)        &
       !$OMP   SHARED(psi_bilinear_matrix_rows, N_det,                &
       !$OMP          psi_bilinear_matrix_columns,                    &
       !$OMP          psi_det_alpha_unique, psi_det_beta_unique,      &
@@ -317,8 +338,10 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
       !$OMP          istart, iend, istep, irp_here, v_t, s_t,        &
       !$OMP          ishift, idx0, u_t, maxab, compute_singles,      &
       !$OMP          singles_alpha_csc,singles_alpha_csc_idx,        &
-      !$OMP          singles_beta_csc,singles_beta_csc_idx)          &
-      !$OMP   PRIVATE(krow, kcol, tmp_det, spindet, k_a, k_b, i,     &
+      !$OMP          singles_beta_csc,singles_beta_csc_idx,           &
+      !$OMP          schedule_chunk, h_hook_record, h_hook_estimate,  &
+      !$OMP          nzero, irp_is_built)                                           &
+      !$OMP   PRIVATE(krow, kcol, tmp_det, spindet, k_a, k_b, i, j, k, &
       !$OMP          lcol, lrow, l_a, l_b, utl, kk, u_is_sparse,     &
       !$OMP          buffer, doubles, n_doubles, umax, tmp_det4,     &
       !$OMP          tmp_det2, hij, sij, idx, buffer_lrow, l, kcol_prev,  &
@@ -341,7 +364,6 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   kcol_prev=-1
 
   ! Check if u has multiple zeros
-  kk=1 ! Avoid division by zero
   !$OMP DO
   do k=1,N_det
     umax = 0.d0
@@ -350,17 +372,17 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
     enddo
     if (umax < 1.d-20) then
       !$OMP ATOMIC
-      kk = kk+1
+      nzero = nzero+1
     endif
   enddo
   !$OMP END DO
-  u_is_sparse = N_det / kk < 20  ! 5%
+  u_is_sparse = N_det / nzero < 20  ! 5%
 
   ASSERT (iend <= N_det)
   ASSERT (istart > 0)
   ASSERT (istep  > 0)
 
-  !$OMP DO SCHEDULE(dynamic,64)
+  !$OMP DO SCHEDULE(dynamic,schedule_chunk)
   do k_a=istart+ishift,iend,istep
 
     ! One visit per determinant, and the visit produces the complete row:
@@ -890,7 +912,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
   double precision               :: hij, sij
   integer(size_t)                :: i,j,k
-  integer(size_t)                :: l, kk
+  integer(size_t)                :: l, kk, nzero
   integer(size_t)                :: k_a, k_b, l_a, l_b
   integer                        :: m_a, m_b
   integer                        :: istate
@@ -971,7 +993,9 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
 
   if (.not.compute_singles) then
     provide singles_alpha_csc
+    provide singles_alpha_csc_idx
     provide singles_beta_csc
+    provide singles_beta_csc_idx
   endif
 
 
@@ -1002,8 +1026,9 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
   ! for a 114-MO apply), and an in-region zero write would race with
   ! thread 0's first increment and lose the count.
   n_slabs_exec = 0
+  nzero = 1
 
-  !$OMP PARALLEL DEFAULT(SHARED) NUM_THREADS(nthreads_davidson)        &
+  !$OMP PARALLEL DEFAULT(NONE) NUM_THREADS(nthreads_davidson)        &
       !$OMP   SHARED(psi_bilinear_matrix_rows, N_det,                &
       !$OMP          psi_bilinear_matrix_columns,                    &
       !$OMP          psi_det_alpha_unique, psi_det_beta_unique,      &
@@ -1018,8 +1043,11 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
       !$OMP          ishift, idx0, u_t, maxab, compute_singles,      &
       !$OMP          singles_alpha_csc,singles_alpha_csc_idx,        &
       !$OMP          singles_beta_csc,singles_beta_csc_idx,          &
-      !$OMP          integral, count, count_max)           &
-      !$OMP   PRIVATE(krow, kcol, tmp_det, spindet, k_a, k_b, i,     &
+      !$OMP          integral, count, count_max,            &
+      !$OMP          norb_block, n_slabs_exec, mo_num,       &
+      !$OMP          mo_integrals_map, h_hook_record,        &
+      !$OMP          h_hook_estimate, nzero, irp_is_built)                 &
+      !$OMP   PRIVATE(krow, kcol, tmp_det, spindet, k_a, k_b, i, j, k, &
       !$OMP          lcol, lrow, l_a, l_b, utl, kk, u_is_sparse,     &
       !$OMP          buffer, doubles, n_doubles, umax, tmp_det4,     &
       !$OMP          tmp_det2, hij, sij, idx, buffer_lrow, l, kcol_prev,  &
@@ -1040,7 +1068,6 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
       tmp_det4($N_int,block_size), hij_block(block_size), sij_block(block_size))
 
   ! Check if u has multiple zeros
-  kk=1 ! Avoid division by zero
   call wall_time(st0)
   !$OMP DO
   do k=1,N_det
@@ -1050,13 +1077,13 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
     enddo
     if (umax < 1.d-20) then
       !$OMP ATOMIC
-      kk = kk+1
+      nzero = nzero+1
     endif
   enddo
   !$OMP END DO
   call wall_time(st1)
   call davidson_apply_stats_add('uscan', st1-st0)
-  u_is_sparse = N_det / kk < 20  ! 5%
+  u_is_sparse = N_det / nzero < 20  ! 5%
 
   ASSERT (iend <= N_det)
   ASSERT (istart > 0)

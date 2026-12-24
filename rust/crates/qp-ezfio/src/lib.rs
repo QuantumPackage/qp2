@@ -1,7 +1,7 @@
 //! QP2 tool-layer API over `ezfio_core` (the ezfio-rs implementation of the
 //! EZFIO on-disk format).
 //!
-//! This crate is what the QP2 tools link: the directory handle, the 331-key
+//! This crate is what the QP2 tools link: the directory handle, the 338-key
 //! registry and the directory-level operations (listing, removal). **No
 //! payload byte is formatted or parsed here.** Every read and write is
 //! delegated to [`ezfio_core::ops`], the same implementation the Fortran,
@@ -88,7 +88,7 @@
 //! [`EzFio::groups`], [`EzFio::keys`], [`EzFio::has`] and [`EzFio::remove`]
 //! list and delete attributes.
 //!
-//! [`StaticRegistry`] holds the 331 attributes declared by the QP2 modules and
+//! [`StaticRegistry`] holds the 338 attributes declared by the QP2 modules and
 //! is used by the typed accessors to reject a call whose Rust **type**
 //! contradicts the `EZFIO.cfg` declaration, and — on the write path only — a
 //! write whose **shape** does. Reads never consult the declared extents: the

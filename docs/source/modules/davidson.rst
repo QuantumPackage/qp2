@@ -1489,14 +1489,14 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`do_mo_cholesky`
-       * :c:data:`mo_num`
        * :c:data:`n_det`
        * :c:data:`n_det_max_full`
        * :c:data:`n_int`
+       * :c:data:`nthreads_davidson`
        * :c:data:`psi_bilinear_matrix_order_reverse`
        * :c:data:`psi_bilinear_matrix_values`
-       * :c:data:`psi_det`
        * :c:data:`qp_max_mem`
+       * :c:data:`store_h`
 
     Called by:
 
@@ -1514,11 +1514,48 @@ Subroutines / functions
        * :c:func:`davidson_apply_stats_add`
        * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
+       * :c:func:`h_s2_u_0_nstates_openmp_fingerprint`
        * :c:func:`h_s2_u_0_nstates_openmp_work`
        * :c:func:`h_store_apply_finish`
        * :c:func:`h_store_conn_acc_add`
-       * :c:func:`h_store_set_det_fingerprint`
        * :c:func:`wall_time`
+
+ 
+.. c:function:: void h_s2_u_0_nstates_openmp_fingerprint(void)
+
+
+    File : :file:`davidson/u0_hs2_u0.irp.f`
+
+    .. code:: fortran
+
+        subroutine H_S2_u_0_nstates_openmp_fingerprint(n_int_in,n_det_in)
+
+
+    Compute and record the determinant-set fingerprint for the stored-H file.
+    This callee owns the determinant providers; the dispatcher calls it only
+    when store_h is enabled, so the disabled path does not build psi_det.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`psi_det`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`h_s2_u_0_nstates_openmp`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`h_store_set_det_fingerprint`
 
  
 .. c:function:: void h_s2_u_0_nstates_openmp_work(void)
@@ -1567,7 +1604,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -1627,7 +1664,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -1697,7 +1734,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_1_gather(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -1783,7 +1820,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -1843,7 +1880,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -1913,7 +1950,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_2_gather(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -1999,7 +2036,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2059,7 +2096,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2129,7 +2166,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_3_gather(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2215,7 +2252,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2275,7 +2312,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2345,7 +2382,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_4_gather(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2431,7 +2468,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2491,7 +2528,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_cholesky(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 
@@ -2561,7 +2598,7 @@ Subroutines / functions
 .. c:function:: void h_s2_u_0_nstates_openmp_work_n_int_gather(void)
 
 
-    File : :file:`davidson/u0_hs2_u0.irp.f_template_2079`
+    File : :file:`davidson/u0_hs2_u0.irp.f_template_2106`
 
     .. code:: fortran
 

@@ -2,6 +2,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+
+/* Return the current POSIX errno without exposing a libc-specific accessor. */
+int qp_errno(void)
+{
+  return errno;
+}
 
 /* Return large malloc chunks to the OS (glibc).  No-op elsewhere.
  * Called by davidson/h_store.f90 after freeing the stored-H arrays
