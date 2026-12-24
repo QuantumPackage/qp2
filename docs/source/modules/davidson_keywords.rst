@@ -80,7 +80,7 @@ EZFIO parameters
  
 .. option:: store_h_file
  
-    Format R stored-Hamiltonian file replayed by the |store_h| store. Empty selects the default scratch file <EZFIO>/work/store_h.fmtR (a disk file under the EZFIO's work/, not RAM-only). The file is valid for its determinant set and integral representation (the header carries a representation tag and a determinant-set fingerprint) and is rewritten whenever the store is rebuilt. An MO orbital rotation at fixed determinants is not detected -- delete the file after one.
+    Format R stored-Hamiltonian file for the |store_h| store. Empty selects the default scratch file <EZFIO>/work/store_h.fmtR (a disk file under the EZFIO's work/, not RAM-only). An explicit path is kept after the call, but pre-existing files are not replayed across Davidson calls: each call replays only its own published file. The header records the integral representation, determinant-set fingerprint, and per-call generation.
  
  
 .. option:: store_h_io
@@ -150,12 +150,12 @@ Providers
         character*(256)	:: store_h_file	
 
 
-    Format R stored-Hamiltonian file replayed by |store_h|. Empty selects
-    the default scratch file <EZFIO>/work/store_h.fmtR (a disk file under
-    the EZFIO's work/, not RAM-only). The file is valid for its
-    determinant set and integral representation (header representation tag
-    and determinant-set fingerprint); an MO orbital rotation at fixed
-    determinants is not detected -- delete the file after one.
+    Format R stored-Hamiltonian file for |store_h|. Empty selects the
+    default scratch file <EZFIO>/work/store_h.fmtR (a disk file under the
+    EZFIO's work/, not RAM-only). An explicit path is kept after the call,
+    but pre-existing files are not replayed across Davidson calls: each call
+    replays only its own published file. The header records the integral
+    representation, determinant-set fingerprint, and per-call generation.
 
     Needs:
 

@@ -17,8 +17,6 @@ subroutine run_optimization_mos_CIPSI
   integer :: nb_iter,i
   logical :: not_converged
 
-  call json_init('cipsi_orb_opt')
-
   PROVIDE psi_det psi_coef all_mo_integrals ao_pseudo_integrals
   allocate(Ev(N_states),PT2(N_states))
 

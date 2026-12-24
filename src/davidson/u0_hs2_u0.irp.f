@@ -130,7 +130,7 @@ subroutine H_S2_u_0_nstates_openmp(v_0,s_0,u_0,N_st,sze)
   call wall_time(st1)
   call davidson_apply_stats_add('transp_in', st1-st0)
 
-  if (store_h) then
+  if (h_store_fingerprint_needed(N_det, n_det_max_full)) then
     call H_S2_u_0_nstates_openmp_fingerprint(N_int, N_det)
   endif
   if (h_store_maybe_begin(N_st, N_det, N_int, u_t, do_mo_cholesky, &
@@ -280,8 +280,10 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int(v_t,s_t,u_t,N_st,sze,istart,iend,
   ! below and replayed here; the file header records which representation
   ! wrote it and h_store refuses a mismatch.
   if (h_store_is_ready(N_st)) then
-    call h_store_apply_work(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)
-    return
+    if (h_store_apply_work(v_t,s_t,u_t,N_st,sze,istart,iend,ishift,istep)) return
+    v_t = 0.d0
+    s_t = 0.d0
+    call h_store_apply_abort()
   endif
   if (do_mo_cholesky) then
     ! The store's build apply for a Cholesky space is the row-complete
@@ -1514,7 +1516,7 @@ subroutine H_S2_u_0_nstates_openmp_work_$N_int_cholesky(v_t,s_t,u_t,N_st,sze,ist
           ASSERT (lcol <= N_det_beta_unique)
 
           call get_double_excitation_spin(tmp_det(1,2), &
-                                          psi_det_alpha_unique(1,lcol), exc, &
+                                          psi_det_beta_unique(1,lcol), exc, &
                                           phase, int($N_int,size_t))
           i_=exc(1,1,1)
           j_=exc(2,1,1)

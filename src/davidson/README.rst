@@ -112,27 +112,25 @@ Files and scratch space
 .......................
 
 Nothing is written in the current directory or in a system temporary
-directory.  Every artefact lives **flat** in ``<EZFIO>/work/``, the
-directory QP3 already uses for its own scratch, and never in a
-subdirectory: two jobs never share an EZFIO.  The default file is
-``<EZFIO>/work/store_h.fmtR``, where ``<EZFIO>`` is the
-``ezfio_filename`` provider that the driver passes in; an explicit
-``store_h_file`` path wins.  The payload is written to ``<file>.part``
-and renamed into place only once the header and the block table are on
-disk, so a killed run can never leave a half-written ``.fmtR`` that a
-later run would trust; a leftover ``.part`` is overwritten and never
-read.
+directory.  The default file is ``<EZFIO>/work/store_h.fmtR``, where
+``<EZFIO>`` is the ``ezfio_filename`` provider that the driver passes
+in.  An explicit ``store_h_file`` path is used verbatim and may be
+outside ``work/``.  The writer uses a unique same-directory temporary
+path, ``<file>.part<generation>`` (the default base is
+``<EZFIO>/work/store_h.part``), and renames it into place only after the
+header and block table are complete.  A killed run can therefore leave a
+temporary file, but never a partially published ``.fmtR`` that a later
+run would trust.
 
-At the end of the Davidson call the ``.part`` is removed, and the Format
-R file is removed too **when it sits at the default path** -- it is a
-per-call cache and nothing else.  A file named by an explicit
-``store_h_file`` is **kept**, because pointing the keyword at a path is
-how a benchmark or a repeat run on an unchanged determinant space reuses
-a table across calls.  The replay itself is **read-only**: ``buf``,
-``mmap`` and ``direct`` only open the file for reading and create
-nothing.
+At the end of the Davidson call the temporary file is removed, and the
+Format R file is removed too **when it sits at the default path**.  A
+file named by an explicit ``store_h_file`` is **kept**, but it is not
+replayed by a later Davidson call: replay is restricted to the file
+published by the current call and its generation.  The replay itself is
+**read-only**: ``buf``, ``mmap`` and ``direct`` only open the file for
+reading and create nothing.
 
-The file, version 4
+The file, version 5
 ...................
 
 Fixed width and portable.  A 256-byte header of 32 little-endian int64
@@ -140,14 +138,12 @@ fields is written last, so a truncated file fails on the magic:
 ``QPRFMT03``, version, ``N_det``, ``nnz``, ``N_int``, ``N_st``, total
 bytes, number of blocks, rows per block, the block table's offset and
 length, ``s2_nnz``, the largest block payloads, the integral
-representation, and the determinant-set fingerprint
+representation, the determinant-set fingerprint
 (``h_store_det_fingerprint``: 64-bit FNV-1a over ``mo_num`` and
-``psi_det``).  Versions 3 and 4 differ from version 2 in that header
-contract only, not in the byte layout; a version 3 file is refused by
-the version check and rewritten, a version 2 file carries no
-representation tag and is refused by name, and so is version 1
-(``QPRFMT01``, which held the whole table in RAM and cast its counts to
-32 bits).
+``psi_det``), and the writer generation.  The generation occupies header
+slot 19 and is checked when a published file is reopened.  Only version
+5 is accepted; versions 1--4 are refused by name and are not replayed.
+The magic remains ``QPRFMT03``; the numeric header version is 5.
 
 The table holds 8 int64 per block (offset, span, rows, cols bytes,
 values, S^2 entries, first row).  Rows are grouped in blocks of 4096;
@@ -178,15 +174,18 @@ Failure modes
    untouched.
 #. a file for another expansion (``N_det``, ``N_int`` or ``N_st``), for
    the other representation, for another determinant set (fingerprint),
-   or not a Format R version 4 file: one message naming the reason, the
-   file ignored, a new one written.  An MO orbital rotation at fixed
-   determinants is not detected -- delete the file after one.
+   or not a Format R version 5 file: one message naming the reason, the
+   file ignored.  Pre-existing explicit files are never replayed across
+   Davidson calls; a new call writes its own file instead.
 #. ``O_DIRECT`` unsupported by the filesystem, ``mmap`` failing, or a
    tier allocation failing: the tier diagnostic is printed once and the
    run walks on the fly for the rest of the call; the file is never
    deleted or rewritten on a tier failure.
-#. the builder's consistency checks (see below) stop the run rather than
-   replay a table that is missing connections.
+#. malformed block geometry, an incomplete store, or an optional write
+   failure: the store is discarded and the apply walks on the fly instead
+   of replaying partial data.  The writer's internal row-consistency
+   invariant is different: a violation is a programming error and stops
+   the run rather than silently publishing a corrupt table.
 
 The builder: one complete row per visit
 .......................................
@@ -256,18 +255,19 @@ water/cc-pVDZ CIPSI fixture ``qmcchem2-cipsi/sweep/n1000/h2o.ezfio``
    all inside the 1e-10 gate and inside the jitter floor above
    (``v2_buf.log``, ``v2_mmap.log``, ``v2_direct.log``).
 #. **Placement and cleanup, observed**: after the default-path call
-   ``ls -la <EZFIO>/work/`` is empty -- no ``store_h.fmtR``, no
-   ``.part``; with an explicit ``store_h_file`` the file survives
+   ``ls -la <EZFIO>/work/`` is empty -- no ``store_h.fmtR`` and no
+   ``store_h.part*`` temporary files; with an explicit ``store_h_file`` the file survives
    (``-rw-rw-r-- 1789952 .../work/explicit_store_h.fmtR``) and nothing
    else is left (``v2_file.log``).
 #. **Memory**: peak RSS 81.4 MB with the store against 81.1 MB for the
    same run walking (``/usr/bin/time -v``), i.e. the store's own
    footprint is at most one block here (the whole 1407-row table is one
    block).  The writer holds only the blocks that are open at once, and
-   the window slots are allocated on demand: raising ``f_win`` from 2
-   (the map default, ``2 x threads``) to 32 with ``QP_STORE_H_WINDOW``
-   moved peak RSS by -1.3 MB (80.2 vs 81.4 MB), because an idle slot
-   costs a descriptor, not a block.  On a larger space of the same kind
+   the window slots are allocated on demand.  The default window is
+   ``max(2, nthreads_davidson)`` for both representations; setting
+   ``QP_STORE_H_WINDOW`` overrides it.  The historical raising of
+   ``f_win`` from 2 to 32 moved peak RSS by -1.3 MB (80.2 vs 81.4 MB),
+   because an idle slot costs a descriptor, not a block.  On a larger space of the same kind
    (22539 determinants, 6 blocks, ``nnz = 4684654``, 45.7 MB of file)
    the peak RSS is 128.8 MB and the writer still never holds more than
    2 blocks (2 x 7.62 MB): the table is never materialised, so the
@@ -285,7 +285,7 @@ water/cc-pVDZ CIPSI fixture ``qmcchem2-cipsi/sweep/n1000/h2o.ezfio``
    ``store_h: writer high-water = 110.910 MB, window = 2 blocks``,
    ``store_h: build time = 138.1 s``; no arm prints ``row changed before
    its diagonal``, and ``work/`` holds only its pre-existing ``empty``
-   and ``.version`` after every arm (no ``.fmtR``, no ``.part``).  The
+   and ``.version`` after every arm (no published store or temporary payload).  The
    five roots are identical to all 16 digits ``fci/energy.gz`` stores,
    first root:
 
@@ -355,9 +355,10 @@ differential gate: the pre-merge binary of this branch (``a0d58d81``,
 saved before the single-pass merge; the pristine ``a8388a2f`` tree cannot
 be built on this machine, see step 005) and this branch, same fixture,
 same threads, ``store_h false``, must give identical energies and
-``N_det``.  ``a8388a2f`` and ``Cholesky`` cannot gate this change at all:
-the Cholesky body is not executed when ``do_mo_cholesky`` is true, so a
-Cholesky fixture cannot see a map-body change.
+``N_det``.  The map and Cholesky bodies are alternative entry paths: when
+``do_mo_cholesky`` is true, the Cholesky walk or gather runs and returns
+before the map body.  A map-body gate must therefore use
+``do_mo_cholesky=false``; a Cholesky fixture cannot see a map-body change.
 
 Known blocker, outside this change
 ..................................
@@ -426,16 +427,18 @@ measured at 375071 determinants:
    count.
 #. peak RAM of the writer, at the O(open blocks x block) design point:
    at 1 thread **~78 MB** (one 4096-row block of ~78 MB at these
-   degrees: the map window is 2 x threads but a build only opens what it
-   ships, and the Cholesky gather's window is ``threads`` blocks, one
-   open block per thread) and, at 16 threads, **~1.25 GB** (8 to 32
-   blocks depending on the representation); the reader needs **one
-   block, ~78 MB**, plus 64 B per block of block table (19 kB at 293
-   blocks).  Both builds meet this bound -- the map body closes every
-   row, the Cholesky gather closes every row in one visit, and the
-   window is a bound rather than an allocation: slots allocate on
-   demand, and ``store_h: writer high-water`` prints what was actually
-   held.  Measured anchor on N2 (degree 929, 62 blocks of 4096 rows):
+   degrees: both builders default to ``max(2, nthreads)`` window slots,
+   but a build only opens what it ships, one open block per thread) and,
+   at 16 threads, the default is 16 slots; ``QP_STORE_H_WINDOW`` can
+   override that bound.  The
+   reader needs **one block, ~78 MB**, plus 64 B per block of block table
+   (19 kB at 293 blocks), and its per-team decode arrays are included in
+   the replay budget.  Both builds meet this bound -- the map body closes
+   every row, the Cholesky gather closes every row in one visit, and the
+   window is a bound rather than an allocation: slots allocate on demand.
+   The high-water diagnostic counts retained capacities after retirement
+   as well as open slots; historical numbers predating that accounting
+   are not comparable.  Measured anchor on N2 (degree 929, 62 blocks of 4096 rows):
    high-water 110.910 MB, i.e. the two window slots' blocks at ~55 MB
    each, and the same 110.910 MB with the window raised to 8 -- so the
    ``4096 x degree x ~9.3 B`` per-block estimate above stands, and 78 MB

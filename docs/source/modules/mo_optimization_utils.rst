@@ -665,7 +665,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`json_add`
-       * :c:func:`json_init`
        * :c:func:`run_orb_opt_trust_v2`
        * :c:func:`run_stochastic_cipsi`
        * :c:func:`state_average_energy`

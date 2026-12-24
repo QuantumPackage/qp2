@@ -3,11 +3,60 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <stdint.h>
+#include <time.h>
 
 /* Return the current POSIX errno without exposing a libc-specific accessor. */
 int qp_errno(void)
 {
   return errno;
+}
+
+/* Open a file with the platform's direct-I/O flag, if it exists. */
+int qp_open_direct(const char *path, int flags)
+{
+#ifdef O_DIRECT
+  return open(path, flags | O_DIRECT, 0);
+#else
+  (void) path;
+  (void) flags;
+  return -1;
+#endif
+}
+
+/* Return a process-unique generation for a stored-H temporary/file. */
+int64_t qp_generation(void)
+{
+  static unsigned long long counter = 0;
+  struct timespec ts;
+  unsigned long long value;
+  clock_gettime(CLOCK_REALTIME, &ts);
+  value = (unsigned long long) ts.tv_sec * 1000000000ULL +
+          (unsigned long long) ts.tv_nsec;
+  value ^= (unsigned long long) getpid() << 32;
+  value += (unsigned long long) __sync_add_and_fetch(&counter, 1);
+  return (int64_t) value;
+}
+
+/* Read the generation stored in header slot 19 from an open descriptor. */
+int64_t qp_fd_generation(int fd)
+{
+  unsigned char buffer[19 * 8];
+  int64_t generation;
+  ssize_t got = pread(fd, buffer, sizeof buffer, 0);
+  if (got != (ssize_t) sizeof buffer) return -1;
+  memcpy(&generation, buffer + 18 * 8, sizeof generation);
+  return generation;
+}
+
+/* Compare two open descriptors without reading through O_DIRECT. */
+int qp_same_file(int a, int b)
+{
+  struct stat sa, sb;
+  if (fstat(a, &sa) != 0 || fstat(b, &sb) != 0) return 0;
+  return sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino;
 }
 
 /* Return large malloc chunks to the OS (glibc).  No-op elsewhere.

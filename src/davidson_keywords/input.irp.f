@@ -28,14 +28,15 @@ END_PROVIDER
 ! ---
 
 BEGIN_PROVIDER [ character*(256), store_h_file ]
+  use qp_json, only: json_add
   implicit none
   BEGIN_DOC
-! Format R stored-Hamiltonian file replayed by |store_h|. Empty selects
-! the default scratch file <EZFIO>/work/store_h.fmtR (a disk file under
-! the EZFIO's work/, not RAM-only). The file is valid for its
-! determinant set and integral representation (header representation tag
-! and determinant-set fingerprint); an MO orbital rotation at fixed
-! determinants is not detected -- delete the file after one.
+! Format R stored-Hamiltonian file for |store_h|. Empty selects the
+! default scratch file <EZFIO>/work/store_h.fmtR (a disk file under the
+! EZFIO's work/, not RAM-only). An explicit path is kept after the call,
+! but pre-existing files are not replayed across Davidson calls: each call
+! replays only its own published file. The header records the integral
+! representation, determinant-set fingerprint, and per-call generation.
   END_DOC
 
   logical                        :: has
@@ -48,6 +49,7 @@ BEGIN_PROVIDER [ character*(256), store_h_file ]
     else
       store_h_file = ''
     endif
+    call json_add('/input/davidson_keywords/store_h_file', store_h_file)
   endif
 
 END_PROVIDER
@@ -55,6 +57,7 @@ END_PROVIDER
 ! ---
 
 BEGIN_PROVIDER [ integer, store_h_io ]
+  use qp_json, only: json_add
   implicit none
   BEGIN_DOC
 ! IO tier of the |store_h| store file (default file included):
@@ -71,6 +74,7 @@ BEGIN_PROVIDER [ integer, store_h_io ]
     else
       store_h_io = 0
     endif
+    call json_add('/input/davidson_keywords/store_h_io', store_h_io)
   endif
 
 END_PROVIDER
