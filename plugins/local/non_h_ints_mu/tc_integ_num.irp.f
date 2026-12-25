@@ -13,9 +13,10 @@
   END_DOC
 
   implicit none
-  integer                       :: ipoint, i, j, m, jpoint
+  integer                       :: ipoint, m
   integer                       :: n_blocks, n_this
-  integer                       :: i_blocks, ii
+  integer                       :: i_blocks, ii, jj, n_j, n_r2
+  double precision              :: beta
   double precision              :: time0, time1
   double precision              :: mem, n_double
   double precision, allocatable :: tmp(:,:,:)
@@ -26,21 +27,11 @@
 
   PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra
 
-  allocate(tmp(n_points_extra_final_grid,ao_num,ao_num))
-  !$OMP PARALLEL               &
-  !$OMP DEFAULT (NONE)         &
-  !$OMP PRIVATE (j, i, jpoint) &
-  !$OMP SHARED (tmp, ao_num, n_points_extra_final_grid, final_weight_at_r_vector_extra, aos_in_r_array_extra_transp)
-  !$OMP DO COLLAPSE(2)
-  do j = 1, ao_num
-    do i = 1, ao_num
-      do jpoint = 1, n_points_extra_final_grid
-        tmp(jpoint,i,j) = final_weight_at_r_vector_extra(jpoint) * aos_in_r_array_extra_transp(jpoint,i) * aos_in_r_array_extra_transp(jpoint,j)
-      enddo
-    enddo
-  enddo
-  !$OMP END DO
-  !$OMP END PARALLEL
+  ! r2 is treated by blocks of points, to limit the size of tmp
+  n_r2 = min(2048, n_points_extra_final_grid)
+  if (j2e_type == 'Qmckl') n_r2 = n_points_extra_final_grid ! few r1 per block
+  allocate(tmp(n_r2,ao_num,ao_num))
+  call ao_products_extra_grid(1, n_r2, n_r2, tmp)
 
   if (j2e_type == 'Qmckl') then
     ! Bound the number of electron pairs held by the QMCkl context.
@@ -76,14 +67,22 @@
     endif
 
     ! Use both results before reusing the pair-grid workspace for the next block.
-    do m = 1, 3
-      call dgemm('T','N',ao_num*ao_num,n_this,n_points_extra_final_grid,1.d0, &
-          tmp,n_points_extra_final_grid,tmp_grad1_u12(1,1,m),n_points_extra_final_grid, &
-          0.d0,int2_grad1_u12_ao_num(1,1,ii,m),ao_num*ao_num)
+    do jj = 1, n_points_extra_final_grid, n_r2
+      n_j = min(n_r2, n_points_extra_final_grid - jj + 1)
+      if (n_r2 < n_points_extra_final_grid) then
+        call ao_products_extra_grid(jj, n_j, n_r2, tmp)
+      endif
+      beta = 1.d0
+      if (jj == 1) beta = 0.d0
+      do m = 1, 3
+        call dgemm('T','N',ao_num*ao_num,n_this,n_j,1.d0, &
+            tmp,n_r2,tmp_grad1_u12(jj,1,m),n_points_extra_final_grid, &
+            beta,int2_grad1_u12_ao_num(1,1,ii,m),ao_num*ao_num)
+      enddo
+      call dgemm('T','N',ao_num*ao_num,n_this,n_j,-0.5d0, &
+          tmp,n_r2,tmp_grad1_u12_squared(jj,1),n_points_extra_final_grid, &
+          beta,int2_grad1_u12_square_ao_num(1,1,ii),ao_num*ao_num)
     enddo
-    call dgemm('T','N',ao_num*ao_num,n_this,n_points_extra_final_grid,-0.5d0, &
-        tmp,n_points_extra_final_grid,tmp_grad1_u12_squared,n_points_extra_final_grid, &
-        0.d0,int2_grad1_u12_square_ao_num(1,1,ii),ao_num*ao_num)
   enddo
 
   deallocate(tmp_grad1_u12, tmp_grad1_u12_squared)
@@ -109,7 +108,8 @@ END_PROVIDER
   END_DOC
 
   implicit none
-  integer                       :: ipoint, i, j, m, jpoint
+  integer                       :: m, jj, n_j, n_r2
+  double precision              :: beta
   double precision              :: time0, time1
   double precision, allocatable :: tmp(:,:,:)
 
@@ -119,32 +119,24 @@ END_PROVIDER
   PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra
   PROVIDE grad1_u12_num grad1_u12_squared_num
 
-  allocate(tmp(n_points_extra_final_grid,ao_num,ao_num))
-  !$OMP PARALLEL               &
-  !$OMP DEFAULT (NONE)         &
-  !$OMP PRIVATE (j, i, jpoint) &
-  !$OMP SHARED (tmp, ao_num, n_points_extra_final_grid, final_weight_at_r_vector_extra, aos_in_r_array_extra_transp)
-  !$OMP DO SCHEDULE (static)
-  do j = 1, ao_num
-    do i = 1, ao_num
-      do jpoint = 1, n_points_extra_final_grid
-        tmp(jpoint,i,j) = final_weight_at_r_vector_extra(jpoint) * aos_in_r_array_extra_transp(jpoint,i) * aos_in_r_array_extra_transp(jpoint,j)
-      enddo
+  ! r2 is treated by blocks of points, to limit the size of tmp
+  n_r2 = min(2048, n_points_extra_final_grid)
+  allocate(tmp(n_r2,ao_num,ao_num))
+  do jj = 1, n_points_extra_final_grid, n_r2
+    n_j = min(n_r2, n_points_extra_final_grid - jj + 1)
+    call ao_products_extra_grid(jj, n_j, n_r2, tmp)
+    beta = 1.d0
+    if (jj == 1) beta = 0.d0
+    do m = 1, 3
+      call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_j, 1.d0          &
+                , tmp(1,1,1), n_r2, grad1_u12_num(jj,1,m), n_points_extra_final_grid &
+                , beta, int2_grad1_u12_ao_num_1shot(1,1,1,m), ao_num*ao_num)
     enddo
-  enddo
-  !$OMP END DO
-  !$OMP END PARALLEL
-
-  do m = 1, 3
-    call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_points_extra_final_grid,  1.d0         &
-              , tmp(1,1,1), n_points_extra_final_grid, grad1_u12_num(1,1,m), n_points_extra_final_grid &
-              , 0.d0, int2_grad1_u12_ao_num_1shot(1,1,1,m), ao_num*ao_num) 
+    call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_j, -0.5d0             &
+              , tmp(1,1,1), n_r2, grad1_u12_squared_num(jj,1), n_points_extra_final_grid &
+              , beta, int2_grad1_u12_square_ao_num_1shot(1,1,1), ao_num*ao_num)
   enddo
   FREE grad1_u12_num
-
-  call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_points_extra_final_grid, -0.5d0              &
-            , tmp(1,1,1), n_points_extra_final_grid, grad1_u12_squared_num(1,1), n_points_extra_final_grid &
-            , 0.d0, int2_grad1_u12_square_ao_num_1shot(1,1,1), ao_num*ao_num) 
   FREE grad1_u12_squared_num
 
   deallocate(tmp)
@@ -154,6 +146,43 @@ END_PROVIDER
   call print_memory_usage()
 
 END_PROVIDER
+
+! ---
+
+subroutine ao_products_extra_grid(jj, n_j, LDA, tmp)
+
+  BEGIN_DOC
+  !
+  ! tmp(jpoint,i,j) = w(r2) \phi_i(r2) \phi_j(r2) for the n_j points of the
+  ! extra grid that start at jj
+  !
+  END_DOC
+
+  implicit none
+  integer,          intent(in)  :: jj, n_j, LDA
+  double precision, intent(out) :: tmp(LDA,ao_num,ao_num)
+  integer                       :: i, j, jpoint
+
+  PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra_transp
+
+  !$OMP PARALLEL               &
+  !$OMP DEFAULT (NONE)         &
+  !$OMP PRIVATE (j, i, jpoint) &
+  !$OMP SHARED (jj, n_j, tmp, ao_num, final_weight_at_r_vector_extra, aos_in_r_array_extra_transp)
+  !$OMP DO COLLAPSE(2)
+  do j = 1, ao_num
+    do i = 1, ao_num
+      do jpoint = 1, n_j
+        tmp(jpoint,i,j) = final_weight_at_r_vector_extra(jj+jpoint-1) &
+                        * aos_in_r_array_extra_transp(jj+jpoint-1,i)  &
+                        * aos_in_r_array_extra_transp(jj+jpoint-1,j)
+      enddo
+    enddo
+  enddo
+  !$OMP END DO
+  !$OMP END PARALLEL
+
+end
 
 ! ---
 
