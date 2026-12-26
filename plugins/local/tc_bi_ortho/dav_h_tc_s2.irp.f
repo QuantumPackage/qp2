@@ -304,22 +304,23 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! Penalty method
       ! --------------
 
-!      if (s2_eig) then
-!        h_p = s_
-!        do k=1,shift2
-!          h_p(k,k) = h_p(k,k) - expected_s2
-!        enddo
-!        if (only_expected_s2) then
-!          alpha = 0.1d0
-!          h_p = h + alpha*h_p
-!        else
-!          alpha = 0.0001d0
-!          h_p = h + alpha*h_p
-!        endif
-!      else
+      ! S^2 commutes with the TC Hamiltonian: the penalty changes the order of
+      ! the roots of the subspace, not the roots. Without it, a close state of
+      ! another spin mixes with the guess (stretched bonds).
+      if (s2_eig) then
+        if (only_expected_s2) then
+          alpha = 0.1d0
+        else
+          alpha = 0.0001d0
+        endif
+        h_p = h + alpha*s_
+        do k=1,shift2
+          h_p(k,k) = h_p(k,k) - alpha*expected_s2
+        enddo
+      else
         h_p = h
         alpha = 0.d0
-!      endif
+      endif
 
 
       ! Diagonalize h y = lambda y
