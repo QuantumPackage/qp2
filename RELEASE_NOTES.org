@@ -9,7 +9,8 @@
   - TC numeric integrals: correct path for position-dependent mu(r) and
     one-body Jastrow factors
   - TC numeric integrals: lower memory peak (grid arrays no longer duplicated,
-    second grid treated by blocks, AO to MO transformation in place)
+    second grid treated by blocks, AO to MO transformation in place,
+    normal-ordered two-body term by batches, buffers of at most 4 GB)
   - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml

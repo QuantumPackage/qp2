@@ -16,10 +16,11 @@
   integer                       :: ipoint, m
   integer                       :: n_blocks, n_this
   integer                       :: i_blocks, ii, jj, n_j, n_r2
+  integer, external             :: tc_grid_block_size
   double precision              :: beta
   double precision              :: time0, time1
-  double precision              :: mem, n_double
-  double precision, allocatable :: tmp(:,:,:)
+  integer                       :: n_ij, ao2
+  double precision, allocatable :: tmp(:,:)
   double precision, allocatable :: tmp_grad1_u12(:,:,:), tmp_grad1_u12_squared(:,:)
 
   print*, ' providing int2_grad1_u12_ao_num & int2_grad1_u12_square_ao_num ...'
@@ -30,18 +31,17 @@
   ! r2 is treated by blocks of points, to limit the size of tmp
   n_r2 = min(2048, n_points_extra_final_grid)
   if (j2e_type == 'Qmckl') n_r2 = n_points_extra_final_grid ! few r1 per block
-  allocate(tmp(n_r2,ao_num,ao_num))
+  ! only the pairs i <= j are computed: the integrals are symmetric in i,j
+  ao2  = ao_num * ao_num
+  n_ij = ao_num * (ao_num + 1) / 2
+  allocate(tmp(n_r2,n_ij))
   call ao_products_extra_grid(1, n_r2, n_r2, tmp)
 
   if (j2e_type == 'Qmckl') then
     ! Bound the number of electron pairs held by the QMCkl context.
     n_blocks = min(32, n_points_final_grid)
   else
-    call total_memory(mem)
-    mem = max(1.d0, qp_max_mem - mem)
-    n_double = mem * 1.d8
-    n_blocks = max(1, int(min(n_double / (4.d0 * n_points_extra_final_grid), &
-                              dble(n_points_final_grid))))
+    n_blocks = tc_grid_block_size(4)
   endif
 
   call write_int(6, n_blocks, 'Size of the blocks')
@@ -75,14 +75,18 @@
       beta = 1.d0
       if (jj == 1) beta = 0.d0
       do m = 1, 3
-        call dgemm('T','N',ao_num*ao_num,n_this,n_j,1.d0, &
+        call dgemm('T','N',n_ij,n_this,n_j,1.d0, &
             tmp,n_r2,tmp_grad1_u12(jj,1,m),n_points_extra_final_grid, &
-            beta,int2_grad1_u12_ao_num(1,1,ii,m),ao_num*ao_num)
+            beta,int2_grad1_u12_ao_num(1,1,ii,m),ao2)
       enddo
-      call dgemm('T','N',ao_num*ao_num,n_this,n_j,-0.5d0, &
+      call dgemm('T','N',n_ij,n_this,n_j,-0.5d0, &
           tmp,n_r2,tmp_grad1_u12_squared(jj,1),n_points_extra_final_grid, &
-          beta,int2_grad1_u12_square_ao_num(1,1,ii),ao_num*ao_num)
+          beta,int2_grad1_u12_square_ao_num(1,1,ii),ao2)
     enddo
+    do m = 1, 3
+      call ao_pairs_to_square(n_this, int2_grad1_u12_ao_num(1,1,ii,m))
+    enddo
+    call ao_pairs_to_square(n_this, int2_grad1_u12_square_ao_num(1,1,ii))
   enddo
 
   deallocate(tmp_grad1_u12, tmp_grad1_u12_squared)
@@ -110,8 +114,9 @@ END_PROVIDER
   implicit none
   integer                       :: m, jj, n_j, n_r2
   double precision              :: beta
+  integer                       :: n_ij, ao2
   double precision              :: time0, time1
-  double precision, allocatable :: tmp(:,:,:)
+  double precision, allocatable :: tmp(:,:)
 
   print*, ' providing int2_grad1_u12_ao_num_1shot & int2_grad1_u12_square_ao_num_1shot ...'
   call wall_time(time0)
@@ -121,21 +126,28 @@ END_PROVIDER
 
   ! r2 is treated by blocks of points, to limit the size of tmp
   n_r2 = min(2048, n_points_extra_final_grid)
-  allocate(tmp(n_r2,ao_num,ao_num))
+  ! only the pairs i <= j are computed: the integrals are symmetric in i,j
+  ao2  = ao_num * ao_num
+  n_ij = ao_num * (ao_num + 1) / 2
+  allocate(tmp(n_r2,n_ij))
   do jj = 1, n_points_extra_final_grid, n_r2
     n_j = min(n_r2, n_points_extra_final_grid - jj + 1)
     call ao_products_extra_grid(jj, n_j, n_r2, tmp)
     beta = 1.d0
     if (jj == 1) beta = 0.d0
     do m = 1, 3
-      call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_j, 1.d0          &
-                , tmp(1,1,1), n_r2, grad1_u12_num(jj,1,m), n_points_extra_final_grid &
-                , beta, int2_grad1_u12_ao_num_1shot(1,1,1,m), ao_num*ao_num)
+      call dgemm( "T", "N", n_ij, n_points_final_grid, n_j, 1.d0                   &
+                , tmp(1,1), n_r2, grad1_u12_num(jj,1,m), n_points_extra_final_grid &
+                , beta, int2_grad1_u12_ao_num_1shot(1,1,1,m), ao2)
     enddo
-    call dgemm( "T", "N", ao_num*ao_num, n_points_final_grid, n_j, -0.5d0             &
-              , tmp(1,1,1), n_r2, grad1_u12_squared_num(jj,1), n_points_extra_final_grid &
-              , beta, int2_grad1_u12_square_ao_num_1shot(1,1,1), ao_num*ao_num)
+    call dgemm( "T", "N", n_ij, n_points_final_grid, n_j, -0.5d0                       &
+              , tmp(1,1), n_r2, grad1_u12_squared_num(jj,1), n_points_extra_final_grid &
+              , beta, int2_grad1_u12_square_ao_num_1shot(1,1,1), ao2)
   enddo
+  do m = 1, 3
+    call ao_pairs_to_square(n_points_final_grid, int2_grad1_u12_ao_num_1shot(1,1,1,m))
+  enddo
+  call ao_pairs_to_square(n_points_final_grid, int2_grad1_u12_square_ao_num_1shot)
   FREE grad1_u12_num
   FREE grad1_u12_squared_num
 
@@ -153,34 +165,99 @@ subroutine ao_products_extra_grid(jj, n_j, LDA, tmp)
 
   BEGIN_DOC
   !
-  ! tmp(jpoint,i,j) = w(r2) \phi_i(r2) \phi_j(r2) for the n_j points of the
-  ! extra grid that start at jj
+  ! tmp(jpoint,ij) = w(r2) \phi_i(r2) \phi_j(r2) for the n_j points of the
+  ! extra grid that start at jj, and the pairs i <= j, ij = j(j-1)/2 + i
   !
   END_DOC
 
   implicit none
   integer,          intent(in)  :: jj, n_j, LDA
-  double precision, intent(out) :: tmp(LDA,ao_num,ao_num)
-  integer                       :: i, j, jpoint
+  double precision, intent(out) :: tmp(LDA,ao_num*(ao_num+1)/2)
+  integer                       :: i, j, ij, jpoint
 
   PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra_transp
 
-  !$OMP PARALLEL               &
-  !$OMP DEFAULT (NONE)         &
-  !$OMP PRIVATE (j, i, jpoint) &
+  !$OMP PARALLEL                   &
+  !$OMP DEFAULT (NONE)             &
+  !$OMP PRIVATE (j, i, ij, jpoint) &
   !$OMP SHARED (jj, n_j, tmp, ao_num, final_weight_at_r_vector_extra, aos_in_r_array_extra_transp)
-  !$OMP DO COLLAPSE(2)
+  !$OMP DO SCHEDULE (dynamic)
   do j = 1, ao_num
-    do i = 1, ao_num
+    do i = 1, j
+      ij = (j*(j-1))/2 + i
       do jpoint = 1, n_j
-        tmp(jpoint,i,j) = final_weight_at_r_vector_extra(jj+jpoint-1) &
-                        * aos_in_r_array_extra_transp(jj+jpoint-1,i)  &
-                        * aos_in_r_array_extra_transp(jj+jpoint-1,j)
+        tmp(jpoint,ij) = final_weight_at_r_vector_extra(jj+jpoint-1) &
+                       * aos_in_r_array_extra_transp(jj+jpoint-1,i)  &
+                       * aos_in_r_array_extra_transp(jj+jpoint-1,j)
       enddo
     enddo
   enddo
   !$OMP END DO
   !$OMP END PARALLEL
+
+end
+
+! ---
+
+subroutine ao_pairs_to_square(n, A)
+
+  BEGIN_DOC
+  !
+  ! In: the first ao_num (ao_num+1)/2 elements of each column of A are the
+  ! pairs i <= j of a symmetric matrix. Out: the columns are full matrices.
+  !
+  END_DOC
+
+  implicit none
+  integer,          intent(in)    :: n
+  double precision, intent(inout) :: A(ao_num*ao_num,n)
+  integer                         :: i, j, ij, k, n_ij
+  double precision, allocatable   :: x(:)
+
+  n_ij = ao_num * (ao_num + 1) / 2
+  !$OMP PARALLEL DEFAULT (NONE) PRIVATE (i, j, ij, k, x) SHARED (n, n_ij, ao_num, A)
+  allocate(x(n_ij))
+  !$OMP DO SCHEDULE (static)
+  do k = 1, n
+    x(:) = A(1:n_ij,k)
+    ij = 0
+    do j = 1, ao_num
+      do i = 1, j
+        ij = ij + 1
+        A(i+(j-1)*ao_num,k) = x(ij)
+        A(j+(i-1)*ao_num,k) = x(ij)
+      enddo
+    enddo
+  enddo
+  !$OMP END DO
+  deallocate(x)
+  !$OMP END PARALLEL
+
+end
+
+! ---
+
+integer function tc_grid_block_size(n)
+
+  BEGIN_DOC
+  !
+  ! Number of points r1 treated together when n arrays of size
+  ! n_points_extra_final_grid are needed for each r1.
+  !
+  ! The buffers use at most 4 GB, and less if the memory left by
+  ! qp_max_mem is smaller.
+  !
+  END_DOC
+
+  implicit none
+  integer, intent(in) :: n
+  double precision    :: mem
+
+  call total_memory(mem)
+  mem = min(4.d0, max(1.d0, qp_max_mem - mem))
+  tc_grid_block_size = int(min(mem * 1.25d8 / (dble(n) * dble(n_points_extra_final_grid)), &
+                               dble(n_points_final_grid)))
+  tc_grid_block_size = max(1, tc_grid_block_size)
 
 end
 

@@ -22,9 +22,9 @@ BEGIN_PROVIDER [double precision, htilde_matrix_elmt_bi_ortho, (N_det,N_det)]
 
   if(noL_standard) then
     PROVIDE noL_0e
-    PROVIDE noL_1e
-    PROVIDE noL_2e
   endif
+  ! noL_1e and noL_2e are included in these arrays (noL_2e has been freed)
+  PROVIDE mo_bi_ortho_tc_two_e mo_bi_ortho_tc_one_e
 
   print *, ' PROVIDING htilde_matrix_elmt_bi_ortho ...'
   call wall_time(t1)
