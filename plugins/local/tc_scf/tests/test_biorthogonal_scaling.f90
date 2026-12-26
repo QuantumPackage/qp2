@@ -6,6 +6,7 @@ program test_biorthogonal_scaling
 
   call test_reciprocal_balance_and_invariants()
   call test_reject_overlap_growth()
+  call test_rounding_noise_is_not_an_overlap()
   call test_reject_zero_norm_without_partial_output()
   call test_reject_nonsymmetric_metric()
 
@@ -115,21 +116,64 @@ contains
     call balance_biorthogonal_pairs(left, right, metric, &
                                     left_balanced, right_balanced, &
                                     left_scale, info)
-    call assert_true(info == scaling_overlap_changed, &
-                     'balancing that grows off-diagonal overlap was accepted')
-    call assert_true(maxval(abs(left_balanced-left)) <= tiny(1.d0), &
-                     'rejected left matrix was partially changed')
-    call assert_true(maxval(abs(right_balanced-right)) <= tiny(1.d0), &
-                     'rejected right matrix was partially changed')
-    call assert_true(maxval(abs(left_scale-1.d0)) <= epsilon(1.d0), &
-                     'rejected scale factors were not reset')
-
+    call assert_true(info == scaling_partial, &
+                     'balancing that grows a true overlap was accepted')
+    call assert_true(count(left_scale == 1.d0) == 1, &
+                     'only one orbital of the pair should be given up')
     overlap_after = matmul(transpose(left_balanced), &
                            matmul(metric, right_balanced))
-    call assert_true(maxval(abs(overlap_after-overlap_before)) <= tiny(1.d0), &
-                     'rejected overlap changed')
+    call assert_true(max(abs(overlap_after(1,2)), abs(overlap_after(2,1))) &
+                     <= 1.001d0 * max(abs(overlap_before(1,2)), &
+                                      abs(overlap_before(2,1))), &
+                     'a true off-diagonal overlap has grown')
+    call assert_close(overlap_after(1,1), overlap_before(1,1), 1.d-13, &
+                      'diagonal overlap changed')
+    call assert_close(overlap_after(2,2), overlap_before(2,2), 1.d-13, &
+                      'diagonal overlap changed')
 
   end subroutine test_reject_overlap_growth
+
+
+  subroutine test_rounding_noise_is_not_an_overlap()
+
+    ! rounding errors of 1.d-14 grow by the ratio of the scales, about 30:
+    ! this is not a reason to keep |left| /= |right|
+
+    implicit none
+
+    double precision :: left(3,3), right(3,3), metric(3,3)
+    double precision :: left_balanced(3,3), right_balanced(3,3)
+    double precision :: left_scale(3)
+    integer :: info, i
+
+    metric = 0.d0
+    left = 0.d0
+    right = 0.d0
+    do i = 1, 3
+      metric(i,i) = 1.d0
+      left(i,i) = 1.d0
+      right(i,i) = 1.d0
+    enddo
+    left(2,2) = 5.6d0
+    right(2,2) = 1.d0 / 5.6d0
+    left(1,1) = 0.178d0
+    right(1,1) = 1.d0 / 0.178d0
+    right(1,2) = 8.d-15
+    right(2,1) = 1.d-14
+    right(1,3) = 1.d-14
+
+    call balance_biorthogonal_pairs(left, right, metric, &
+                                    left_balanced, right_balanced, &
+                                    left_scale, info)
+    call assert_true(info == scaling_success, &
+                     'rounding errors prevented the balancing')
+    do i = 1, 3
+      call assert_close(sqrt(sum(left_balanced(:,i)**2)), &
+                        sqrt(sum(right_balanced(:,i)**2)), 1.d-12, &
+                        'left/right norms not balanced')
+    enddo
+
+  end subroutine test_rounding_noise_is_not_an_overlap
 
 
   subroutine test_reject_zero_norm_without_partial_output()

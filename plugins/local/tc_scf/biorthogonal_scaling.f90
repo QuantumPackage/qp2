@@ -12,6 +12,9 @@ module biorthogonal_scaling_module
   integer, parameter, public :: scaling_bad_overlap = 4
   integer, parameter, public :: scaling_nonfinite = 5
   integer, parameter, public :: scaling_overlap_changed = 6
+  integer, parameter, public :: scaling_partial = 7
+  ! largest off-diagonal overlap that rescaled rounding errors may reach
+  double precision, parameter :: noise_max = 1.d-10
   integer, parameter :: wide_real = selected_real_kind(18)
 
   public :: balance_biorthogonal_pairs
@@ -21,6 +24,15 @@ contains
   pure subroutine balance_biorthogonal_pairs(left, right, metric, &
                                               left_balanced, right_balanced, &
                                               left_scale, info)
+
+    ! left(:,i) -> alpha_i left(:,i), right(:,i) -> right(:,i) / alpha_i, with
+    ! alpha_i such that both have the same norm.
+    !
+    ! An overlap <left_i|right_j> is multiplied by alpha_i / alpha_j. Rounding
+    ! errors are allowed to grow by this factor (up to noise_max), but not a
+    ! true overlap. If a pair fails, only one of its two orbitals keeps its
+    ! original scale (left_scale = 1) and info = scaling_partial. If no
+    ! orbital can be scaled, info = scaling_overlap_changed.
 
     implicit none
 
@@ -38,10 +50,11 @@ contains
     double precision :: left_norm, right_norm, alpha
     double precision :: metric_scale, metric_asymmetry
     double precision :: overlap_scale, overlap_tolerance
-    double precision :: offdiag_before, offdiag_after
+    double precision :: offdiag_before, growth, limit, worst
+    logical, allocatable :: skipped(:)
     real(wide_real) :: overlap_before_diag, overlap_after_diag
-    real(wide_real) :: diagonal_change, overlap_tolerance_wide
-    integer :: i, j, n, m
+    real(wide_real) :: overlap_tolerance_wide, overlap_scale_j
+    integer :: i, j, n, m, i_worst
 
     info = scaling_bad_shape
     n = size(left, 1)
@@ -108,18 +121,22 @@ contains
     if(.not. all(ieee_is_finite(left_trial))) return
     if(.not. all(ieee_is_finite(right_trial))) return
 
-    overlap_after = matmul(transpose(left_trial), &
-                           matmul(metric, right_trial))
-    if(.not. all(ieee_is_finite(overlap_after))) return
-
+    offdiag_before = 0.d0
+    do j = 1, m
+      do i = 1, m
+        if(i /= j) offdiag_before = max(offdiag_before, abs(overlap_before(i,j)))
+      enddo
+    enddo
     overlap_scale = max(1.d0, maxval(abs(overlap_before)))
     overlap_tolerance = 100.d0 * epsilon(1.d0) * overlap_scale
     overlap_tolerance_wide = real(overlap_tolerance, wide_real)
-    diagonal_change = 0._wide_real
-    offdiag_before = 0.d0
-    offdiag_after = 0.d0
+
     allocate(metric_wide(n,n), left_wide(n), right_wide(n))
     metric_wide = real(metric, wide_real)
+    allocate(skipped(m))
+    skipped = .false.
+
+    ! Diagonal overlaps
     do j = 1, m
       ! The left and right scales cancel in this overlap. Wider sums keep
       ! rounding from making a valid rescaling look like a failure.
@@ -136,30 +153,56 @@ contains
         info = scaling_nonfinite
         return
       endif
-      diagonal_change = max(diagonal_change, &
-                            abs(overlap_after_diag - overlap_before_diag))
+      ! the coefficients can be much larger than the overlap
+      overlap_scale_j = dot_product(abs(left_wide), &
+                          matmul(abs(metric_wide), abs(right_wide)))
+      if(abs(overlap_after_diag - overlap_before_diag) > &
+         max(1._wide_real, overlap_scale_j) * overlap_tolerance_wide) &
+        skipped(j) = .true.
+    enddo
+
+    ! Off-diagonal overlaps: at most one orbital is given up at each pass
+    do
       do i = 1, m
-        if(i == j) cycle
-        offdiag_before = max(offdiag_before, abs(overlap_before(i,j)))
-        offdiag_after = max(offdiag_after, abs(overlap_after(i,j)))
+        if(.not. skipped(i)) cycle
+        left_trial(:,i) = left(:,i)
+        right_trial(:,i) = right(:,i)
+        scale_trial(i) = 1.d0
       enddo
+      if(all(skipped)) exit
+
+      overlap_after = matmul(transpose(left_trial), &
+                             matmul(metric, right_trial))
+      if(.not. all(ieee_is_finite(overlap_after))) then
+        info = scaling_nonfinite
+        return
+      endif
+
+      worst = 1.d0
+      i_worst = 0
+      do j = 1, m
+        do i = 1, m
+          if(i == j) cycle
+          if(skipped(i) .and. skipped(j)) cycle
+          growth = max(1.d0, scale_trial(i) / scale_trial(j))
+          limit = min(growth * (offdiag_before + overlap_tolerance), &
+                      max(offdiag_before + overlap_tolerance, noise_max))
+          if(abs(overlap_after(i,j)) > worst * limit) then
+            worst = abs(overlap_after(i,j)) / limit
+            i_worst = i
+            if(abs(log(scale_trial(j))) > abs(log(scale_trial(i)))) i_worst = j
+          endif
+        enddo
+      enddo
+      if(i_worst == 0) exit
+      skipped(i_worst) = .true.
     enddo
 
     info = scaling_overlap_changed
-    if(diagonal_change > overlap_tolerance_wide) then
-      left_balanced = left
-      right_balanced = right
-      left_scale = 1.d0
-      return
-    endif
-    if(offdiag_after > offdiag_before + overlap_tolerance) then
-      left_balanced = left
-      right_balanced = right
-      left_scale = 1.d0
-      return
-    endif
+    if(all(skipped)) return
 
     info = scaling_success
+    if(any(skipped)) info = scaling_partial
     left_balanced = left_trial
     right_balanced = right_trial
     left_scale = scale_trial

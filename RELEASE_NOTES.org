@@ -8,6 +8,8 @@
     matrix whenever it is in the Hamiltonian (also with normal ordering)
   - TC numeric integrals: correct path for position-dependent mu(r) and
     one-body Jastrow factors
+  - TC-SCF: rounding errors no longer prevent the balancing of the norms of the
+    left and right orbitals ("balancing skipped, status = 6")
   - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml
