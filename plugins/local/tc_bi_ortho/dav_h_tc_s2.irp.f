@@ -61,6 +61,9 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   double precision                :: lambda_tmp
   integer,          allocatable   :: i_omax(:)
   integer                         :: n_ok
+  integer,          allocatable   :: kind_y(:)
+  logical                         :: filter_s2
+  double precision                :: b_pair(0:1,0:1)
   double precision, allocatable   :: U_tmp(:), overlap(:), S_d(:,:)
 
   double precision, allocatable :: W(:,:)
@@ -202,6 +205,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       lambda(N_st_diag*itermax),                                     &
       residual_norm(N_st_diag),                                      &
       i_omax(N_st),                                                  &
+      kind_y(N_st_diag*itermax),                                     &
       s2(N_st_diag*itermax),                                         &
       y_s(N_st_diag*itermax,N_st_diag*itermax)                       &
   )
@@ -325,18 +329,8 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
       ! Diagonalize h y = lambda y
       ! ---------------------------
-      call diag_nonsym_right(shift2, h_p(1,1), size(h_p, 1), y(1,1), size(y, 1), lambda(1), size(lambda, 1))
+      call ritz_right_vectors(shift2, size(h,1), h_p, y, lambda, kind_y)
 
-      do k = 1, N_st_diag
-!       print*,'lambda(k) before = ',lambda(k)
-       lambda(k) = 0.d0
-       do l = 1, shift2
-        do m = 1, shift2
-         lambda(k) += y(m,k) * h(m,l) * y(l,k)
-        enddo
-       enddo
-!       print*,'lambda(k) new    = ',lambda(k)
-      enddo
       ! Compute S2 for each eigenvector                                                                                                                 
       ! -------------------------------
 
@@ -352,13 +346,11 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
         s2(k) = s_(k,k)
       enddo
 
-      ! Put first the vectors with the expected value of S^2
-      ! ---------------------------------------------------
+      ! Put first the real vectors with the expected value of S^2
+      ! --------------------------------------------------------
 
-      n_ok = N_st
-      if (s2_eig .and. only_expected_s2) then
-        call ritz_expected_s2_first(shift2, size(h,1), h_p, y, lambda, s2, n_ok)
-      endif
+      filter_s2 = s2_eig .and. only_expected_s2
+      call ritz_order(shift2, size(h,1), N_st, N_st_diag, filter_s2, y, lambda, s2, kind_y, n_ok)
 
       ! Express eigenvectors of h in the determinant basis:
       ! ---------------------------------------------------
@@ -453,6 +445,28 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
       ! ---
 
+      ! The two columns C of a complex pair are not eigenvectors, but H C = C B with
+      ! B = C^T H C (2 x 2). W is changed such that the residual below is C B - H C,
+      ! which vanishes when the pair is converged.
+      do k = 1, N_st_diag-1
+        if (kind_y(k) /= 1) cycle
+        do m = 0, 1
+          do l = 0, 1
+            b_pair(l,m) = 0.d0
+            do j = 1, shift2
+              do i = 1, shift2
+                b_pair(l,m) += y(i,k+l) * h(i,j) * y(j,k+m)
+              enddo
+            enddo
+          enddo
+          b_pair(m,m) = b_pair(m,m) - lambda(k+m)
+        enddo
+        do i = 1, sze
+          W(i,shift2+k)   = W(i,shift2+k)   - b_pair(0,0) * U(i,shift2+k) - b_pair(1,0) * U(i,shift2+k+1)
+          W(i,shift2+k+1) = W(i,shift2+k+1) - b_pair(0,1) * U(i,shift2+k) - b_pair(1,1) * U(i,shift2+k+1)
+        enddo
+      enddo
+
       ! Compute residual vector and davidson step
       ! -----------------------------------------
 
@@ -485,8 +499,8 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! Check convergence
       if(iter > 1) then
         converged = dabs(maxval(residual_norm(1:N_st))) < threshold_nonsym_davidson
-        ! a converged state of another spin is not accepted
-        converged = converged .and. (n_ok >= N_st)
+        ! with the filter, a complex state or a state of another spin is not accepted
+        if (filter_s2) converged = converged .and. (n_ok >= N_st)
       endif   
       
       do k = 1, N_st
@@ -550,8 +564,13 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   if (n_ok < N_st) then
     print *, ''
     print *, '!!!!!!!!   WARNING  !!!!!!!!!'
-    print *, '  The Davidson diagonalization found', n_ok, 'real state(s) with S^2 close to', expected_s2
-    print *, '  and', N_st, 'are requested: the last state(s) have another spin.'
+    if (filter_s2) then
+      print *, '  The Davidson diagonalization found', n_ok, 'real state(s) with S^2 close to', expected_s2
+      print *, '  and', N_st, 'are requested: the last state(s) have another spin or are complex.'
+    else
+      print *, '  The Davidson diagonalization found', n_ok, 'real state(s) among the', N_st, 'lowest ones:'
+      print *, '  the others belong to complex pairs, only the real part of the energy is given.'
+    endif
     print *, '  You should consider a larger n_states_diag or a larger CI space.'
     print *, ''
   endif
@@ -569,7 +588,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   call write_time(6)
 
   deallocate(W)
-  deallocate(U, h, y, lambda, residual_norm, i_omax)
+  deallocate(U, h, y, lambda, residual_norm, i_omax, kind_y)
 
   FREE nthreads_davidson
 
@@ -577,76 +596,173 @@ end subroutine davidson_general_ext_rout_nonsym_b1space
 
 ! ---
 
-subroutine ritz_expected_s2_first(n, ldh, h, y, lambda, s2, n_ok)
+subroutine ritz_right_vectors(n, ldh, h, y, lambda, kind_y)
 
   BEGIN_DOC
-  ! Reorders the eigenvectors y of the projected matrix h: first the real ones
-  ! with |s2 - expected_s2| < 0.6 (the criterion of davidson_diag_hjj_sjj), then
-  ! all the others. The order is kept inside each group. n_ok is the size of
-  ! the first group.
+  ! Right eigenvectors y of the real nonsymmetric matrix h, as n real unit
+  ! columns, in increasing order of the real part of the eigenvalue, which is
+  ! returned in lambda.
   !
-  ! diag_nonsym_right stores a complex pair as two columns that are not
-  ! eigenvectors (|Im| > 1.d-7). They are recognized by their residual in the
-  ! projected space and are never put in the first group. Their columns and
-  ! their entries of lambda and s2 are moved but not modified.
+  ! kind_y(k) = 0 : real eigenvector.
   !
-  ! s2 is the one-sided value r^T S^2 r / r^T r: the left and right
-  ! eigenvectors are computed by separate calls, so that l^T S^2 r / l^T r is
-  ! not available here. S^2 commutes with H: both are equal to S(S+1) for a
-  ! converged vector, and before that the value is only used to
-  ! recognize the spin.
+  ! kind_y(k) = 1, 2 : first and second columns of a complex pair
+  ! (|Im| > 1.d-7, as in diag_nonsym_right). They are adjacent, and are an
+  ! orthonormal basis of the space spanned by the real and imaginary parts of the
+  ! eigenvector. This space is stable by h, but its vectors are not eigenvectors.
+  !
+  ! A pair with a smaller imaginary part is a degenerate real eigenvalue: its
+  ! columns are orthonormalized in the same way, with kind_y = 0.
   END_DOC
 
   implicit none
-  integer, intent(in)             :: n, ldh
-  double precision, intent(in)    :: h(ldh,n)
+  integer, intent(in)           :: n, ldh
+  double precision, intent(in)  :: h(ldh,n)
+  double precision, intent(out) :: y(ldh,n), lambda(n)
+  integer, intent(out)          :: kind_y(n)
+
+  integer                       :: i, j, k, m, n_block
+  integer, allocatable          :: first(:), iorder(:)
+  double precision              :: c
+  double precision, allocatable :: A(:,:), WR(:), WI(:), VL(:,:), VR(:,:), key(:)
+  double precision, external    :: u_dot_v, u_dot_u
+
+  allocate(A(n,n), WR(n), WI(n), VL(n,n), VR(n,n), key(n), first(n), iorder(n))
+  do j = 1, n
+    do i = 1, n
+      A(i,j) = h(i,j)
+    enddo
+  enddo
+  call lapack_diag_non_sym_new(n, A, WR, WI, VL, VR)
+
+  ! One block is one real eigenvalue or one pair, which LAPACK stores as (Re, Im)
+  n_block = 0
+  i = 1
+  do while (i <= n)
+    n_block = n_block + 1
+    first(n_block)  = i
+    key(n_block)    = WR(i)
+    iorder(n_block) = n_block
+    if (WI(i) == 0.d0) then
+      i = i + 1
+    else
+      i = i + 2
+    endif
+  enddo
+  call dsort(key, iorder, n_block)
+
+  k = 0
+  do m = 1, n_block
+    i = first(iorder(m))
+
+    k = k + 1
+    lambda(k) = WR(i)
+    kind_y(k) = 0
+    call normalize(VR(1,i), n)
+    do j = 1, n
+      y(j,k) = VR(j,i)
+    enddo
+    if (WI(i) == 0.d0) cycle
+
+    k = k + 1
+    lambda(k) = WR(i)
+    kind_y(k) = 0
+    c = u_dot_v(VR(1,i), VR(1,i+1), n)
+    do j = 1, n
+      VL(j,1) = VR(j,i+1) - c * VR(j,i)
+    enddo
+    if (u_dot_u(VL(1,1), n) > 1.d-28) then
+      call normalize(VL(1,1), n)
+      do j = 1, n
+        y(j,k) = VL(j,1)
+      enddo
+    else
+      ! the two eigenvectors are the same
+      do j = 1, n
+        y(j,k) = VR(j,i)
+      enddo
+    endif
+    if (dabs(WI(i)) > 1.d-7) then
+      print *, ' Found a complex pair of eigenvalues: Re, |Im| =', WR(i), dabs(WI(i))
+      kind_y(k-1) = 1
+      kind_y(k)   = 2
+    endif
+  enddo
+
+  deallocate(A, WR, WI, VL, VR, key, first, iorder)
+
+end
+
+! ---
+
+subroutine ritz_order(n, ldh, n_st, n_keep, filter_s2, y, lambda, s2, kind_y, n_ok)
+
+  BEGIN_DOC
+  ! Reorders the output of ritz_right_vectors (y, lambda, s2, kind_y). The order
+  ! is kept inside each group, and the two columns of a complex pair stay adjacent.
+  !
+  ! If filter_s2 is true, the real vectors with |s2 - expected_s2| < 0.6
+  ! (the criterion of davidson_diag_hjj_sjj) are put first. n_ok is their number.
+  ! Otherwise n_ok is the number of real vectors among the n_st first ones.
+  !
+  ! The n_keep first vectors are used to restart: if a complex pair is cut there,
+  ! the next real vector is put before it.
+  !
+  ! s2 is the one-sided value r^T S^2 r / r^T r: the left and right
+  ! eigenvectors are computed by separate calls, so that l^T S^2 r / l^T r is
+  ! not available here. It is only used to recognize the spin.
+  END_DOC
+
+  implicit none
+  integer, intent(in)             :: n, ldh, n_st, n_keep
+  logical, intent(in)             :: filter_s2
   double precision, intent(inout) :: y(ldh,n), lambda(n), s2(n)
+  integer, intent(inout)          :: kind_y(n)
   integer, intent(out)            :: n_ok
 
   integer                         :: i, k, m
-  integer, allocatable            :: order(:)
+  integer, allocatable            :: order(:), kind0(:)
   logical, allocatable            :: ok(:)
-  double precision                :: e, norm2, res2
-  double precision, allocatable   :: hy(:,:), y0(:,:), lambda0(:), s20(:)
+  double precision, allocatable   :: y0(:,:), lambda0(:), s20(:)
 
-  allocate(order(n), ok(n), hy(n,n), y0(n,n), lambda0(n), s20(n))
-  call dgemm('N', 'N', n, n, n, 1.d0, h, ldh, y, ldh, 0.d0, hy, n)
+  allocate(order(n), ok(n), kind0(n), y0(n,n), lambda0(n), s20(n))
 
-  n_ok = 0
   do k = 1, n
-    norm2 = 0.d0
-    e     = 0.d0
-    do i = 1, n
-      norm2 = norm2 + y(i,k) * y(i,k)
-      e     = e     + y(i,k) * hy(i,k)
-    enddo
-    ok(k) = .False.
-    if (norm2 > 1.d-20) then
-      e    = e / norm2
-      res2 = 0.d0
-      do i = 1, n
-        res2 = res2 + (hy(i,k) - e*y(i,k))**2
-      enddo
-      ok(k) = (dabs(s2(k) - expected_s2) < 0.6d0) .and. &
-              (dsqrt(res2/norm2) < 2.d-7)
-    endif
+    ok(k) = filter_s2 .and. (kind_y(k) == 0) .and. (dabs(s2(k) - expected_s2) < 0.6d0)
+  enddo
+  m = 0
+  do k = 1, n
     if (ok(k)) then
-      n_ok = n_ok + 1
-      order(n_ok) = k
-      lambda(k) = e
+      m = m + 1
+      order(m) = k
+    endif
+  enddo
+  n_ok = m
+  do k = 1, n
+    if (.not. ok(k)) then
+      m = m + 1
+      order(m) = k
     endif
   enddo
 
-  m = n_ok
-  do k = 1, n
-    if (ok(k)) cycle
-    m = m + 1
-    order(m) = k
-  enddo
+  if ((n_keep > n_st) .and. (n_keep < n)) then
+    if (kind_y(order(n_keep)) == 1) then
+      do k = n_keep+2, n
+        if (kind_y(order(k)) == 0) then
+          m = order(k)
+          do i = k, n_keep+1, -1
+            order(i) = order(i-1)
+          enddo
+          order(n_keep) = m
+          exit
+        endif
+      enddo
+    endif
+  endif
 
   do k = 1, n
     lambda0(k) = lambda(k)
     s20(k)     = s2(k)
+    kind0(k)   = kind_y(k)
     do i = 1, n
       y0(i,k) = y(i,k)
     enddo
@@ -654,11 +770,20 @@ subroutine ritz_expected_s2_first(n, ldh, h, y, lambda, s2, n_ok)
   do k = 1, n
     lambda(k) = lambda0(order(k))
     s2(k)     = s20(order(k))
+    kind_y(k) = kind0(order(k))
     do i = 1, n
       y(i,k) = y0(i,order(k))
     enddo
   enddo
-  deallocate(order, ok, hy, y0, lambda0, s20)
+
+  if (.not. filter_s2) then
+    n_ok = 0
+    do k = 1, n_st
+      if (kind_y(k) == 0) n_ok = n_ok + 1
+    enddo
+  endif
+
+  deallocate(order, ok, kind0, y0, lambda0, s20)
 
 end
 

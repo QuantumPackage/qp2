@@ -147,7 +147,7 @@ end
           enddo
           eigval_right_tc_bi_orth(i_state+i_other_state) = eigval_right_tmp(j)
           eigval_left_tc_bi_orth (i_state+i_other_state) = eigval_right_tmp(j)
-          s2_eigvec_tc_bi_orth(i_state+i_other_state)    = s2_values_tmp(i_state+i_other_state)
+          s2_eigvec_tc_bi_orth(i_state+i_other_state)    = s2_values_tmp(j)
         enddo
       else ! istate == 0
         print*,''
@@ -303,6 +303,15 @@ end
   endif
 
   call bi_normalize(leigvec_tc_bi_orth, reigvec_tc_bi_orth, size(reigvec_tc_bi_orth, 1), N_det, N_states)
+
+  if(N_det .gt. N_det_max_full) then
+    ! The Davidson passes give r^T S^2 r and l^T S^2 l. As in the full
+    ! diagonalization, the final value is l^T S^2 r / l^T r.
+    allocate(expect_e(N_states))
+    call get_H_tc_s2_l0_r0(leigvec_tc_bi_orth, reigvec_tc_bi_orth, N_states, N_det, expect_e, s2_eigvec_tc_bi_orth)
+    deallocate(expect_e)
+  endif
+
   ! check bi-orthogonality
   allocate(Stmp(N_states,N_states))
   call dgemm( 'T', 'N', N_states, N_states, N_det, 1.d0                                                              &
