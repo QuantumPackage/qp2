@@ -466,6 +466,28 @@ generator: `rm src/*/ezfio_interface.irp.f && ninja` and run again.
   in an absolute path, and remember that `tempfile` names carry uppercase
   letters — a fixture that only works on macOS fails there (2026-12-11).
 
+- **Pre-PR gate — do not push a known-red branch.** Before every PR, run the
+  same checks as CI, not only the pre-commit hook:
+  ```bash
+  python3 ai/bin/check_ai.py lint --strict
+  python3 -m unittest discover -s ai/tests -t .
+  git submodule update --init external/ezfio
+  (cd rust && cargo build -p qp_mcp --release)
+  (cd rust && cargo test --workspace --exclude qp_edit --no-fail-fast)
+  (cd rust && cargo clippy --workspace --all-targets -- -D warnings)
+  source quantum_package.rc
+  ninja
+  scripts/compilation/check_docs_sync.sh
+  ```
+  Use the same Rust toolchain as CI. The documentation command requires a fully
+  configured and fully built tree. If it exits 1, review and commit the
+  regenerated `docs/source` pages and rerun it until it exits 0. Exit 2 is not a
+  pass: complete the build or install `python3-docopt` first. Do not use
+  `QP_SKIP_DOCS_HOOK=1` as a substitute for this final check. If any command
+  fails, fix it or record a maintainer-approved baseline exception in the PR;
+  never describe the PR as passing while a check is red. After pushing, inspect
+  `gh pr checks <PR>` and keep the PR draft until the required jobs are green.
+
 ## 12. Pitfalls checklist
 
 - Executable name = **file** basename, not the `program` name.
