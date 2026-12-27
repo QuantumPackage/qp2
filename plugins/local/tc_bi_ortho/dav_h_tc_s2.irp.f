@@ -60,7 +60,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   double precision                :: lambda_tmp
   integer,          allocatable   :: i_omax(:)
-  logical,          allocatable   :: state_ok(:)
+  integer                         :: n_ok
   double precision, allocatable   :: U_tmp(:), overlap(:), S_d(:,:)
 
   double precision, allocatable :: W(:,:)
@@ -202,7 +202,6 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       lambda(N_st_diag*itermax),                                     &
       residual_norm(N_st_diag),                                      &
       i_omax(N_st),                                                  &
-      state_ok(N_st_diag*itermax),                                   &
       s2(N_st_diag*itermax),                                         &
       y_s(N_st_diag*itermax,N_st_diag*itermax)                       &
   )
@@ -328,7 +327,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! ---------------------------
       call diag_nonsym_right(shift2, h_p(1,1), size(h_p, 1), y(1,1), size(y, 1), lambda(1), size(lambda, 1))
 
-      do k = 1, shift2
+      do k = 1, N_st_diag
 !       print*,'lambda(k) before = ',lambda(k)
        lambda(k) = 0.d0
        do l = 1, shift2
@@ -353,27 +352,12 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
         s2(k) = s_(k,k)
       enddo
 
-      ! Put first the vectors with the expected value of S^2, as in
-      ! davidson_diag_hjj_sjj
-      ! ----------------------------------------------------------
+      ! Put first the vectors with the expected value of S^2
+      ! ---------------------------------------------------
 
-      if (only_expected_s2) then
-        do k=1,shift2
-          state_ok(k) = (dabs(s2(k)-expected_s2) < 0.6d0)
-        enddo
-        do k=1,shift2
-          if (state_ok(k)) cycle
-          do l=k+1,shift2
-            if (state_ok(l)) then
-              call dswap(shift2, y(1,k), 1, y(1,l), 1)
-              call dswap(1, s2(k), 1, s2(l), 1)
-              call dswap(1, lambda(k), 1, lambda(l), 1)
-              state_ok(k) = .True.
-              state_ok(l) = .False.
-              exit
-            endif
-          enddo
-        enddo
+      n_ok = N_st
+      if (s2_eig .and. only_expected_s2) then
+        call ritz_expected_s2_first(shift2, size(h,1), h_p, y, lambda, s2, n_ok)
       endif
 
       ! Express eigenvectors of h in the determinant basis:
@@ -501,6 +485,8 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! Check convergence
       if(iter > 1) then
         converged = dabs(maxval(residual_norm(1:N_st))) < threshold_nonsym_davidson
+        ! a converged state of another spin is not accepted
+        converged = converged .and. (n_ok >= N_st)
       endif   
       
       do k = 1, N_st
@@ -561,6 +547,15 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   ! ---
 
+  if (n_ok < N_st) then
+    print *, ''
+    print *, '!!!!!!!!   WARNING  !!!!!!!!!'
+    print *, '  The Davidson diagonalization found', n_ok, 'real state(s) with S^2 close to', expected_s2
+    print *, '  and', N_st, 'are requested: the last state(s) have another spin.'
+    print *, '  You should consider a larger n_states_diag or a larger CI space.'
+    print *, ''
+  endif
+
   do k = 1, N_st
     energies(k) = lambda(k)
     s2_out(k) = s2(k)
@@ -574,10 +569,97 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   call write_time(6)
 
   deallocate(W)
-  deallocate(U, h, y, lambda, residual_norm, i_omax, state_ok)
+  deallocate(U, h, y, lambda, residual_norm, i_omax)
 
   FREE nthreads_davidson
 
 end subroutine davidson_general_ext_rout_nonsym_b1space
+
+! ---
+
+subroutine ritz_expected_s2_first(n, ldh, h, y, lambda, s2, n_ok)
+
+  BEGIN_DOC
+  ! Reorders the eigenvectors y of the projected matrix h: first the real ones
+  ! with |s2 - expected_s2| < 0.6 (the criterion of davidson_diag_hjj_sjj), then
+  ! all the others. The order is kept inside each group. n_ok is the size of
+  ! the first group.
+  !
+  ! diag_nonsym_right stores a complex pair as two columns that are not
+  ! eigenvectors (|Im| > 1.d-7). They are recognized by their residual in the
+  ! projected space and are never put in the first group. Their columns and
+  ! their entries of lambda and s2 are moved but not modified.
+  !
+  ! s2 is the one-sided value r^T S^2 r / r^T r: the left and right
+  ! eigenvectors are computed by separate calls, so that l^T S^2 r / l^T r is
+  ! not available here. S^2 commutes with H: both are equal to S(S+1) for a
+  ! converged vector, and before that the value is only used to
+  ! recognize the spin.
+  END_DOC
+
+  implicit none
+  integer, intent(in)             :: n, ldh
+  double precision, intent(in)    :: h(ldh,n)
+  double precision, intent(inout) :: y(ldh,n), lambda(n), s2(n)
+  integer, intent(out)            :: n_ok
+
+  integer                         :: i, k, m
+  integer, allocatable            :: order(:)
+  logical, allocatable            :: ok(:)
+  double precision                :: e, norm2, res2
+  double precision, allocatable   :: hy(:,:), y0(:,:), lambda0(:), s20(:)
+
+  allocate(order(n), ok(n), hy(n,n), y0(n,n), lambda0(n), s20(n))
+  call dgemm('N', 'N', n, n, n, 1.d0, h, ldh, y, ldh, 0.d0, hy, n)
+
+  n_ok = 0
+  do k = 1, n
+    norm2 = 0.d0
+    e     = 0.d0
+    do i = 1, n
+      norm2 = norm2 + y(i,k) * y(i,k)
+      e     = e     + y(i,k) * hy(i,k)
+    enddo
+    ok(k) = .False.
+    if (norm2 > 1.d-20) then
+      e    = e / norm2
+      res2 = 0.d0
+      do i = 1, n
+        res2 = res2 + (hy(i,k) - e*y(i,k))**2
+      enddo
+      ok(k) = (dabs(s2(k) - expected_s2) < 0.6d0) .and. &
+              (dsqrt(res2/norm2) < 2.d-7)
+    endif
+    if (ok(k)) then
+      n_ok = n_ok + 1
+      order(n_ok) = k
+      lambda(k) = e
+    endif
+  enddo
+
+  m = n_ok
+  do k = 1, n
+    if (ok(k)) cycle
+    m = m + 1
+    order(m) = k
+  enddo
+
+  do k = 1, n
+    lambda0(k) = lambda(k)
+    s20(k)     = s2(k)
+    do i = 1, n
+      y0(i,k) = y(i,k)
+    enddo
+  enddo
+  do k = 1, n
+    lambda(k) = lambda0(order(k))
+    s2(k)     = s20(order(k))
+    do i = 1, n
+      y(i,k) = y0(i,order(k))
+    enddo
+  enddo
+  deallocate(order, ok, hy, y0, lambda0, s20)
+
+end
 
 ! ---

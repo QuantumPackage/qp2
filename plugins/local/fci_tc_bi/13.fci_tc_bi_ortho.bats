@@ -43,6 +43,10 @@ function run_C_singlet() {
   qp set davidson_keywords only_expected_s2 True
   file=${EZFIO_FILE}.fci_tc_bi_ortho.out
   qp run fci_tc_bi_ortho | tee $file
+  # the last diagonalization must be the Davidson one (N_det > n_det_max_full)
+  ndet="$(grep '^ *N_det  *=' $file | tail -1 | awk '{print $3}')"
+  test "$ndet" -gt "$(qp get davidson_keywords n_det_max_full)"
+  grep -q 'Computing the right-eigenvector' $file
   s2="$(grep '<S2>' $file | tail -1 | awk '{print $3}')"
   eq $s2 0. 1e-6
   # n_det_max_full = 20000 (full diagonalization): -37.878400
