@@ -21,47 +21,58 @@ jobs:
 
     steps:
        - uses: actions/checkout@v7
+       - name: Dependency cache key
+         id: cache-key
+         run: |
+              set -e
+              key=$(python3 scripts/utility/dependency_cache_key.py)
+              echo "key=$key" >> "$GITHUB_OUTPUT"
        - name: Install dependencies
          run: |
            sudo apt update
            sudo apt install -y --fix-missing --no-install-recommends gfortran gcc liblapack-dev libblas-dev wget python3 make m4 pkg-config libhdf5-dev
        - name: zlib
          run: |
-              ./configure -i zlib || echo OK
+              ./configure -i zlib
        - name: ninja
          run: |
-              ./configure -i ninja || echo OK
+              ./configure -i ninja
        - name: docopt
          run: |
-              ./configure -i docopt || echo OK
+              ./configure -i docopt
        - name: resultsFile
          run: |
-              ./configure -i resultsFile || echo OK
+              ./configure -i resultsFile
        - name: bats
          run: |
-              ./configure -i bats || echo OK
+              ./configure -i bats
        - name: trexio-nohdf5
          run: |
-              ./configure -i trexio-nohdf5 || echo OK
+              ./configure -i trexio-nohdf5
        - name: trexio
          run: |
-              ./configure -i trexio || echo OK
+              ./configure -i trexio
        - name: qmckl
          run: |
-              ./configure -i qmckl || echo OK
+              ./configure -i qmckl
+       - name: simple_gpu
+         run: |
+              ./configure -i simple_gpu
        - name: libcint
          run: |
-              ./configure -i libcint || echo OK
+              ./configure -i libcint
        - name: Final check
          run: |
-              ./configure -c config/gfortran_debug.cfg
+              ./configure -c config/gfortran_debug.cfg -b ninja
        - name: Cache
          uses: actions/cache@v6
          with:
-           key: qp2-config
+           key: ${{ steps.cache-key.outputs.key }}
+           fail-on-cache-miss: false
            path: |
              include/
              lib/
              lib64/
              libexec/
+             external/.qp-dependency-receipts/
 

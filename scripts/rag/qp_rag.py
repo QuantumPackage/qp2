@@ -47,9 +47,9 @@ counts and the external API surface. If the corpus is missing: make rag
 (or: ninja rag in a ninja-configured tree).
 
 The `rag` target at the repo root (make mode: config/Makefile; ninja
-mode: config/build.ninja) runs `build`; the build tool rebuilds the
-corpus automatically when any module source (or this tool) changes. It
-is not part of the default build.
+mode: config/build.ninja) runs `build`; the build tool skips the corpus
+only when the database, model, report and mode metadata match the current
+semantic input fingerprint. It is not part of the default build.
 
 Usage:
     python3 scripts/rag/qp_rag.py build
@@ -63,6 +63,7 @@ Stdlib only, Python 3.9+.
 
 import argparse
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -79,6 +80,7 @@ PER_MODULE = RAGDIR / "per-module"
 MODEL = RAGDIR / "qp2.json"
 DB = RAGDIR / "qp2_rag.db"
 REPORT = RAGDIR / "merge-report.json"
+METADATA = RAGDIR / "build-metadata.json"
 PROJECT = "qp2"
 
 # Merge semantics (verified over the QP2 corpus, 2026-10-31):
@@ -659,11 +661,92 @@ def merge_models(modules, docs, version, dirmap):
 
     ent_renames = rename_collisions(ents, ent_coll, "entity", modules)
     rt_renames = rename_collisions(rts, rt_coll, "routine", modules)
-    if ent_renames or rt_renames:
+
+    def view_index(kind):
+        """Index each view's records by identity and by original name."""
+        views = {}
+        for m in modules:
+            records, by_name = {}, {}
+            for rec in docs[m].get(kind) or []:
+                key = (rec["name"], norm_file(m, rec["file"], dirmap),
+                       rec["line"])
+                records[key] = rec
+                by_name.setdefault(key[0], set()).add(key)
+            views[m] = (records, {name: sorted(keys)
+                                  for name, keys in by_name.items()})
+        return views
+
+    ent_views = view_index("entities")
+    rt_views = view_index("routines")
+    ent_collision_names = {k[0] for k in ent_renames}
+    rt_collision_names = {k[0] for k in rt_renames}
+    unresolved_edges = []
+
+    def resolve_edges(store, source_views, fields):
+        """Resolve renamed references using the view that emitted each edge.
+
+        A name with several owners is not globally replaceable. If one view
+        identifies one owner, use that owner's renamed record. If views
+        disagree, or no owner is visible, retain the old name and record the
+        ambiguity so graph traversal cannot silently return a partial graph.
+        """
+        for key, rec in store.items():
+            for field in fields:
+                for raw in sorted(set(rec.get(field) or [])):
+                    if field in ("calls", "called_by", "external_calls"):
+                        target_store = rts
+                        target_views = rt_views
+                        renames = rt_renames
+                        collision_names = rt_collision_names
+                    else:
+                        target_store = ents
+                        target_views = ent_views
+                        renames = ent_renames
+                        collision_names = ent_collision_names
+                    if raw not in collision_names:
+                        continue
+                    resolved, problems = set(), []
+                    for m in sorted(set(rec.get("__runs") or [])):
+                        source_rec = source_views[m][0].get(key)
+                        if source_rec is None or raw not in (
+                                source_rec.get(field) or []):
+                            continue
+                        candidates = [
+                            k for k in target_views[m][1].get(raw, [])
+                            if k in target_store]
+                        if len(candidates) == 1:
+                            resolved.add(renames.get(candidates[0],
+                                                     candidates[0][0]))
+                        else:
+                            problems.append((m, candidates))
+                    global_candidates = [k for k in target_store
+                                         if k[0] == raw]
+                    if not problems and len(resolved) == 1:
+                        rec[field] = sorted(
+                            (set(rec[field]) - {raw}) | resolved)
+                        continue
+                    if not problems and not resolved:
+                        problems.append(("merged", global_candidates))
+                    elif len(resolved) > 1:
+                        problems.append(("merged", global_candidates))
+                    problem_keys = set(global_candidates)
+                    for _, keys in problems:
+                        problem_keys.update(keys)
+                    unresolved_edges.append({
+                        "record": key[0],
+                        "field": field,
+                        "target": raw,
+                        "candidates": sorted({
+                            renames.get(k, k[0]) for k in problem_keys}),
+                        "runs": sorted({m for m, _ in problems}),
+                    })
+
+    resolve_edges(ents, ent_views, ENTITY_LISTS)
+    resolve_edges(rts, rt_views, ROUTINE_LISTS)
+    if unresolved_edges:
         warnings.append(
-            "renamed records keep their pre-rename names in the edge lists"
-            " (needs/needed_by/calls/...): a RAG-level id change, not a"
-            " Fortran rename")
+            "%d collision edge reference(s) remain ambiguous or dangling; "
+            "graph traversal will reject them" % len(unresolved_edges))
 
     out_ents = []
     for key in sorted(ents):
@@ -719,67 +802,119 @@ def merge_models(modules, docs, version, dirmap):
         "external_calls_pruned_from_in_tree_names": pruned,
         "entity_viewflag_or_merges": n_viewflag_or,
         "view_dependent_sources": view_src,
+        "unresolved_edges": unresolved_edges,
         "warnings": warnings,
     }
     return doc, report
 
 
-# Inputs of the index: everything `build` reads. Coarse on purpose -- a
-# change anywhere under these trees rebuilds -- because the exact input
-# list lives in the generated manifest while the walk below is 10^4 stats
-# (~0.1 s) against 30-60 s for a rebuild.
-INPUT_ROOTS = ("src", "plugins", "scripts/rag", "etc")
-INPUT_SUFFIXES = (".irp.f", ".f90", ".f", ".F90", ".c", ".h", ".rst")
-# Generated trees: their files are build output (rewritten by every
-# build), so they would both slow the walk and make the index look stale.
-INPUT_PRUNE = ("IRPF90_temp", "__pycache__", ".git")
+# Inputs of the index: hash contents rather than mtimes. In particular, the
+# generated manifest is allowed to be rewritten with identical bytes on every
+# build, while a real graph or flag change must invalidate the corpus.
+INPUT_SUFFIXES = (".irp.f", ".f90", ".f", ".F90", ".c", ".h", ".rst",
+                  ".py", ".ezfio_config")
+INPUT_NAMES = {"NEED", "EZFIO.cfg", "FC", "FCFLAGS", "CFLAGS", "LIB"}
+INPUT_PRUNE = ("IRPF90_temp", "IRPF90_man", "__pycache__", ".git")
+INPUT_EXCLUDE = {"ezfio_interface.irp.f"}
 
 
-def newest_input_mtime():
-    """Newest mtime among the files the dump and the merge read.
+def _input_paths():
+    """Return the source and configuration files read by a RAG build."""
+    paths = set()
 
-    The build manifests are deliberately absent: `qp_create_ninja update`
-    rewrites them on every `make` (no write-if-changed), so their mtime
-    says nothing about the sources. A graph change that matters (a module
-    added or removed, a plugin installed) moves a source mtime anyway.
-    """
-    newest = 0.0
-    try:
-        newest = (QP_ROOT / "quantum_package.rc").stat().st_mtime
-    except OSError:
-        pass
-    for root in INPUT_ROOTS:
+    def add(path):
+        paths.add(Path(path))
+
+    # The parser, generator, environment loader and selected compiler are
+    # inputs even when they live outside the source trees walked below.
+    for rel in ("quantum_package.rc", "scripts/rag/qp_rag.py",
+                "scripts/compilation/qp_create_ninja"):
+        add(QP_ROOT / rel)
+    for pattern in ("etc/*.rc", "config/*.cfg", "config/build.ninja",
+                    "config/Makefile"):
+        paths.update(QP_ROOT.glob(pattern))
+    irpf90 = os.environ.get("RAG_IRPF90")
+    if irpf90:
+        add(Path(irpf90).resolve())
+    else:
+        add(QP_ROOT / "external" / "irpf90" / "bin" / "irpf90")
+
+    for root in ("src", "plugins"):
         base = QP_ROOT / root
         if not base.is_dir():
             continue
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = [d for d in dirnames if d not in INPUT_PRUNE]
+            # A plugin install can change a symlink without changing any
+            # regular file. Do not walk through it; the link itself is input.
+            for name in list(dirnames):
+                path = Path(dirpath) / name
+                if path.is_symlink():
+                    add(path)
+                    dirnames.remove(name)
             for name in filenames:
-                if not name.endswith(INPUT_SUFFIXES):
-                    continue
-                try:
-                    mtime = os.stat(os.path.join(dirpath, name)).st_mtime
-                except OSError:
-                    continue
-                if mtime > newest:
-                    newest = mtime
-    return newest
+                path = Path(dirpath) / name
+                if path.is_symlink() or name in INPUT_NAMES or \
+                        name.endswith(INPUT_SUFFIXES):
+                    if name not in INPUT_EXCLUDE:
+                        add(path)
+    return paths
 
 
-def up_to_date():
-    """True when the index is newer than every input the build reads.
+def input_fingerprint(no_plugins=False):
+    """SHA-256 of the semantic inputs, independent of their mtimes.
 
-    `make rag` is part of the default build (`make all`), so the rebuild
-    must be skipped when nothing moved; the ninja rule is already a file
-    target, and this guard costs it one walk.
+    The optional mode argument keeps call sites explicit; plugin filtering
+    itself is represented by the separate build mode metadata.
     """
-    if not DB.is_file():
+    del no_plugins
+    digest = hashlib.sha256()
+    for path in sorted(_input_paths(), key=lambda p: str(p)):
+        try:
+            label = path.relative_to(QP_ROOT).as_posix()
+        except ValueError:
+            label = str(path)
+        digest.update(label.encode("utf-8") + b"\0")
+        if path.is_symlink():
+            digest.update(b"symlink\0" + os.fsencode(os.readlink(path)) + b"\0")
+        if path.is_file():
+            digest.update(b"file\0")
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            digest.update(b"\0")
+        elif not path.exists():
+            digest.update(b"missing\0")
+        else:
+            digest.update(b"other\0")
+    # The override is part of the semantics even if its executable is absent.
+    digest.update(b"RAG_IRPF90\0" +
+                  os.fsencode(os.environ.get("RAG_IRPF90", "")) + b"\0")
+    return digest.hexdigest()
+
+
+def up_to_date(no_plugins=False, fingerprint=None):
+    """Whether all outputs and matching mode/input metadata are present."""
+    if not all(path.is_file() for path in (DB, MODEL, REPORT, METADATA)):
         return False
-    return DB.stat().st_mtime >= newest_input_mtime()
+    try:
+        with open(METADATA, encoding="utf-8") as fh:
+            metadata = json.load(fh)
+    except (OSError, ValueError):
+        return False
+    mode = "core" if no_plugins else "all"
+    if metadata.get("format") != 1 or metadata.get("mode") != mode:
+        return False
+    if metadata.get("no_plugins") != no_plugins:
+        return False
+    if fingerprint is None:
+        fingerprint = input_fingerprint(no_plugins)
+    return metadata.get("fingerprint") == fingerprint
 
 
 def cmd_build(no_plugins=False, force=False):
-    if not force and up_to_date():
+    fingerprint = input_fingerprint(no_plugins)
+    if not force and up_to_date(no_plugins, fingerprint):
         print("rag: up to date (%s)" % DB)
         return
     # share/rag is a pure derived artifact: wipe and recreate
@@ -817,8 +952,15 @@ def cmd_build(no_plugins=False, force=False):
 
     n_docs = index_model(doc)
 
+    mode = "core" if no_plugins else "all"
+    report["build_mode"] = mode
+    report["input_fingerprint"] = fingerprint
     with open(REPORT, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
+    metadata = {"format": 1, "mode": mode, "no_plugins": no_plugins,
+                "fingerprint": fingerprint}
+    with open(METADATA, "w", encoding="utf-8") as fh:
+        json.dump(metadata, fh, ensure_ascii=False, indent=1)
 
     print("qp2 RAG built: %d files, %d entities, %d routines"
           % (len(doc["files"]), len(doc["entities"]), len(doc["routines"])))
@@ -1028,14 +1170,19 @@ def cmd_query(text, k, kind, as_json):
 # ~#~#~#~#~#~ #
 
 def bfs(ents, start, edge, depth):
-    """BFS levels {depth: sorted names}; each entity at its shortest
-    depth."""
+    """BFS levels, rejecting dangling or ambiguous edge targets."""
+    if start not in ents:
+        raise ValueError("unknown graph entity %r" % start)
     seen, levels, frontier = {start}, {}, [start]
     for d in range(1, depth + 1):
         nxt = set()
         for n in frontier:
             for m in ents[n].get(edge) or []:
-                if m in ents and m not in seen:
+                if m not in ents:
+                    raise ValueError(
+                        "unresolved graph target %r (ambiguous or dangling) "
+                        "referenced by %r via %s" % (m, n, edge))
+                if m not in seen:
                     nxt.add(m)
         if not nxt:
             break
@@ -1057,10 +1204,17 @@ def cmd_graph(entity, depth, direction):
         msg += "; closest: %s" % (", ".join(close) if close
                                   else ", ".join(sorted(ents)[:10]))
         die(msg)
-    for d in (["needs", "needed_by"] if direction == "both" else [direction]):
+    directions = ["needs", "needed_by"] if direction == "both" \
+        else [direction]
+    try:
+        # Finish every traversal before printing: a later ambiguity must not
+        # leave the caller with an apparently successful partial graph.
+        traversals = [(d, bfs(ents, entity, d, depth)) for d in directions]
+    except ValueError as error:
+        die(str(error))
+    for d, levels in traversals:
         what = ("what %s depends on" % entity) if d == "needs" \
             else ("what breaks if %s changes" % entity)
-        levels = bfs(ents, entity, d, depth)
         n = sum(len(v) for v in levels.values())
         print("%s: %s (depth <= %d)" % (entity, what, depth))
         if n == 0:

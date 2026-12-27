@@ -40,7 +40,7 @@ fi
 # The pinned `--target-dir` keeps the published path stable whatever
 # CARGO_TARGET_DIR the caller exports.
 cd ${QP_ROOT}/rust
-tools="element_create_db qp_create_ezfio qp_edit qp_print_basis qp_run qp_set_mo_class"
+tools="element_create_db qp_create_ezfio qp_edit qp_print_basis qp_run qp_set_mo_class qp_summary"
 if [[ ${QP_RUST_WITH_MCP} == 1 ]] ; then
   # One pass over everything, MCP server included: the clean below runs
   # once, so a second cargo invocation would compile the world again.

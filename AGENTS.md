@@ -64,7 +64,7 @@ data/                  basis sets, pseudos; generated `data/executables` (name â
 etc/*.rc               fragments sourced by the tracked `quantum_package.rc`
 config/*.cfg           compiler/build configs: gfortran (+_mkl, _openblas,
                        _armpl, _avx, _avx2, _macos, _debug), ifort 2019/2021
-                       (avx/avx2/sse4/rome/xHost/debug), nvfortran,
+                       (avx/sse4/rome/xHost/debug),
                        cray_{gfortran,intel}, bull, flang, travis
 tests/                 bats suite (`tests/bats/`, inputs in `tests/input/`)
 docs/, man/            Sphinx sources, man pages

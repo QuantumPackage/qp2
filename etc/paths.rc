@@ -49,7 +49,11 @@ export LD_LIBRARY_PATH=$(qp_prepend_export "LD_LIBRARY_PATH" "${QP_ROOT}"/lib:"$
 
 export LIBRARY_PATH=$(qp_prepend_export "LIBRARY_PATH" "${QP_ROOT}"/lib:"${QP_ROOT}"/lib64)
 
-export PKG_CONFIG_PATH=$(qp_prepend_export "PKG_CONFIG_PATH" "${QP_ROOT}"/lib/pkgconfig)
+# Keep one QP pkg-config directory when this file is sourced repeatedly.
+case ":${PKG_CONFIG_PATH:-}:" in
+  *":${QP_ROOT}/lib/pkgconfig:"*) ;;
+  *) export PKG_CONFIG_PATH=$(qp_prepend_export "PKG_CONFIG_PATH" "${QP_ROOT}"/lib/pkgconfig) ;;
+esac
 export C_INCLUDE_PATH=$(qp_prepend_export "C_INCLUDE_PATH" "${QP_ROOT}"/include)
 export CPATH=$(qp_prepend_export "CPATH" "${QP_ROOT}"/include)
 

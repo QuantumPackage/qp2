@@ -31,7 +31,9 @@ jobs:
       - name: Install Rust (pinned by rust/rust-toolchain.toml)
         uses: actions-rust-lang/setup-rust-toolchain@v1
       - name: cargo test
-        run: cargo test --workspace
+        # qp_edit integration tests need generated data/qp_edit_config;
+        # exclude them on this bare-clone job.
+        run: cargo test --workspace --exclude qp_edit
       - name: cargo clippy
         run: cargo clippy --all-targets -- -D warnings
 
@@ -42,18 +44,23 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+      - name: Dependency cache key
+        id: cache-key
+        run: |
+             set -e
+             key=$(python3 scripts/utility/dependency_cache_key.py)
+             echo "key=$key" >> "$GITHUB_OUTPUT"
       - name: Restore configuration (built by the configuration.yml workflow)
         uses: actions/cache@v6
-        continue-on-error: false
         with:
-          key: qp2-config
-          fail-on-cache-miss: true
+          key: ${{ steps.cache-key.outputs.key }}
+          fail-on-cache-miss: false
           path: |
             include/
             lib/
             lib64/
             libexec/
-          restore-keys: qp2-
+            external/.qp-dependency-receipts/
       - name: install dependencies
         run: |
           sudo apt update
@@ -62,14 +69,17 @@ jobs:
         run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt,clippy
       - name: Configuration
         run: |
-             ./configure -i ninja || :
-             ./configure -i docopt || :
-             ./configure -i resultsFile || :
-             ./configure -i bats || :
-             ./configure -i trexio-nohdf5 || :
-             ./configure -i qmckl || :
-             ./configure -i simple_gpu || :
-             ./configure -c ./config/gfortran_debug.cfg
+             set -e
+             ./configure -i zlib
+             ./configure -i ninja
+             ./configure -i docopt
+             ./configure -i resultsFile
+             ./configure -i bats
+             ./configure -i trexio-nohdf5
+             ./configure -i qmckl
+             ./configure -i simple_gpu
+             ./configure -i libcint
+             ./configure -c ./config/gfortran_debug.cfg -b ninja
       - name: Compilation
         run: |
              bash -c "source quantum_package.rc ; exec ninja"

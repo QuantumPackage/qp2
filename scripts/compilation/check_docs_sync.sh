@@ -10,10 +10,12 @@
 # This script is the same gate the CI runs: it regenerates the pages in the
 # working tree and reports whether they differ from the committed ones. If
 # they do, the regenerated files are left in place for review and commit.
+# A dirty docs/source is refused before generation so local edits and
+# intentional deletions are never overwritten or resurrected.
 #
 # Exit codes:
 #   0  docs/source is in sync
-#   1  docs/source was stale; the regenerated pages are in the working tree
+#   1  docs/source was dirty or stale; generated changes are left for review
 #   2  could not run (no git, no python3-docopt, generator failed, tree not
 #      fully built)
 #
@@ -31,6 +33,32 @@ if ! command -v git >/dev/null 2>&1; then
     echo "check_docs_sync: git not found." >&2
     exit 2
 fi
+
+# Generation writes and prunes pages in place.  Refuse to touch a tree with
+# local documentation work, including staged changes and untracked files.
+docs_status="$(git status --porcelain --untracked-files=all -- docs/source/)" || exit 2
+if [ -n "$docs_status" ]; then
+    echo "check_docs_sync: docs/source has local changes; refusing to regenerate." >&2
+    printf '%s\n' "$docs_status" >&2
+    exit 1
+fi
+
+# The generator protects plugin-owned pages itself.  Keep this explicit
+# module-page allowlist as a fallback for an omitted plugin page; it never
+# restores an arbitrary core deletion or masks program-page pruning.
+plugin_pages=()
+if [ -d plugins ]; then
+    while IFS= read -r need; do
+        module_dir=${need%/NEED}
+        module=${module_dir##*/}
+        module=$(printf '%s' "$module" | tr '[:upper:]' '[:lower:]')
+        page="docs/source/modules/${module}.rst"
+        if git ls-files --error-unmatch -- "$page" >/dev/null 2>&1; then
+            plugin_pages+=("$page")
+        fi
+    done < <(find plugins -name NEED -type f -print | sort)
+fi
+
 if ! python3 -c "import docopt" >/dev/null 2>&1; then
     echo "check_docs_sync: python3-docopt is required (module_handler.py imports it)." >&2
     exit 2
@@ -64,12 +92,16 @@ if [ $gen_rc -ne 0 ]; then
     exit 2
 fi
 
-# The generator skips symlinked modules (installed plugins) and therefore
-# prunes their tracked pages on a bare checkout; the CI restores them the
-# same way.
-git ls-files --deleted -- docs/source/ | xargs -r git checkout --
+# Restore only the explicit plugin pages above, and only when the generator
+# removed them.  The dirty-tree guard makes this safe: no local docs work can
+# be overwritten.  Every other deletion remains visible to the gate.
+for page in "${plugin_pages[@]}"; do
+    if [ ! -e "$page" ]; then
+        git show "HEAD:${page}" > "$page" || exit 2
+    fi
+done
 
-stale="$(git status --porcelain --untracked-files=all -- docs/source/)"
+stale="$(git status --porcelain --untracked-files=all -- docs/source/)" || exit 2
 if [ -n "$stale" ]; then
     echo "docs/source is out of sync with the Fortran sources:" >&2
     printf '%s\n' "$stale" >&2
@@ -82,7 +114,7 @@ if [ -n "$stale" ]; then
     echo "diff (first 400 lines):" >&2
     git diff -- docs/source/ | head -400 >&2
     echo "" >&2
-    echo "The regenerated pages are in the working tree; review and commit them:" >&2
+    echo "The generated changes are in the working tree; review and commit them:" >&2
     echo "  git add docs/source && git commit" >&2
     exit 1
 fi

@@ -56,11 +56,11 @@ The toolchain version is pinned by :file:`rust/rust-toolchain.toml`
 (Rust 1.92.0, edition 2024), with the ``rustfmt`` and ``clippy``
 components.  ``cargo`` downloads the pinned toolchain on first use.
 
-The normal way is the |Ninja| build: at the root of the repository,
+The default build is GNU Make: at the root of the repository,
 
 .. code:: bash
 
-   ninja
+   make
 
 builds the modules and then the tools.  The ``rust_target`` rule runs
 :file:`scripts/compilation/build_rust_tools.sh`, which compiles the
@@ -79,6 +79,15 @@ The root ``make all`` builds one cargo pass over the whole workspace: it
 sets ``QP_RUST_WITH_MCP=1``, which turns that ``cargo build`` into
 ``--workspace`` so that the MCP server (:file:`bins/qp_mcp`, see
 :file:`ai/mcp.md`) is compiled, installed and cleaned in the same pass.
+
+The |Ninja| build is opt-in.  Configure it explicitly, then run ``ninja``
+at the root:
+
+.. code:: bash
+
+   ./configure -c config/<cfg> -b ninja
+   ninja
+
 The plain ``ninja`` rule, which has no MCP step, stays on
 ``default-members`` and needs no ``rmcp``/``tokio``.
 
@@ -91,7 +100,9 @@ To build and test the tools alone, without the Fortran modules:
    cargo build --release          # binaries in rust/target/release/
    ./target/release/qp_run --help # run them by path: PATH serves bin/,
                                   # the copies installed by the last build
-   cargo test --workspace -j4     # unit, golden and integration tests
+   cargo test --workspace --exclude qp_edit -j4
+                                  # unit, golden and integration tests
+                                  # (qp_edit needs generated configuration)
    cargo clippy --workspace --all-targets -j4 -- -D warnings
    cargo fmt --all --check
 

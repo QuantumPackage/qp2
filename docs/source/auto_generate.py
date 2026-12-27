@@ -8,6 +8,29 @@ import configparser
 from module_handler import get_binaries
 
 
+def plugin_inventory(qp_root):
+  """Return plugin-owned module and program page basenames.
+
+  Installed plugins are symlinks under src/, which the core generator skips.
+  Inspect the plugin sources directly so their tracked pages are not mistaken
+  for orphaned core pages during pruning.
+  """
+  modules = set()
+  programs = set()
+  plugin_root = os.path.join(qp_root, 'plugins')
+  if not os.path.isdir(plugin_root):
+    return modules, programs
+  for root, dirs, files in os.walk(plugin_root):
+    dirs[:] = sorted(d for d in dirs
+                     if d not in ('IRPF90_temp', 'IRPF90_man'))
+    if 'NEED' in files:
+      modules.add(os.path.basename(root).lower())
+    if any(name.endswith('.irp.f') for name in files):
+      programs.update(os.path.basename(binary)
+                      for binary, _program in get_binaries(root))
+  return modules, programs
+
+
 def write_rst(path, lines):
   """Write RST without generator-introduced trailing whitespace."""
   text = "\n".join(lines)
@@ -26,8 +49,9 @@ def generate_modules(abs_module, entities, local_entities=None):
   MODULE = os.path.split(abs_module)[-1]
   module = MODULE.lower()
   if module == "dummy":
-    return
+    return set()
 
+  generated_programs = set()
   readme_file = os.path.join(abs_module, 'README.rst')
   if os.path.exists(readme_file):
     with open(readme_file, 'r') as f:
@@ -74,10 +98,8 @@ def generate_modules(abs_module, entities, local_entities=None):
             elif e["type"] == 'p':
                 providers.append(e)
 
-  # Sorted: get_binaries greps the module directory, so its order is the
-  # filesystem's (APFS and ext4 differ), and the Programs list is emitted
-  # in this order -- an unsorted list makes the generated pages depend on
-  # the machine that ran the generator.
+  # Sort explicitly: directory iteration order differs between filesystems,
+  # and the Programs list must not depend on the machine that ran the generator.
   progs = sorted(get_binaries(abs_module),
                  key=lambda p: os.path.basename(p[0]))
   binaries = [os.path.basename(p[0]) for p in progs]
@@ -125,6 +147,9 @@ you probably did not run ninja at the root."%
     rst += [line[3:] for line in p["rst"].splitlines()[8:]]
     rst_file = os.path.join('programs', b+".rst")
     write_rst(rst_file, rst)
+    generated_programs.add(b)
+
+  return generated_programs
 
 
 
@@ -284,6 +309,7 @@ def main():
               if isinstance(e.get("module"), str))
 
   generated_modules = set()
+  generated_programs = set()
   for abs_module in sorted(os.listdir(SRC)):
     abs_module = os.path.join(SRC,abs_module)
     if os.path.islink(abs_module):
@@ -291,18 +317,28 @@ def main():
     base = os.path.basename(abs_module).lower()
     if os.path.exists( os.path.join(abs_module, "README.rst") ) \
        or base in owned:
-        generate_modules(abs_module,entities,local_entities.get(base))
+        generated_programs.update(
+            generate_modules(abs_module,entities,local_entities.get(base)))
         generated_modules.add(base)
 
-  # Prune module pages for modules that no longer exist in src/ (renamed or
-  # merged). generate_modules only overwrites the pages it generates, so a
-  # page for a vanished module would otherwise persist forever and keep
-  # emitting its stale C-domain declarations.
+  plugin_modules, plugin_programs = plugin_inventory(QP_ROOT)
+
+  # Prune only pages not backed by a generated core module or an existing
+  # plugin.  In particular, do not use the docs gate to restore arbitrary
+  # deletions: a stale core page must remain a visible deletion.
   moddir = os.path.join('modules')
   if os.path.isdir(moddir):
     for page in sorted(os.listdir(moddir)):
-      if page.endswith('.rst') and page[:-4] not in generated_modules:
+      if (page.endswith('.rst') and page[:-4] not in generated_modules
+          and page[:-4] not in plugin_modules):
         os.remove(os.path.join(moddir, page))
+
+  progdir = os.path.join('programs')
+  if os.path.isdir(progdir):
+    for page in sorted(os.listdir(progdir)):
+      if (page.endswith('.rst') and page[:-4] not in generated_programs
+          and page[:-4] not in plugin_programs):
+        os.remove(os.path.join(progdir, page))
 
   generate_index(entities)
 
