@@ -6,7 +6,7 @@ description: >-
   debugging and the classic traps. Use when writing or reviewing `.irp.f`
   code or when an IRPF90 build error must be understood.
 ---
-<!-- verified: 2026-12-02 @ eb18cf76 by scemama -->
+<!-- verified: 2026-12-27 @ fb820b3b460c56ef9ef6356f8619db62672a1f69 by scemama -->
 
 ## Version check
 This skill targets the QP3 development tree (branch `qp3`).
