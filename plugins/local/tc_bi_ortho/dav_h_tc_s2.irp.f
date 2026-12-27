@@ -60,6 +60,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   double precision                :: lambda_tmp
   integer,          allocatable   :: i_omax(:)
+  logical,          allocatable   :: state_ok(:)
   double precision, allocatable   :: U_tmp(:), overlap(:), S_d(:,:)
 
   double precision, allocatable :: W(:,:)
@@ -201,6 +202,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       lambda(N_st_diag*itermax),                                     &
       residual_norm(N_st_diag),                                      &
       i_omax(N_st),                                                  &
+      state_ok(N_st_diag*itermax),                                   &
       s2(N_st_diag*itermax),                                         &
       y_s(N_st_diag*itermax,N_st_diag*itermax)                       &
   )
@@ -326,7 +328,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! ---------------------------
       call diag_nonsym_right(shift2, h_p(1,1), size(h_p, 1), y(1,1), size(y, 1), lambda(1), size(lambda, 1))
 
-      do k = 1, N_st_diag
+      do k = 1, shift2
 !       print*,'lambda(k) before = ',lambda(k)
        lambda(k) = 0.d0
        do l = 1, shift2
@@ -350,6 +352,29 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       do k=1,shift2
         s2(k) = s_(k,k)
       enddo
+
+      ! Put first the vectors with the expected value of S^2, as in
+      ! davidson_diag_hjj_sjj
+      ! ----------------------------------------------------------
+
+      if (only_expected_s2) then
+        do k=1,shift2
+          state_ok(k) = (dabs(s2(k)-expected_s2) < 0.6d0)
+        enddo
+        do k=1,shift2
+          if (state_ok(k)) cycle
+          do l=k+1,shift2
+            if (state_ok(l)) then
+              call dswap(shift2, y(1,k), 1, y(1,l), 1)
+              call dswap(1, s2(k), 1, s2(l), 1)
+              call dswap(1, lambda(k), 1, lambda(l), 1)
+              state_ok(k) = .True.
+              state_ok(l) = .False.
+              exit
+            endif
+          enddo
+        enddo
+      endif
 
       ! Express eigenvectors of h in the determinant basis:
       ! ---------------------------------------------------
@@ -549,7 +574,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   call write_time(6)
 
   deallocate(W)
-  deallocate(U, h, y, lambda, residual_norm, i_omax)
+  deallocate(U, h, y, lambda, residual_norm, i_omax, state_ok)
 
   FREE nthreads_davidson
 
