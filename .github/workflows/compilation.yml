@@ -159,12 +159,12 @@ jobs:
               fi
        - name: Unit tests (tc_scf)
          run: |
+              test -z "$(git ls-files -- ':(glob)plugins/**/tests/**/build.ninja')"
               source quantum_package.rc
               cd plugins/local/tc_scf/tests
-              ninja                        # builds test_diis_history (its build.ninja default)
+              gfortran -O0 -g -fcheck=all -Wall -Wextra -J. -c ../diis_history.f90 -o diis_history.o
+              gfortran -O0 -g -fcheck=all -Wall -Wextra -I. diis_history.o test_diis_history.f90 -llapack -lblas -o test_diis_history
               ./test_diis_history
-              # tests/build.ninja has no target for the biorthogonal test
-              # (upstream gap): compile it here instead of editing a ported file.
               gfortran -O0 -g -fcheck=all -I. -J. -c ../biorthogonal_scaling.f90 -o biorthogonal_scaling.o
               gfortran -O0 -g -fcheck=all -I. -J. test_biorthogonal_scaling.f90 \
                 biorthogonal_scaling.o -llapack -lblas -o test_biorthogonal_scaling
