@@ -190,9 +190,15 @@ END_PROVIDER
          Lset(np8) = p8
        endif
      enddo
-     if (np8 > ndim8) stop 'np>ndim8'
+     if (np8 > ndim8) then
+       print *, 'np>ndim8'
+       stop -1
+     endif
      np = int(np8,size_t)
-     if (np <= 0) stop 'np<=0'
+     if (np <= 0) then
+       print *, 'np<=0'
+       stop -1
+     endif
 
      rank_max = np
      ! Avoid too large arrays when there are many electrons
@@ -253,7 +259,8 @@ END_PROVIDER
 
        if (nq <= 0) then
          print *, nq
-         stop 'bug in cholesky: nq <= 0'
+         print *, 'bug in cholesky: nq <= 0'
+         stop -1
        endif
 
        Dmin = D_sorted(nq)

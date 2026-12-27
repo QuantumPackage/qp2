@@ -657,7 +657,8 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, intere
 
   do i = 1, N_sel
     if(interesting(i) < 0) then
-      stop 'prefetch interesting(i) and det(i)'
+      print *, 'prefetch interesting(i) and det(i)'
+      stop -1
     endif
 
     mobMask(1,1) = iand(negMask(1,1), det(1,1,i))

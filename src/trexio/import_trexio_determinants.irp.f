@@ -58,7 +58,8 @@ subroutine run
 !  call trexio_assert(rc, TREXIO_SUCCESS)
   nint = N_int
   if (nint /= N_int) then
-     stop 'Problem with N_int'
+     print *, 'Problem with N_int'
+     stop -1
   endif
 
   integer*8 :: offset, icount

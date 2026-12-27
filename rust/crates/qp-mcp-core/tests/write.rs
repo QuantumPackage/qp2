@@ -1,8 +1,8 @@
 //! The write gate, end to end, on temporary trees.
 //!
 //! A "tree" here is a directory with `data/executables` and, when a test needs
-//! one, a stub tool under `rust/target/release/`. That is the real resolution
-//! path of [`qp_mcp_core::Env::tool`], so these tests exercise the same code
+//! one, a stub tool under `bin/`. That is the only implicit resolution path of
+//! [`qp_mcp_core::Env::tool`], so these tests exercise the same code
 //! the MCP server runs: no test-only hook exists to reach.
 //!
 //! Every fixture database is built with `qp-ezfio`, the one EZFIO
@@ -34,7 +34,7 @@ fn tree() -> (tempfile::TempDir, Env) {
 
 /// A stub tool at the path `Env::tool` resolves, made executable.
 fn stub_tool(env: &Env, name: &str, body: &str) -> PathBuf {
-    let path = env.root().join("rust/target/release").join(name);
+    let path = env.root().join("bin").join(name);
     fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
     fs::write(&path, body).expect("write");
     fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).expect("chmod");
@@ -469,6 +469,27 @@ fn ingest_installs_the_next_document() {
     let error = write::install(&env, &path, &bad, None).expect_err("schema");
     assert_eq!(error.code(), "unsupported_schema");
     assert!(!path.join("json/00003.json").exists());
+}
+
+#[test]
+fn install_preserves_numbering_gaps() {
+    let (dir, env) = tree();
+    let path = dir.path().join("h2.ezfio");
+    database(&path);
+    fs::create_dir_all(path.join("json")).expect("json");
+    for name in ["00001.json", "00003.json"] {
+        fs::write(
+            path.join("json").join(name),
+            r#"{"schema":"qp3/1","run":{"kind":"scf"}}"#,
+        )
+        .expect("existing record");
+    }
+    let document = dir.path().join("result.json");
+    fs::write(&document, r#"{"schema":"qp3/1","run":{"kind":"scf"}}"#).expect("write");
+    let report = write::install(&env, &path, &document, None).expect("install");
+    assert_eq!(report["installed"], "00004.json");
+    assert!(path.join("json/00001.json").is_file());
+    assert!(path.join("json/00003.json").is_file());
 }
 
 /// `qp_create` runs the tree's `qp_create_ezfio` with the argv it documents,

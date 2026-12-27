@@ -183,6 +183,13 @@ pub enum Error {
         ezfio: PathBuf,
     },
 
+    /// Another writer or run holds the transaction lock.
+    #[error("another MCP writer or run holds the transaction lock on {}", ezfio.display())]
+    TransactionBusy {
+        /// EZFIO directory whose transaction is busy.
+        ezfio: PathBuf,
+    },
+
     /// A second `qp_run` on the same EZFIO (`ai/mcp.md` D4).
     #[error(
         "a run is already live on this EZFIO: job {job} (pid {pid}); one run per EZFIO"
@@ -365,6 +372,7 @@ impl Error {
             Self::WriteFailed { .. } => "write_failed",
             Self::EzfioExists { .. } => "ezfio_exists",
             Self::RunLive { .. } => "run_live",
+            Self::TransactionBusy { .. } => "transaction_busy",
             Self::RunAlreadyLive { .. } => "run_already_live",
             Self::ProgramBinaryMissing { .. } => "program_binary_missing",
             Self::ToolMissing { .. } => "tool_missing",
@@ -444,6 +452,7 @@ impl Error {
                 | Self::InvalidValue { .. }
                 | Self::EzfioExists { .. }
                 | Self::RunLive { .. }
+                | Self::TransactionBusy { .. }
                 | Self::RunAlreadyLive { .. }
                 | Self::NoRun { .. }
                 | Self::ProgramUnknown { .. }

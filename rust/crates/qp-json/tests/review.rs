@@ -79,8 +79,15 @@ fn non_utf8_json_names_are_reported_as_skipped() {
         &document("scf", json!({"scf": {"energy": -1.0}})),
     );
     let name = OsString::from_vec(b"bad-\xff.json".to_vec());
-    fs::write(fixture.ezfio.join("json").join(PathBuf::from(name)), b"{}")
-        .expect("non-UTF-8 JSON fixture");
+    let path = fixture.ezfio.join("json").join(PathBuf::from(name));
+    if let Err(error) = fs::write(&path, b"{}") {
+        #[cfg(target_os = "macos")]
+        if error.raw_os_error() == Some(92) {
+            eprintln!("skipping non-UTF-8 fixture on APFS: {error}");
+            return;
+        }
+        panic!("non-UTF-8 JSON fixture: {error}");
+    }
     let report = fixture.report(Options {
         run: RunSelection::All,
         ..options()

@@ -43,7 +43,7 @@ extracted from the :file:`EZFIO.cfg` of the :ref:`module_scf_utils`
 module::
 
    [max_dim_diis]
-   type: integer
+   type: Strictly_positive_int
    doc: Maximum size of the |DIIS| extrapolation procedure
    interface: ezfio,provider,ocaml
    default: 15

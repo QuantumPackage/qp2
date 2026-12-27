@@ -59,18 +59,12 @@ impl Fixture {
     /// Create the tree, the two `qp_edit` shims (`exit 0` / `exit 1`) and an
     /// EZFIO directory.
     ///
-    /// Panics when the temporary path contains a space: the
-    /// `data/executables` format and the reference's job command both split on
-    /// spaces, so such a path would test the parser, not `qp_run`.
+    /// The EZFIO path deliberately contains a space; program-table paths stay
+    /// space-free because that file format is whitespace-separated.
     pub fn new() -> Self {
         let dir = tempfile::tempdir().expect("tempdir");
-        assert!(
-            !dir.path().to_string_lossy().contains(' '),
-            "the fixture path must not contain a space: {:?}",
-            dir.path()
-        );
         let root = dir.path().join("root");
-        let ezfio = dir.path().join("ezfio");
+        let ezfio = dir.path().join("ezfio with space");
         std::fs::create_dir_all(root.join("data")).expect("create data/");
         std::fs::create_dir_all(root.join("bin")).expect("create bin/");
         std::fs::write(root.join("data").join("executables"), "").expect("create data/executables");
@@ -99,6 +93,13 @@ impl Fixture {
     /// [`Self::ezfio`] as the `&str` the command line takes.
     pub fn ezfio_str(&self) -> &str {
         self.ezfio.to_str().expect("UTF-8 temporary path")
+    }
+
+    /// Rename the EZFIO directory to exercise shell-metacharacter paths.
+    pub fn rename_ezfio(&mut self, name: &str) {
+        let renamed = self.dir.path().join(name);
+        std::fs::rename(&self.ezfio, &renamed).expect("rename EZFIO");
+        self.ezfio = renamed;
     }
 
     /// `<ezfio>/work`, where `qp_run` and the fixtures' shims drop their

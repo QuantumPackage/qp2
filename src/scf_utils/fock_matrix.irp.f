@@ -91,7 +91,8 @@ BEGIN_PROVIDER [ double precision, Fock_matrix_param, (2,3) ]
 
  else
 
-  stop 'Unknown set of ROHF parameters'
+  print *, 'Unknown set of ROHF parameters'
+  stop -1
 
  endif
 
