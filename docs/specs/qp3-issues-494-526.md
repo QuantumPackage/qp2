@@ -38,7 +38,7 @@ Base: `origin/qp3` at `dd3b3341`; branch: `fix/issues-494-526`.
 From the worktree root:
 
 ```bash
-python3 -m unittest discover -s scripts/module/tests -v
+bash -c "source quantum_package.rc && python3 -m unittest discover -s scripts/module/tests -v"
 python3 -c 'import ast; [ast.parse(open(p).read()) for p in ["scripts/module/module_handler.py", "scripts/compilation/qp_create_ninja"]]'
 python3 ai/bin/check_ai.py lint --strict
 git diff --check

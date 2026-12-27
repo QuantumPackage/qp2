@@ -207,7 +207,8 @@ jobs:
               ./configure -i libcint || :
               ./configure -c ./config/gfortran_debug.cfg
        - name: Module cleanup regression tests
-         run: python3 -m unittest discover -s scripts/module/tests -v
+         run: |
+              bash -c "source quantum_package.rc && python3 -m unittest discover -s scripts/module/tests -v"
        - name: Compilation
          run: |
               bash -c "source quantum_package.rc ; exec make"
