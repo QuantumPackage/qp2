@@ -208,7 +208,10 @@ contains
           exit
        endif
     enddo
-    if (.not. found) stop 'nh_fill: tag not found (lookup/fill race?)'
+    if (.not. found) then
+      print *, 'nh_fill: tag not found (lookup/fill race?)'
+      stop -1
+    endif
     allocate(pre(0:npre))
     allocate(prefull(0:nprefull))
     pre(0:npre) = ring(t,s)%li(0:npre)

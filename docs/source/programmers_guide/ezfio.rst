@@ -43,7 +43,7 @@ extracted from the :file:`EZFIO.cfg` of the :ref:`module_scf_utils`
 module::
 
    [max_dim_diis]
-   type: integer
+   type: Strictly_positive_int
    doc: Maximum size of the |DIIS| extrapolation procedure
    interface: ezfio,provider,ocaml
    default: 15
@@ -115,8 +115,6 @@ When a module is compiled, the build system runs the generator
 * the :file:`<module>.ezfio_interface_config` file in the |EZFIO|
   configuration directory (:file:`$QP_ROOT/external/ezfio/config/`),
   which tells the |EZFIO| library which parameters the group holds;
-* the :file:`ocaml/Input_<module>.ml` file, which the generator still
-  emits but which the build no longer uses;
 * the :file:`data/qp_edit_config/<module>.toml` file and the default
   value file
   (:file:`$QP_ROOT/data/ezfio_defaults/<module>.ezfio_interface_default`)

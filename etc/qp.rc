@@ -121,7 +121,9 @@ function qp()
     "plugins"|"update"|"convert_output_to_ezfio")
       COMMAND='qp_$@'
       eval "$COMMAND"
+      result=$?
       unset COMMAND
+      return $result
       ;;
 
     "test")

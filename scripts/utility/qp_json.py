@@ -28,24 +28,56 @@ def load(filename):
         return json.load(f)
 
 
-def load_all(ezfio_filename):
-    """All valid documents of an EZFIO, keyed by file name."""
+def _valid_documents(ezfio_filename):
+    """Yield ``(name, document)`` for readable, valid ``qp3/1`` objects."""
     prefix = os.path.join(ezfio_filename, 'json')
-    out = {}
-    for n in files(ezfio_filename):
+    for name in files(ezfio_filename):
         try:
-            d = load(os.path.join(prefix, n))
+            document = load(os.path.join(prefix, name))
         except (OSError, ValueError):
             continue
-        if d.get('schema') == 'qp3/1':
-            out[n] = d
-    return out
+        if isinstance(document, dict) and document.get('schema') == 'qp3/1':
+            yield name, document
+
+
+def load_all(ezfio_filename):
+    """All highest-valid documents of an EZFIO, keyed by file name."""
+    return dict(_valid_documents(ezfio_filename))
 
 
 def load_last(ezfio_filename):
-    """The newest document of an EZFIO, the state of the calculation."""
-    names = files(ezfio_filename)
-    if not names:
-        raise FileNotFoundError(
-            os.path.join(ezfio_filename, 'json', 'NNNNN.json'))
-    return load(os.path.join(ezfio_filename, 'json', names[-1]))
+    """The newest valid ``qp3/1`` document, or a clear not-found error."""
+    valid = list(_valid_documents(ezfio_filename))
+    if valid:
+        return valid[-1][1]
+    raise FileNotFoundError(
+        os.path.join(ezfio_filename, 'json', 'NNNNN.json'))
+
+
+def check(filename):
+    """Return whether ``filename`` is a complete ``qp3/1`` object."""
+    try:
+        document = load(filename)
+    except (OSError, ValueError):
+        return False
+    return isinstance(document, dict) and document.get('schema') == 'qp3/1'
+
+
+def main(argv=None):
+    """Command-line validation used by generated qp_mcp scripts."""
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', metavar='FILE', help='validate one result document')
+    args = parser.parse_args(argv)
+    if args.check is None:
+        parser.error('one of --check FILE is required')
+    if not check(args.check):
+        print(f'{args.check}: not a complete qp3/1 document', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

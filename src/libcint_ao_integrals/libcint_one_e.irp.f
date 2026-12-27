@@ -135,7 +135,8 @@ subroutine libcint_ao_one_e(op, mat)
 
   case default
 
-    stop 'libcint_ao_one_e: unknown operator'
+    print *, 'libcint_ao_one_e: unknown operator'
+    stop -1
 
   end select
 

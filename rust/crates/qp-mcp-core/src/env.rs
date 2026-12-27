@@ -190,25 +190,20 @@ impl Env {
     /// `data/executables` (that table is the Fortran programs), so they are
     /// resolved by path and never through `PATH`: a `PATH` search would let
     /// the environment choose the binary the server runs, which is the hole
-    /// `ai/mcp.md` D6 closes. The two directories are the ones
-    /// `etc/paths.rc` puts on `PATH` for a human shell.
+    /// `ai/mcp.md` D6 closes. The installed `bin/` directory is the only
+    /// implicit location: a writable Cargo build tree is never preferred.
     ///
     /// # Errors
     ///
-    /// [`Error::ToolMissing`] listing both probed paths.
+    /// [`Error::ToolMissing`] listing the probed path.
     pub fn tool(&self, tool: &'static str) -> Result<PathBuf> {
-        let tried = [
-            self.root.join("rust").join("target").join("release").join(tool),
-            self.root.join("bin").join(tool),
-        ];
-        for path in &tried {
-            if path.is_file() {
-                return Ok(path.clone());
-            }
+        let path = self.root.join("bin").join(tool);
+        if path.is_file() {
+            return Ok(path);
         }
         Err(Error::ToolMissing {
             tool,
-            tried: tried.to_vec(),
+            tried: vec![path],
         })
     }
 
@@ -373,6 +368,24 @@ mod tests {
         assert_eq!(error.code(), "ezfio_missing");
         let error = env.ezfio(&outside).expect_err("not ezfio");
         assert_eq!(error.code(), "ezfio_invalid");
+    }
+
+    #[test]
+    fn tools_come_only_from_the_installed_bin_directory() {
+        let (_dir, root) = fake_tree();
+        let env = Env::new(&root).expect("env");
+        let installed = env.root().join("bin/qp_edit");
+        let cargo = env
+            .root()
+            .join("rust/target/release/qp_edit");
+        fs::create_dir_all(installed.parent().expect("parent")).expect("bin");
+        fs::create_dir_all(cargo.parent().expect("parent")).expect("cargo");
+        fs::write(&installed, "installed").expect("installed stub");
+        fs::write(&cargo, "cargo").expect("cargo stub");
+        assert_eq!(env.tool("qp_edit").expect("installed"), installed);
+        fs::remove_file(&installed).expect("remove installed stub");
+        let error = env.tool("qp_edit").expect_err("target is not a tool");
+        assert_eq!(error.code(), "tool_missing");
     }
 
     /// Suggestion ranking: equal-cost candidates come out sorted by name.

@@ -58,7 +58,8 @@ subroutine rh_tcscf_diis(status, reason)
 
   call diis_initialize(history, ao_num, max_dim_DIIS_TCSCF, info)
   if(info /= diis_success) then
-        stop 'TC-SCF DIIS history initialization failed'
+        print *, 'TC-SCF DIIS history initialization failed'
+        stop -1
   endif
 
   call write_time(6)
@@ -121,7 +122,8 @@ subroutine rh_tcscf_diis(status, reason)
       call diis_push( history, Fock_matrix_tc_ao_tot, FQS_SQF_ao, &
                          inserted_slot, info )
       if(info /= diis_success) then
-        stop 'TC-SCF DIIS history insertion failed'
+        print *, 'TC-SCF DIIS history insertion failed'
+        stop -1
       endif
 
       call diis_extrapolate( history, fock_extrapolated, &

@@ -639,6 +639,27 @@ def check_c6(ctx, report, strict):
         except ValueError:
             continue
         for reference in references_of(body):
+            status = ctx.git("status", "--porcelain=v1",
+                             "--untracked-files=all", "--", reference)
+            if status.returncode != 0:
+                report.warn("C6", "%s: cannot inspect worktree drift for %r"
+                            % (rel, reference))
+            elif status.stdout.strip():
+                labels = set()
+                for line in status.stdout.splitlines():
+                    code = line[:2]
+                    if code == "??":
+                        labels.add("untracked")
+                        continue
+                    if code[0] != " ":
+                        labels.add("staged")
+                    if code[1] != " ":
+                        labels.add("unstaged")
+                    if "D" in code:
+                        labels.add("deleted")
+                label = ", ".join(sorted(labels)) or "modified"
+                report.warn("C6", "%s: %s has uncommitted %s change(s)"
+                            % (rel, reference, label))
             moved = ctx.git("rev-list", "--count", "%s..HEAD" % sha, "--",
                             reference)
             if moved.returncode != 0:

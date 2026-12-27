@@ -226,7 +226,8 @@ module mmap_module
         case (4)
           call c_f_pointer(map%ptr, map%d4, shape)
         case default
-          stop 'mmap: dimension not implemented'
+          print *, 'mmap: dimension not implemented'
+          stop -1
       end select
   end subroutine
 
@@ -250,7 +251,8 @@ module mmap_module
         case (4)
           call c_f_pointer(map%ptr, map%s4, shape)
         case default
-          stop 'mmap: dimension not implemented'
+          print *, 'mmap: dimension not implemented'
+          stop -1
       end select
   end subroutine
 
@@ -274,7 +276,8 @@ module mmap_module
         case (4)
           call c_f_pointer(map%ptr, map%i4, shape)
         case default
-          stop 'mmap: dimension not implemented'
+          print *, 'mmap: dimension not implemented'
+          stop -1
       end select
   end subroutine
 
@@ -298,7 +301,8 @@ module mmap_module
         case (4)
           call c_f_pointer(map%ptr, map%i84, shape)
         case default
-          stop 'mmap: dimension not implemented'
+          print *, 'mmap: dimension not implemented'
+          stop -1
       end select
   end subroutine
 

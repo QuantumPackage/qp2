@@ -8,7 +8,7 @@
 //!     runs/<job>.log        the child's stdout and stderr
 //!     tmp/<job>/            the private TMPDIR of that run
 //!     backup/<stamp>/       the copies qp_set takes before writing
-//! <ezfio>/work/qp_mcp.lock  the one-live-run marker
+//! <ezfio>/work/qp_mcp.lock  stable flock for runs and write transactions
 //! ```
 //!
 //! The lock sits under `work/` next to the `qpkill`/`qpstop` files of the stop

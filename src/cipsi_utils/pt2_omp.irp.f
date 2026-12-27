@@ -918,7 +918,8 @@ subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
   ! is stripped by this IRPF90 configuration, hence the explicit test.
   if (g < 1 .or. g > N_det_generators .or. pt2_F(g) < 1) then
     print *, irp_here, ': bug in selection: g, pt2_F(g) =', g, pt2_F(g)
-    stop 'bug in selection'
+    print *, 'bug in selection'
+    stop -1
   endif
 
   ! omp_get_thread_num() is -1 outside a parallel region (the serial

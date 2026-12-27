@@ -103,8 +103,6 @@ tracked test or an exact machine-runnable acceptance check before completion.
 
 - Rust tests: `rust/crates` and `rust/bins`, especially
   `rust/crates/qp-mcp-core/src/read.rs`.
-- Standalone Fortran tests: `plugins/local/tc_scf/tests`, using error-stop
-  assertions and the existing Ninja rules.
 - Bats integration tests: `tests/bats` and `tests/bats/common.bats.sh`; the
   audit also identified `src/davidson/90.store_h_failure_modes.bats`, discovered
   by `bin/qp_test` under `src`.

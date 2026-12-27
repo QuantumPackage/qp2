@@ -72,7 +72,7 @@ if [[ -z $1 ]] ; then
    error "EZFIO directory not specified"
 fi
 
-if [[ ! -d $1 ]] ; then
+if [[ ! -d "$1" ]] ; then
    error "EZFIO directory not found"
 fi
 
@@ -84,9 +84,9 @@ else
 fi
 
 if [[ -n ${c_opt} ]] ; then
-  rm -f ${qpstopfile}
+  rm -f -- "$qpstopfile"
 elif [[ -n ${q_opt} ]] ; then
-  if [[ -f ${qpstopfile} ]] ; then
+  if [[ -f "$qpstopfile" ]] ; then
     echo "${ezfio} was requested to stop"
     exit 0
   else 
@@ -95,6 +95,6 @@ elif [[ -n ${q_opt} ]] ; then
   fi
 else
   echo "...${ezfio} is requested to stop..."
-  touch ${qpstopfile}
+  touch -- "$qpstopfile"
 fi
 
