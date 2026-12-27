@@ -14,7 +14,7 @@ function run_O() {
   file=${EZFIO_FILE}.fci_tc_bi_ortho.out
   qp run fci_tc_bi_ortho | tee $file
   eref=-74.971188861115309
-  energy="$(grep 'E(before) +rPT2   =' $file | tail -1 | cut -d '=' -f 2)"
+  energy="$(grep '^ *E+rPT2  *=' $file | tail -1 | awk '{print $3}')"
   eq $energy $eref 1e-4
 }
 

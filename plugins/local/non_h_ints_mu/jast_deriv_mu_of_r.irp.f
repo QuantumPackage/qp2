@@ -39,6 +39,11 @@ subroutine get_j_sum_mu_of_r(r1,r2,jast)
   r12 += (r1(3) - r2(3)) * (r1(3) - r2(3))
   r12 = dsqrt(r12)
   jast = j_simple(r12,mu_tot)
+ else if(murho_type==-1)then
+! J(r1,r2) = 0.5 * [j(mu(r1),r12) + j(mu(r2),r12)] (as in grad_j_sum_mu_of_r)
+  call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1) 
+  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
+  jast = 0.5d0 * (j12_mu_input(r1, r2, mu_r1) + j12_mu_input(r1, r2, mu_r2))
  endif
 
 end
