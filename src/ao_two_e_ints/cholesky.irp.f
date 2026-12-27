@@ -57,10 +57,10 @@ END_PROVIDER
    integer*8, allocatable         :: Lset(:), Dset(:)
    logical, allocatable           :: computed(:)
 
-   integer                        :: i,j,k,m,p,q, dj, p2, q2, ii, jj
+   integer                        :: i,j,k,m,p,q, dj, p2, q2, jj
    integer*8                      :: i8, j8, p8, qj8, rank_max, np8
    integer                        :: N, np, nq
-   logical                        :: rank_max_reached
+   logical                        :: rank_max_reached, mem_warning
 
    double precision               :: Dmax, Dmin, Qmax, f
    double precision, external     :: get_ao_two_e_integral
@@ -201,6 +201,7 @@ END_PROVIDER
      ! 4.
      i = 0
      rank_max_reached = .False.
+     mem_warning = .False.
 
      mem = memory_of_double(np)                & ! Delta(np,nq)
          + (np+1)*memory_of_double(block_size)   ! Ltmp_p(np,block_size) + Ltmp_q(nq,block_size)
@@ -221,23 +222,24 @@ END_PROVIDER
          if (D_sorted(nq) < Dmin) exit
        enddo
 
+       ! Halve nq until the memory is below qp_max_mem/2. This limit cannot be
+       ! reached when the memory used before the decomposition (mem0) is
+       ! already larger: nq is then not reduced below 24.
        do while (.True.)
 
          mem = mem0                                 &
              + np*memory_of_double(nq)              & ! Delta(np,nq)
              + (np+nq)*memory_of_double(block_size)   ! Ltmp_p(np,block_size) + Ltmp_q(nq,block_size)
 
-         if (mem > qp_max_mem*0.5d0) then
-           Dmin = D_sorted(nq/2)
-           do ii=nq/2,np-1
-             if (D_sorted(ii) < Dmin) then
-               nq = ii
-               exit
-             endif
-           enddo
-         else
+         if (mem <= qp_max_mem*0.5d0) exit
+         if (nq <= min(24,np)) then
+           if (.not.mem_warning) then
+             print '(A,F10.1,A)', ' Warning: more than qp_max_mem/2 is used: ', mem, ' GB'
+             mem_warning = .True.
+           endif
            exit
          endif
+         nq = max(nq/2, min(24,np))
 
        enddo
 !call print_memory_usage
