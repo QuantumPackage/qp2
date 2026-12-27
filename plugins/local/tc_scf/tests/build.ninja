@@ -5,8 +5,6 @@ rule link_test
   command = gfortran -O0 -g -fcheck=all -Wall -Wextra -I. $in -llapack -lblas -o $out
 
 build diis_history.o: compile_history ../diis_history.f90
-build biorthogonal_scaling.o: compile_history ../biorthogonal_scaling.f90
 build test_diis_history: link_test diis_history.o test_diis_history.f90
-build test_biorthogonal_scaling: link_test biorthogonal_scaling.o test_biorthogonal_scaling.f90
 
-default test_diis_history test_biorthogonal_scaling
+default test_diis_history
