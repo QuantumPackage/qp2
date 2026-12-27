@@ -307,7 +307,7 @@ EOF
             VERSION=$QMCKL_VERSION
             # Apple/Homebrew clang has no OpenMP, and QMCkl's configure refuses
             # to guess: it asks explicitly for --without-openmp.
-            QMCKL_OPENMP=""
+            QMCKL_OPENMP="--with-openmp"
             [[ "$(uname -s)" = "Darwin" ]] && QMCKL_OPENMP="--without-openmp"
             execute << EOF
               cd "\${QP_ROOT}"/external
@@ -323,7 +323,7 @@ EOF
               # its pkg-config file is not on the default search path.
               PKG_CONFIG_PATH="\${QP_ROOT}/lib/pkgconfig" \
               CPPFLAGS="-I\${QP_ROOT}/include" LDFLAGS="-L\${QP_ROOT}/lib" \
-              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc ${QMCKL_OPENMP} CFLAGS='-g' --with-openmp
+              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc ${QMCKL_OPENMP} CFLAGS='-g'
               (make -j 8 || make) && make check && make install
 EOF
     elif [[ ${PACKAGE} = qmckl-intel ]] ; then
