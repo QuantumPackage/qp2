@@ -265,22 +265,32 @@ Index of Providers
     * :c:data:`cart_to_sphe_norm_7`
     * :c:data:`cart_to_sphe_norm_8`
     * :c:data:`cart_to_sphe_norm_9`
+    * :c:data:`cc_list_c`
     * :c:data:`cc_list_gen`
+    * :c:data:`cc_list_o`
     * :c:data:`cc_list_occ`
     * :c:data:`cc_list_occ_spin`
     * :c:data:`cc_list_vir`
     * :c:data:`cc_list_vir_spin`
     * :c:data:`cc_n_mo`
+    * :c:data:`cc_nc`
     * :c:data:`cc_no_m`
     * :c:data:`cc_no_s`
     * :c:data:`cc_noa`
     * :c:data:`cc_noab`
     * :c:data:`cc_nob`
+    * :c:data:`cc_noo`
+    * :c:data:`cc_nv`
     * :c:data:`cc_nv_m`
     * :c:data:`cc_nv_s`
     * :c:data:`cc_nva`
     * :c:data:`cc_nvab`
     * :c:data:`cc_nvb`
+    * :c:data:`cc_occ_c_first`
+    * :c:data:`cc_occ_c_last`
+    * :c:data:`cc_occ_o_first`
+    * :c:data:`cc_occ_o_last`
+    * :c:data:`cc_ref_is_high_spin`
     * :c:data:`cc_ref_is_open_shell`
     * :c:data:`cc_space_f_o`
     * :c:data:`cc_space_f_oo`
@@ -331,6 +341,8 @@ Index of Providers
     * :c:data:`cc_spin_v_ovov`
     * :c:data:`cc_spin_v_ovvo`
     * :c:data:`cc_spin_v_vvoo`
+    * :c:data:`cc_vir_first`
+    * :c:data:`cc_vir_last`
     * :c:data:`center_of_mass`
     * :c:data:`cfg_nsomo_max`
     * :c:data:`cfg_seniority_index`
@@ -1363,6 +1375,7 @@ Index of Subroutines/Functions
 
     * :c:func:`a_operator`
     * :c:func:`a_operator_two_e`
+    * :c:func:`abort_cc_open_shell_not_implemented`
     * :c:func:`ac_operator`
     * :c:func:`ac_operator_two_e`
     * :c:func:`act_on_top_on_grid_pt`
@@ -1449,6 +1462,7 @@ Index of Subroutines/Functions
     * :c:func:`cgaussian_pair_bound`
     * :c:func:`cgaussian_product`
     * :c:func:`cgtos_not_implemented`
+    * :c:func:`check_cc_open_shell`
     * :c:func:`check_coherence_functional`
     * :c:func:`check_mem`
     * :c:func:`check_orthonormality`
@@ -1705,6 +1719,7 @@ Index of Subroutines/Functions
     * :c:func:`extract_list_orb_space`
     * :c:func:`extract_list_orb_spin`
     * :c:func:`extract_n_spin`
+    * :c:func:`extract_partition`
     * :c:func:`extrapolate_data`
     * :c:func:`extrapolate_fock_matrix`
     * :c:func:`f_function_becke`
@@ -2309,6 +2324,8 @@ Index of Subroutines/Functions
     * :c:func:`pol_modif_center_x`
     * :c:func:`primitive_value`
     * :c:func:`primitive_value_explicit`
+    * :c:func:`print_cc_blocks`
+    * :c:func:`print_cc_partition`
     * :c:func:`print_ci_vectors`
     * :c:func:`print_det`
     * :c:func:`print_det_one_dimension`
@@ -2414,8 +2431,11 @@ Index of Subroutines/Functions
     * :c:func:`routine_test_cas_based_density`
     * :c:func:`rs_ks_scf`
     * :c:func:`run`
+    * :c:func:`run_ccsd_open_shell`
     * :c:func:`run_ccsd_space_orb`
     * :c:func:`run_ccsd_spin_orb`
+    * :c:func:`run_ccsd_sr_driver`
+    * :c:func:`run_ccsd_sr_space`
     * :c:func:`run_cipsi`
     * :c:func:`run_cipsi_status`
     * :c:func:`run_cisd`
@@ -2482,6 +2502,9 @@ Index of Subroutines/Functions
     * :c:func:`splash_pq`
     * :c:func:`spot_hasbeen`
     * :c:func:`spot_isinwf`
+    * :c:func:`sr_check_ierr`
+    * :c:func:`sr_diis_extrapolate`
+    * :c:func:`sr_fail`
     * :c:func:`state_average_energy`
     * :c:func:`state_weight_normalization`
     * :c:func:`step_f`

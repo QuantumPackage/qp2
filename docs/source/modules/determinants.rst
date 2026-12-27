@@ -3156,7 +3156,9 @@ Providers
 
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_no_m`
+       * :c:data:`cc_ref_is_high_spin`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
        * :c:data:`cc_space_f_vo`
@@ -4657,9 +4659,11 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_ref_is_high_spin`
        * :c:func:`extract_list_orb_space`
        * :c:func:`extract_list_orb_spin`
        * :c:func:`extract_n_spin`
+       * :c:func:`extract_partition`
        * :c:func:`get_fock_matrix_spin`
 
 

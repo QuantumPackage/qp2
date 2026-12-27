@@ -92,6 +92,12 @@ EZFIO parameters
 
     Default: 1
 
+.. option:: cc_open_shell
+
+    Treatment of an open-shell reference. SPIN_ORBITAL -> spin-orbital equations (default). PSA -> partially spin adapted, spin restricted CC in spatial orbitals. SR -> spin restricted CC in spatial orbitals.
+
+    Default: SPIN_ORBITAL
+
 
 Programs
 --------
@@ -100,6 +106,40 @@ Programs
 
 Providers
 ---------
+
+.. c:var:: int cc_list_c
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer, allocatable	:: cc_list_c	(cc_nOa)
+        integer, allocatable	:: cc_list_o	(cc_nOa)
+
+
+    MO indices of the closed-shell (c) and open-shell (o) blocks of
+    the CC space: cc_list_c(1:cc_nC) = cc_list_occ(1:cc_nC) holds the
+    :math:`n_C`  doubly occupied orbitals, cc_list_o(1:cc_nOo) holds the
+    :math:`n_{Oo}`  singly occupied ones, i.e. the positions
+    :math:`n_C+1`  to :math:`n_C+n_{Oo}`  of cc_list_occ.
+    Both arrays are dimensioned by :math:`cc_{nOa}=n_C+n_{Oo}`  (not by the
+    count they carry) because |IRPF90| splits a provider dimension on
+    its commas, so a dimension may not contain a function call such
+    as max(cc_nC,1). Only the first nC (resp. nOo) entries are
+    meaningful; the array is unusable, but allocated and of size >0,
+    when its count is zero.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_occ`
+       * :c:data:`cc_nc`
+       * :c:data:`cc_no_m`
+
+
 
 .. c:var:: int cc_list_gen
 
@@ -133,6 +173,40 @@ Providers
        * :c:data:`cc_space_v_ppqq`
 
 
+.. c:var:: int cc_list_o
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer, allocatable	:: cc_list_c	(cc_nOa)
+        integer, allocatable	:: cc_list_o	(cc_nOa)
+
+
+    MO indices of the closed-shell (c) and open-shell (o) blocks of
+    the CC space: cc_list_c(1:cc_nC) = cc_list_occ(1:cc_nC) holds the
+    :math:`n_C`  doubly occupied orbitals, cc_list_o(1:cc_nOo) holds the
+    :math:`n_{Oo}`  singly occupied ones, i.e. the positions
+    :math:`n_C+1`  to :math:`n_C+n_{Oo}`  of cc_list_occ.
+    Both arrays are dimensioned by :math:`cc_{nOa}=n_C+n_{Oo}`  (not by the
+    count they carry) because |IRPF90| splits a provider dimension on
+    its commas, so a dimension may not contain a function call such
+    as max(cc_nC,1). Only the first nC (resp. nOo) entries are
+    meaningful; the array is unusable, but allocated and of size >0,
+    when its count is zero.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_occ`
+       * :c:data:`cc_nc`
+       * :c:data:`cc_no_m`
+
+
+
 .. c:var:: int cc_list_occ
 
 
@@ -153,8 +227,7 @@ Providers
 
        * :c:data:`cc_no_m`
        * :c:data:`cc_ref`
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
+       * :c:data:`cc_ref_is_high_spin`
        * :c:data:`mo_num`
        * :c:data:`n_int`
        * :c:data:`psi_det`
@@ -164,6 +237,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
        * :c:data:`cc_space_f_vo`
@@ -256,8 +330,7 @@ Providers
 
        * :c:data:`cc_no_m`
        * :c:data:`cc_ref`
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
+       * :c:data:`cc_ref_is_high_spin`
        * :c:data:`mo_num`
        * :c:data:`n_int`
        * :c:data:`psi_det`
@@ -267,6 +340,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
        * :c:data:`cc_space_f_vo`
@@ -385,9 +459,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -438,6 +514,51 @@ Providers
        * :c:data:`cc_spin_v_vvoo`
 
 
+.. c:var:: int cc_nc
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_nc
+        integer	:: cc_noo
+        integer	:: cc_nv
+
+
+    Partition of the CC orbital space of the reference determinant
+    cc_ref, the core and the deleted orbitals excluded:
+    nC: number of closed-shell (doubly occupied) orbitals,
+    nOo: number of open-shell (occupied in :math:`\alpha`  only, singly
+    occupied) orbitals, i.e. :math:`2S` ,
+    nV: number of virtual orbitals (:math:`cc_{nVa}` , unchanged).
+    :math:`n_C+n_{Oo}+n_V=mo_{num}-n_{core}-n_{del}`  and the number of
+    :math:`\alpha`  occupied orbitals :math:`cc_{nOa}=n_C+n_{Oo}`  is unchanged.
+    In cc_list_occ the c block occupies the positions
+    cc_occ_c_first to cc_occ_c_last and the o block
+    cc_occ_o_first to cc_occ_o_last; the v block is
+    cc_list_vir(cc_vir_first:cc_vir_last).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_no_m`
+       * :c:data:`cc_ref`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`psi_det`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_c`
+       * :c:data:`cc_occ_c_first`
+
+
 .. c:var:: int cc_no_m
 
 
@@ -484,9 +605,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -583,9 +706,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -682,9 +807,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -781,9 +908,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -880,9 +1009,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -933,6 +1064,96 @@ Providers
        * :c:data:`cc_spin_v_vvoo`
 
 
+.. c:var:: int cc_noo
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_nc
+        integer	:: cc_noo
+        integer	:: cc_nv
+
+
+    Partition of the CC orbital space of the reference determinant
+    cc_ref, the core and the deleted orbitals excluded:
+    nC: number of closed-shell (doubly occupied) orbitals,
+    nOo: number of open-shell (occupied in :math:`\alpha`  only, singly
+    occupied) orbitals, i.e. :math:`2S` ,
+    nV: number of virtual orbitals (:math:`cc_{nVa}` , unchanged).
+    :math:`n_C+n_{Oo}+n_V=mo_{num}-n_{core}-n_{del}`  and the number of
+    :math:`\alpha`  occupied orbitals :math:`cc_{nOa}=n_C+n_{Oo}`  is unchanged.
+    In cc_list_occ the c block occupies the positions
+    cc_occ_c_first to cc_occ_c_last and the o block
+    cc_occ_o_first to cc_occ_o_last; the v block is
+    cc_list_vir(cc_vir_first:cc_vir_last).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_no_m`
+       * :c:data:`cc_ref`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`psi_det`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_c`
+       * :c:data:`cc_occ_c_first`
+
+
+.. c:var:: int cc_nv
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_nc
+        integer	:: cc_noo
+        integer	:: cc_nv
+
+
+    Partition of the CC orbital space of the reference determinant
+    cc_ref, the core and the deleted orbitals excluded:
+    nC: number of closed-shell (doubly occupied) orbitals,
+    nOo: number of open-shell (occupied in :math:`\alpha`  only, singly
+    occupied) orbitals, i.e. :math:`2S` ,
+    nV: number of virtual orbitals (:math:`cc_{nVa}` , unchanged).
+    :math:`n_C+n_{Oo}+n_V=mo_{num}-n_{core}-n_{del}`  and the number of
+    :math:`\alpha`  occupied orbitals :math:`cc_{nOa}=n_C+n_{Oo}`  is unchanged.
+    In cc_list_occ the c block occupies the positions
+    cc_occ_c_first to cc_occ_c_last and the o block
+    cc_occ_o_first to cc_occ_o_last; the v block is
+    cc_list_vir(cc_vir_first:cc_vir_last).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_no_m`
+       * :c:data:`cc_ref`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`psi_det`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_c`
+       * :c:data:`cc_occ_c_first`
+
+
 .. c:var:: int cc_nv_m
 
 
@@ -979,9 +1200,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -1078,9 +1301,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -1177,9 +1402,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -1276,9 +1503,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -1375,9 +1604,11 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`cc_list_c`
        * :c:data:`cc_list_gen`
        * :c:data:`cc_list_occ`
        * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_nc`
        * :c:data:`cc_space_f_o`
        * :c:data:`cc_space_f_oo`
        * :c:data:`cc_space_f_ov`
@@ -1426,6 +1657,179 @@ Providers
        * :c:data:`cc_spin_v_ovov`
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
+
+
+.. c:var:: int cc_occ_c_first
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_occ_c_first
+        integer	:: cc_occ_c_last
+        integer	:: cc_occ_o_first
+        integer	:: cc_occ_o_last
+        integer	:: cc_vir_first
+        integer	:: cc_vir_last
+
+
+    Ranges of the (core, open, virtual) slices of the CC space, to be
+    used as array sections of the cc_space_* integral blocks:
+    :math:`c`  = cc_list_occ(cc_occ_c_first:cc_occ_c_last), nC orbitals,
+    :math:`o`  = cc_list_occ(cc_occ_o_first:cc_occ_o_last), nOo orbitals,
+    :math:`v`  = cc_list_vir(cc_vir_first:cc_vir_last), nV orbitals.
+    The o range is empty when nOo = 0 (cc_occ_o_last is then
+    cc_occ_o_first - 1), so that every block is a contiguous
+    :math:`[c|o]\times[c|o]\times[v]\times[v]`  view.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+
+
+
+.. c:var:: int cc_occ_c_last
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_occ_c_first
+        integer	:: cc_occ_c_last
+        integer	:: cc_occ_o_first
+        integer	:: cc_occ_o_last
+        integer	:: cc_vir_first
+        integer	:: cc_vir_last
+
+
+    Ranges of the (core, open, virtual) slices of the CC space, to be
+    used as array sections of the cc_space_* integral blocks:
+    :math:`c`  = cc_list_occ(cc_occ_c_first:cc_occ_c_last), nC orbitals,
+    :math:`o`  = cc_list_occ(cc_occ_o_first:cc_occ_o_last), nOo orbitals,
+    :math:`v`  = cc_list_vir(cc_vir_first:cc_vir_last), nV orbitals.
+    The o range is empty when nOo = 0 (cc_occ_o_last is then
+    cc_occ_o_first - 1), so that every block is a contiguous
+    :math:`[c|o]\times[c|o]\times[v]\times[v]`  view.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+
+
+
+.. c:var:: int cc_occ_o_first
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_occ_c_first
+        integer	:: cc_occ_c_last
+        integer	:: cc_occ_o_first
+        integer	:: cc_occ_o_last
+        integer	:: cc_vir_first
+        integer	:: cc_vir_last
+
+
+    Ranges of the (core, open, virtual) slices of the CC space, to be
+    used as array sections of the cc_space_* integral blocks:
+    :math:`c`  = cc_list_occ(cc_occ_c_first:cc_occ_c_last), nC orbitals,
+    :math:`o`  = cc_list_occ(cc_occ_o_first:cc_occ_o_last), nOo orbitals,
+    :math:`v`  = cc_list_vir(cc_vir_first:cc_vir_last), nV orbitals.
+    The o range is empty when nOo = 0 (cc_occ_o_last is then
+    cc_occ_o_first - 1), so that every block is a contiguous
+    :math:`[c|o]\times[c|o]\times[v]\times[v]`  view.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+
+
+
+.. c:var:: int cc_occ_o_last
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_occ_c_first
+        integer	:: cc_occ_c_last
+        integer	:: cc_occ_o_first
+        integer	:: cc_occ_o_last
+        integer	:: cc_vir_first
+        integer	:: cc_vir_last
+
+
+    Ranges of the (core, open, virtual) slices of the CC space, to be
+    used as array sections of the cc_space_* integral blocks:
+    :math:`c`  = cc_list_occ(cc_occ_c_first:cc_occ_c_last), nC orbitals,
+    :math:`o`  = cc_list_occ(cc_occ_o_first:cc_occ_o_last), nOo orbitals,
+    :math:`v`  = cc_list_vir(cc_vir_first:cc_vir_last), nV orbitals.
+    The o range is empty when nOo = 0 (cc_occ_o_last is then
+    cc_occ_o_first - 1), so that every block is a contiguous
+    :math:`[c|o]\times[c|o]\times[v]\times[v]`  view.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+
+
+
+.. c:var:: bool cc_ref_is_high_spin
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        logical	:: cc_ref_is_high_spin
+
+
+    True if the reference determinant cc_ref of psi_det is a high-spin
+    single determinant, i.e. its set of :math:`\beta`  occupied orbitals is a
+    subset of its :math:`\alpha`  occupied one (core and deleted orbitals
+    aside). The :math:`n_{Oo}=n_{Oa}-n_{Ob}`  open orbitals are then singly
+    occupied in :math:`\alpha`  and empty in :math:`\beta` , and the determinant is
+    an eigenfunction of :math:`\hat{S}^2`  with :math:`S=S_z=n_{Oo}/2` : the
+    :math:`M_S=S`  component of the highest spin state. A closed-shell
+    reference satisfies it with :math:`n_{Oo}=0` .
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_ref`
+       * :c:data:`dim_list_core_orb`
+       * :c:data:`dim_list_del_orb`
+       * :c:data:`list_core`
+       * :c:data:`list_del`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`psi_det`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_occ`
 
 
 .. c:var:: bool cc_ref_is_open_shell
@@ -3019,6 +3423,72 @@ Providers
 
 
 
+.. c:var:: int cc_vir_first
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_occ_c_first
+        integer	:: cc_occ_c_last
+        integer	:: cc_occ_o_first
+        integer	:: cc_occ_o_last
+        integer	:: cc_vir_first
+        integer	:: cc_vir_last
+
+
+    Ranges of the (core, open, virtual) slices of the CC space, to be
+    used as array sections of the cc_space_* integral blocks:
+    :math:`c`  = cc_list_occ(cc_occ_c_first:cc_occ_c_last), nC orbitals,
+    :math:`o`  = cc_list_occ(cc_occ_o_first:cc_occ_o_last), nOo orbitals,
+    :math:`v`  = cc_list_vir(cc_vir_first:cc_vir_last), nV orbitals.
+    The o range is empty when nOo = 0 (cc_occ_o_last is then
+    cc_occ_o_first - 1), so that every block is a contiguous
+    :math:`[c|o]\times[c|o]\times[v]\times[v]`  view.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+
+
+
+.. c:var:: int cc_vir_last
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        integer	:: cc_occ_c_first
+        integer	:: cc_occ_c_last
+        integer	:: cc_occ_o_first
+        integer	:: cc_occ_o_last
+        integer	:: cc_vir_first
+        integer	:: cc_vir_last
+
+
+    Ranges of the (core, open, virtual) slices of the CC space, to be
+    used as array sections of the cc_space_* integral blocks:
+    :math:`c`  = cc_list_occ(cc_occ_c_first:cc_occ_c_last), nC orbitals,
+    :math:`o`  = cc_list_occ(cc_occ_o_first:cc_occ_o_last), nOo orbitals,
+    :math:`v`  = cc_list_vir(cc_vir_first:cc_vir_last), nV orbitals.
+    The o range is empty when nOo = 0 (cc_occ_o_last is then
+    cc_occ_o_first - 1), so that every block is a contiguous
+    :math:`[c|o]\times[c|o]\times[v]\times[v]`  view.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+
+
+
 
 Subroutines / functions
 -----------------------
@@ -3143,15 +3613,23 @@ Subroutines / functions
         subroutine extract_list_orb_space(det,nO,nV,list_occ,list_vir)
 
 
-    Returns the the list of occupied and virtual alpha spin orbitals
+    Returns the list of occupied and virtual spatial orbitals of det,
+    without the core and the deleted ones.
+    The occupied list is ordered core-first: the $n_C$ orbitals
+    occupied in both spins come first, then the $n_{Oo}$ orbitals
+    occupied in $\alpha$ only, each group in ascending MO index order.
+    The $[c|o]\times[c|o]\times[v]\times[v]$ blocks of the
+    cc_space_* integrals are then contiguous array sections.
+    Only a high-spin single determinant is accepted (see
+    cc_ref_is_high_spin): a closed-shell reference is the $n_{Oo}=0$
+    case, and $\beta\subseteq\alpha$ holds for any high-spin one.
 
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
+       * :c:data:`cc_ref_is_high_spin`
        * :c:data:`mo_num`
        * :c:data:`n_int`
 
@@ -3234,6 +3712,46 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`cc_no_m`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`apply_hole`
+
+
+.. c:function:: void extract_partition(void)
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        subroutine extract_partition(det,nC,nOo)
+
+
+    Returns the partition of the occupied space of det, the core and
+    the deleted orbitals excluded: nC is the number of orbitals
+    occupied in both spins (closed-shell ones) and nOo the number of
+    orbitals occupied in $\alpha$ only (open-shell ones).
+    For a high-spin single determinant (cc_ref_is_high_spin)
+    $n_C=cc_{nOb}$ and $n_C+n_{Oo}=cc_{nOa}$.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
 
     Calls:
 
@@ -3769,6 +4287,58 @@ Subroutines / functions
 
        * :c:data:`dim_list_del_orb`
        * :c:data:`list_del`
+
+
+.. c:function:: void print_cc_blocks(void)
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_cc_blocks
+
+
+    Prints the MO indices of the c and o blocks of the CC space, i.e.
+    the slices of cc_list_occ built by the core-first ordering. Only
+    for a reference that passed the high-spin guard: cc_list_occ is
+    not defined otherwise.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_list_c`
+       * :c:data:`cc_nc`
+
+
+.. c:function:: void print_cc_partition(void)
+
+
+    File : :file:`occupancy.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_cc_partition
+
+
+    Prints the (core, open, virtual) partition of the CC space of the
+    reference determinant cc_ref, one line:
+    ' CC partition: nC=<nC>, nOo=<nOo>, nV=<nV> (nOa=.., nOb=..)',
+    plus a warning when the reference is not of high-spin form.
+    It reads only the counts (extract_partition), never the core-first
+    cc_list_occ, so it can run on any reference determinant, including
+    a low-spin one on the spin-orbital path.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+       * :c:data:`cc_no_m`
+       * :c:data:`cc_ref_is_high_spin`
 
 
 .. c:function:: void print_wf_qp_edit_subroutine(void)
