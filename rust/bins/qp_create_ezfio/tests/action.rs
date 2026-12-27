@@ -46,9 +46,13 @@ fn scalar(ezfio: &Path, group: &str, key: &str) -> String {
 
 /// Run the binary with `QP_ROOT = root`, from a scratch working directory.
 fn run(work: &Path, root: &Path, args: &[&str]) -> Output {
+    run_with_edit(work, root, args, Path::new("true"))
+}
+
+fn run_with_edit(work: &Path, root: &Path, args: &[&str], edit: &Path) -> Output {
     Command::new(env!("CARGO_BIN_EXE_qp_create_ezfio"))
         .env("QP_ROOT", root)
-        .env("QP_EDIT", "true")
+        .env("QP_EDIT", edit)
         .current_dir(work)
         .args(args)
         .output()
@@ -199,6 +203,55 @@ fn a_missing_pseudo_file_is_reported() {
         &["-b", H_BASIS, "-p", "nosuch", H2_XYZ],
     );
     assert_fatal(&output, "Pseudo file nosuch not found.");
+}
+
+#[test]
+fn output_paths_are_not_evaluated_by_the_consistency_helper() {
+    let (work, cwd) = workdir();
+    let marker = work.path().join("INJECTED");
+    let out = work.path().join("h2 space;touch INJECTED;#");
+    let output = run(
+        Path::new(&cwd),
+        work.path(),
+        &["-b", H_BASIS, "-o", text(&out), H2_XYZ],
+    );
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
+    assert!(out.is_dir());
+    assert!(!marker.exists());
+}
+
+#[test]
+fn a_failed_or_missing_consistency_helper_fails_creation() {
+    let (work, cwd) = workdir();
+    let helper = write(work.path(), "fail-edit", "#!/bin/sh\nexit 1\n");
+    let mut permissions = fs::metadata(&helper).expect("helper metadata").permissions();
+    use std::os::unix::fs::PermissionsExt;
+    permissions.set_mode(0o755);
+    fs::set_permissions(&helper, permissions).expect("chmod helper");
+    let out = work.path().join("failed.ezfio");
+    let output = run_with_edit(
+        Path::new(&cwd),
+        work.path(),
+        &["-b", H_BASIS, "-o", text(&out), H2_XYZ],
+        &helper,
+    );
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(stderr(&output).contains("qp_edit -c failed"));
+    assert!(!out.exists());
+
+    let missing = work.path().join("missing-edit");
+    let out = work.path().join("missing.ezfio");
+    let output = run_with_edit(
+        Path::new(&cwd),
+        work.path(),
+        &["-b", H_BASIS, "-o", text(&out), H2_XYZ],
+        &missing,
+    );
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(stderr(&output).contains("cannot run"));
+    assert!(!out.exists());
 }
 
 #[test]

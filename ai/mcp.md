@@ -228,7 +228,7 @@ the `json` directory; an existing document is never overwritten.
 Every one of those calls appends an audit line when `--audit` names a file.
 
 New error codes of the write gate: `unknown_key`, `invalid_value`,
-`write_failed`, `ezfio_exists`, `run_live`, `tool_missing`.
+`write_failed`, `ezfio_exists`, `run_live`, `transaction_busy`, `tool_missing`.
 
 ### Runs (task 6)
 
@@ -241,12 +241,10 @@ the tree's `qp_edit -c` (a rejected input is `input_inconsistent` and nothing
 starts), then spawns the binary with an argv array, its own process group,
 `EZFIO_FILE` pointing at the canonical database, a private `TMPDIR` under the
 server's state directory, and stdin closed. The preflight is also given
-`QP_EDIT_CONFIG` when the environment has none: `etc/paths.rc` exports it, a
-harness-launched server has not sourced that file, and `qp_edit` would
-otherwise look for the tree's configuration next to a binary that lives under
-`rust/target/release` (the installed `bin/qp_edit` would find
-`<exe_dir>/../data/qp_edit_config` by itself, a raw `cargo build` tree would
-not). The child also gets the loader path `etc/paths.rc`
+`QP_EDIT_CONFIG` when the environment has none: `etc/paths.rc` exports it, and
+a harness-launched server has not sourced that file. Tools are resolved only
+from the installed `bin/` directory, never implicitly from a writable Cargo
+build tree. The child also gets the loader path `etc/paths.rc`
 exports — `$QP_ROOT/lib:$QP_ROOT/lib64` in `LD_LIBRARY_PATH`, or
 `DYLD_LIBRARY_PATH` on macOS — with any inherited value kept after it: without
 it a program linked against the tree's shared libraries (`libsimple_gpu`,
@@ -265,12 +263,13 @@ server exits. `setsid(2)` would add a session without a controlling terminal,
 has no `std` wrapper, and this crate forbids `unsafe`; a QP3 program never
 opens a terminal, so it would buy nothing.
 
-One live run per EZFIO is enforced by `<ezfio>/work/qp_mcp.lock`, created with
-`O_EXCL` and left in place while the job runs; a second call answers
-`run_already_live` naming the live job. The file records who holds it, so a
-crash leaves only a stale file: the next call checks the recorded process
-against its start time (`ps -o lstart=`), removes the lock when that process is
-gone, and never signals what it cannot identify. **The record is the registry**
+One live run per EZFIO is enforced by an exclusive `flock` on the stable file
+`<ezfio>/work/qp_mcp.lock`. The descriptor is transferred to the reaper, and
+writers take the same lock for their complete backup/mutation/rollback
+transaction. The pathname is never unlinked as a mutex; it only records
+diagnostic holder metadata. A second call answers `run_already_live` naming
+the live job, while writer contention answers `transaction_busy`. **The record
+is the registry**
 — there is no in-memory job table — so a restarted server reattaches to a live
 job by reading the file, or reports it `lost` once the process has been gone
 for two seconds (the window in which the reaper of the same server finalises

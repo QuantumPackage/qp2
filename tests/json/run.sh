@@ -11,6 +11,12 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 cc=${CC:-gcc}
 fc=${FC:-gfortran}
 yyjson=$root/external/yyjson
+run_failures=0
+if [ "$(uname -s)" = "Linux" ]; then
+  run_failures=1
+else
+  echo "Skipping GNU --wrap fault-injection tests on $(uname -s)" >&2
+fi
 
 $cc -std=c99 -Wall -Wextra -Werror -I"$yyjson" \
   -c "$root/src/json/qp_json_shim.c" -o "$scratch/qp_json_shim.o"
@@ -21,11 +27,13 @@ $cc -std=c99 -Wall -Wextra -Werror -I"$yyjson" \
 $cc -std=c99 -Wall -Wextra -Werror -I"$yyjson" \
   "$root/tests/json/test_qp_json.c" "$scratch/qp_json_shim.o" \
   "$scratch/yyjson.o" -pthread -o "$scratch/test_qp_json_c"
-$cc -std=c99 -Wall -Wextra -Werror -I"$yyjson" \
-  "$root/tests/json/test_qp_json_failures.c" \
-  "$scratch/qp_json_shim_hooks.o" "$scratch/yyjson.o" -pthread \
-  -Wl,--wrap=malloc -Wl,--wrap=realloc \
-  -o "$scratch/test_qp_json_failures"
+if [ "$run_failures" -eq 1 ]; then
+  $cc -std=c99 -Wall -Wextra -Werror -I"$yyjson" \
+    "$root/tests/json/test_qp_json_failures.c" \
+    "$scratch/qp_json_shim_hooks.o" "$scratch/yyjson.o" -pthread \
+    -Wl,--wrap=malloc -Wl,--wrap=realloc \
+    -o "$scratch/test_qp_json_failures"
+fi
 $cc -std=c99 -Wall -Wextra -Werror -I"$yyjson" \
   "$root/tests/json/test_qp_json_concurrency.c" \
   "$scratch/qp_json_shim_hooks.o" "$scratch/yyjson.o" -pthread \
@@ -44,7 +52,9 @@ $fc -std=f2008 -Wall -Wextra -Werror -I"$scratch" \
 
 "$scratch/test_qp_json_c" "$scratch/c.json"
 "$scratch/test_qp_json_f90" "$scratch/f.json"
-"$scratch/test_qp_json_failures" "$scratch/failures.json"
+if [ "$run_failures" -eq 1 ]; then
+  "$scratch/test_qp_json_failures" "$scratch/failures.json"
+fi
 "$scratch/test_qp_json_concurrency" "$scratch/concurrency.json"
 "$scratch/test_qp_json_exit" "$scratch/exit.json"
 

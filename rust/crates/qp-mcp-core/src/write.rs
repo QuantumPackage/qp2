@@ -29,6 +29,7 @@
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -191,9 +192,7 @@ fn set_inner(
     }
     let database = env.ezfio(ezfio)?;
     let ezfio = database.root().to_path_buf();
-    if run::live_job(&ezfio)?.is_some() {
-        return Err(Error::RunLive { ezfio });
-    }
+    let _transaction = run::transaction_lock(&ezfio)?;
 
     let registry = StaticRegistry::new();
     // Resolve every key first: a bare name is the only shorthand, and the
@@ -282,21 +281,78 @@ pub fn install(
     audit_result(env.audit(), "qp_ingest_result", &audit, result)
 }
 
+static INSTALL_SEQUENCE: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+struct InstallTemp {
+    path: PathBuf,
+}
+
+impl Drop for InstallTemp {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
+    }
+}
+
 /// The body of [`install`], without the audit line.
 fn install_inner(env: &Env, ezfio: &Path, document: &Path, script: Option<&Path>) -> Result<Value> {
     let database = env.ezfio(ezfio)?;
     let ezfio = database.root().to_path_buf();
-    if run::live_job(&ezfio)?.is_some() {
-        return Err(Error::RunLive { ezfio });
-    }
+    let _transaction = run::transaction_lock(&ezfio)?;
     let receipt = scripts::ingest(env, document, script)?;
-    let name = next_document_name(&ezfio)?;
     let directory = ezfio.join("json");
     fs::create_dir_all(&directory).map_err(|source| Error::io(&directory, source))?;
-    let target = directory.join(&name);
-    let temporary = directory.join(format!("{name}.tmp.{}", std::process::id()));
-    fs::copy(document, &temporary).map_err(|source| Error::io(&temporary, source))?;
-    fs::rename(&temporary, &target).map_err(|source| Error::io(&target, source))?;
+    let mut name = next_document_name(&ezfio)?;
+    loop {
+        let target = directory.join(&name);
+        let sequence = INSTALL_SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let temporary = directory.join(format!(
+            ".{name}.tmp.{}.{sequence}",
+            std::process::id()
+        ));
+        let mut output = match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temporary)
+        {
+            Ok(file) => file,
+            Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+                let is_symlink = fs::symlink_metadata(&temporary)
+                    .map(|metadata| metadata.file_type().is_symlink())
+                    .unwrap_or(false);
+                if is_symlink {
+                    return Err(Error::io(
+                        &temporary,
+                        std::io::Error::new(
+                            std::io::ErrorKind::AlreadyExists,
+                            "refusing a temporary symlink",
+                        ),
+                    ));
+                }
+                continue;
+            }
+            Err(source) => return Err(Error::io(&temporary, source)),
+        };
+        let _temp = InstallTemp {
+            path: temporary.clone(),
+        };
+        let mut input = fs::File::open(document)
+            .map_err(|source| Error::io(document, source))?;
+        std::io::copy(&mut input, &mut output)
+            .map_err(|source| Error::io(&temporary, source))?;
+        output
+            .flush()
+            .map_err(|source| Error::io(&temporary, source))?;
+        drop(output);
+        match fs::hard_link(&temporary, &target) {
+            Ok(()) => break,
+            Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+                drop(_temp);
+                name = next_document_name(&ezfio)?;
+            }
+            Err(source) => return Err(Error::io(&target, source)),
+        }
+    }
     // Reading it back is the same check the result tool makes, so an installed
     // document that the reader would skip is reported here and not later.
     let record = documents::load_named(&ezfio, &name)?;
@@ -542,7 +598,12 @@ fn plan_plugin(key: &str, value: &Value, allow_plugin_keys: bool) -> Result<Acti
         Value::Bool(flag) => (ElementType::Logical, Typed::Logical(*flag)),
         Value::Number(number) if number.is_i64() || number.is_u64() => (
             ElementType::Integer64,
-            Typed::Int(number.as_i64().unwrap_or_default()),
+            Typed::Int(number.as_i64().ok_or_else(|| {
+                Error::invalid_value(
+                    key,
+                    format!("integer {number} is outside the signed 64-bit range"),
+                )
+            })?),
         ),
         Value::Number(number) => (
             ElementType::Real,
@@ -654,12 +715,12 @@ fn convert(
             .ok_or_else(|| mismatch(ty.as_str())),
         ElementType::Character => {
             let text = value.as_str().ok_or_else(|| mismatch(ty.as_str()))?;
-            if char_len > 0 && text.chars().count() > char_len {
+            let width = text.len();
+            if char_len > 0 && width > char_len {
                 return Err(Error::invalid_value(
                     key,
                     format!(
-                        "{place}{} characters, the attribute is declared character*{char_len}",
-                        text.chars().count()
+                        "{place}{width} bytes, the attribute is declared character*{char_len}"
                     ),
                 ));
             }
@@ -1113,15 +1174,27 @@ mod tests {
         assert_eq!(class_ranges(&scattered)[3], "[1,3]");
     }
 
-    /// A character scalar longer than its declaration is refused, and the
-    /// length is counted in characters, not bytes.
+    /// Character declarations count UTF-8 bytes, including array elements.
     #[test]
     fn character_length_is_checked() {
+        assert!(convert(ElementType::Character, 3, "k", &json!("abc"), None).is_ok());
+        assert!(convert(ElementType::Character, 3, "k", &json!("éx"), None).is_ok());
         let long = json!("ééé");
-        assert!(convert(ElementType::Character, 3, "k", &long, None).is_ok());
-        let error = convert(ElementType::Character, 2, "k", &long, None).expect_err("length");
+        let error = convert(ElementType::Character, 3, "k", &long, None).expect_err("length");
         assert_eq!(error.code(), "invalid_value");
-        assert!(error.to_string().contains("character*2"), "error = {error}");
+        assert!(error.to_string().contains("6 bytes"), "error = {error}");
+        let error = convert(ElementType::Character, 3, "k", &long, Some(2))
+            .expect_err("array length");
+        assert!(error.to_string().contains("element 2"), "error = {error}");
+    }
+
+    #[test]
+    fn plugin_integers_must_fit_signed_64_bits() {
+        for value in [json!(u64::MAX), json!(i64::MAX as u64 + 1)] {
+            let error = plan_plugin("plugin/value", &value, true).expect_err("overflow");
+            assert_eq!(error.code(), "invalid_value");
+        }
+        assert!(plan_plugin("plugin/value", &json!(i64::MAX), true).is_ok());
     }
 
     /// A type mismatch names the declaration and what arrived.

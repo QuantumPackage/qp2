@@ -20,6 +20,7 @@
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::{Duration, Instant};
 
 use qp_mcp_core::run::{self, Job, JobState};
@@ -44,7 +45,7 @@ fn tree() -> (tempfile::TempDir, Env) {
 
 /// A tool stub at the path `Env::tool` resolves.
 fn tool_stub(env: &Env, name: &str, body: &str) {
-    let path = env.root().join("rust/target/release").join(name);
+    let path = env.root().join("bin").join(name);
     fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
     fs::write(&path, body).expect("write");
     fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).expect("chmod");
@@ -56,6 +57,98 @@ fn program_stub(env: &Env, name: &str, body: &str) -> PathBuf {
     fs::write(&path, body).expect("write");
     fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).expect("chmod");
     path
+}
+
+/// Compile a real child for loader-environment observation. A shell script
+/// cannot prove this on macOS because the loader strips `DYLD_*` for it.
+fn compile_loader_probe(env: &Env) {
+    let source = env.root().join("src/stubs/loader_probe.c");
+    let binary = env.root().join("src/stubs/loader_probe");
+    fs::write(
+        &source,
+        r#"#include <stdio.h>
+#include <stdlib.h>
+int main(int argc, char **argv) {
+    const char *value;
+    FILE *out;
+    if (argc != 3) return 2;
+    value = getenv(argv[1]);
+    out = fopen(argv[2], "w");
+    if (out == NULL) return 3;
+    if (fprintf(out, "%s", value == NULL ? "unset" : value) < 0) return 4;
+    return fclose(out) == 0 ? 0 : 5;
+}
+"#,
+    )
+    .expect("loader probe source");
+    let status = Command::new("cc")
+        .arg("-std=c99")
+        .arg(&source)
+        .arg("-o")
+        .arg(&binary)
+        .status()
+        .expect("compile loader probe");
+    assert!(status.success(), "loader probe compilation failed");
+}
+
+/// Compile the wait program itself, not a shell wrapper around a probe.
+/// macOS strips `DYLD_*` for `/bin/sh`, so a shell cannot observe them.
+fn compile_wait_stub(env: &Env) {
+    let source = env.root().join("src/stubs/stub_wait.c");
+    let binary = env.root().join("src/stubs/stub_wait");
+    fs::write(
+        &source,
+        r#"#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
+
+static void write_value(const char *path, const char *value) {
+    FILE *out = fopen(path, "w");
+    if (out == NULL) return;
+    fprintf(out, "%s", value == NULL ? "unset" : value);
+    fclose(out);
+}
+
+static int marker(const char *ezfio, const char *name) {
+    char path[4096];
+    snprintf(path, sizeof(path), "%s/%s", ezfio, name);
+    return access(path, F_OK) == 0;
+}
+
+int main(void) {
+    const char *ezfio = getenv("EZFIO_FILE");
+    const char *temporary = getenv("TMPDIR");
+    char path[4096];
+    if (ezfio == NULL) return 2;
+    snprintf(path, sizeof(path), "%s/env.txt", ezfio);
+    write_value(path, ezfio);
+    snprintf(path, sizeof(path), "%s/tmpdir.txt", ezfio);
+    write_value(path, temporary);
+    snprintf(path, sizeof(path), "%s/libpath.txt", ezfio);
+    write_value(path, getenv("LD_LIBRARY_PATH"));
+    snprintf(path, sizeof(path), "%s/dyldpath.txt", ezfio);
+    write_value(path, getenv("DYLD_LIBRARY_PATH"));
+    for (int i = 0; i < 600; ++i) {
+        if (marker(ezfio, "release") || marker(ezfio, "work/qpkill")
+            || marker(ezfio, "work/qpstop")) return 0;
+        struct timespec delay = {0, 50000000};
+        nanosleep(&delay, NULL);
+    }
+    return 0;
+}
+"#,
+    )
+    .expect("wait stub source");
+    let status = Command::new("cc")
+        .arg("-std=c99")
+        .arg("-D_POSIX_C_SOURCE=200809L")
+        .arg(&source)
+        .arg("-o")
+        .arg(&binary)
+        .status()
+        .expect("compile wait stub");
+    assert!(status.success(), "wait stub compilation failed");
 }
 
 /// A minimal EZFIO directory: the `.version` marker is the whole format check.
@@ -70,8 +163,8 @@ fn ezfio(dir: &Path) -> PathBuf {
 const STUB_WAIT: &str = "#!/bin/sh\n\
      printf '%s' \"$EZFIO_FILE\" > \"$EZFIO_FILE/env.txt\"\n\
      printf '%s' \"$TMPDIR\" > \"$EZFIO_FILE/tmpdir.txt\"\n\
-     printf '%s' \"${LD_LIBRARY_PATH:-unset}\" > \"$EZFIO_FILE/libpath.txt\"\n\
-     printf '%s' \"${DYLD_LIBRARY_PATH:-unset}\" > \"$EZFIO_FILE/dyldpath.txt\"\n\
+     \"$QP_ROOT/src/stubs/loader_probe\" LD_LIBRARY_PATH \"$EZFIO_FILE/libpath.txt\"\n\
+     \"$QP_ROOT/src/stubs/loader_probe\" DYLD_LIBRARY_PATH \"$EZFIO_FILE/dyldpath.txt\"\n\
      i=0\n\
      while [ \"$i\" -lt 600 ]; do\n\
        [ -f \"$EZFIO_FILE/release\" ] && exit 0\n\
@@ -119,6 +212,7 @@ const STUB_FAIL: &str = "#!/bin/sh\nexit 3\n";
 
 /// Install every stub the tests use.
 fn stubs(env: &Env) {
+    compile_loader_probe(env);
     program_stub(env, "stub_wait", STUB_WAIT);
     program_stub(env, "stub_json", STUB_JSON);
     program_stub(env, "stub_late", STUB_LATE);
@@ -164,6 +258,7 @@ fn wait_terminal(env: &Env, ezfio: &Path) -> Value {
 fn run_returns_a_handle_and_feeds_the_child() {
     let (dir, env) = tree();
     stubs(&env);
+    compile_wait_stub(&env);
     let ezfio = ezfio(dir.path());
     let canonical = fs::canonicalize(&ezfio).expect("canonical");
 
@@ -171,7 +266,10 @@ fn run_returns_a_handle_and_feeds_the_child() {
     assert_eq!(handle["state"], "running");
     assert_eq!(handle["program"], "stub_wait");
     let pid = u32::try_from(handle["pid"].as_u64().expect("pid")).expect("fits");
-    assert_eq!(run::process_start(pid), Some(run::wait_for_start(pid)));
+    assert_eq!(
+        run::process_start(pid),
+        Some(run::wait_for_start(pid).expect("child fingerprint"))
+    );
 
     let job = run::read_record(&canonical)
         .expect("record")
@@ -202,10 +300,11 @@ fn run_returns_a_handle_and_feeds_the_child() {
         ("LD_LIBRARY_PATH", "libpath.txt")
     };
     let recorded = wait_for(&canonical.join(file));
+    let root = fs::canonicalize(env.root()).expect("canonical root");
     let prefix = format!(
         "{}:{}",
-        env.root().join("lib").display(),
-        env.root().join("lib64").display()
+        root.join("lib").display(),
+        root.join("lib64").display()
     );
     assert!(
         recorded.starts_with(&prefix),
@@ -235,6 +334,32 @@ fn a_second_run_is_refused() {
     let report = run::status(&env, &ezfio, 5, Duration::ZERO).expect("status");
     assert_eq!(report["state"], "running");
     assert_eq!(report["pid"], first["pid"]);
+    run::cancel(&env, &ezfio, false, Duration::from_secs(5)).expect("cancel");
+}
+
+#[test]
+fn record_publication_failure_kills_the_child_and_releases_the_lock() {
+    let (dir, env) = tree();
+    stubs(&env);
+    let ezfio = ezfio(dir.path());
+    program_stub(&env, "stub_wait", STUB_WAIT);
+    tool_stub(
+        &env,
+        "qp_edit",
+        "#!/bin/sh\nmkdir -p \"$2/.qp_mcp/run.json\"\nprintf keep > \"$2/.qp_mcp/run.json/sentinel\"\nexit 0\n",
+    );
+
+    let error = run::start(&env, &ezfio, "stub_wait", true).expect_err("record publication");
+    assert!(!error.to_string().is_empty());
+    assert!(ezfio.join(".qp_mcp/run.json/sentinel").is_file());
+
+    // Removing the malformed record lets the next launch prove that the first
+    // launch released its stable lock and cleaned up its child.
+    fs::remove_dir_all(ezfio.join(".qp_mcp/run.json")).expect("remove malformed record");
+    tool_stub(&env, "qp_edit", "#!/bin/sh\nexit 0\n");
+    program_stub(&env, "stub_wait", STUB_WAIT);
+    let handle = run::start(&env, &ezfio, "stub_wait", true).expect("second start");
+    assert_eq!(handle["state"], "running");
     run::cancel(&env, &ezfio, false, Duration::from_secs(5)).expect("cancel");
 }
 
@@ -418,8 +543,8 @@ fn the_input_check_runs_first() {
         "no job was recorded"
     );
     assert!(
-        !state::lock_file(&ezfio).exists(),
-        "the failed launch released the lock"
+        state::lock_file(&ezfio).is_file(),
+        "the stable lock pathname remains; the descriptor is released"
     );
 
     // The same call succeeds once the tree's checker accepts the input.

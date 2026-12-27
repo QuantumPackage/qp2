@@ -210,19 +210,17 @@ fn is_inspection(argv: &[OsString]) -> bool {
 
 /// Load the configuration, create the backup when needed, then edit.
 ///
-/// The backup is created *before* `edit` and only outside check mode, in the
-/// reference's order.  A successful run removes `work/backup.tar`; a failed
-/// one restores it with `tar`.  Both operations swallow their errors like the
-/// reference.  Check mode neither creates nor removes a backup: the
-/// reference's `at_exit` would delete a pre-existing `work/backup.tar`, and
-/// dropping that is the C2-clean choice.
+/// The backup is created *before* `edit` and only outside check mode. A
+/// successful run removes `work/backup.tar`; a failed one restores it with
+/// `tar`. Backup creation is now required: failure preserves the old archive
+/// and refuses the edit. Check mode neither creates nor removes a backup.
 fn execute(config: &EditConfig) -> Result<()> {
     let engine = load_engine()?;
     let directory = Path::new(&config.ezfio_dir);
     if config.check {
         return edit(&engine, config);
     }
-    create_backup(directory);
+    create_backup(directory).context("creating the EZFIO backup")?;
     let result = edit(&engine, config);
     if result.is_ok() {
         remove_backup(directory);
@@ -424,35 +422,35 @@ fn remove_backup(directory: &Path) {
     let _ = fs::remove_file(directory.join("work").join("backup.tar"));
 }
 
-/// `create_backup`: `tar` the directory into `<dir>/work/backup.tar`.
-///
-/// The reference builds `.backup.tar` in the current directory and moves it
-/// into place, with `--exclude="work/*"` so the archive never contains
-/// itself.  The port builds the archive in a temporary file outside the tree
-/// and copies it, which avoids leaving a `.backup.tar` behind in the user's
-/// working directory when `mv` fails.  Every error is swallowed: a backup
-/// that cannot be made must not prevent the edit (the reference's
-/// `try ... with _ -> ()`).
-fn create_backup(directory: &Path) {
-    remove_backup(directory);
+/// `create_backup`: build a complete archive in `work/`, then atomically
+/// replace `backup.tar`. The previous archive is never removed first.
+fn create_backup(directory: &Path) -> Result<()> {
+    create_backup_with_tar(directory, Path::new("tar"))
+}
+
+fn create_backup_with_tar(directory: &Path, tar: &Path) -> Result<()> {
     let work = directory.join("work");
-    let _ = fs::create_dir_all(&work);
-    let Ok(temporary) = tempfile::Builder::new()
+    fs::create_dir_all(&work)
+        .with_context(|| format!("creating {}", work.display()))?;
+    let backup = work.join("backup.tar");
+    let temporary = tempfile::Builder::new()
         .prefix("qp_edit_backup_")
         .suffix(".tar")
-        .tempfile()
-    else {
-        return;
-    };
-    let status = Command::new("tar")
+        .tempfile_in(&work)
+        .with_context(|| format!("creating a temporary archive in {}", work.display()))?;
+    let status = Command::new(tar)
         .arg("-cf")
         .arg(temporary.path())
         .arg("--exclude=work/*")
         .arg(directory)
-        .status();
-    if matches!(status, Ok(status) if status.success()) {
-        let _ = fs::copy(temporary.path(), work.join("backup.tar"));
+        .status()
+        .with_context(|| "running tar for the EZFIO backup")?;
+    if !status.success() {
+        bail!("tar failed with {status}");
     }
+    fs::rename(temporary.path(), &backup)
+        .with_context(|| format!("publishing {}", backup.display()))?;
+    Ok(())
 }
 
 /// `restore_backup`: extract `<dir>/work/backup.tar` from the current
@@ -468,6 +466,61 @@ fn restore_backup(directory: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn fake_tar(directory: &Path, body: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+
+        let path = directory.join("fake-tar");
+        fs::write(&path, format!("#!/bin/sh\n{body}\n")).expect("fake tar");
+        let mut permissions = fs::metadata(&path).expect("metadata").permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(&path, permissions).expect("chmod");
+        path
+    }
+
+    #[test]
+    fn failed_backup_preserves_the_previous_archive() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let directory = temp.path().join("tree");
+        let work = directory.join("work");
+        fs::create_dir_all(&work).expect("work");
+        let backup = work.join("backup.tar");
+        fs::write(&backup, b"old archive").expect("old backup");
+        let tar = fake_tar(temp.path(), "exit 1");
+        assert!(create_backup_with_tar(&directory, &tar).is_err());
+        assert_eq!(fs::read(&backup).expect("old bytes"), b"old archive");
+        assert!(
+            fs::read_dir(&work)
+                .expect("work entries")
+                .all(|entry| !entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with("qp_edit_backup_"))
+        );
+    }
+
+    #[test]
+    fn successful_backup_replaces_the_previous_archive() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let directory = temp.path().join("tree");
+        let work = directory.join("work");
+        fs::create_dir_all(&work).expect("work");
+        let backup = work.join("backup.tar");
+        fs::write(&backup, b"old archive").expect("old backup");
+        let tar = fake_tar(temp.path(), "printf 'new archive' > \"$2\"");
+        create_backup_with_tar(&directory, &tar).expect("backup");
+        assert_eq!(fs::read(&backup).expect("new bytes"), b"new archive");
+        assert!(
+            fs::read_dir(&work)
+                .expect("work entries")
+                .all(|entry| !entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with("qp_edit_backup_"))
+        );
+    }
 
     #[test]
     fn tasks_are_the_reference_order() {

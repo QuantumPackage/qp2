@@ -216,13 +216,15 @@ failing. `QP_ROOT` unset → `Qpackage.root` fails
   `.xyz`/`.zmt` → `.ezfio`, else `<file>.ezfio`. Refuses an existing
   directory (`<dir> already exists`), takes the **first** anonymous
   arg (extras silently ignored), prints the directory name on stdout,
-  ends with `qp_edit -c <dir>` (exit code ignored), removes the
-  directory on write failure.
+  ends with `qp_edit -c <dir>` (exit code ignored in the reference), removes the
+  directory on write failure. The Rust port makes that check required and
+  direct-argv (DEVIATIONS A14).
 * **`qp_edit`** (`qp_edit.ml:525–615`): `-c`, `-w <file>`,
   `-r <file>` (mutually exclusive: `read and write options are
   incompatible`), `-n <int>`, `-s <range>`, anonymous `EZFIO_DIR`
   (exactly one). Non-`-c` runs write `work/backup.tar` first and
-  restore it on failure.
+  restore it on failure. The Rust port requires an atomic replacement and
+  refuses the edit if no new backup can be published (DEVIATIONS A15).
 * **`qp_run`** (thin launcher, single-node): `-p <prefix>`
   (`gdb` → `gdb --args `), anonymous `PROGRAM EZFIO_DIR` (exactly
   two). Order of checks: EZFIO dir exists
