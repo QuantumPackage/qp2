@@ -6,6 +6,8 @@ program test_biorthogonal_scaling
 
   call test_reciprocal_balance_and_invariants()
   call test_reject_overlap_growth()
+  call test_small_overlap_next_to_a_large_one()
+  call test_rounding_noise_is_not_an_overlap()
   call test_reject_zero_norm_without_partial_output()
   call test_reject_nonsymmetric_metric()
 
@@ -130,6 +132,99 @@ contains
                      'rejected overlap changed')
 
   end subroutine test_reject_overlap_growth
+
+
+  subroutine test_small_overlap_next_to_a_large_one()
+
+    ! overlap(2,1) = 1 must not allow overlap(1,2) = 1.d-8 to grow. The third
+    ! orbital has no overlap with the others and must still be balanced.
+
+    implicit none
+
+    double precision :: left(3,3), right(3,3), metric(3,3)
+    double precision :: left_balanced(3,3), right_balanced(3,3)
+    double precision :: left_scale(3), overlap_before(3,3), overlap_after(3,3)
+    integer :: info, i, j
+
+    metric = 0.d0
+    left = 0.d0
+    right = 0.d0
+    do i = 1, 3
+      metric(i,i) = 1.d0
+    enddo
+    left(1,1) = 1.d0
+    left(2,2) = 1.d8
+    left(3,3) = 10.d0
+    right(1,1) = 1.d0
+    right(2,1) = 1.d-8
+    right(1,2) = 1.d-8
+    right(2,2) = 1.d-8
+    right(3,3) = 0.1d0
+    overlap_before = matmul(transpose(left), matmul(metric, right))
+
+    call balance_biorthogonal_pairs(left, right, metric, &
+                                    left_balanced, right_balanced, &
+                                    left_scale, info)
+    overlap_after = matmul(transpose(left_balanced), &
+                           matmul(metric, right_balanced))
+    do j = 1, 3
+      do i = 1, 3
+        if(i == j) cycle
+        call assert_true(abs(overlap_after(i,j)) <= &
+                         abs(overlap_before(i,j)) + 1.d-10, &
+                         'a small overlap has grown next to a large one')
+      enddo
+    enddo
+    call assert_true(info == scaling_partial, &
+                     'the orbital left out is not reported')
+    call assert_close(left_scale(2), 1.d0, 0.d0, 'wrong orbital left out')
+    call assert_close(sqrt(sum(left_balanced(:,3)**2)), &
+                      sqrt(sum(right_balanced(:,3)**2)), 1.d-13, &
+                      'an independent orbital was not balanced')
+
+  end subroutine test_small_overlap_next_to_a_large_one
+
+
+  subroutine test_rounding_noise_is_not_an_overlap()
+
+    ! rounding errors of 1.d-14 grow by the ratio of the scales, about 30:
+    ! this is not a reason to keep |left| /= |right|
+
+    implicit none
+
+    double precision :: left(3,3), right(3,3), metric(3,3)
+    double precision :: left_balanced(3,3), right_balanced(3,3)
+    double precision :: left_scale(3)
+    integer :: info, i
+
+    metric = 0.d0
+    left = 0.d0
+    right = 0.d0
+    do i = 1, 3
+      metric(i,i) = 1.d0
+      left(i,i) = 1.d0
+      right(i,i) = 1.d0
+    enddo
+    left(2,2) = 5.6d0
+    right(2,2) = 1.d0 / 5.6d0
+    left(1,1) = 0.178d0
+    right(1,1) = 1.d0 / 0.178d0
+    right(1,2) = 8.d-15
+    right(2,1) = 1.d-14
+    right(1,3) = 1.d-14
+
+    call balance_biorthogonal_pairs(left, right, metric, &
+                                    left_balanced, right_balanced, &
+                                    left_scale, info)
+    call assert_true(info == scaling_success, &
+                     'rounding errors prevented the balancing')
+    do i = 1, 3
+      call assert_close(sqrt(sum(left_balanced(:,i)**2)), &
+                        sqrt(sum(right_balanced(:,i)**2)), 1.d-12, &
+                        'left/right norms not balanced')
+    enddo
+
+  end subroutine test_rounding_noise_is_not_an_overlap
 
 
   subroutine test_reject_zero_norm_without_partial_output()
