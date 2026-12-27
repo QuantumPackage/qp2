@@ -631,7 +631,7 @@ fn read_document(path: PathBuf, name: String) -> Result<LoadedDocument, Error> {
     let before = fs::metadata(&path).map_err(|error| Error::io(&path, error))?;
     let bytes = fs::read(&path).map_err(|error| Error::io(&path, error))?;
     let after = fs::metadata(&path).ok();
-    let changed_during_read = after.map_or(true, |after| {
+    let changed_during_read = after.is_none_or(|after| {
         before.len() != after.len() || before.modified().ok() != after.modified().ok()
     });
     let value: Value = serde_json::from_slice(&bytes).map_err(|source| Error::Json {
@@ -886,7 +886,7 @@ fn absolute_lexical(path: &Path) -> PathBuf {
 }
 
 fn path_within(parent: &Path, child: &Path) -> bool {
-    path_key(child).starts_with(&path_key(parent))
+    path_key(child).starts_with(path_key(parent))
         || absolute_lexical(child).starts_with(absolute_lexical(parent))
 }
 
@@ -901,12 +901,11 @@ fn path_key(path: &Path) -> PathBuf {
             .unwrap_or_else(|_| PathBuf::from("."))
             .join(path)
     };
-    if let Some(parent) = absolute.parent() {
-        if let Ok(parent) = parent.canonicalize() {
-            if let Some(name) = absolute.file_name() {
-                return parent.join(name);
-            }
-        }
+    if let Some(parent) = absolute.parent()
+        && let Ok(parent) = parent.canonicalize()
+        && let Some(name) = absolute.file_name()
+    {
+        return parent.join(name);
     }
     absolute
 }
