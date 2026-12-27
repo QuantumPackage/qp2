@@ -11,6 +11,8 @@
   - TC numeric integrals: lower memory peak (grid arrays no longer duplicated,
     second grid treated by blocks, AO to MO transformation in place,
     normal-ordered two-body term by batches, buffers of at most 4 GB)
+  - TC-SCF: rounding errors no longer prevent the balancing of the norms of the
+    left and right orbitals ("balancing skipped, status = 6")
   - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml
