@@ -37,6 +37,12 @@ END_DOC
 
   PROVIDE ao_md5 mo_occ level_shift
 
+  if (max_dim_DIIS < 1) then
+    write(6,*) 'Error: scf_utils/max_dim_diis must be >= 1; got ', &
+        max_dim_DIIS
+    stop 1
+  endif
+
   allocate(mo_coef_save(ao_num,mo_num),                          &
       Fock_matrix_DIIS (ao_num,ao_num,max_dim_DIIS),                 &
       error_matrix_DIIS(ao_num,ao_num,max_dim_DIIS)                  &
