@@ -1116,7 +1116,8 @@ mu=-mu
 return
 endif
 
-stop 'pb in ecp_bigI!'
+print *, 'pb in ecp_bigI!'
+stop -1
 end
 
 double precision function ecp_coef_pm(n,k)
@@ -1124,7 +1125,10 @@ implicit none
 integer n,k
 double precision arg,binom_func
 external binom_func
-if(n.eq.0.and.k.ne.0)stop 'ecp_coef_pm not defined'
+if(n.eq.0.and.k.ne.0) then
+  print *, 'ecp_coef_pm not defined'
+  stop -1
+endif
 if(n.eq.0.and.k.eq.0)then
 ecp_coef_pm=1.d0
 return

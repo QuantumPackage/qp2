@@ -26,7 +26,8 @@ subroutine map_save_to_disk(filename,map)
 
 
   if (map % consolidated) then
-    stop 'map already consolidated'
+    print *, 'map already consolidated'
+    stop -1
   endif
 
   call mmap(trim(filename)//'_consolidated_idx', (/ map % map_size + 2_8 /), 8, fd(1), .False., .False., c_pointer(1))
@@ -39,15 +40,18 @@ subroutine map_save_to_disk(filename,map)
   call c_f_pointer(c_pointer(3),map % consolidated_value, (/ n_elements /))
 
   if (.not.associated(map%consolidated_key)) then
-    stop 'cannot consolidate map : consolidated_key not associated'
+    print *, 'cannot consolidate map : consolidated_key not associated'
+    stop -1
   endif
 
   if (.not.associated(map%consolidated_value)) then
-    stop 'cannot consolidate map : consolidated_value not associated'
+    print *, 'cannot consolidate map : consolidated_value not associated'
+    stop -1
   endif
 
   if (.not.associated(map%consolidated_idx)) then
-    stop 'cannot consolidate map : consolidated_idx not associated'
+    print *, 'cannot consolidate map : consolidated_idx not associated'
+    stop -1
   endif
 
   call map_sort(map)
@@ -97,7 +101,8 @@ subroutine map_load_from_disk(filename,map)
   real(integral_kind), pointer   :: value_p(:)
 
   if (map % consolidated) then
-    stop 'map already consolidated'
+    print *, 'map already consolidated'
+    stop -1
   endif
 
   call mmap(trim(filename)//'_consolidated_idx', (/ map % map_size + 2_8 /), 8, fd(1), .True., .False., c_pointer(1))
@@ -132,10 +137,12 @@ subroutine map_load_from_disk(filename,map)
       x = x + value_p(j)
       l = iand(l,int(key_p(j),8))
       if (value_p(j) > 1.e30) then
-        stop 'Error in integrals file'
+        print *, 'Error in integrals file'
+        stop -1
       endif
       if (key_p(j) < 0) then
-        stop 'Error in integrals file'
+        print *, 'Error in integrals file'
+        stop -1
       endif
     enddo
   enddo

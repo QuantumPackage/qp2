@@ -384,7 +384,10 @@ BEGIN_PROVIDER [ integer(size_t), idx_non_ref_from_sorted, (N_det) ]
 
   do i=1,N_det
     inpsisor = psi_det_sorted_order(i)
-    if(inpsisor <= 0) stop "idx_non_ref_from_sorted"
+    if(inpsisor <= 0) then
+      print *, 'idx_non_ref_from_sorted'
+      stop -1
+    endif
     idx_non_ref_from_sorted(inpsisor) = idx_non_ref_rev(i)
   end do
 END_PROVIDER

@@ -479,7 +479,8 @@ END_DOC
 
   if(info < 0) then
     deallocate(B_matrix_DIIS,X_vector_DIIS,C_vector_DIIS,AF,ipiv,iwork,scratch)
-    stop 'bug in DIIS'
+    print *, 'bug in DIIS'
+    stop -1
   endif
 
   ! Compute extrapolated Fock matrix

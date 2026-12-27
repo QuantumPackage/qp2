@@ -310,7 +310,8 @@ integer function load_ao_tc_sym_two_e_pot(filename)
   99 continue
   call map_deinit(ao_tc_sym_two_e_pot_map)
   98 continue
-  stop 'Problem reading ao_tc_sym_two_e_pot_map file in work/'
+  print *, 'Problem reading ao_tc_sym_two_e_pot_map file in work/'
+  stop -1
 
 end
 

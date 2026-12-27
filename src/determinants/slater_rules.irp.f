@@ -1781,7 +1781,8 @@ double precision function diag_H_mat_elem_fock(det_ref,det_pert,fock_diag_tmp,Ni
   else if (degree == 0) then
     diag_H_mat_elem_fock = E0
   else
-    STOP 'Bug in diag_H_mat_elem_fock'
+    print *, 'Bug in diag_H_mat_elem_fock'
+    stop -1
   endif
 end
 
@@ -1830,7 +1831,8 @@ double precision function diag_H_mat_elem_fock_exc(h1,p1,h2,p2,s1,s2,fock_diag_t
           + mo_two_e_integrals_jj(p1,p2) - mo_two_e_integrals_jj_anti(h2,p2) )
 
   else
-    STOP 'diag_H_mat_elem_fock_exc: unexpected spin order'
+    print *, 'diag_H_mat_elem_fock_exc: unexpected spin order'
+    stop -1
   endif
 end
 
