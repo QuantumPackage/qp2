@@ -84,6 +84,7 @@ Programs
 -------- 
  
  * :ref:`fci` 
+ * :ref:`kernel_check_h` 
  * :ref:`pt2` 
  
 Providers 

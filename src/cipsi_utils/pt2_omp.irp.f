@@ -343,6 +343,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     PROVIDE psi_bilinear_matrix_columns_loc
     PROVIDE psi_bilinear_matrix_transp_rows_loc psi_bilinear_matrix_transp_columns
     PROVIDE psi_selectors_coef_transp psi_det_sorted_order psi_det_sorted
+    PROVIDE psi_selectors_coef_l
     PROVIDE banned_excitation mo_integrals_threshold mo_integrals_map
     ! Pair-block cache table (PAIR_BLOCK_CACHE.md): sized from qp_max_mem
     ! (half of qp_max_mem) and allocated once, here, before the
@@ -438,7 +439,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     call write_int(6,nproc_target,'Number of threads for PT2')
     call write_double(6,mem,'Memory (Gb)')
 
-    PROVIDE pt2_e0_denominator
+    PROVIDE pt2_e0_denominator kernel_e0 kernel_is_hermitian
     if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
     if (.not.human_quiet) print '(A)', ' Samples           Energy             PT2            Variance          Norm^2       Convergence    Seconds'
     if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='

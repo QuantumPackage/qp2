@@ -60,7 +60,7 @@ subroutine select_singles(i_gen,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_dat
       mat = 0d0
       call splash_p(mask, sp, psi_selectors(1,1,i_gen), psi_selectors_coef_transp(1,i_gen), N_det_selectors - i_gen + 1, bannedOrb, mat(1,1,1))
       call fill_buffer_single(i_gen, sp, int(h1,size_t), int(0,size_t), &
-          bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+          bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat, mat)
     end do
   enddo
 end subroutine

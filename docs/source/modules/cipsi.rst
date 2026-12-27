@@ -232,6 +232,12 @@ Providers
        * :c:data:`psi_det_hii`
        * :c:data:`psi_energy`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`kernel_e0`
 
  
  
@@ -262,19 +268,21 @@ Subroutines / functions
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_998`
+    File : :file:`cipsi/selection.irp.f_template_1013`
 
     .. code:: fortran
 
-        subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+        subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat_l, mat_r)
 
 
     For the excitation (h1[, h2]) of i_generator, loops over
-    the particle orbitals (p1, p2) and, using mat(istate,
-    p1, p2) = <psi(istate)|H|det>, accumulates in pt2_data
-    the PT2 contribution, the variance and the overlap of
-    each state; the determinant is added to buf when its
-    selection weight is below buf%mini.
+    the particle orbitals (p1, p2) and, using mat_l(istate,
+    p1, p2) = <psi(istate)|H|det> and mat_r(istate, p1, p2)
+    = <det|H|psi(istate)> (the two arrays are one in the
+    Hermitian kernel), accumulates in pt2_data the PT2
+    contribution, the variance and the overlap of each state;
+    the determinant is added to buf when its selection weight
+    is below buf%mini.
 
     Needs:
 
@@ -293,6 +301,8 @@ Subroutines / functions
        * :c:data:`excitation_ref`
        * :c:data:`h0_type`
        * :c:data:`hf_bitmask`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
        * :c:data:`n_dominant_dets_of_cfgs`
@@ -329,24 +339,27 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
+       * :c:func:`kernel_diag`
 
  
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_998`
+    File : :file:`cipsi/selection.irp.f_template_1013`
 
     .. code:: fortran
 
-        subroutine fill_buffer_single(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+        subroutine fill_buffer_single(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat_l, mat_r)
 
 
     For the excitation (h1[, h2]) of i_generator, loops over
-    the particle orbitals (p1, p2) and, using mat(istate,
-    p1, p2) = <psi(istate)|H|det>, accumulates in pt2_data
-    the PT2 contribution, the variance and the overlap of
-    each state; the determinant is added to buf when its
-    selection weight is below buf%mini.
+    the particle orbitals (p1, p2) and, using mat_l(istate,
+    p1, p2) = <psi(istate)|H|det> and mat_r(istate, p1, p2)
+    = <det|H|psi(istate)> (the two arrays are one in the
+    Hermitian kernel), accumulates in pt2_data the PT2
+    contribution, the variance and the overlap of each state;
+    the determinant is added to buf when its selection weight
+    is below buf%mini.
 
     Needs:
 
@@ -365,6 +378,8 @@ Subroutines / functions
        * :c:data:`excitation_ref`
        * :c:data:`h0_type`
        * :c:data:`hf_bitmask`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
        * :c:data:`n_dominant_dets_of_cfgs`
@@ -401,6 +416,7 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
+       * :c:func:`kernel_diag`
 
  
 .. c:function:: void get_d0(void)
@@ -445,7 +461,7 @@ Subroutines / functions
 
        * :c:func:`apply_particles`
        * :c:func:`get_mo_two_e_integrals_ij`
-       * :c:func:`i_h_j`
+       * :c:func:`kernel_elem_l`
 
  
 .. c:function:: void get_d0_reference(void)
@@ -521,7 +537,7 @@ Subroutines / functions
 
        * :c:func:`apply_particles`
        * :c:func:`get_mo_two_e_integrals`
-       * :c:func:`i_h_j`
+       * :c:func:`kernel_elem_l`
 
  
 .. c:function:: void get_d1_reference(void)
@@ -1202,6 +1218,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`psi_det_sorted`
+       * :c:data:`psi_selectors_coef_l`
        * :c:data:`psi_selectors_coef_transp`
 
     Called by:

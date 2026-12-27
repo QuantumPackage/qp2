@@ -3,3 +3,4 @@ generators_cas
 selectors_full
 davidson_undressed
 json
+selectors_kernel

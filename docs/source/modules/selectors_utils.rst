@@ -508,6 +508,13 @@ Providers
        * :c:data:`psi_selectors`
        * :c:data:`psi_selectors_size`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_r`
 
  
 .. c:var:: double psi_selectors_diag_h_mat
@@ -563,6 +570,8 @@ Providers
        :columns: 3
 
        * :c:data:`psi_selectors`
+       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_r`
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`psi_selectors_diag_h_mat`
 

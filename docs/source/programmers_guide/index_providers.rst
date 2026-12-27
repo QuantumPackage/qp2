@@ -402,6 +402,7 @@ Index of Providers
     * :c:data:`do_direct_integrals` 
     * :c:data:`do_only_1h1p` 
     * :c:data:`do_only_cas` 
+    * :c:data:`do_singles_selection` 
     * :c:data:`dominant_cfg` 
     * :c:data:`dominant_det` 
     * :c:data:`dominant_dets_of_cfgs` 
@@ -619,6 +620,8 @@ Index of Providers
     * :c:data:`inv_selectors_coef_hf_squared` 
     * :c:data:`irrep_states` 
     * :c:data:`json_filename` 
+    * :c:data:`kernel_e0` 
+    * :c:data:`kernel_is_hermitian` 
     * :c:data:`kinetic_density_generalized` 
     * :c:data:`ks_energy` 
     * :c:data:`l_to_character` 
@@ -1201,11 +1204,14 @@ Index of Providers
     * :c:data:`psi_s2` 
     * :c:data:`psi_selectors` 
     * :c:data:`psi_selectors_coef` 
+    * :c:data:`psi_selectors_coef_l` 
+    * :c:data:`psi_selectors_coef_r` 
     * :c:data:`psi_selectors_coef_transp` 
     * :c:data:`psi_selectors_diag_h_mat` 
     * :c:data:`psi_selectors_size` 
     * :c:data:`pt2_cw` 
     * :c:data:`pt2_e0_denominator` 
+    * :c:data:`pt2_en_root` 
     * :c:data:`pt2_f` 
     * :c:data:`pt2_iterations` 
     * :c:data:`pt2_j` 
@@ -2076,6 +2082,10 @@ Index of Subroutines/Functions
     * :c:func:`iset_order_big` 
     * :c:func:`isnan` 
     * :c:func:`json_init` 
+    * :c:func:`kernel_check_h` 
+    * :c:func:`kernel_diag` 
+    * :c:func:`kernel_elem_l` 
+    * :c:func:`kernel_elem_r` 
     * :c:func:`knowles_function` 
     * :c:func:`kronecker_delta` 
     * :c:func:`ks_scf` 

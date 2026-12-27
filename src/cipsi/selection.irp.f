@@ -565,7 +565,7 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
 
             call splash_pq(mask, sp, minilist, i_generator, interesting(0), bannedOrb, banned, mat, hij_cache, interesting)
 
-            call fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+            call fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat, mat)
           end if
 
 
@@ -584,23 +584,27 @@ end subroutine
 
 BEGIN_TEMPLATE
 
-subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat_l, mat_r)
  use sizet
   use bitmasks
   use selection_types
   implicit none
   BEGIN_DOC
   ! For the excitation (h1[, h2]) of i_generator, loops over
-  ! the particle orbitals (p1, p2) and, using mat(istate,
-  ! p1, p2) = <psi(istate)|H|det>, accumulates in pt2_data
-  ! the PT2 contribution, the variance and the overlap of
-  ! each state; the determinant is added to buf when its
-  ! selection weight is below buf%mini.
+  ! the particle orbitals (p1, p2) and, using mat_l(istate,
+  ! p1, p2) = <psi(istate)|H|det> and mat_r(istate, p1, p2)
+  ! = <det|H|psi(istate)> (the two arrays are one in the
+  ! Hermitian kernel), accumulates in pt2_data the PT2
+  ! contribution, the variance and the overlap of each state;
+  ! the determinant is added to buf when its selection weight
+  ! is below buf%mini.
   END_DOC
 
   integer(size_t), intent(in) :: i_generator, h1, h2
   integer, intent(in) :: sp
   double precision, intent(in) :: mat(N_states, mo_num, mo_num)
+  double precision, intent(in) :: mat_l(N_states, mo_num, mo_num)
+  double precision, intent(in) :: mat_r(N_states, mo_num, mo_num)
   logical, intent(in) :: bannedOrb(mo_num, 2), banned(mo_num, mo_num)
   double precision, intent(in)    :: fock_diag_tmp(mo_num)
   double precision, intent(in)    :: E0(N_states)
@@ -612,13 +616,14 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
   integer :: s1, s2, istate, jstate
   integer(bit_kind) :: mask(N_int, 2), det(N_int, 2)
   double precision :: e_pert(N_states), coef(N_states)
-  double precision :: delta_E, val, Hii, w, tmp, alpha_h_psi
+  double precision :: delta_E, val, Hii, w, tmp, alpha_h_psi, psi_h_alpha
   double precision, external :: diag_H_mat_elem_fock
   double precision, external :: diag_H_mat_elem_fock_exc
   double precision :: E_shift
   double precision :: s_weight(N_states,N_states)
   logical :: is_cfg
   PROVIDE dominant_dets_of_cfgs N_dominant_dets_of_cfgs thresh_sym excitation_ref hf_bitmask elec_alpha_num
+  PROVIDE kernel_is_hermitian kernel_e0
   ! Hoisted out of the candidate loops.  A character comparison in the inner
   ! loops compiles to a call to _gfortran_compare_string per (p1,p2) pair and
   ! was ~5% of the PT2 walk on the benzene fixture.
@@ -800,10 +805,15 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
       use_exc = .false.
       if ($IS_DOUBLE) use_exc = ok_h .and. ok .and. &
         p1 /= h1 .and. p1 /= h2 .and. p2 /= h1 .and. p2 /= h2
-      if (use_exc) then
+      if (use_exc .and. kernel_is_hermitian) then
         Hii = diag_H_mat_elem_fock_exc(h1,p1,h2,p2,s1,s2,fock_diag_tmp)
       else
-        Hii = diag_H_mat_elem_fock(psi_det_generators(1,1,i_generator),det,fock_diag_tmp,N_int)
+        ! eps_i through the selection kernel (T5a).  kernel_is_hermitian is
+        ! a run-constant provider, so this is one test per candidate, outside
+        ! the istate loop, and the shortcut above is never taken against
+        ! biorthogonal integrals.
+        call kernel_diag(psi_det_generators(1,1,i_generator), det, &
+          fock_diag_tmp, Hii)
       endif
 
       w = 0d0
@@ -814,11 +824,16 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
       do_diag = .False.
 
       do istate=1,N_states
-        delta_E = E0(istate) - Hii + E_shift
-        alpha_h_psi = mat(istate, p1, p2)
+        delta_E = kernel_e0(istate) - Hii + E_shift
+        ! The numerator pair of the selection kernel (T5a).  The Hermitian
+        ! kernel binds mat_l and mat_r to the same array, so psi_h_alpha and
+        ! alpha_h_psi are the same double and their sum is twice the element,
+        ! bit for bit: the arithmetic below is unchanged.
+        psi_h_alpha = mat_l(istate, p1, p2)
+        alpha_h_psi = mat_r(istate, p1, p2)
         if (dabs(alpha_h_psi) < mo_integrals_threshold) cycle
 
-        val = alpha_h_psi + alpha_h_psi
+        val = psi_h_alpha + alpha_h_psi
         tmp = dsqrt(delta_E * delta_E + val * val)
         if (delta_E < 0.d0) then
             tmp = -tmp
@@ -847,7 +862,7 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
         pt2_matrix(N_states+1,N_states+1) = Hii+E_shift
         do istate=1,N_states
           pt2_matrix(:,istate) = 0.d0
-          pt2_matrix(istate,istate) = E0(istate)
+          pt2_matrix(istate,istate) = kernel_e0(istate)
           pt2_matrix(istate,N_states+1) = mat(istate,p1,p2)
           pt2_matrix(N_states+1,istate) = mat(istate,p1,p2)
         enddo
@@ -866,7 +881,7 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
         ! and corrupted e_pert for N_states >= 3 (issue #433).
         do k=1,N_states
           iwork(k) = maxloc(pt2_matrix(k,1:N_states+1),DIM=1)
-          e_pert(k) = eigvalues(iwork(k)) - E0(k)
+          e_pert(k) = eigvalues(iwork(k)) - kernel_e0(k)
         enddo
       endif
 
@@ -882,7 +897,7 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
 
       do istate=1, N_states
 
-        alpha_h_psi = mat(istate, p1, p2)
+        alpha_h_psi = mat_r(istate, p1, p2)
 
         pt2_data % overlap(:,istate) = pt2_data % overlap(:,istate) + coef(:) * coef(istate)
         pt2_data % variance(istate)  = pt2_data % variance(istate) + alpha_h_psi * alpha_h_psi
@@ -1021,7 +1036,7 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
   integer(bit_kind)              :: perMask(N_int, 2), mobMask(N_int, 2), negMask(N_int, 2)
   integer(bit_kind)             :: phasemask(N_int,2)
 
-  PROVIDE psi_selectors_coef_transp psi_det_sorted
+  PROVIDE psi_selectors_coef_l psi_selectors_coef_transp psi_det_sorted
   mat = 0d0
   p=0
 
@@ -1081,11 +1096,11 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
 
         call get_mask_phase(psi_det_sorted(1,1,interesting(i)), phasemask,N_int)
         if(nt == 4) then
-          call get_d2(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_transp(1, interesting(i)))
+          call get_d2(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_l(1, interesting(i)))
         else if(nt == 3) then
-          call get_d1(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_transp(1, interesting(i)))
+          call get_d1(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_l(1, interesting(i)))
         else
-          call get_d0(det(1,1,i), phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, psi_selectors_coef_transp(1, interesting(i)))
+          call get_d0(det(1,1,i), phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, psi_selectors_coef_l(1, interesting(i)))
         end if
     else if(nt == 4) then
         call bitstring_to_list_in_selection(mobMask(1,1), p(1,1), p(0,1), N_int)
@@ -1569,7 +1584,7 @@ subroutine get_d1(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
         p2 = p(i2,s2)
         if(bannedOrb(p1, s1) .or. bannedOrb(p2, s2) .or. banned(p1, p2, 1)) cycle
         call apply_particles(mask, s1, p1, s2, p2, det, ok, N_int)
-        call i_h_j(gen, det, N_int, hij)
+        call kernel_elem_l(gen, det, hij)
         !DIR$ LOOP COUNT AVG(4)
         do k=1,N_states
           mat(k, p1, p2) = mat(k, p1, p2) + coefs(k) * hij
@@ -1628,7 +1643,7 @@ subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p,
         if(banned(p1, p2, bant)) cycle ! rentable?
         if(p1 == h1 .or. p2 == h2) then
           call apply_particles(mask, 1,p1,2,p2, det, ok, N_int)
-          call i_h_j(gen, det, N_int, hij)
+          call kernel_elem_l(gen, det, hij)
         else
           phase = get_phase_bi(phasemask, 1, 2, h1, p1, h2, p2, N_int)
           hij = hij_cache(p2,p1) * phase
@@ -1654,7 +1669,7 @@ subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p,
         if(banned(puti, putj, bant)) cycle ! rentable?
         if(puti == p1 .or. putj == p2 .or. puti == p2 .or. putj == p1) then
           call apply_particles(mask, sp,puti,sp,putj, det, ok, N_int)
-          call i_h_j(gen, det, N_int, hij)
+          call kernel_elem_l(gen, det, hij)
           if (dabs(hij) < mo_integrals_threshold) cycle
         else
           hij = hij_cache(putj,puti) - hij_cache(puti,putj)

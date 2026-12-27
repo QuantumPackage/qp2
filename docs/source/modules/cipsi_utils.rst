@@ -894,6 +894,8 @@ Subroutines / functions
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
        * :c:data:`human_quiet`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -922,6 +924,7 @@ Subroutines / functions
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_selectors`
+       * :c:data:`psi_selectors_coef_l`
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
@@ -1522,6 +1525,8 @@ Subroutines / functions
        * :c:data:`generators_bitmask`
        * :c:data:`h0_type`
        * :c:data:`human_quiet`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1554,6 +1559,7 @@ Subroutines / functions
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_selectors`
+       * :c:data:`psi_selectors_coef_l`
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
