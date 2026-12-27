@@ -194,10 +194,11 @@ pub(crate) fn summarize_run(
             issue.method = Some(name.clone());
         }
         issues.append(&mut checks);
-        if method.get("commit_seq").is_none_or(Value::is_null) && !run_commit_seq.is_null() {
-            if let Some(object) = method.as_object_mut() {
-                object.insert("commit_seq".to_string(), run_commit_seq.clone());
-            }
+        if method.get("commit_seq").is_none_or(Value::is_null)
+            && !run_commit_seq.is_null()
+            && let Some(object) = method.as_object_mut()
+        {
+            object.insert("commit_seq".to_string(), run_commit_seq.clone());
         }
         if let Some(object) = method.as_object_mut() {
             object.insert("name".to_string(), json!(name));
@@ -265,17 +266,16 @@ fn document_checks(document: &LoadedDocument) -> Vec<Issue> {
             if let (Some(commit), Some(metadata)) = (
                 run.get("commit").and_then(Value::as_object),
                 run.get("commit_metadata").and_then(Value::as_object),
-            ) {
-                if commit != metadata {
-                    issues.push(Issue::new(
-                        "warning",
-                        "commit_alias_conflict",
-                        file,
-                        None,
-                        "run.commit",
-                        "run.commit and run.commit_metadata disagree; run.commit is used",
-                    ));
-                }
+            ) && commit != metadata
+            {
+                issues.push(Issue::new(
+                    "warning",
+                    "commit_alias_conflict",
+                    file,
+                    None,
+                    "run.commit",
+                    "run.commit and run.commit_metadata disagree; run.commit is used",
+                ));
             }
             for key in ["commit", "commit_metadata"] {
                 if let Some(commit) = run.get(key).and_then(Value::as_object) {
@@ -376,17 +376,17 @@ fn run_status(
     for (name, method) in results {
         let converged = method.get("converged").and_then(boolish);
         let reported = method.get("reported_converged").and_then(boolish);
-        if let (Some(converged), Some(reported)) = (converged, reported) {
-            if converged != reported {
-                issues.push(Issue::new(
-                    "error",
-                    "convergence_disagreement",
-                    file,
-                    Some(name),
-                    &format!("results.{name}.converged"),
-                    format!("converged={converged} disagrees with reported_converged={reported}"),
-                ));
-            }
+        if let (Some(converged), Some(reported)) = (converged, reported)
+            && converged != reported
+        {
+            issues.push(Issue::new(
+                "error",
+                "convergence_disagreement",
+                file,
+                Some(name),
+                &format!("results.{name}.converged"),
+                format!("converged={converged} disagrees with reported_converged={reported}"),
+            ));
         }
         // Null and malformed primary metadata are unavailable, not a reason
         // to hide a valid reported value.  A genuine disagreement is reported
@@ -448,10 +448,10 @@ fn last_committed_row(commit: &Map<String, Value>) -> Value {
     if let Some(iteration) = commit.get("iteration").filter(|value| !value.is_null()) {
         return iteration.clone();
     }
-    if let Some(length) = commit.get("history_length").and_then(as_u64) {
-        if length > 0 {
-            return json!(length - 1);
-        }
+    if let Some(length) = commit.get("history_length").and_then(as_u64)
+        && length > 0
+    {
+        return json!(length - 1);
     }
     // A zero or absent history length does not identify a committed row.
     Value::Null
@@ -563,10 +563,10 @@ fn merge_raw_state(state: &mut Value, raw_state: Option<&Value>) {
             merged.insert(key.clone(), value.clone());
         }
         *state_object = merged;
-    } else if let Some(raw_state) = raw_state {
-        if let Some(state_object) = state.as_object_mut() {
-            state_object.insert("value".to_string(), fallback(raw_state));
-        }
+    } else if let Some(raw_state) = raw_state
+        && let Some(state_object) = state.as_object_mut()
+    {
+        state_object.insert("value".to_string(), fallback(raw_state));
     }
 }
 
@@ -763,26 +763,25 @@ fn same_value(left: &Value, right: &Value) -> bool {
 }
 
 fn same_value_with_logical(left: &Value, right: &Value, logical: bool) -> bool {
-    if logical {
-        if let (Some(left), Some(right)) = (boolish(left), boolish(right)) {
-            return left == right;
-        }
+    if logical && let (Some(left), Some(right)) = (boolish(left), boolish(right)) {
+        return left == right;
     }
     same_value(left, right)
 }
 
 fn check_logical(value: Option<&Value>, method: Option<&str>, path: &str, issues: &mut Vec<Issue>) {
-    if let Some(value) = value {
-        if !value.is_null() && boolish(value).is_none() {
-            issues.push(Issue::new(
-                "warning",
-                "logical_type",
-                "",
-                method,
-                path,
-                "logical value must be a boolean, 0/1, or a true/false string",
-            ));
-        }
+    if let Some(value) = value
+        && !value.is_null()
+        && boolish(value).is_none()
+    {
+        issues.push(Issue::new(
+            "warning",
+            "logical_type",
+            "",
+            method,
+            path,
+            "logical value must be a boolean, 0/1, or a true/false string",
+        ));
     }
 }
 
@@ -884,27 +883,26 @@ fn state_get_impl<'a>(
 ) -> Option<&'a Value> {
     let states = states?;
     if let Some(object) = states.as_object() {
-        if let Some(number) = numbers.get(index) {
-            if let Some((_, state)) = object
+        if let Some(number) = numbers.get(index)
+            && let Some((_, state)) = object
                 .iter()
                 .find(|(key, _)| key.parse::<usize>().ok() == Some(*number))
-            {
-                let value = if valid_only {
-                    first_valid(state, names)
-                } else {
-                    first_recorded(state, names)
-                };
-                if let Some(value) = value {
-                    return Some(value);
-                }
-                if names.contains(&"value") {
-                    if valid_only && state.is_null() {
-                        return None;
-                    }
-                    return Some(state);
-                }
-                return None;
+        {
+            let value = if valid_only {
+                first_valid(state, names)
+            } else {
+                first_recorded(state, names)
+            };
+            if let Some(value) = value {
+                return Some(value);
             }
+            if names.contains(&"value") {
+                if valid_only && state.is_null() {
+                    return None;
+                }
+                return Some(state);
+            }
+            return None;
         }
         for name in names {
             let Some(value) = object.get(*name) else {
@@ -935,22 +933,22 @@ fn state_get_impl<'a>(
             }
         }
     }
-    if let Some(array) = states.as_array() {
-        if let Some(state) = array.get(index) {
-            let value = if valid_only {
-                first_valid(state, names)
-            } else {
-                first_recorded(state, names)
-            };
-            if let Some(value) = value {
-                return Some(value);
+    if let Some(array) = states.as_array()
+        && let Some(state) = array.get(index)
+    {
+        let value = if valid_only {
+            first_valid(state, names)
+        } else {
+            first_recorded(state, names)
+        };
+        if let Some(value) = value {
+            return Some(value);
+        }
+        if names.contains(&"value") {
+            if valid_only && state.is_null() {
+                return None;
             }
-            if names.contains(&"value") {
-                if valid_only && state.is_null() {
-                    return None;
-                }
-                return Some(state);
-            }
+            return Some(state);
         }
     }
     None
@@ -1456,10 +1454,10 @@ fn history_value_option_impl(
             if value.is_null() {
                 continue;
             }
-            if let Some(value) = history_value_from_field(value, row, state, n, nh) {
-                if !value.is_null() {
-                    return Some(value);
-                }
+            if let Some(value) = history_value_from_field(value, row, state, n, nh)
+                && !value.is_null()
+            {
+                return Some(value);
             }
         }
         return None;
@@ -1557,16 +1555,15 @@ fn history_array_rows(array: &[Value], n: usize) -> usize {
         if row_major_rows > 0 {
             return row_major_rows;
         }
-        if array.len() == n {
-            if let Some(rows) = array.first().and_then(Value::as_array).map(Vec::len) {
-                if array.iter().all(|state_value| {
-                    state_value
-                        .as_array()
-                        .is_some_and(|state_rows| state_rows.len() == rows)
-                }) {
-                    return rows;
-                }
-            }
+        if array.len() == n
+            && let Some(rows) = array.first().and_then(Value::as_array).map(Vec::len)
+            && array.iter().all(|state_value| {
+                state_value
+                    .as_array()
+                    .is_some_and(|state_rows| state_rows.len() == rows)
+            })
+        {
+            return rows;
         }
         return 0;
     }
@@ -1824,10 +1821,10 @@ fn history_state_count(
     }
     if shape.is_none() && history.get("shape").is_none() && current_count == 0 {
         for key in CIPSI_HISTORY_STATE_KEYS {
-            if let Some(object) = history.get(*key).and_then(Value::as_object) {
-                if let Some(n) = history_object_state_count(object) {
-                    return n;
-                }
+            if let Some(object) = history.get(*key).and_then(Value::as_object)
+                && let Some(n) = history_object_state_count(object)
+            {
+                return n;
             }
         }
     }
@@ -3016,7 +3013,7 @@ fn check_cipsi_history(
                     }
                 }
             }
-            _ if !value.is_null() && !(n == 1 && nh == 1) => {
+            _ if !(value.is_null() || (n == 1 && nh == 1)) => {
                 issues.push(Issue::new(
                     "error",
                     "cipsi_history_scalar_type",
@@ -3290,18 +3287,19 @@ fn davidson_method(raw: &Value, mode: HistoryMode) -> (Value, Vec<Issue>) {
     }
 
     let mut object = method_base("davidson", "davidson", raw);
-    if let Some(calls) = raw.get("calls") {
-        if !calls.is_object() && !calls.is_array() {
-            issues.push(Issue::new(
-                "warning",
-                "calls_type",
-                "",
-                Some("davidson"),
-                "results.davidson.calls",
-                "Davidson calls container is not an object or array; its value is retained",
-            ));
-            object.insert("value".to_string(), fallback(calls));
-        }
+    if let Some(calls) = raw.get("calls")
+        && !calls.is_object()
+        && !calls.is_array()
+    {
+        issues.push(Issue::new(
+            "warning",
+            "calls_type",
+            "",
+            Some("davidson"),
+            "results.davidson.calls",
+            "Davidson calls container is not an object or array; its value is retained",
+        ));
+        object.insert("value".to_string(), fallback(calls));
     }
     let mut entries: Vec<(String, usize, &Value)> = Vec::new();
     let mut unclassified = Map::new();
@@ -3659,17 +3657,17 @@ fn check_davidson_call(
             "Davidson n_state must be a non-negative integer",
         ));
     }
-    if let (Some(shaped), Some(recorded)) = (shaped_n, recorded_n) {
-        if shaped != recorded {
-            issues.push(Issue::new(
-                "error",
-                "davidson_state_count_mismatch",
-                "",
-                Some("davidson"),
-                &format!("results.davidson.calls.{key}.shape"),
-                format!("shape declares {shaped} states but n_state is {recorded}"),
-            ));
-        }
+    if let (Some(shaped), Some(recorded)) = (shaped_n, recorded_n)
+        && shaped != recorded
+    {
+        issues.push(Issue::new(
+            "error",
+            "davidson_state_count_mismatch",
+            "",
+            Some("davidson"),
+            &format!("results.davidson.calls.{key}.shape"),
+            format!("shape declares {shaped} states but n_state is {recorded}"),
+        ));
     }
     let history_keys = ["iteration", "energy", "residual", "s2", "S2"];
     let has_data = history_keys
