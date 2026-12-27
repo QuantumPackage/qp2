@@ -156,9 +156,8 @@ implementation status is recorded in `store-h-pr456-fixes.md`:
 - Every confirmed correctness finding needs a focused regression test or an
   explicit machine-runnable acceptance check. Do not rely only on untracked
   machine-local scripts. Use Rust tests under `rust/crates` and `rust/bins`
-  (including `qp-mcp-core/src/read.rs` for program/JSON detection), Fortran
-  tests under `plugins/local/tc_scf/tests`, or Bats under `tests/bats` as
-  appropriate.
+  (including `qp-mcp-core/src/read.rs` for program/JSON detection), or Bats
+  under `tests/bats` as appropriate.
 - No commit, push, review-thread resolution, PR-body edit, or merge without
   separate user approval.
 
