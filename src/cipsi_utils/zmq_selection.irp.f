@@ -26,6 +26,9 @@ subroutine ZMQ_selection(N_in, pt2_data)
     PROVIDE psi_bilinear_matrix_transp_order selection_weight pseudo_sym
     PROVIDE n_act_orb n_inact_orb n_core_orb n_virt_orb n_del_orb seniority_max
     PROVIDE excitation_beta_max  excitation_alpha_max excitation_max
+    ! The providers above can diagonalize the TC Hamiltonian again and change
+    ! N_det_generators: pt2_F is dimensioned with it and has to be provided last.
+    PROVIDE N_det_generators pt2_F
 
     call new_parallel_job(zmq_to_qp_run_socket,zmq_socket_pull,'selection')
 
