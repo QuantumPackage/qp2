@@ -270,6 +270,15 @@ class BuildGraphTest(unittest.TestCase):
                 self.assertEqual(makefile.read_text(),
                                  "hand-written sentinel\n")
 
+    def test_ninja_rag_alias_always_runs_the_freshness_guard(self):
+        fixture = self.fixture()
+        (fixture.root / "src" / "m" / "m.irp.f").write_text(
+            "program m\nend program m\n")
+        fixture.create(False)
+        manifest = (fixture.root / "build.ninja").read_text()
+        self.assertIn("build rag: rag\n", manifest)
+        self.assertNotIn("build rag: phony", manifest)
+
     def test_generated_ezfio_outputs_are_not_inputs(self):
         fixture = self.fixture()
         (fixture.ezfio / "lib").mkdir()

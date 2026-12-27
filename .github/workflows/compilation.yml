@@ -93,7 +93,7 @@ jobs:
               ./configure -c ./config/gfortran_debug.cfg -b ninja
        - name: Compilation
          run: |
-              bash -c "source quantum_package.rc ; exec ninja"
+              bash -c "source quantum_package.rc ; set -e ; set -o pipefail ; ninja 2>&1 | tee core-build.log"
        - name: Standalone JSON tests
          run: |
            set -e
@@ -162,7 +162,7 @@ jobs:
          # actual. The conventions forbid the mix, so make the warning fatal for
          # the code this job compiles.
          run: |
-              if grep -n -i "type mismatch" plugin-build.log ; then
+              if grep -n -i "type mismatch" core-build.log plugin-build.log ; then
                 echo "::error::integer kind mismatch across a call boundary"
                 exit 1
               fi
@@ -171,7 +171,7 @@ jobs:
          run: |
               git status --porcelain | head -40
               echo
-              grep -n -E "Error:|error:|FAILED:" plugin-build.log | head -40 || true
+              grep -n -E "Error:|error:|FAILED:" core-build.log plugin-build.log | head -40 || true
 
   compilation-make:
     name: Compilation (make, default)

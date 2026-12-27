@@ -102,6 +102,47 @@ class WorkflowPolicyTest(unittest.TestCase):
         self.assertIn("./configure -c ./config/gfortran_debug.cfg -b ninja",
                       qp_test)
 
+    def test_integer_kind_gate_checks_both_logs_and_pipefail(self):
+        text = (WORKFLOWS / "compilation.yml").read_text()
+        self.assertIn("set -o pipefail", text)
+        self.assertIn("tee core-build.log", text)
+        gate = 'grep -n -i "type mismatch" core-build.log plugin-build.log'
+        self.assertIn(gate, text)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def run_gate(core, plugin):
+                (root / "core-build.log").write_text(core)
+                (root / "plugin-build.log").write_text(plugin)
+                command = "if %s; then exit 1; fi" % gate
+                return subprocess.run(["bash", "-c", command], cwd=root)
+
+            self.assertEqual(run_gate("", "").returncode, 0)
+            self.assertEqual(run_gate(
+                "core.f90:10: Error: type mismatch in argument\n", ""
+            ).returncode, 1)
+            self.assertEqual(run_gate(
+                "", "plugin.f90:20: Error: type mismatch in argument\n"
+            ).returncode, 1)
+            failed = subprocess.run(
+                ["bash", "-c", "set -o pipefail; (exit 7) | tee core.log"],
+                cwd=root, capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+
+    def test_bare_clone_rust_tests_exclude_qp_edit(self):
+        paths = (
+            ".github/workflows/qp-test.yml",
+            ".claude/skills/develop-qp/SKILL.md",
+            "docs/source/programmers_guide/rust_tooling.rst",
+            "docs/source/programmers_guide/qp_test.rst",
+            "rust/crates/qp-ezfio/implementation.md",
+        )
+        for rel in paths:
+            with self.subTest(path=rel):
+                text = (REPO_ROOT / rel).read_text()
+                self.assertIn("cargo test --workspace --exclude qp_edit", text)
+                self.assertIn("data/qp_edit_config", text)
+
 
 if __name__ == "__main__":
     unittest.main()

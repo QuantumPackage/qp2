@@ -47,7 +47,10 @@ build:
 
     source quantum_package.rc
     cd $QP_ROOT/rust
-    cargo test --workspace -j4
+    cargo test --workspace --exclude qp_edit -j4
+
+Excluding ``qp_edit`` is required on a bare clone: its integration tests need
+the generated :file:`data/qp_edit_config/` directory.
 
 
 

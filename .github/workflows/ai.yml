@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'rust/**'
+      - 'scripts/rag/**'
   pull_request:
     paths:
       - 'ai/**'
@@ -49,6 +50,8 @@ jobs:
         run: python3 ai/bin/check_ai.py stale --strict
       - name: Unit tests
         run: python3 -m unittest discover -s ai/tests -t .
+      - name: RAG unit tests
+        run: python3 -m unittest discover -s scripts/rag/tests -v
 
       # The MCP server is an opt-in workspace target (ai/mcp.md §2): a bare
       # `cargo build --release` over default-members does not see it, so the

@@ -1633,8 +1633,8 @@ def create_build_ninja_global(l_rag_inputs):
 
     # The `rag` target: rebuilds the code-model corpus in the
     # gitignored $QP_ROOT/share/rag. The real output is the merged
-    # model file (so the edge is up-to-date trackable); `rag` is a
-    # phony alias on top of it. Not part of `all`/the default target.
+    # model file (so the edge is up-to-date trackable); `rag` is an
+    # always-checked alias on top of it. Not part of `all`/the default target.
     l_rag_out = comp_path(join(QP_ROOT, "share", "rag", "qp2.json"))
     l_string += ["rule rag",
                  "  command = bash -c \"cd $QP_ROOT && source quantum_package.rc"
@@ -1644,7 +1644,11 @@ def create_build_ninja_global(l_rag_inputs):
                  " (25 irpf90 -J dumps + FTS5 index)",
                  "",
                  "build {0}: rag {1}".format(l_rag_out, " ".join(l_rag_inputs)),
-                 "build rag: phony {0}".format(l_rag_out),
+                 # Always run the freshness guard through this alias. Ninja
+                 # cannot see missing DB/report/metadata outputs or every
+                 # content input in the dependency list above; qp_rag.py
+                 # itself skips the actual rebuild when nothing changed.
+                 "build rag: rag",
                  ""]
 
     l_string += ["build dummy_target: update_build_ninja_root",

@@ -1,7 +1,7 @@
 # QP3 issues #503–#510
 
-Base: PR #546 branch at `04171d3c`. Preserve its `compilation.yml` cleanup
-test and the #494 Makefile ownership guard.
+Base: PR #546 branch. Preserve its `compilation.yml` cleanup test and the #494
+Makefile ownership guard.
 
 ## Decisions and tasks
 

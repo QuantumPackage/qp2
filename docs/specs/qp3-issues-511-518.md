@@ -1,7 +1,7 @@
 # QP3 issues #511–#518
 
-Base: PR #546 branch at `04171d3c`. Preserve its CI test step and coordinate
-with the #507–#510 workflow edits.
+Base: PR #546 branch. Preserve its CI test step and coordinate with the
+#507–#510 workflow edits.
 
 ## Decisions and tasks
 

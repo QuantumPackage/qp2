@@ -178,7 +178,9 @@ cd "$QP_ROOT"/tests && qp_test -a
   run. Helpers: `tests/bats/common.bats.sh` (`eq` for float comparisons,
   `test_exe`). Modules may carry their own `NN.<module>.bats`.
 - The Rust tool layer tests without a Fortran build:
-  `cd "$QP_ROOT"/rust && cargo test --workspace -j4`.
+  `cd "$QP_ROOT"/rust && cargo test --workspace --exclude qp_edit -j4`.
+  Exclude `qp_edit` on a bare clone: its integration tests require the
+  generated `data/qp_edit_config/` directory.
 - CI: `.github/workflows/compilation.yml` (a make job and a ninja job, both
   run `qp_test -a`) and `.github/workflows/configuration.yml` (exercises the
   dependency installer). The existing workflows trigger on `master` and

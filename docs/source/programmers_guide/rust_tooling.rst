@@ -100,7 +100,9 @@ To build and test the tools alone, without the Fortran modules:
    cargo build --release          # binaries in rust/target/release/
    ./target/release/qp_run --help # run them by path: PATH serves bin/,
                                   # the copies installed by the last build
-   cargo test --workspace -j4     # unit, golden and integration tests
+   cargo test --workspace --exclude qp_edit -j4
+                                  # unit, golden and integration tests
+                                  # (qp_edit needs generated configuration)
    cargo clippy --workspace --all-targets -j4 -- -D warnings
    cargo fmt --all --check
 

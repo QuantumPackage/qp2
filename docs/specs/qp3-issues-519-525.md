@@ -1,7 +1,7 @@
 # QP3 issues #519–#525
 
-Base: PR #546 branch at `04171d3c`. Preserve the #494 cleanup tests and the
-#526 Rust guide while editing shared files.
+Base: PR #546 branch. Preserve the #494 cleanup tests and the #526 Rust guide
+while editing shared files.
 
 ## Decisions and tasks
 

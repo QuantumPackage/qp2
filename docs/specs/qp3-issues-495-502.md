@@ -1,7 +1,7 @@
 # QP3 issues #495–#502
 
-Base: PR #546 branch `fix/issues-494-526` at `04171d3c`. Preserve the #494
-ownership guard and the sourced-environment cleanup test.
+Base: PR #546 branch `fix/issues-494-526`. Preserve the #494 ownership guard
+and the sourced-environment cleanup test.
 
 ## Decisions and tasks
 
