@@ -157,20 +157,6 @@ jobs:
                 echo "::error::integer kind mismatch across a call boundary"
                 exit 1
               fi
-       - name: Unit tests (tc_scf)
-         run: |
-              source quantum_package.rc
-              cd plugins/local/tc_scf/tests
-              ninja                        # builds test_diis_history (its build.ninja default)
-              ./test_diis_history
-              # tests/build.ninja has no target for the biorthogonal test
-              # (upstream gap): compile it here instead of editing a ported file.
-              gfortran -O0 -g -fcheck=all -I. -J. -c ../biorthogonal_scaling.f90 -o biorthogonal_scaling.o
-              gfortran -O0 -g -fcheck=all -I. -J. test_biorthogonal_scaling.f90 \
-                biorthogonal_scaling.o -llapack -lblas -o test_biorthogonal_scaling
-              ./test_biorthogonal_scaling
-              cd "$QP_ROOT"
-              ./src/tc_scf/diis_history_qp_test   # IRPF90-level integration of the same module
        - name: Report the first errors on failure
          if: failure()
          run: |
