@@ -30,6 +30,13 @@ if ! git diff --cached --name-only --diff-filter=ACMRD | grep -qE '^src/'; then
     exit 0
 fi
 
+# Staged documentation changes are intentional content to commit, not local
+# work to overwrite.  Skip regeneration in that case; CI remains the no-diff
+# authority.  Unstaged or untracked docs changes still reach the safe gate.
+if git diff --cached --name-only --diff-filter=ACMRD | grep -qE '^docs/source/'; then
+    exit 0
+fi
+
 "$root/scripts/compilation/check_docs_sync.sh" -q
 rc=$?
 

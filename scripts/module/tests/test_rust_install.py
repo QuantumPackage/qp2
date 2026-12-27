@@ -99,7 +99,7 @@ class RustInstallTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((fixture.root / "bin" / "qp_mcp").is_file())
         log = fixture.cargo_log.read_text()
-        self.assertIn("QP_ROOT=" + str(fixture.root), log)
+        self.assertIn("QP_ROOT=" + str(fixture.root.resolve()), log)
         self.assertNotIn("QP_ROOT=UNSET", log)
 
 

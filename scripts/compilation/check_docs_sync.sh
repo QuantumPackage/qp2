@@ -43,9 +43,9 @@ if [ -n "$docs_status" ]; then
     exit 1
 fi
 
-# The generator skips installed plugins and prunes their module pages.  Keep
-# an explicit allowlist of pages whose plugin module still exists; this is
-# not a blanket restoration of deleted documentation.
+# The generator protects plugin-owned pages itself.  Keep this explicit
+# module-page allowlist as a fallback for an omitted plugin page; it never
+# restores an arbitrary core deletion or masks program-page pruning.
 plugin_pages=()
 if [ -d plugins ]; then
     while IFS= read -r need; do

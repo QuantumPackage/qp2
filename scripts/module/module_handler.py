@@ -23,6 +23,7 @@ import os
 import sys
 import os.path
 from collections import namedtuple
+import re
 import shutil
 
 
@@ -57,33 +58,28 @@ def get_binaries(path_module):
     be the same as the file name (e.g. tools/analyze_ccsd.irp.f contains
     'program read_t2_ccsd').
     """
-    import subprocess
-
     try:
-        cmd = 'grep -H -i --regexp="^\\s*program\\s" {0}/*.irp.f'.format(path_module)
-        process = subprocess.Popen([cmd],
-                                   shell=True,
-                                   stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE)
-        stdout, stderr = process.communicate()
-        stdout = stdout.decode()
+        with os.scandir(path_module) as entries:
+            sources = sorted(
+                (entry for entry in entries
+                 if entry.name.endswith('.irp.f')),
+                key=lambda entry: entry.name)
     except OSError:
         return []
-    else:
-        if not stdout:
-            return []
-        elif "No such file or directory" not in stdout:
-            l_bin = []
-            for line in stdout.splitlines():
-                fname, _, stmt = line.partition(':')
-                if fname.endswith('.irp.f'):
-                    fname = fname[:-len('.irp.f')]
-                words = stmt.split()
-                if len(words) >= 2:
-                    l_bin.append((os.path.realpath(fname), words[1]))
-            return l_bin
-        else:
-            return []
+
+    binaries = []
+    for entry in sources:
+        try:
+            with open(entry.path, 'r', encoding='utf-8', errors='replace') as f:
+                for line in f:
+                    match = re.match(r'\s*program\s+(\S+)', line, re.IGNORECASE)
+                    if match:
+                        binary = entry.path[:-len('.irp.f')]
+                        binaries.append((os.path.realpath(binary), match.group(1)))
+        except OSError:
+            # An unreadable source must not make module cleanup fail.
+            continue
+    return binaries
 
 
 

@@ -158,6 +158,22 @@ class DocsSyncTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(hook_log.read_text(), "called\n")
 
+    def test_staged_docs_are_not_regenerated_over(self):
+        fixture = self.fixture()
+        gate = fixture.root / "scripts" / "compilation" / "check_docs_sync.sh"
+        gate.write_text("#!/bin/bash\nprintf 'called\\n' >> \"$HOOK_LOG\"\n")
+        gate.chmod(0o755)
+        fixture.git("rm", "-q", "src/m/old.irp.f")
+        docs = fixture.root / "docs" / "source" / "modules" / "keep.rst"
+        docs.write_text("intentional staged docs\n")
+        fixture.git("add", "docs/source/modules/keep.rst")
+        hook_log = fixture.root / "hook.log"
+        fixture.env["HOOK_LOG"] = str(hook_log)
+        result = fixture.run_hook()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(hook_log.exists())
+        self.assertEqual(docs.read_text(), "intentional staged docs\n")
+
 
 if __name__ == "__main__":
     unittest.main()

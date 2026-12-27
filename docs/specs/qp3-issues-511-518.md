@@ -25,9 +25,10 @@ Base: PR #546 branch. Preserve its CI test step and coordinate with the
 6. **#518 — RAG collision edges.** Remap collision-renamed record references
    in edge lists when unambiguous; report ambiguous dangling targets instead
    of silently returning partial graphs. Add synthetic collision/BFS tests.
-7. **#513 — skill stamps.** After all referenced files are final, reverify
-   the three skills and replace the unknown `eb18cf76` stamps with commits
-   reachable from HEAD. Run strict staleness last.
+7. **#513 — skill stamps.** After all referenced files are final, commit the
+   content first, then stamp the three skills with that reachable commit and
+   make a stamp-only follow-up commit. Run strict staleness after the second
+   commit; a stamp cannot name a commit that does not exist yet.
 
 ## Rejected alternatives
 
