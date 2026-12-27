@@ -4,6 +4,8 @@
 
 ** Changes
 
+  - AO Cholesky decomposition: no endless loop when more than half of
+    qp_max_mem is already used
   - The build system is now GNU make by default: ~./configure -c <cfg>~
     generates the Makefiles (~config/Makefile~ and one ~Makefile~ per
     module) and the build command is ~make~.  The previous ninja build
