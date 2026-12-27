@@ -14,10 +14,9 @@
 //!   the kernel whether the recorded pid is still that process — the start
 //!   time defeats pid reuse. A record whose process is gone is reported as
 //!   lost, and the server never signals a process it cannot identify.
-//! * **The lock is `<ezfio>/work/qp_mcp.lock`,** created with `O_EXCL` around
-//!   the launch and left in place while the job runs, so a second `qp_run`
-//!   finds it. A lock whose recorded process is gone is stale and is removed;
-//!   a crash therefore costs nothing but a stale file.
+//! * **The lock is `<ezfio>/work/qp_mcp.lock`,** a stable file guarded by an
+//!   exclusive `flock`. The descriptor is transferred to the reaper; the
+//!   pathname is diagnostic metadata and is never unlinked as a mutex.
 //! * **The JSON record is the success criterion** (`src/json/README.rst`): a
 //!   valid `json/NNNNN.json` that was not there when the run started. The exit
 //!   code is bookkeeping, and about 90 of the 103 programs write no record at
@@ -60,10 +59,10 @@
 //! MCP surface. `crates/qp-mcp-core/tests/run.rs` does exactly that.
 
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
+use std::io::{Seek, SeekFrom, Write};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitStatus, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::Duration;
 
 use qp_cli::ffi::{self, Signal};
@@ -406,6 +405,69 @@ fn loader_path(root: &Path) -> (&'static str, std::ffi::OsString) {
     (name, value)
 }
 
+/// Removes artifacts allocated for a launch that did not reach the reaper.
+struct ArtifactGuard {
+    log: PathBuf,
+    temporary: PathBuf,
+    armed: bool,
+}
+
+impl ArtifactGuard {
+    fn new(log: PathBuf, temporary: PathBuf) -> Self {
+        Self {
+            log,
+            temporary,
+            armed: true,
+        }
+    }
+
+    fn disarm(&mut self) {
+        self.armed = false;
+    }
+}
+
+impl Drop for ArtifactGuard {
+    fn drop(&mut self) {
+        if self.armed {
+            let _ = fs::remove_file(&self.log);
+            let _ = fs::remove_dir_all(&self.temporary);
+        }
+    }
+}
+
+/// Owns a child until the reaper takes it. Dropping an armed guard kills and
+/// reaps the child; a successful `wait` disarms it.
+struct ChildGuard {
+    child: Option<Child>,
+}
+
+impl ChildGuard {
+    fn new(child: Child) -> Self {
+        Self { child: Some(child) }
+    }
+
+    fn id(&self) -> u32 {
+        self.child.as_ref().expect("armed child").id()
+    }
+
+    fn wait(mut self) -> std::io::Result<ExitStatus> {
+        let result = self.child.as_mut().expect("armed child").wait();
+        if result.is_ok() {
+            self.child.take();
+        }
+        result
+    }
+}
+
+impl Drop for ChildGuard {
+    fn drop(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
 /// The body of [`start`], without the audit line.
 fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
     let database = env.ezfio(ezfio)?;
@@ -431,8 +493,7 @@ fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
         .arg(&ezfio)
         .env("QP_ROOT", env.root());
     // `etc/paths.rc` exports `QP_EDIT_CONFIG`; a server a harness launched
-    // has not sourced it, and `qp_edit` then looks in `<exe_dir>/../data`,
-    // which is not the tree for a binary built under `rust/target/release`.
+    // has not sourced it. Tools come only from the installed `bin/` directory.
     // An inherited value wins, so a user override is never overridden.
     if std::env::var_os("QP_EDIT_CONFIG").is_none() {
         preflight.env("QP_EDIT_CONFIG", env.root().join("data").join("qp_edit_config"));
@@ -447,16 +508,9 @@ fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
     }
 
     let created = state::epoch();
-    let job_id = job_id(created);
-    let log = state::log_file(&ezfio, &job_id);
-    let temporary = state::tmp_dir(&ezfio, &job_id);
-    if let Some(parent) = log.parent() {
-        fs::create_dir_all(parent).map_err(|source| Error::io(parent, source))?;
-    }
-    fs::create_dir_all(&temporary).map_err(|source| Error::io(&temporary, source))?;
+    let (job_id, log, temporary, stdout) = allocate_job_artifacts(&ezfio, created)?;
+    let mut artifacts = ArtifactGuard::new(log.clone(), temporary.clone());
     let json_before = documents::names(&ezfio)?;
-
-    let stdout = File::create(&log).map_err(|source| Error::io(&log, source))?;
     let stderr = stdout.try_clone().map_err(|source| Error::io(&log, source))?;
     let (loader, loader_value) = loader_path(env.root());
     let mut command = Command::new(&binary);
@@ -473,13 +527,14 @@ fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
         // Own process group: the terminal's SIGHUP misses it, and it outlives
         // the server (see the module note on `setsid`).
         .process_group(0);
-    let mut child = command.spawn().map_err(|source| Error::HelperFailed {
+    let child = command.spawn().map_err(|source| Error::HelperFailed {
         tool: "the program",
         status: "not started".to_string(),
         stderr: source.to_string(),
     })?;
-    let pid = child.id();
-    let start = wait_for_start(pid);
+    let child_guard = ChildGuard::new(child);
+    let pid = child_guard.id();
+    let start = wait_for_start(pid)?;
     let argv = vec![binary, ezfio.display().to_string()];
 
     let job = Job {
@@ -500,27 +555,53 @@ fn start_inner(env: &Env, ezfio: &Path, program: &str) -> Result<Value> {
         last_seen: created,
         cancelled_by: None,
     };
-    write_record(&job)?;
-    lock.publish(&json!({
-        "job": job_id,
-        "child_pid": pid,
-        "child_start": start,
-        "server_pid": std::process::id(),
-        "server_start": process_start(std::process::id()).unwrap_or_default(),
-        "state": "running",
-    }))?;
-    // The lock now belongs to the job, not to this call: the reaper removes it
-    // when the child exits, and a crash leaves it for the liveness check.
-    lock.keep();
+    let mut record_written = false;
+    let published = (|| -> Result<()> {
+        write_record(&job)?;
+        record_written = true;
+        lock.publish(&json!({
+            "job": job_id,
+            "child_pid": pid,
+            "child_start": start,
+            "server_pid": std::process::id(),
+            "server_start": process_start(std::process::id()).unwrap_or_default(),
+            "state": "running",
+        }))?;
+        Ok(())
+    })();
+    if let Err(error) = published {
+        if record_written {
+            let _ = fs::remove_file(state::run_record(&ezfio));
+        }
+        return Err(error);
+    }
 
+    // Transfer both owners to the reaper. If thread creation fails, dropping
+    // the closure kills/reaps the child and releases the lock; the just-written
+    // running record is removed as well.
+    let lock_guard = lock.keep();
     let reaper_root = ezfio.clone();
     let reaper_job = job_id.clone();
-    std::thread::spawn(move || {
-        let status = child.wait();
-        if let Err(error) = finish(&reaper_root, &reaper_job, status) {
-            eprintln!("qp_mcp: warning: cannot finalise job {reaper_job}: {error}");
+    let reaper = std::thread::Builder::new()
+        .name(format!("qp-mcp-reaper-{job_id}"))
+        .spawn(move || {
+            let _lock_guard = lock_guard;
+            let status = child_guard.wait();
+            if let Err(error) = finish(&reaper_root, &reaper_job, status) {
+                eprintln!("qp_mcp: warning: cannot finalise job {reaper_job}: {error}");
+            }
+        });
+    if let Err(error) = reaper {
+        if record_written {
+            let _ = fs::remove_file(state::run_record(&ezfio));
         }
-    });
+        return Err(Error::HelperFailed {
+            tool: "reaper thread",
+            status: "not started".to_string(),
+            stderr: error.to_string(),
+        });
+    }
+    artifacts.disarm();
 
     Ok(json!({
         "job": job.job,
@@ -557,7 +638,6 @@ fn finish(ezfio: &Path, job_id: &str, status: std::io::Result<ExitStatus>) -> Re
         job.json_checked_at = state::epoch();
     }
     write_record(&job)?;
-    release_lock(ezfio, job_id);
     Ok(())
 }
 
@@ -808,7 +888,9 @@ fn clear_stop_markers(ezfio: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The identifier of a job launched at `epoch`: `YYYYmmdd-HHMMSS-<pid>`.
+static JOB_SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// The identifier of a job launched at `epoch`, unique within this process.
 fn job_id(epoch: u64) -> String {
     let stamp = qp_cli::ffi::local_time(i64::try_from(epoch).unwrap_or(0)).map_or_else(
         |_| epoch.to_string(),
@@ -819,7 +901,45 @@ fn job_id(epoch: u64) -> String {
             )
         },
     );
-    format!("{stamp}-{}", std::process::id())
+    let sequence = JOB_SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("{stamp}-{}-{sequence}", std::process::id())
+}
+
+/// Allocate a fresh log and private TMPDIR without truncating an existing one.
+fn allocate_job_artifacts(
+    ezfio: &Path,
+    epoch: u64,
+) -> Result<(String, PathBuf, PathBuf, File)> {
+    let runs = state::runs_dir(ezfio);
+    fs::create_dir_all(&runs).map_err(|source| Error::io(&runs, source))?;
+    let tmp_parent = state::state_dir(ezfio).join("tmp");
+    fs::create_dir_all(&tmp_parent).map_err(|source| Error::io(&tmp_parent, source))?;
+    for _ in 0..1000 {
+        let id = job_id(epoch);
+        let log = state::log_file(ezfio, &id);
+        let temporary = state::tmp_dir(ezfio, &id);
+        let file = match OpenOptions::new().write(true).create_new(true).open(&log) {
+            Ok(file) => file,
+            Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(source) => return Err(Error::io(&log, source)),
+        };
+        match fs::create_dir(&temporary) {
+            Ok(()) => return Ok((id, log, temporary, file)),
+            Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+                drop(file);
+                let _ = fs::remove_file(&log);
+            }
+            Err(source) => {
+                drop(file);
+                let _ = fs::remove_file(&log);
+                return Err(Error::io(&temporary, source));
+            }
+        }
+    }
+    Err(Error::io(
+        &tmp_parent,
+        std::io::Error::other("no free job artifact names"),
+    ))
 }
 
 /// The start time of `pid`, as `ps` reports it, `None` when it is gone.
@@ -853,108 +973,152 @@ pub fn alive(pid: u32, start: &str) -> bool {
     }
 }
 
-/// The start time of a freshly spawned child.
+/// The start time of a freshly spawned child, or a launch error.
 ///
 /// A child exists as soon as `spawn` returns, but `ps` can briefly not see it;
-/// this polls for up to a second and then gives up with an empty fingerprint,
-/// which [`alive`] treats as "any process with this pid".
-#[must_use]
-pub fn wait_for_start(pid: u32) -> String {
+/// exhaustion is an error because a running record must never have an empty
+/// process fingerprint.
+pub fn wait_for_start(pid: u32) -> Result<String> {
     for _ in 0..50 {
         if let Some(start) = process_start(pid) {
-            return start;
+            return Ok(start);
         }
         std::thread::sleep(START_POLL);
     }
-    String::new()
+    Err(Error::HelperFailed {
+        tool: "process fingerprint",
+        status: "not identified".to_string(),
+        stderr: format!("could not determine the start time of child {pid}"),
+    })
 }
 
-/// The one-live-run marker of an EZFIO, `<ezfio>/work/qp_mcp.lock`.
+/// The stable one-live-run lock of an EZFIO, `<ezfio>/work/qp_mcp.lock`.
 ///
-/// Created with `O_EXCL`, so two supervisors cannot both believe they hold it.
-/// The file records who holds it (the server while it prepares the launch, the
-/// child once it runs); the holder is checked by liveness, so a crash leaves a
-/// file that the next call removes.
+/// The pathname is never removed as a mutex: the kernel lock is held by the
+/// descriptor, and the file only carries diagnostic holder metadata.
 #[derive(Debug)]
 struct Lock {
-    /// The lock file.
     path: PathBuf,
-    /// Whether `Drop` removes it.
-    held: bool,
+    guard: Option<ffi::FileLock>,
 }
 
 impl Lock {
-    /// Take the lock of `ezfio`, or refuse because a run is live.
+    /// Take the lock of `ezfio`, or refuse because a run or writer is live.
     fn acquire(ezfio: &Path) -> Result<Self> {
         let path = state::lock_file(ezfio);
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).map_err(|source| Error::io(parent, source))?;
         }
-        let server_start = process_start(std::process::id()).unwrap_or_default();
+        let file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+            .map_err(|source| Error::io(&path, source))?;
+        let mut guard = match ffi::FileLock::acquire(file, true) {
+            Ok(guard) => guard,
+            Err(source) if source.kind() == std::io::ErrorKind::WouldBlock => {
+                if let Some(job) = live_job(ezfio)? {
+                    return Err(Error::RunAlreadyLive {
+                        job: job.job,
+                        pid: job.pid,
+                    });
+                }
+                if let Some(holder) = read_holder(&path)
+                    && alive(holder.pid, &holder.start)
+                {
+                    return Err(Error::RunAlreadyLive {
+                        job: holder.job,
+                        pid: holder.pid,
+                    });
+                }
+                return Err(Error::RunLive {
+                    ezfio: ezfio.to_path_buf(),
+                });
+            }
+            Err(source) => return Err(Error::io(&path, source)),
+        };
+        if let Some(job) = live_job(ezfio)? {
+            return Err(Error::RunAlreadyLive {
+                job: job.job,
+                pid: job.pid,
+            });
+        }
         let holder = json!({
             "server_pid": std::process::id(),
-            "server_start": server_start,
+            "server_start": process_start(std::process::id()).unwrap_or_default(),
             "job": format!("preparing-{}", std::process::id()),
             "state": "preparing",
         });
-        for _ in 0..2 {
-            match OpenOptions::new().write(true).create_new(true).open(&path) {
-                Ok(mut file) => {
-                    let mut text = holder.to_string();
-                    text.push('\n');
-                    file.write_all(text.as_bytes())
-                        .map_err(|source| Error::io(&path, source))?;
-                    return Ok(Self { path, held: true });
-                }
-                Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
-                    if let Some(job) = live_job(ezfio)? {
-                        return Err(Error::RunAlreadyLive {
-                            job: job.job,
-                            pid: job.pid,
-                        });
-                    }
-                    if let Some(holder) = read_holder(&path)
-                        && alive(holder.pid, &holder.start)
-                    {
-                        return Err(Error::RunAlreadyLive {
-                            job: holder.job,
-                            pid: holder.pid,
-                        });
-                    }
-                    match fs::remove_file(&path) {
-                        Ok(()) => {}
-                        Err(source) if source.kind() == std::io::ErrorKind::NotFound => {}
-                        Err(source) => return Err(Error::io(&path, source)),
-                    }
-                }
-                Err(source) => return Err(Error::io(&path, source)),
-            }
-        }
-        Err(Error::io(
-            &path,
-            std::io::Error::other("the run lock stayed busy after a stale removal"),
-        ))
+        write_holder(&mut guard, &path, &holder)?;
+        Ok(Self {
+            path,
+            guard: Some(guard),
+        })
     }
 
-    /// Rewrite the lock so that it names the child instead of the server.
+    /// Rewrite holder metadata through the locked descriptor.
     fn publish(&mut self, payload: &Value) -> Result<()> {
-        let mut text = payload.to_string();
-        text.push('\n');
-        fs::write(&self.path, text).map_err(|source| Error::io(&self.path, source))
+        let guard = self.guard.as_mut().expect("locked descriptor");
+        write_holder(guard, &self.path, payload)
     }
 
-    /// Leave the file behind (`Drop` would remove it).
-    fn keep(mut self) {
-        self.held = false;
+    /// Transfer the descriptor to the reaper, keeping the kernel lock held.
+    fn keep(mut self) -> ffi::FileLock {
+        self.guard.take().expect("locked descriptor")
     }
 }
 
-impl Drop for Lock {
-    fn drop(&mut self) {
-        if self.held {
-            let _ = fs::remove_file(&self.path);
-        }
+fn write_holder(guard: &mut ffi::FileLock, path: &Path, payload: &Value) -> Result<()> {
+    let file = guard.file_mut();
+    file.set_len(0).map_err(|source| Error::io(path, source))?;
+    file.seek(SeekFrom::Start(0))
+        .map_err(|source| Error::io(path, source))?;
+    let mut text = payload.to_string();
+    text.push('\n');
+    file.write_all(text.as_bytes())
+        .map_err(|source| Error::io(path, source))?;
+    file.flush().map_err(|source| Error::io(path, source))
+}
+
+/// Take the shared transaction lock for a write or result installation.
+///
+/// The guard is held through backup, mutation, read-back and rollback. A live
+/// run is reported distinctly from contention between two writers.
+pub fn transaction_lock(ezfio: &Path) -> Result<ffi::FileLock> {
+    let path = state::lock_file(ezfio);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|source| Error::io(parent, source))?;
     }
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)
+        .map_err(|source| Error::io(&path, source))?;
+    let guard = match ffi::FileLock::acquire(file, true) {
+        Ok(guard) => guard,
+        Err(source) if source.kind() == std::io::ErrorKind::WouldBlock => {
+            if let Some(job) = live_job(ezfio)? {
+                return Err(Error::RunAlreadyLive {
+                    job: job.job,
+                    pid: job.pid,
+                });
+            }
+            return Err(Error::TransactionBusy {
+                ezfio: ezfio.to_path_buf(),
+            });
+        }
+        Err(source) => return Err(Error::io(&path, source)),
+    };
+    if live_job(ezfio)?.is_some() {
+        return Err(Error::RunLive {
+            ezfio: ezfio.to_path_buf(),
+        });
+    }
+    Ok(guard)
 }
 
 /// Who a lock file names.
@@ -990,13 +1154,8 @@ fn read_holder(path: &Path) -> Option<Holder> {
     Some(Holder { pid, start, job })
 }
 
-/// Remove the lock of `ezfio` when it names `job`.
-fn release_lock(ezfio: &Path, job: &str) {
-    let path = state::lock_file(ezfio);
-    if read_holder(&path).is_some_and(|holder| holder.job == job) {
-        let _ = fs::remove_file(&path);
-    }
-}
+/// The stable lock file is released by its owning `FileLock`, never unlinked.
+fn release_lock(_ezfio: &Path, _job: &str) {}
 
 #[cfg(test)]
 mod tests {
@@ -1018,6 +1177,50 @@ mod tests {
             "a different start time is a different process"
         );
         assert!(!alive(i32::MAX as u32 - 1, &start), "no such pid");
+    }
+
+    #[test]
+    fn a_missing_child_fingerprint_is_an_error() {
+        let error = wait_for_start(i32::MAX as u32 - 1).expect_err("missing child");
+        assert_eq!(error.code(), "helper_failed");
+    }
+
+    #[test]
+    fn child_guard_kills_and_reaps() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let marker = dir.path().join("pid");
+        let script = format!(
+            "printf '%s' \"$$\" > \"{}\"; sleep 30",
+            marker.display()
+        );
+        let child = Command::new("/bin/sh")
+            .arg("-c")
+            .arg(script)
+            .spawn()
+            .expect("spawn");
+        let pid = child.id();
+        let guard = ChildGuard::new(child);
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while !marker.exists() && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(marker.is_file(), "child did not start");
+        drop(guard);
+        assert_eq!(process_start(pid), None, "child was not reaped");
+    }
+
+    #[test]
+    fn job_artifacts_are_unique_and_exclusive() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (first, first_log, first_tmp, _first_file) =
+            allocate_job_artifacts(dir.path(), 1_762_300_800).expect("first artifacts");
+        let (second, second_log, second_tmp, _second_file) =
+            allocate_job_artifacts(dir.path(), 1_762_300_800).expect("second artifacts");
+        assert_ne!(first, second);
+        assert_ne!(first_log, second_log);
+        assert_ne!(first_tmp, second_tmp);
+        assert!(first_log.is_file() && second_log.is_file());
+        assert!(first_tmp.is_dir() && second_tmp.is_dir());
     }
 
     /// A record round-trips through the file, and a live record is what
@@ -1081,38 +1284,49 @@ mod tests {
     #[test]
     fn job_ids_carry_the_stamp() {
         let first = job_id(1_762_300_800);
-        let second = job_id(1_762_300_801);
-        assert_ne!(first, second);
-        assert!(first.ends_with(&format!("-{}", std::process::id())), "{first}");
+        let second = job_id(1_762_300_800);
+        let third = job_id(1_762_300_801);
+        assert_ne!(first, second, "same-epoch IDs must differ");
+        assert_ne!(second, third);
+        assert!(first.contains(&format!("-{}", std::process::id())), "{first}");
         assert!(first.len() > 15, "{first}");
     }
 
-    /// A lock is exclusive, a stale one is removed, and a live holder refuses.
+    /// The stable lock is exclusive, released by its guard, and reacquirable.
     #[test]
     fn the_lock_is_exclusive_and_recovers() {
         let dir = tempfile::tempdir().expect("tempdir");
         let ezfio = dir.path();
         let lock = Lock::acquire(ezfio).expect("take");
-        // A second acquisition by this process is refused: the holder is a
-        // live process (this one).
         let error = Lock::acquire(ezfio).expect_err("busy");
         assert_eq!(error.code(), "run_already_live");
-        lock.keep();
+        let job_lock = lock.keep();
         assert!(state::lock_file(ezfio).is_file(), "kept for the job");
+        drop(job_lock);
 
-        // A lock naming a process that is gone is stale and is replaced.
+        // Stale metadata does not require unlinking the stable pathname.
         fs::write(
             state::lock_file(ezfio),
             json!({"server_pid": 1, "server_start": "Thu Jan  1 00:00:00 1970", "job": "old"})
                 .to_string(),
         )
         .expect("write");
-        let fresh = Lock::acquire(ezfio).expect("stale is recovered");
+        let fresh = Lock::acquire(ezfio).expect("stale metadata is recovered");
         drop(fresh);
-        assert!(
-            !state::lock_file(ezfio).is_file(),
-            "a dropped lock is removed"
-        );
+        assert!(state::lock_file(ezfio).is_file(), "stable pathname remains");
+        let reacquired = Lock::acquire(ezfio).expect("reacquire after release");
+        drop(reacquired);
+    }
+
+    #[test]
+    fn transaction_lock_is_exclusive_and_reacquirable() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let guard = transaction_lock(dir.path()).expect("transaction");
+        let error = transaction_lock(dir.path()).expect_err("busy writer");
+        assert_eq!(error.code(), "transaction_busy");
+        drop(guard);
+        let reacquired = transaction_lock(dir.path()).expect("reacquire");
+        drop(reacquired);
     }
 
     /// The login-node rule needs both signals: `squeue` on `PATH` and no

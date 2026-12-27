@@ -126,10 +126,10 @@ pub fn write(
     }
     match write_file(&ezfio, options, geometry, bases, pseudo_table) {
         Ok(()) => {
-            // `ignore @@ Sys.command ("qp_edit -c " ^ ezfio_file)`: the
-            // program comes from `QP_EDIT` (test seam), its exit status is
-            // ignored, and its stderr passes through.
-            run_qp_edit(ezfio_file);
+            if let Err(error) = run_qp_edit(ezfio_file) {
+                let _ = fs::remove_dir_all(ezfio_file);
+                return Err(error);
+            }
             let mut out = std::io::stdout().lock();
             let _ = out.write_all(format!("{}\n", ezfio_file.display()).as_bytes());
             let _ = out.flush();
@@ -506,15 +506,24 @@ fn write_basis(
     Ok(())
 }
 
-/// `ignore @@ Sys.command ("<QP_EDIT or qp_edit> -c " ^ dir)`: through
-/// `/bin/sh -c`, so a missing program prints the shell's own
-/// `command not found` and the exit status is discarded.
-fn run_qp_edit(ezfio_file: &Path) {
+/// Run the required consistency check without evaluating path text as shell
+/// syntax. `QP_EDIT` is an executable path, not a shell fragment.
+fn run_qp_edit(ezfio_file: &Path) -> Result<(), ToolError> {
     let program = std::env::var("QP_EDIT").unwrap_or_else(|_| "qp_edit".to_owned());
-    let _ = std::process::Command::new("/bin/sh")
+    let status = std::process::Command::new(&program)
         .arg("-c")
-        .arg(format!("{program} -c {}", ezfio_file.display()))
-        .status();
+        .arg(ezfio_file)
+        .status()
+        .map_err(|error| {
+            ToolError::new(TOOL, format!("cannot run {program}: {error}"))
+        })?;
+    if !status.success() {
+        return Err(ToolError::new(
+            TOOL,
+            format!("qp_edit -c failed with {status}"),
+        ));
+    }
+    Ok(())
 }
 
 /// `qp_ezfio` errors are port bugs, not reference failure classes.

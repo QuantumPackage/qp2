@@ -914,3 +914,26 @@ fn path_key(path: &Path) -> PathBuf {
 pub(crate) fn fallback(value: &Value) -> Value {
     value.clone()
 }
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+
+    #[test]
+    fn byte_path_helpers_do_not_require_utf8_or_fixture_creation() {
+        let bad = PathBuf::from(OsString::from_vec(b"bad-\xff.json".to_vec()));
+        let other = PathBuf::from(OsString::from_vec(b"other-\xfe.json".to_vec()));
+        assert!(paths_alias(&bad, &bad));
+        assert!(!paths_alias(&bad, &other));
+
+        assert_eq!(
+            absolute_lexical(Path::new("/tmp/a/../b")),
+            PathBuf::from("/tmp/b")
+        );
+        let child = Path::new("/tmp").join(OsString::from_vec(b"bad-\xff".to_vec()));
+        assert!(path_within(Path::new("/tmp"), &child));
+        assert!(!path_within(Path::new("/tmp/other"), &child));
+    }
+}

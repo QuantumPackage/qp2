@@ -59,6 +59,22 @@ fn the_job_inherits_no_task_server_environment() {
     );
 }
 
+#[test]
+fn shell_metacharacters_in_the_ezfio_path_are_data() {
+    let mut fixture = Fixture::new();
+    fixture.rename_ezfio("ezfio;touch INJECTED;#");
+    fixture.program("scf", &observe_script("exit 0"));
+    let mut command = fixture.command(&["scf", fixture.ezfio_str()]);
+    command.current_dir(fixture.dir());
+    let outcome = common::Running::spawn(command, &fixture.logs()).wait(common::TIMEOUT);
+    assert_eq!(outcome.code(), 0, "{outcome}");
+    assert!(!fixture.dir().join("INJECTED").exists());
+    assert_eq!(
+        observed(&fixture.work()).get("arg1").map(String::as_str),
+        Some(fixture.ezfio_str())
+    );
+}
+
 /// The job's Fortran runtime does not buffer a redirected log.
 ///
 /// libgfortran keeps stdout in memory until `exit` when it is a regular file,
@@ -103,7 +119,7 @@ fn a_failing_input_check_stops_the_run() {
     let record = fixture.dir().join("edit_arguments");
     fixture.shim(
         "qp_edit_fail",
-        &format!("printf '%s\\n' \"$*\" > {}\nexit 1", record.display()),
+        &format!("printf '%s\\n' \"$@\" > {}\nexit 1", record.display()),
     );
     let mut command = fixture.command(&["scf", fixture.ezfio_str()]);
     command.env(
@@ -117,12 +133,14 @@ fn a_failing_input_check_stops_the_run() {
         outcome.stderr, "qp_run: the input is inconsistent (qp_edit -c failed)\n",
         "{outcome}"
     );
-    // The pre-check is `"<editor> -c <ezfio>"`, like `Sys.command`.
+    // The pre-check receives two intact argv elements, even with a space in
+    // the EZFIO path.
     assert_eq!(
         std::fs::read_to_string(&record)
             .expect("the editor ran")
-            .trim(),
-        format!("-c {}", fixture.ezfio_str())
+            .lines()
+            .collect::<Vec<_>>(),
+        vec!["-c", fixture.ezfio_str()]
     );
     assert!(
         !fixture.work().join("observed").exists(),
@@ -150,7 +168,7 @@ fn a_missing_ezfio_directory_is_reported() {
 /// `-p/--prefix` runs the job through the prefix, end to end: the prefix
 /// command receives exactly the program path and the EZFIO directory, and
 /// the job still runs with the EZFIO directory as its first argument.
-/// (The `gdb` special case of `qp_cli::launch::job_command` — `gdb --args `
+/// (The `gdb` special case of `qp_cli::launch::job_argv` — `gdb --args `
 /// — has no real `gdb` on every test machine; the mapping itself is unit
 /// tested there.)
 #[test]

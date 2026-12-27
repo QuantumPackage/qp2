@@ -44,7 +44,7 @@ fn tree() -> (tempfile::TempDir, PathBuf) {
     .expect("stub");
     fs::set_permissions(&stub, fs::Permissions::from_mode(0o755)).expect("chmod");
 
-    let editor = root.join("rust/target/release/qp_edit");
+    let editor = root.join("bin/qp_edit");
     fs::create_dir_all(editor.parent().expect("parent")).expect("mkdir");
     fs::write(&editor, "#!/bin/sh\nexit 0\n").expect("editor");
     fs::set_permissions(&editor, fs::Permissions::from_mode(0o755)).expect("chmod");

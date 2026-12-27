@@ -90,6 +90,11 @@ jobs:
        - name: Compilation
          run: |
               bash -c "source quantum_package.rc ; exec ninja"
+       - name: Standalone JSON tests
+         run: |
+           set -e
+           sh tests/json/run.sh
+           python3 -m unittest discover -s tests/json -p 'test_*.py'
        - name: Documentation no-diff (generated pages track the Fortran sources)
          # Regenerates docs/source/modules, docs/source/programs and the
          # provider index from the freshly built IRPF90_man pages and fails if
