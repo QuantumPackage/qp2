@@ -173,6 +173,7 @@ subroutine ao_products_extra_grid(jj, n_j, LDA, tmp)
   !
   END_DOC
 
+  use sizet
   implicit none
   integer(size_t),  intent(in)  :: jj, n_j, LDA
   double precision, intent(out) :: tmp(LDA,int(ao_num,size_t)*(ao_num+1)/2)
@@ -211,6 +212,7 @@ subroutine ao_pairs_to_square(n, A)
   !
   END_DOC
 
+  use sizet
   implicit none
   integer(size_t),  intent(in)    :: n
   double precision, intent(inout) :: A(int(ao_num,size_t)*ao_num,n)
@@ -252,6 +254,7 @@ integer*8 function tc_grid_block_size(n)
   !
   END_DOC
 
+  use sizet
   implicit none
   integer(size_t), intent(in) :: n
   double precision            :: mem

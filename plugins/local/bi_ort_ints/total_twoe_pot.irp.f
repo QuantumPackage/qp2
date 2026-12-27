@@ -159,6 +159,7 @@ subroutine ao_to_mo_bi_ortho_chemist(A, B)
   !
   END_DOC
 
+  use sizet
   implicit none
   double precision, intent(inout) :: A(int(ao_num,size_t)*ao_num,int(ao_num,size_t)*ao_num)
   double precision, intent(out)   :: B(int(mo_num,size_t)*mo_num,int(mo_num,size_t)*mo_num)
