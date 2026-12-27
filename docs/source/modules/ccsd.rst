@@ -390,8 +390,8 @@ Subroutines / functions
     3) do_mo_cholesky must be false: the spin-restricted
        spatial-orbital path has no Cholesky variant,
     4) $n_V>0$: there must be a virtual orbital to correlate.
-    The method also restricts SR to the high-spin doublet for
-    which Table II is defined; PSA retains the general high-spin guards.
+    Both SR and PSA are restricted to the high-spin doublet for which
+    the spin-adapted maps are defined.
 
     Needs:
 
@@ -1992,8 +1992,8 @@ Subroutines / functions
     they are the only ones that need the high-spin reference, the
     nOo<=3 and the no-Cholesky guards (check_cc_open_shell), which
     therefore run here, after the method is known and before the
-    variant is entered. SR then enters its doublet driver; PSA stops
-    with an explicit not-implemented message.
+    variant is entered. PSA and SR then enter their respective doublet
+    drivers.
 
     Needs:
 
@@ -2221,14 +2221,15 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine run_ccsd_sr_driver
+        subroutine run_ccsd_sr_driver(method)
 
 
-    SR-CCSD for a high-spin doublet using Eq. (27) of Szalay and Gauss.
-    Independent amplitudes are packed in srtab.py order.  Table II(b) builds
-    dense spin-orbital amplitudes, the existing spin-orbital kernels form
-    D*t-R, and Table II(a) projects that residual back to the independent
-    space.  The update is t~ <- t~ - F/diag(c D c^T), optionally with DIIS.
+    PSA-CCSD and SR-CCSD for a high-spin doublet.  PSA uses the linear
+    spin-adapted map; SR retains the full Table II(b) map.  Independent
+    amplitudes are packed in srtab.py order.  Dense spin-orbital amplitudes
+    are formed, the existing spin-orbital kernels compute D*t-R, and Table
+    II(a) projects the residual back to the independent space.  The update
+    is t~ <- t~ - F/diag(c D c^T), optionally with DIIS.
 
     Needs:
 
@@ -2297,6 +2298,7 @@ Subroutines / functions
        * :c:func:`print_det`
        * :c:func:`save_energy`
        * :c:func:`sr_build`
+       * :c:func:`sr_build_linear`
        * :c:func:`sr_check_ierr`
        * :c:func:`sr_dense_extract`
        * :c:func:`sr_dense_fill`
@@ -2326,8 +2328,8 @@ Subroutines / functions
 
 
     Dispatch the spin-restricted spatial-orbital CCSD variants.
-    The guards and partition print are shared with the former stub.  PSA is
-    deliberately stopped here; SR enters the computational routine below.
+    The guards and partition print are shared by PSA and SR.  Both enter
+    the computational routine, which selects the linear or full map.
 
     Called by:
 

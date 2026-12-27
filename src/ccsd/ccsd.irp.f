@@ -9,8 +9,8 @@ program ccsd
   ! run_ccsd_open_shell, which prints the (core, open, virtual)
   ! partition of the CC space and dispatches on the cc_open_shell
   ! |EZFIO| character: SPIN_ORBITAL (default) runs the spin-orbital
-  ! code unchanged. SR runs the spin-adapted doublet driver; PSA retains
-  ! its explicit not-implemented guard.
+  ! code unchanged. SR runs the full spin-adapted doublet driver; PSA runs
+  ! the linear spin-adapted doublet driver.
   END_DOC
 
   read_wf = .True.
@@ -40,8 +40,8 @@ subroutine run_ccsd_open_shell
   ! they are the only ones that need the high-spin reference, the
   ! nOo<=3 and the no-Cholesky guards (check_cc_open_shell), which
   ! therefore run here, after the method is known and before the
-  ! variant is entered. SR then enters its doublet driver; PSA stops
-  ! with an explicit not-implemented message.
+  ! variant is entered. PSA and SR then enter their respective doublet
+  ! drivers.
   END_DOC
 
   call print_cc_partition

@@ -15,8 +15,8 @@ subroutine check_cc_open_shell(method)
   ! 3) do_mo_cholesky must be false: the spin-restricted
   !    spatial-orbital path has no Cholesky variant,
   ! 4) $n_V>0$: there must be a virtual orbital to correlate.
-  ! The method also restricts SR to the high-spin doublet for
-  ! which Table II is defined; PSA retains the general high-spin guards.
+  ! Both SR and PSA are restricted to the high-spin doublet for which
+  ! the spin-adapted maps are defined.
   END_DOC
 
   character*(*), intent(in) :: method
@@ -42,6 +42,14 @@ subroutine check_cc_open_shell(method)
     write(*,'(A)') '  qp set utils_cc cc_open_shell SPIN_ORBITAL'
     call abort
   endif
+
+  if (trim(method) == 'PSA' .and. cc_nOo /= 1) then
+    write(*,'(A,A,I0,A)') 'ERROR: cc_open_shell = PSA requires a high-spin', &
+         ' doublet (cc_nOo=1), got cc_nOo=', cc_nOo, '.'
+    write(*,'(A)') 'The linear PSA map is a doublet map. Use'// &
+         ' SPIN_ORBITAL for other high-spin references.'
+    call abort
+  end if
 
   if (trim(method) == 'SR' .and. cc_nOo /= 1) then
     write(*,'(A,A,I0,A)') 'ERROR: cc_open_shell = SR requires a high-spin', &
@@ -79,8 +87,8 @@ subroutine run_ccsd_sr_space(method)
 
   BEGIN_DOC
   ! Dispatch the spin-restricted spatial-orbital CCSD variants.
-  ! The guards and partition print are shared with the former stub.  PSA is
-  ! deliberately stopped here; SR enters the computational routine below.
+  ! The guards and partition print are shared by PSA and SR.  Both enter
+  ! the computational routine, which selects the linear or full map.
   END_DOC
 
   character*(*), intent(in) :: method
@@ -88,10 +96,8 @@ subroutine run_ccsd_sr_space(method)
   call check_cc_open_shell(trim(method))
   call print_cc_blocks
 
-  if (trim(method) == 'PSA') then
-    call abort_cc_open_shell_not_implemented(trim(method))
-  else if (trim(method) == 'SR') then
-    call run_ccsd_sr_driver
+  if (trim(method) == 'PSA' .or. trim(method) == 'SR') then
+    call run_ccsd_sr_driver(trim(method))
   else
     call abort_cc_open_shell_not_implemented(trim(method))
   end if
@@ -99,7 +105,7 @@ subroutine run_ccsd_sr_space(method)
 end subroutine run_ccsd_sr_space
 
 
-subroutine run_ccsd_sr_driver
+subroutine run_ccsd_sr_driver(method)
 
   use sizet
   use gpu
@@ -108,12 +114,15 @@ subroutine run_ccsd_sr_driver
   implicit none
 
   BEGIN_DOC
-  ! SR-CCSD for a high-spin doublet using Eq. (27) of Szalay and Gauss.
-  ! Independent amplitudes are packed in srtab.py order.  Table II(b) builds
-  ! dense spin-orbital amplitudes, the existing spin-orbital kernels form
-  ! D*t-R, and Table II(a) projects that residual back to the independent
-  ! space.  The update is t~ <- t~ - F/diag(c D c^T), optionally with DIIS.
+  ! PSA-CCSD and SR-CCSD for a high-spin doublet.  PSA uses the linear
+  ! spin-adapted map; SR retains the full Table II(b) map.  Independent
+  ! amplitudes are packed in srtab.py order.  Dense spin-orbital amplitudes
+  ! are formed, the existing spin-orbital kernels compute D*t-R, and Table
+  ! II(a) projects the residual back to the independent space.  The update
+  ! is t~ <- t~ - F/diag(c D c^T), optionally with DIIS.
   END_DOC
+
+  character*(*), intent(in) :: method
 
   integer :: n, m, nO, nV, ndim, ierr
   integer :: i, a, nb_iter, n_hist
@@ -132,8 +141,10 @@ subroutine run_ccsd_sr_driver
   type(gpu_double2) :: t1, r1
   type(gpu_double4) :: t2, r2, tau, tau_t
 
-  logical :: not_converged
+  logical :: not_converged, linear_map
   double precision :: energy, uncorr_energy, max_r, ta, tb
+
+  linear_map = trim(method) == 'PSA'
 
   if (do_mo_cholesky) then
     PROVIDE cholesky_mo_transp
@@ -233,8 +244,13 @@ subroutine run_ccsd_sr_driver
   do while (not_converged)
     call sr_unpack(tvec, n, m, tp, ierr)
     call sr_check_ierr(ierr, 'independent unpack')
-    call sr_build(tp, tblocks, ierr)
-    call sr_check_ierr(ierr, 'Table II(b) build')
+    if (linear_map) then
+      call sr_build_linear(tp, tblocks, ierr)
+      call sr_check_ierr(ierr, 'linear PSA build')
+    else
+      call sr_build(tp, tblocks, ierr)
+      call sr_check_ierr(ierr, 'Table II(b) build')
+    end if
     call sr_dense_fill(tblocks, omap, h_t1, h_t2, ierr)
     call sr_check_ierr(ierr, 'dense amplitude fill')
     call gpu_upload(h_t1, t1)

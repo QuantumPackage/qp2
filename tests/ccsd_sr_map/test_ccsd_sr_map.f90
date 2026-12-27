@@ -1,5 +1,5 @@
 !! Standalone driver for the native Table II map.
-!! Usage: test_ccsd_sr_map INPUT OUTPUT
+!! Usage: test_ccsd_sr_map INPUT OUTPUT [sr|linear]
 !! INPUT contains n, m and the ten independent arrays in srtab.py order.
 !! OUTPUT contains the fourteen built arrays followed by the ten projected
 !! arrays.  The Python driver supplies and checks the reference values.
@@ -8,16 +8,27 @@ program test_ccsd_sr_map
   implicit none
 
   character(len=4096) :: input_file, output_file
+  character(len=16) :: mode
   integer :: unit, ios, ierr, n, m
+  logical :: linear
   type(sr_independent_blocks) :: tp, projected
   type(sr_spin_orbital_blocks) :: built
 
-  if (command_argument_count() /= 2) then
-    write(*,*) 'usage: test_ccsd_sr_map INPUT OUTPUT'
+  if (command_argument_count() < 2 .or. command_argument_count() > 3) then
+    write(*,*) 'usage: test_ccsd_sr_map INPUT OUTPUT [sr|linear]'
     stop 1
   end if
   call get_command_argument(1, input_file)
   call get_command_argument(2, output_file)
+  linear = .false.
+  if (command_argument_count() == 3) then
+    call get_command_argument(3, mode)
+    if (trim(mode) == 'linear') then
+      linear = .true.
+    else if (trim(mode) /= 'sr') then
+      call fail('mode must be sr or linear')
+    end if
+  end if
 
   open(newunit=unit, file=trim(input_file), status='old', &
        action='read', iostat=ios)
@@ -29,8 +40,13 @@ program test_ccsd_sr_map
   call read_independent(unit, tp)
   close(unit)
 
-  call sr_build(tp, built, ierr)
-  if (ierr /= 0) call fail('sr_build failed')
+  if (linear) then
+    call sr_build_linear(tp, built, ierr)
+    if (ierr /= 0) call fail('sr_build_linear failed')
+  else
+    call sr_build(tp, built, ierr)
+    if (ierr /= 0) call fail('sr_build failed')
+  end if
   call sr_project(built, projected, ierr)
   if (ierr /= 0) call fail('sr_project failed')
 

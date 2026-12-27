@@ -7,9 +7,11 @@
 !! arrays because Table II(b) has twelve rows and rows 7 and 9 fill two
 !! ordered slots each.
 module ccsd_sr_map
+  use ieee_arithmetic, only: ieee_is_finite
   implicit none
 
-  private :: independent_shape_ok, spin_orbital_shape_ok
+  private :: independent_shape_ok, spin_orbital_shape_ok, sr_build_impl
+  private :: independent_finite_ok
 
   !! Independent spin-adapted amplitudes, with the full cube allocated for
   !! each block.  Entries outside the independent masks are ignored by build.
@@ -58,7 +60,7 @@ module ccsd_sr_map
   public :: sr_independent_blocks, sr_spin_orbital_blocks
   public :: sr_index_map, sr_index_map_build, sr_index_map_destroy
   public :: sr_independent_allocate, sr_spin_orbital_allocate
-  public :: sr_build, sr_project
+  public :: sr_build, sr_build_linear, sr_project
   public :: sr_dense_fill, sr_dense_extract
   public :: sr_independent_size, sr_pack, sr_unpack
   public :: sr_independent_denominators
@@ -147,6 +149,27 @@ contains
     type(sr_spin_orbital_blocks), intent(out) :: t
     integer, intent(out) :: ierr
 
+    call sr_build_impl(tp, t, ierr, .false.)
+  end subroutine sr_build
+
+  !! Linear PSA map: the same expansions as sr_build, without Table II
+  !! quadratic products.  In addition to the sr_build errors, ierr=3 rejects
+  !! NaN or infinite input values.
+  subroutine sr_build_linear(tp, t, ierr)
+    type(sr_independent_blocks), intent(in) :: tp
+    type(sr_spin_orbital_blocks), intent(out) :: t
+    integer, intent(out) :: ierr
+
+    call sr_build_impl(tp, t, ierr, .true.)
+  end subroutine sr_build_linear
+
+  !! Shared implementation of the full SR and linear PSA maps.
+  subroutine sr_build_impl(tp, t, ierr, linear)
+    type(sr_independent_blocks), intent(in) :: tp
+    type(sr_spin_orbital_blocks), intent(out) :: t
+    integer, intent(out) :: ierr
+    logical, intent(in) :: linear
+
     integer :: i, j, a, b, n, m
     double precision :: pi_b, pi_c, pp, q, c1, c2
     double precision, allocatable :: e1f(:,:,:), e2f(:,:,:)
@@ -158,6 +181,12 @@ contains
     if (.not. independent_shape_ok(tp)) then
       ierr = 2
       return
+    end if
+    if (linear) then
+      if (.not. independent_finite_ok(tp)) then
+        ierr = 3
+        return
+      end if
     end if
     n = size(tp%u)
     m = size(tp%s)
@@ -242,6 +271,54 @@ contains
 
     t%t1_t = tp%s
     t%t1_tb = tp%u
+
+    if (linear) then
+      ! Linear PSA rows 3, 4, and 5: space A.
+      do i = 1, n
+        do a = 1, m
+          t%tA3(i,a) = (r2/r3)*tp%d2(i,a)
+          t%tA1(i,a) = tp%d1(i,a)/r2 - tp%d2(i,a)/r6
+          t%tA2(i,a) = tp%d1(i,a)/r2 + tp%d2(i,a)/r6
+        end do
+      end do
+
+      ! Linear PSA rows 6 and 7: space B.
+      do i = 1, n
+        do a = 1, m
+          do b = 1, m
+            t%tB1(i,a,b) = (2.d0/r6)*e1f(i,a,b)
+            t%tB2(i,a,b) = e1f(i,a,b)/r6 + e2f(i,a,b)/r2
+            t%tB3(i,a,b) = -e1f(i,a,b)/r6 + e2f(i,a,b)/r2
+          end do
+        end do
+      end do
+
+      ! Linear PSA rows 8 and 9: space C.
+      do i = 1, n
+        do j = 1, n
+          do a = 1, m
+            t%tC1(i,j,a) = (2.d0/r6)*f1f(i,j,a)
+            t%tC2(i,j,a) = -f1f(i,j,a)/r6 + f2f(i,j,a)/r2
+            t%tC3(i,j,a) = f1f(i,j,a)/r6 + f2f(i,j,a)/r2
+          end do
+        end do
+      end do
+
+      ! Linear PSA rows 10--12: space D, with no quadratic terms.
+      do i = 1, n
+        do j = 1, n
+          do a = 1, m
+            do b = 1, m
+              t%tD1(i,j,a,b) = g1f(i,j,a,b)/r3
+              t%tD2(i,j,a,b) = g1f(i,j,a,b)/r3
+              t%tD3(i,j,a,b) = (r3/6.d0)*g1f(i,j,a,b) &
+                               + 0.5d0*g2f(i,j,a,b)
+            end do
+          end do
+        end do
+      end do
+      return
+    end if
 
     ! Rows 3, 4, and 5: space A.
     do i = 1, n
@@ -349,7 +426,7 @@ contains
         end do
       end do
     end do
-  end subroutine sr_build
+  end subroutine sr_build_impl
 
   !! Table II(a): spin-orbital residuals to independent residuals.
   !! The input must have the shapes produced by sr_build.  The output is
@@ -425,6 +502,18 @@ contains
       end do
     end do
   end subroutine sr_project
+
+  !! Return false if any independent input is NaN or infinite.
+  logical function independent_finite_ok(tp)
+    type(sr_independent_blocks), intent(in) :: tp
+
+    independent_finite_ok = all(ieee_is_finite(tp%s)) .and. &
+         all(ieee_is_finite(tp%u)) .and. all(ieee_is_finite(tp%d1)) .and. &
+         all(ieee_is_finite(tp%d2)) .and. all(ieee_is_finite(tp%e1)) .and. &
+         all(ieee_is_finite(tp%e2)) .and. all(ieee_is_finite(tp%f1)) .and. &
+         all(ieee_is_finite(tp%f2)) .and. all(ieee_is_finite(tp%g1)) .and. &
+         all(ieee_is_finite(tp%g2))
+  end function independent_finite_ok
 
   !! Check allocation and all shapes before any size or array access.
   logical function independent_shape_ok(tp)

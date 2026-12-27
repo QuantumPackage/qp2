@@ -22,8 +22,13 @@ REFERENCE = Path(os.environ.get(
     'QP3_SR_REFERENCE',
     str(Path.home() / 'OpenCode/QP3/steps/005-sr-from-paper')))
 sys.path.insert(0, str(REFERENCE))
+LINEAR_REFERENCE = Path(os.environ.get(
+    'QP3_SR_LINEAR_REFERENCE',
+    str(Path.home() / 'OpenCode/tmp/sr-subspace')))
+sys.path.insert(0, str(LINEAR_REFERENCE))
 from srtab import Projector, Space, TableII  # noqa: E402
 from srtab_check import spin_equations  # noqa: E402
+from srenf import LinearTable  # noqa: E402
 
 
 INDEPENDENT = ('s', 'u', 'd1', 'd2', 'e1', 'e2', 'f1', 'f2', 'g1', 'g2')
@@ -109,16 +114,21 @@ def max_error(actual, expected):
     return float(np.max(np.abs(actual - expected)))
 
 
-def compare_case(label, n, m, seed, zero, executable, scratch):
+def compare_case(label, n, m, seed, zero, executable, scratch, linear=False):
     space = make_space(n, m)
     tp = make_input(space, seed, zero=zero)
-    reference_spin = TableII(space).build(tp)
+    if linear:
+        reference_spin = LinearTable(space).build_linear(tp)
+    else:
+        reference_spin = TableII(space).build(tp)
     reference_projected = Projector(space).project(reference_spin)
     input_file = scratch / (label + '.input')
     output_file = scratch / (label + '.output')
     write_input(input_file, n, m, tp)
-    subprocess.run([str(executable), str(input_file), str(output_file)],
-                   cwd=ROOT, check=True)
+    command = [str(executable), str(input_file), str(output_file)]
+    if linear:
+        command.append('linear')
+    subprocess.run(command, cwd=ROOT, check=True)
     spin_shapes = [(name, reference_spin[name].shape) for name in SPIN]
     independent_shapes = [(name, reference_projected[name].shape)
                           for name in INDEPENDENT]
@@ -128,7 +138,8 @@ def compare_case(label, n, m, seed, zero, executable, scratch):
         raise AssertionError('dimension mismatch in ' + label)
 
     errors = []
-    print('case %s: n=%d m=%d seed=%d' % (label, n, m, seed))
+    print('case %s (%s): n=%d m=%d seed=%d' %
+          (label, 'linear' if linear else 'sr', n, m, seed))
     for name in SPIN:
         error = max_error(got[name], reference_spin[name])
         errors.append(error)
@@ -138,8 +149,9 @@ def compare_case(label, n, m, seed, zero, executable, scratch):
         errors.append(error)
         print('  project  %-5s %.3e' % (name, error))
     spin_blocks = {name: got[name] for name in SPIN}
-    equations = spin_equations(space, spin_blocks, got['t1_t'],
-                               got['t1_tb'], got['tA3'])
+    # Linear PSA does not satisfy the nonlinear SR spin identities.
+    equations = {} if linear else spin_equations(
+        space, spin_blocks, got['t1_t'], got['t1_tb'], got['tA3'])
     for equation, values in equations.items():
         error = max_error(values, np.zeros_like(values))
         errors.append(error)
@@ -173,6 +185,28 @@ def compare_case(label, n, m, seed, zero, executable, scratch):
         raise AssertionError('%s exceeds %.1e' % (label, TOLERANCE))
 
 
+def check_nonfinite_rejection(executable, scratch):
+    """The native linear map must reject NaN and infinite inputs."""
+    space = make_space(1, 1)
+    for label, value in (('nan', np.nan), ('inf', np.inf),
+                         ('negative-inf', -np.inf)):
+        tp = make_input(space, 0, zero=True)
+        tp['d1'][0, 0] = value
+        input_file = scratch / ('nonfinite-' + label + '.input')
+        output_file = scratch / ('nonfinite-' + label + '.output')
+        write_input(input_file, 1, 1, tp)
+        result = subprocess.run(
+            [str(executable), str(input_file), str(output_file), 'linear'],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True)
+        if result.returncode == 0:
+            raise AssertionError(label + ' input was not rejected')
+        if 'sr_build_linear failed' not in result.stdout:
+            raise AssertionError('unexpected non-finite failure: ' +
+                                 result.stdout)
+    print('non-finite input rejection: PASS')
+
+
 def main():
     module = ROOT / 'src/ccsd/ccsd_sr_map.f90'
     program = ROOT / 'tests/ccsd_sr_map/test_ccsd_sr_map.f90'
@@ -195,8 +229,17 @@ def main():
                  ('cn-shaped', 6, 53, 31, False))
         for case in cases:
             compare_case(*case, executable, scratch)
-    print('PASS: all Table II block, round-trip, spin, and parity '
-          'errors <= 1e-12')
+        linear_cases = (
+            ('linear-random', 2, 3, 11, False),
+            ('linear-single-pair', 1, 1, 23, False),
+            ('linear-zero', 2, 3, 0, True),
+            ('linear-cn-shaped', 6, 53, 31, False),
+        )
+        for case in linear_cases:
+            compare_case(*case, executable, scratch, linear=True)
+        check_nonfinite_rejection(executable, scratch)
+    print('PASS: all SR and linear PSA block, mask round-trip, parity, '
+          'and non-finite rejection checks <= 1e-12')
     return 0
 
 

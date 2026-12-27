@@ -15,8 +15,8 @@ ccsd
  run_ccsd_open_shell, which prints the (core, open, virtual)
  partition of the CC space and dispatches on the cc_open_shell
  |EZFIO| character: SPIN_ORBITAL (default) runs the spin-orbital
- code unchanged. SR runs the spin-adapted doublet driver; PSA retains
- its explicit not-implemented guard.
+ code unchanged. SR runs the full spin-adapted doublet driver; PSA runs
+ the linear spin-adapted doublet driver.
 
  Needs:
 
