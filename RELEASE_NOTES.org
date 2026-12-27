@@ -70,6 +70,8 @@
     with casts at the boundary.  Energies are unchanged on the
     verification suite: bit-identical on the deterministic replay,
     within the statistical error bar on the stochastic PT2.
+  - ~scf_utils/max_dim_diis~ now rejects non-positive values before DIIS ring
+    allocation (#464).
   - Davidson gained an opt-in stored-Hamiltonian cache through
     ~davidson_keywords/store_h~, ~store_h_file~ and ~store_h_io~.
     It supports both integral representations and buffered, mmap and
