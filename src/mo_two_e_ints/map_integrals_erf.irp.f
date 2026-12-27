@@ -43,7 +43,8 @@ integer function load_mo_integrals_erf(filename)
   99 continue
   call map_deinit(mo_integrals_erf_map)
   98 continue
-  stop 'Problem reading mo_integrals_erf_map file in work/'
+  print *, 'Problem reading mo_integrals_erf_map file in work/'
+  stop -1
 
 end
 

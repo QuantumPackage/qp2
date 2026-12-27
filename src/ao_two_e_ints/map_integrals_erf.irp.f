@@ -286,7 +286,8 @@ integer function load_ao_integrals_erf(filename)
   99 continue
   call map_deinit(ao_integrals_erf_map)
   98 continue
-  stop 'Problem reading ao_integrals_erf_map file in work/'
+  print *, 'Problem reading ao_integrals_erf_map file in work/'
+  stop -1
 
 end
 

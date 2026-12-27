@@ -601,7 +601,8 @@ BEGIN_PROVIDER [ integer(size_t), psi_bilinear_matrix_columns_loc, (N_det_beta_u
       psi_bilinear_matrix_columns_loc(l) = k
     endif
     if (psi_bilinear_matrix_columns(k) < 1) then
-      stop '(psi_bilinear_matrix_columns(k) < 1)'
+      print *, '(psi_bilinear_matrix_columns(k) < 1)'
+      stop -1
     endif
   enddo
   !$OMP END PARALLEL DO

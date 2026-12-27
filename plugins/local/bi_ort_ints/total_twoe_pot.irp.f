@@ -56,7 +56,8 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_two_e_chemist, (mo_num, mo_num,
     print*, ' memory scale of TC ao -> mo: O(N3) '
 
     if(.not.read_tc_integ) then
-       stop 'read_tc_integ needs to be set to true'
+       print *, 'read_tc_integ needs to be set to true'
+       stop -1
     endif
 
     allocate(a_jkp(ao_num,ao_num,mo_num))

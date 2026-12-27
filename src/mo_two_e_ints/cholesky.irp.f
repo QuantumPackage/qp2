@@ -72,7 +72,8 @@ END_PROVIDER
      read(iunit) rank_io
      rank = int(rank_io, size_t)
      if (cholesky_mo_num /= rank) then
-        stop 'inconsistent rank'
+        print *, 'inconsistent rank'
+        stop -1
      endif
      read(iunit) cholesky_mo_transp
      !$OMP PARALLEL DO PRIVATE(igpu)

@@ -324,7 +324,8 @@ subroutine dav_double_dressed(u_in,H_jj,Dress_jj,Dressing_vec,idx_dress,energies
           s_tmp,size(s_tmp,1), lambda, work,lwork,info)
        deallocate(work)
        if (info /= 0) then
-         stop 'DSYGV Diagonalization failed'
+         print *, 'DSYGV Diagonalization failed'
+         stop -1
        endif
 
       ! Compute Energy for each eigenvector

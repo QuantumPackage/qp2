@@ -157,10 +157,12 @@ contains
   subroutine libcint_check_abi()
     implicit none
     if (c_int /= kind(0)) then
-      stop 'libcint: C int and default integer kinds differ'
+      print *, 'libcint: C int and default integer kinds differ'
+      stop -1
     endif
     if (c_double /= kind(0.d0)) then
-      stop 'libcint: C double and double precision kinds differ'
+      print *, 'libcint: C double and double precision kinds differ'
+      stop -1
     endif
   end subroutine libcint_check_abi
 
