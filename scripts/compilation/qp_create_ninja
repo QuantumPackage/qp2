@@ -14,6 +14,7 @@ from os.path import join
 from collections import namedtuple
 from collections import defaultdict
 import pickle
+import subprocess
 
 try:
     from module_handler import ModuleHandler, WRAPPER_HEADER
@@ -142,6 +143,77 @@ EZFIO_GENERATOR = (join(QP_ROOT, "scripts", "ezfio_interface",
                    join(QP_ROOT, "scripts", "ezfio_interface",
                         "ezfio_generate_provider.py"))
 
+# EZFIO's own makefile also writes generated files below these directories.
+# They must not become prerequisites of the top-level archive edge: the edge
+# runs `make veryclean`, so a generated prerequisite would make it dirty on
+# every subsequent invocation. Tracked and unignored source files are used
+# when the submodule is available; the filesystem fallback covers fixtures
+# and an uninitialized submodule.
+EZFIO_BUILD_DIRS = {".git", "build", "target", "lib", "__pycache__"}
+EZFIO_GENERATED_FILES = {"Python/ezfio.py", "Ocaml/ezfio.ml"}
+EZFIO_GENERATED_SUFFIXES = (".o", ".a", ".so", ".dylib", ".mod", ".pyc",
+                            ".ninja")
+
+
+def _ezfio_input(path):
+    """Return whether path is a source/build input, not an EZFIO output."""
+    rel = os.path.relpath(path, QP_EZFIO).replace(os.sep, "/")
+    first = rel.split("/", 1)[0]
+    if first in EZFIO_BUILD_DIRS or rel in EZFIO_GENERATED_FILES:
+        return False
+    if first == "config" and rel.endswith(".ezfio_config"):
+        # These are copied from QP module sources by the separate cp edges.
+        return False
+    return not rel.endswith(EZFIO_GENERATED_SUFFIXES)
+
+
+def _ezfio_git_files():
+    """Return EZFIO's tracked and unignored files, or None without git."""
+    if not os.path.exists(join(QP_EZFIO, ".git")):
+        return None
+    try:
+        output = subprocess.check_output(
+            ["git", "-C", QP_EZFIO, "ls-files", "-z", "--cached",
+             "--others", "--exclude-standard"], stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return [join(QP_EZFIO, os.fsdecode(path))
+            for path in output.split(b"\0") if path]
+
+
+def get_ezfio_inputs():
+    """Return the source and makefile inputs of the EZFIO archive."""
+    paths = _ezfio_git_files()
+    if paths is None:
+        paths = []
+        for root, dirs, files in os.walk(QP_EZFIO):
+            dirs[:] = [d for d in dirs if d not in EZFIO_BUILD_DIRS]
+            paths.extend(join(root, name) for name in files)
+    return sorted({path for path in paths if _ezfio_input(path)})
+
+
+def ezfio_pin():
+    """Return a stable description of the checked-out/indexed EZFIO pin."""
+    pins = []
+    if os.path.exists(join(QP_EZFIO, ".git")):
+        try:
+            checkout = subprocess.check_output(
+                ["git", "-C", QP_EZFIO, "rev-parse", "HEAD"],
+                stderr=subprocess.DEVNULL).decode().strip()
+            if checkout:
+                pins.append("checkout=" + checkout)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    try:
+        entry = subprocess.check_output(
+            ["git", "-C", QP_ROOT, "ls-files", "-s", "--",
+             "external/ezfio"], stderr=subprocess.DEVNULL).decode().split()
+        if len(entry) >= 2:
+            pins.append("index=" + entry[1])
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return ",".join(pins) if pins else "unknown"
+
 #
 # |\ |  _. ._ _   _   _|   _|_     ._  |  _
 # | \| (_| | | | (/_ (_|    |_ |_| |_) | (/_
@@ -229,7 +301,8 @@ def ninja_create_env_variable(pwd_config_file, jobs, modules, per_module):
     FC, CC, FCFLAGS, CFLAGS, IRPF90, IRPF90_FLAGS
     The env variable is useful for the generation of EZFIO, and IRPF90
     """
-    l_string = ["builddir = {0}".format(os.path.dirname(ROOT_BUILD_NINJA)),
+    l_string = ["# EZFIO pin: {0}".format(ezfio_pin()),
+                "builddir = {0}".format(os.path.dirname(ROOT_BUILD_NINJA)),
                 "# QP_BUILD_JOBS={0}: {1} modules x {2} jobs".format(
                     jobs, modules, per_module),
                 ""]
@@ -481,8 +554,13 @@ def create_make_global(l_module, d_genealogy_path, d_irp, l_util,
     # back). The inner build runs with the same explicit budget as
     # the modules (-j$(QP_PER_MODULE_JOBS)): it is a C library,
     # small, but keep the accounting honest.
-    l_prereq = [m.path_in_ezfio for m in l_ezfio_config] + \
-               [m.ez_config.abs for m in l_util.values()]
+    # The manifest carries the EZFIO pin in a content-compared comment.
+    # Depending on it makes a pin change visible after `update`, while an
+    # unchanged manifest keeps its mtime and does not force a rebuild.
+    l_prereq = ["$(QP_ROOT)/config/Makefile"] + \
+               [m.path_in_ezfio for m in l_ezfio_config] + \
+               [m.ez_config.abs for m in l_util.values()] + \
+               get_ezfio_inputs()
     # The ezfio sub-build goes through the step wrapper too: its
     # FC/CC are the wrapper script (the real compilers ride in
     # QP_MAKE_REAL_FC / QP_MAKE_REAL_CC) and its compiles count in
@@ -992,11 +1070,11 @@ def ninja_ezfio_rule():
     # line above, so the archive and the link line cannot disagree. It is also
     # why this must not be a shell expression: ninja treats $ as an escape.
     hdf5_make = "HDF5=1" if os.environ.get("EZFIO_HDF5") == "1" else "HDF5=0"
-    l_cmd += ["make veryclean && make {2} && rm -f {1} ; ln -sf {0} {1}".format(
+    l_cmd += ["make veryclean && make {2} && rm -f {1} && ln -sf {0} {1}".format(
         install_lib_ezfio, EZFIO_LIB, hdf5_make)]
 
     l_string = ["rule build_ezfio",
-                "   command = {0}".format(" ; ".join(l_cmd)),
+                "   command = {0}".format(" && ".join(l_cmd)),
                 "   pool = console", "   description = Create $out", ""]
 
     return l_string
@@ -1008,10 +1086,13 @@ def ninja_ezfio_build(l_ezfio_config, l_util):
     we depend of the ezfio_config set by the user or created by EZFIO.cfg
     """
 
-    l_ezfio_config = [i.path_in_ezfio for i in l_ezfio_config]
-    l_ezfio_from_cfg = [i.ez_config.abs for i in l_util.values()]
-
-    str_ = " ".join(map(comp_path,(l_ezfio_config + l_ezfio_from_cfg)))
+    # As in make mode, the content-compared manifest carries the pin and is
+    # a stable prerequisite; source files are explicit inputs as well.
+    l_prereq = [ROOT_BUILD_NINJA_EXP] + \
+               [i.path_in_ezfio for i in l_ezfio_config] + \
+               [i.ez_config.abs for i in l_util.values()] + \
+               get_ezfio_inputs()
+    str_ = " ".join(map(comp_path, l_prereq))
     l_string = ["build {0}: build_ezfio {1}".format(EZFIO_LIB, str_), ""]
 
     return l_string

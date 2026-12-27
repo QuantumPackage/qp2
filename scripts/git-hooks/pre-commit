@@ -26,7 +26,7 @@ cd "$root" || exit 0
 
 # Any change under src/ can move the generated pages: a provider's type, the
 # module graph, a module README (its page is the README), an EZFIO keyword.
-if ! git diff --cached --name-only --diff-filter=ACMR | grep -qE '^src/'; then
+if ! git diff --cached --name-only --diff-filter=ACMRD | grep -qE '^src/'; then
     exit 0
 fi
 
@@ -38,7 +38,7 @@ case $rc in
     1)
         echo "" >&2
         echo "pre-commit: commit blocked by the docs no-diff gate." >&2
-        echo "The regenerated pages are staged in your working tree:" >&2
+        echo "The generated pages are in your working tree:" >&2
         echo "  git add docs/source && git commit" >&2
         echo "Bypass once with QP_SKIP_DOCS_HOOK=1 if this change cannot" >&2
         echo "affect the docs (the CI will check it anyway)." >&2

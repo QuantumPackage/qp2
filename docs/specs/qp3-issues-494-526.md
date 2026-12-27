@@ -10,9 +10,9 @@ Base: `origin/qp3` at `dd3b3341`; branch: `fix/issues-494-526`.
 - **#526:** GNU Make is the primary Rust tool build command. Ninja is shown
   only as an opt-in build with its explicit configuration command.
 - No Fortran source or generated documentation changes are needed. The CI
-  documentation no-diff gate remains required; a fresh unbuilt worktree cannot
-  satisfy it locally. If that probe exits 2 after partially rewriting generated
-  pages, restore those unrelated pages before staging.
+  documentation no-diff gate remains required. The #502-safe gate refuses a
+  dirty `docs/source` instead of overwriting local work; a fresh unbuilt
+  worktree cannot satisfy the gate locally.
 
 ## Tasks
 

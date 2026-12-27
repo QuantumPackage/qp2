@@ -1,11 +1,15 @@
 name: AI layer
 
-# The existing workflows trigger on master/dev-stable only, so this file
-# carries no branch filter: every AI-layer change is checked, on any branch.
+# Rust-only pushes and AI-layer pull requests run on every branch.  The
+# existing Rust test and Clippy steps are the qp3 per-change gate.
 on:
+  push:
+    paths:
+      - 'rust/**'
   pull_request:
     paths:
       - 'ai/**'
+      - 'rust/**'
       - '.claude/**'
       - 'AGENTS.md'
       - 'CLAUDE.md'

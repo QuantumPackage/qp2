@@ -6,6 +6,7 @@ SHELL := /bin/bash
 endif
 
 QP_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+export QP_ROOT
 # The default build is `all` below: the tree, then the material the AI
 # agents read (the code-model RAG index) and run (`qp_mcp`).
 .DEFAULT_GOAL := all

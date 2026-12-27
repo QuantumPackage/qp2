@@ -48,19 +48,24 @@ jobs:
 
     steps:
        - uses: actions/checkout@v7
+       - name: Dependency cache key
+         id: cache-key
+         run: |
+              set -e
+              key=$(python3 scripts/utility/dependency_cache_key.py)
+              echo "key=$key" >> "$GITHUB_OUTPUT"
        - name: Restore configuration
          id: restore
          uses: actions/cache@v6
-         continue-on-error: false
          with:
-           key: qp2-config
-           fail-on-cache-miss: true
+           key: ${{ steps.cache-key.outputs.key }}
+           fail-on-cache-miss: false
            path: |
              include/
              lib/
              lib64/
              libexec/
-           restore-keys: qp2-
+             external/.qp-dependency-receipts/
        - name: install dependencies
          run: |
            sudo apt update
@@ -69,21 +74,20 @@ jobs:
          run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt,clippy
        - name: Configuration
          run: |
-              # zlib normally comes from the qp2-config cache, written by
-              # the QP Configuration workflow (which runs on master only,
-              # so PRs against dev-stable can miss it). If the cache was
-              # not restored, install it here.
-              if ! ls lib/libz.* >/dev/null 2>&1; then
-                ./configure -i zlib || :
-              fi
-              ./configure -i ninja || :
-              ./configure -i docopt || :
-              ./configure -i resultsFile || :
-              ./configure -i bats || :
-              ./configure -i trexio-nohdf5 || :
-              ./configure -i qmckl || :
-              ./configure -i simple_gpu || :
-              ./configure -i libcint || :
+              set -e
+              # The exact key is derived from configure inputs and gitlinks;
+              # there is deliberately no stale-prefix restore fallback.
+              # Always request zlib so its artifact and version receipt are
+              # checked even when an older cache entry was restored.
+              ./configure -i zlib
+              ./configure -i ninja
+              ./configure -i docopt
+              ./configure -i resultsFile
+              ./configure -i bats
+              ./configure -i trexio-nohdf5
+              ./configure -i qmckl
+              ./configure -i simple_gpu
+              ./configure -i libcint
               # Explicit -b ninja: make is the configure default; this
               # job stays on the ninja build system.
               ./configure -c ./config/gfortran_debug.cfg -b ninja
@@ -170,19 +174,24 @@ jobs:
 
     steps:
        - uses: actions/checkout@v7
+       - name: Dependency cache key
+         id: cache-key
+         run: |
+              set -e
+              key=$(python3 scripts/utility/dependency_cache_key.py)
+              echo "key=$key" >> "$GITHUB_OUTPUT"
        - name: Restore configuration
          id: restore
          uses: actions/cache@v6
-         continue-on-error: false
          with:
-           key: qp2-config
-           fail-on-cache-miss: true
+           key: ${{ steps.cache-key.outputs.key }}
+           fail-on-cache-miss: false
            path: |
              include/
              lib/
              lib64/
              libexec/
-           restore-keys: qp2-
+             external/.qp-dependency-receipts/
        - name: install dependencies
          run: |
            sudo apt update
@@ -191,20 +200,21 @@ jobs:
          run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt,clippy
        - name: Configuration
          run: |
+              set -e
               # Same as the ninja job, minus `./configure -i ninja`: the
               # make build system does not need the ninja tool. The
               # final ./configure runs with no -b, which exercises the
               # new default (make).
-              if ! ls lib/libz.* >/dev/null 2>&1; then
-                ./configure -i zlib || :
-              fi
-              ./configure -i docopt || :
-              ./configure -i resultsFile || :
-              ./configure -i bats || :
-              ./configure -i trexio-nohdf5 || :
-              ./configure -i qmckl || :
-              ./configure -i simple_gpu || :
-              ./configure -i libcint || :
+              # Always request zlib so its artifact and version receipt are
+              # checked even when an older cache entry was restored.
+              ./configure -i zlib
+              ./configure -i docopt
+              ./configure -i resultsFile
+              ./configure -i bats
+              ./configure -i trexio-nohdf5
+              ./configure -i qmckl
+              ./configure -i simple_gpu
+              ./configure -i libcint
               ./configure -c ./config/gfortran_debug.cfg
        - name: Module cleanup regression tests
          run: |
