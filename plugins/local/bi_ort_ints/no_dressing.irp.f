@@ -1423,17 +1423,25 @@ BEGIN_PROVIDER [double precision, noL_2e, (mo_num, mo_num, mo_num, mo_num)]
  BEGIN_DOC
  ! two-body part of the normal ordering (on HF reference) of 3-e operator 
  !
+ ! noL_2e(p,q,s,t) = X(ps,qt) + X(qt,ps), where X is a product of two
+ ! matrices of size (4 n_points_final_grid) x mo_num^2. X is computed by
+ ! blocks of s: besides noL_2e and int2_grad1_u12_bimo_t, only buffers of at
+ ! most a few GB are allocated.
+ !
+ ! In an open shell, a singly occupied orbital has a weight 1/2.
+ !
  ! WARNING: if core_tc_op 
  !
  ! then does not take into account any contribution from core orbitals
  END_DOC
   implicit none
-  integer                       :: p, q, s, t, i, ipoint, istart
+  integer                       :: p, q, s, t, i, m, ipoint, istart
+  integer                       :: s0, ns, n_s, n_g, n_mo
   double precision              :: t0, t1
-  double precision, allocatable :: tmp_O(:), tmp_J(:,:)
+  double precision, allocatable :: tmp_O(:), tmp_J(:,:), w(:)
   double precision, allocatable :: tmp_A(:,:,:), tmp_B(:,:,:)
-  double precision, allocatable :: tmp1(:,:,:,:), tmp2(:,:,:,:)
-  double precision, allocatable :: tmp(:,:,:,:)
+  double precision, allocatable :: tmp1(:,:,:,:), tmp2(:,:,:), tmp3(:,:)
+  double precision, allocatable :: X(:,:,:,:)
 
   if(core_tc_op)then
    istart = n_core_orb+1
@@ -1447,282 +1455,147 @@ BEGIN_PROVIDER [double precision, noL_2e, (mo_num, mo_num, mo_num, mo_num)]
   call wall_time(t0)
   print*, " Providing noL_2e ..."
 
-  if(elec_alpha_num .eq. elec_beta_num) then
+  n_g  = n_points_final_grid
+  n_mo = mo_num
 
-    allocate(tmp_O(n_points_final_grid), tmp_J(n_points_final_grid,3))
-    allocate(tmp_A(n_points_final_grid,3,mo_num), tmp_B(n_points_final_grid,3,mo_num))
-    allocate(tmp1(n_points_final_grid,4,mo_num,mo_num), tmp2(n_points_final_grid,4,mo_num,mo_num))
-    allocate(tmp(mo_num,mo_num,mo_num,mo_num))
+  allocate(w(elec_alpha_num))
+  w(:) = 0.5d0
+  w(1:elec_beta_num) = 1.d0
 
-    tmp_O = 0.d0
-    tmp_J = 0.d0
-    do i = istart, elec_beta_num
-      do ipoint = 1, n_points_final_grid
-        tmp_O(ipoint)   = tmp_O(ipoint)   + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * mos_r_in_r_array_transp(ipoint,i)
-        tmp_J(ipoint,1) = tmp_J(ipoint,1) + final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,1,i,i)
-        tmp_J(ipoint,2) = tmp_J(ipoint,2) + final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,2,i,i)
-        tmp_J(ipoint,3) = tmp_J(ipoint,3) + final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,3,i,i)
+  allocate(tmp_O(n_g), tmp_J(n_g,3))
+  allocate(tmp_A(n_g,3,n_mo), tmp_B(n_g,3,n_mo))
+
+  tmp_O = 0.d0
+  tmp_J = 0.d0
+  do i = istart, elec_alpha_num
+    do ipoint = 1, n_g
+      tmp_O(ipoint) = tmp_O(ipoint) + w(i) * final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * mos_r_in_r_array_transp(ipoint,i)
+    enddo
+    do m = 1, 3
+      do ipoint = 1, n_g
+        tmp_J(ipoint,m) = tmp_J(ipoint,m) + w(i) * final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,m,i,i)
       enddo
     enddo
+  enddo
 
-    !$OMP PARALLEL                                                  &
-    !$OMP DEFAULT(NONE)                                             &
-    !$OMP PRIVATE(p, i, ipoint)                                     &
-    !$OMP SHARED(mo_num, elec_beta_num, n_points_final_grid,        & 
-    !$OMP        final_weight_at_r_vector, mos_l_in_r_array_transp, &
-    !$OMP        mos_r_in_r_array_transp, int2_grad1_u12_bimo_t,    &
-    !$OMP        tmp_A, tmp_B,istart)
-  
-    !$OMP DO
-    do p = 1, mo_num
-
-      tmp_A(:,:,p) = 0.d0
-      tmp_B(:,:,p) = 0.d0
-      do i = istart, elec_beta_num
-        do ipoint = 1, n_points_final_grid
-          tmp_A(ipoint,1,p) = tmp_A(ipoint,1,p) + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,1,p,i)
-          tmp_A(ipoint,2,p) = tmp_A(ipoint,2,p) + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,2,p,i)
-          tmp_A(ipoint,3,p) = tmp_A(ipoint,3,p) + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,3,p,i)
-          tmp_B(ipoint,1,p) = tmp_B(ipoint,1,p) + final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,1,i,p)
-          tmp_B(ipoint,2,p) = tmp_B(ipoint,2,p) + final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,2,i,p)
-          tmp_B(ipoint,3,p) = tmp_B(ipoint,3,p) + final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,3,i,p)
+  !$OMP PARALLEL                                                   &
+  !$OMP DEFAULT(NONE)                                              &
+  !$OMP PRIVATE(p, i, m, ipoint)                                   &
+  !$OMP SHARED(n_mo, elec_alpha_num, n_g, w, istart,               &
+  !$OMP        final_weight_at_r_vector, mos_l_in_r_array_transp,  &
+  !$OMP        mos_r_in_r_array_transp, int2_grad1_u12_bimo_t,     &
+  !$OMP        tmp_A, tmp_B)
+  !$OMP DO
+  do p = 1, n_mo
+    tmp_A(:,:,p) = 0.d0
+    tmp_B(:,:,p) = 0.d0
+    do i = istart, elec_alpha_num
+      do m = 1, 3
+        do ipoint = 1, n_g
+          tmp_A(ipoint,m,p) = tmp_A(ipoint,m,p) + w(i) * final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,m,p,i)
+          tmp_B(ipoint,m,p) = tmp_B(ipoint,m,p) + w(i) * final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,m,i,p)
         enddo
       enddo
     enddo
-    !$OMP END DO
-    !$OMP END PARALLEL
+  enddo
+  !$OMP END DO
+  !$OMP END PARALLEL
 
+  ! about 4 GB of buffers
+  ns = int(4.d9 / (8.d0 * dble(n_mo) * (4.d0*dble(n_g) + dble(n_mo)*dble(n_mo))))
+  ns = max(1, min(ns, n_mo))
+  allocate(tmp1(n_g,3,n_mo,ns), tmp2(n_g,n_mo,ns), tmp3(n_g,n_mo))
+  allocate(X(n_mo,ns,n_mo,n_mo))
 
-    !$OMP PARALLEL                                                  &
-    !$OMP DEFAULT(NONE)                                             &
-    !$OMP PRIVATE(p, s, i, ipoint)                                  &
-    !$OMP SHARED(mo_num, elec_beta_num, n_points_final_grid,        & 
-    !$OMP        final_weight_at_r_vector, mos_l_in_r_array_transp, &
-    !$OMP        mos_r_in_r_array_transp, int2_grad1_u12_bimo_t,    &
-    !$OMP        tmp_A, tmp_B, tmp_O, tmp_J, tmp1, tmp2,istart)
-  
+  noL_2e = 0.d0
+
+  do s0 = 0, n_mo-1, ns
+    n_s = min(ns, n_mo-s0)
+
+    !$OMP PARALLEL                                                   &
+    !$OMP DEFAULT(NONE)                                              &
+    !$OMP PRIVATE(p, s, i, m, ipoint)                                &
+    !$OMP SHARED(n_mo, elec_alpha_num, n_g, w, istart, s0, n_s,      &
+    !$OMP        mos_l_in_r_array_transp, mos_r_in_r_array_transp,   &
+    !$OMP        int2_grad1_u12_bimo_t,                              &
+    !$OMP        tmp_A, tmp_B, tmp_O, tmp_J, tmp1, tmp2)
     !$OMP DO COLLAPSE(2)
-    do s = 1, mo_num
-      do p = 1, mo_num
+    do s = 1, n_s
+      do p = 1, n_mo
 
-        do ipoint = 1, n_points_final_grid
+        do m = 1, 3
+          do ipoint = 1, n_g
+            tmp1(ipoint,m,p,s) = mos_r_in_r_array_transp(ipoint,s0+s) * tmp_A(ipoint,m,p)      &
+                               + mos_l_in_r_array_transp(ipoint,p)    * tmp_B(ipoint,m,s0+s)   &
+                               - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,m,p,s0+s)        &
+                               - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s0+s) * tmp_J(ipoint,m)
+          enddo
+        enddo
 
-          tmp1(ipoint,1,p,s) = mos_r_in_r_array_transp(ipoint,s) * tmp_A(ipoint,1,p) &
-                             + mos_l_in_r_array_transp(ipoint,p) * tmp_B(ipoint,1,s) &
-                             - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,1,p,s)   &
-                             - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s) * tmp_J(ipoint,1)
-          tmp1(ipoint,2,p,s) = mos_r_in_r_array_transp(ipoint,s) * tmp_A(ipoint,2,p) &
-                             + mos_l_in_r_array_transp(ipoint,p) * tmp_B(ipoint,2,s) &
-                             - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,2,p,s)   &
-                             - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s) * tmp_J(ipoint,2)
-          tmp1(ipoint,3,p,s) = mos_r_in_r_array_transp(ipoint,s) * tmp_A(ipoint,3,p) &
-                             + mos_l_in_r_array_transp(ipoint,p) * tmp_B(ipoint,3,s) &
-                             - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,3,p,s)   &
-                             - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s) * tmp_J(ipoint,3)
-
-          tmp2(ipoint,1,p,s) = int2_grad1_u12_bimo_t(ipoint,1,p,s)
-          tmp2(ipoint,2,p,s) = int2_grad1_u12_bimo_t(ipoint,2,p,s)
-          tmp2(ipoint,3,p,s) = int2_grad1_u12_bimo_t(ipoint,3,p,s)
-          tmp2(ipoint,4,p,s) = final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s)
-
-        enddo ! ipoint
-
-        tmp1(:,4,p,s) = 0.d0
-        do i = istart, elec_beta_num
-          do ipoint = 1, n_points_final_grid
-            tmp1(ipoint,4,p,s) = tmp1(ipoint,4,p,s) + int2_grad1_u12_bimo_t(ipoint,1,p,i) * int2_grad1_u12_bimo_t(ipoint,1,i,s) &
-                                                    + int2_grad1_u12_bimo_t(ipoint,2,p,i) * int2_grad1_u12_bimo_t(ipoint,2,i,s) &
-                                                    + int2_grad1_u12_bimo_t(ipoint,3,p,i) * int2_grad1_u12_bimo_t(ipoint,3,i,s)
-          enddo ! ipoint
-        enddo ! i
+        tmp2(:,p,s) = 0.d0
+        do i = istart, elec_alpha_num
+          do ipoint = 1, n_g
+            tmp2(ipoint,p,s) = tmp2(ipoint,p,s) + w(i) * ( int2_grad1_u12_bimo_t(ipoint,1,p,i) * int2_grad1_u12_bimo_t(ipoint,1,i,s0+s) &
+                                                         + int2_grad1_u12_bimo_t(ipoint,2,p,i) * int2_grad1_u12_bimo_t(ipoint,2,i,s0+s) &
+                                                         + int2_grad1_u12_bimo_t(ipoint,3,p,i) * int2_grad1_u12_bimo_t(ipoint,3,i,s0+s) )
+          enddo
+        enddo
 
       enddo ! p
     enddo ! s
     !$OMP END DO
     !$OMP END PARALLEL
 
-    deallocate(tmp_O, tmp_J, tmp_A, tmp_B)
+    call dgemm( 'T', 'N', n_mo*n_s, n_mo*n_mo, 3*n_g, 0.5d0          &
+              , tmp1(1,1,1,1), 3*n_g, int2_grad1_u12_bimo_t(1,1,1,1), 3*n_g &
+              , 0.d0, X(1,1,1,1), n_mo*ns)
 
-
-    call dgemm( 'T', 'N', mo_num*mo_num, mo_num*mo_num, 4*n_points_final_grid, 0.5d0       &
-              , tmp1(1,1,1,1), 4*n_points_final_grid, tmp2(1,1,1,1), 4*n_points_final_grid &
-              , 0.d0, tmp(1,1,1,1), mo_num*mo_num)
-
-    deallocate(tmp1, tmp2)
-
-    call sum_a_at(tmp, mo_num*mo_num)
-
-    !$OMP PARALLEL            &
-    !$OMP DEFAULT(NONE)       &
-    !$OMP PRIVATE(t, s, q, p) &
-    !$OMP SHARED(mo_num, tmp, noL_2e)
-  
-    !$OMP DO COLLAPSE(3)
-    do t = 1, mo_num
-      do s = 1, mo_num
-        do q = 1, mo_num
-          do p = 1, mo_num
-            noL_2e(p,q,s,t) = tmp(p,s,q,t)
-          enddo
+    do t = 1, n_mo
+      !$OMP PARALLEL DO DEFAULT(NONE) PRIVATE(q, ipoint)      &
+      !$OMP SHARED(n_mo, n_g, t, tmp3, final_weight_at_r_vector, &
+      !$OMP        mos_l_in_r_array_transp, mos_r_in_r_array_transp)
+      do q = 1, n_mo
+        do ipoint = 1, n_g
+          tmp3(ipoint,q) = final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,q) * mos_r_in_r_array_transp(ipoint,t)
         enddo
       enddo
-    enddo
-    !$OMP END DO
-    !$OMP END PARALLEL
-  
-    deallocate(tmp)
-
-  else
-
-    allocate(tmp_O(n_points_final_grid), tmp_J(n_points_final_grid,3))
-    allocate(tmp_A(n_points_final_grid,3,mo_num), tmp_B(n_points_final_grid,3,mo_num))
-    allocate(tmp1(n_points_final_grid,4,mo_num,mo_num), tmp2(n_points_final_grid,4,mo_num,mo_num))
-    allocate(tmp(mo_num,mo_num,mo_num,mo_num))
-
-    tmp_O = 0.d0
-    tmp_J = 0.d0
-    do i = istart, elec_beta_num
-      do ipoint = 1, n_points_final_grid
-        tmp_O(ipoint)   = tmp_O(ipoint)   + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * mos_r_in_r_array_transp(ipoint,i)
-        tmp_J(ipoint,1) = tmp_J(ipoint,1) + final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,1,i,i)
-        tmp_J(ipoint,2) = tmp_J(ipoint,2) + final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,2,i,i)
-        tmp_J(ipoint,3) = tmp_J(ipoint,3) + final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,3,i,i)
-      enddo
-    enddo
-    do i = elec_beta_num+1, elec_alpha_num
-      do ipoint = 1, n_points_final_grid
-        tmp_O(ipoint)   = tmp_O(ipoint)   + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * mos_r_in_r_array_transp(ipoint,i)
-        tmp_J(ipoint,1) = tmp_J(ipoint,1) + 0.5d0 * final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,1,i,i)
-        tmp_J(ipoint,2) = tmp_J(ipoint,2) + 0.5d0 * final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,2,i,i)
-        tmp_J(ipoint,3) = tmp_J(ipoint,3) + 0.5d0 * final_weight_at_r_vector(ipoint) * int2_grad1_u12_bimo_t(ipoint,3,i,i)
-      enddo
+      !$OMP END PARALLEL DO
+      call dgemm( 'T', 'N', n_mo*n_s, n_mo, n_g, 0.5d0  &
+                , tmp2(1,1,1), n_g, tmp3(1,1), n_g      &
+                , 1.d0, X(1,1,1,t), n_mo*ns)
     enddo
 
-    !$OMP PARALLEL                                                           &
-    !$OMP DEFAULT(NONE)                                                      &
-    !$OMP PRIVATE(p, i, ipoint)                                              &
-    !$OMP SHARED(mo_num, elec_alpha_num, elec_beta_num, n_points_final_grid, & 
-    !$OMP        final_weight_at_r_vector, mos_l_in_r_array_transp,          &
-    !$OMP        mos_r_in_r_array_transp, int2_grad1_u12_bimo_t,             &
-    !$OMP        tmp_A, tmp_B,istart)
-  
+    !$OMP PARALLEL               &
+    !$OMP DEFAULT(NONE)          &
+    !$OMP PRIVATE(t, s, q, p)    &
+    !$OMP SHARED(n_mo, s0, n_s, X, noL_2e)
     !$OMP DO
-    do p = 1, mo_num
-
-      tmp_A(:,:,p) = 0.d0
-      tmp_B(:,:,p) = 0.d0
-      do i = istart, elec_beta_num
-        do ipoint = 1, n_points_final_grid
-          tmp_A(ipoint,1,p) = tmp_A(ipoint,1,p) + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,1,p,i)
-          tmp_A(ipoint,2,p) = tmp_A(ipoint,2,p) + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,2,p,i)
-          tmp_A(ipoint,3,p) = tmp_A(ipoint,3,p) + final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,3,p,i)
-          tmp_B(ipoint,1,p) = tmp_B(ipoint,1,p) + final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,1,i,p)
-          tmp_B(ipoint,2,p) = tmp_B(ipoint,2,p) + final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,2,i,p)
-          tmp_B(ipoint,3,p) = tmp_B(ipoint,3,p) + final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,3,i,p)
-        enddo
-      enddo
-      do i = elec_beta_num+1, elec_alpha_num
-        do ipoint = 1, n_points_final_grid
-          tmp_A(ipoint,1,p) = tmp_A(ipoint,1,p) + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,1,p,i)
-          tmp_A(ipoint,2,p) = tmp_A(ipoint,2,p) + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,2,p,i)
-          tmp_A(ipoint,3,p) = tmp_A(ipoint,3,p) + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,3,p,i)
-          tmp_B(ipoint,1,p) = tmp_B(ipoint,1,p) + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,1,i,p)
-          tmp_B(ipoint,2,p) = tmp_B(ipoint,2,p) + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,2,i,p)
-          tmp_B(ipoint,3,p) = tmp_B(ipoint,3,p) + 0.5d0 * final_weight_at_r_vector(ipoint) * mos_r_in_r_array_transp(ipoint,i) * int2_grad1_u12_bimo_t(ipoint,3,i,p)
+    do t = 1, n_mo
+      do s = 1, n_s
+        do q = 1, n_mo
+          do p = 1, n_mo
+            noL_2e(p,q,s0+s,t) = noL_2e(p,q,s0+s,t) + X(p,s,q,t)
+          enddo
         enddo
       enddo
     enddo
     !$OMP END DO
-    !$OMP END PARALLEL
-
-
-    !$OMP PARALLEL                                                           &
-    !$OMP DEFAULT(NONE)                                                      &
-    !$OMP PRIVATE(p, s, i, ipoint)                                           &
-    !$OMP SHARED(mo_num, elec_alpha_num, elec_beta_num, n_points_final_grid, & 
-    !$OMP        final_weight_at_r_vector, mos_l_in_r_array_transp,          &
-    !$OMP        mos_r_in_r_array_transp, int2_grad1_u12_bimo_t,             &
-    !$OMP        tmp_A, tmp_B, tmp_O, tmp_J, tmp1, tmp2,istart)
-  
     !$OMP DO COLLAPSE(2)
-    do s = 1, mo_num
-      do p = 1, mo_num
-
-        do ipoint = 1, n_points_final_grid
-
-          tmp1(ipoint,1,p,s) = mos_r_in_r_array_transp(ipoint,s) * tmp_A(ipoint,1,p) &
-                             + mos_l_in_r_array_transp(ipoint,p) * tmp_B(ipoint,1,s) &
-                             - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,1,p,s)   &
-                             - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s) * tmp_J(ipoint,1)
-          tmp1(ipoint,2,p,s) = mos_r_in_r_array_transp(ipoint,s) * tmp_A(ipoint,2,p) &
-                             + mos_l_in_r_array_transp(ipoint,p) * tmp_B(ipoint,2,s) &
-                             - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,2,p,s)   &
-                             - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s) * tmp_J(ipoint,2)
-          tmp1(ipoint,3,p,s) = mos_r_in_r_array_transp(ipoint,s) * tmp_A(ipoint,3,p) &
-                             + mos_l_in_r_array_transp(ipoint,p) * tmp_B(ipoint,3,s) &
-                             - tmp_O(ipoint) * int2_grad1_u12_bimo_t(ipoint,3,p,s)   &
-                             - 2.d0 * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s) * tmp_J(ipoint,3)
-
-          tmp2(ipoint,1,p,s) = int2_grad1_u12_bimo_t(ipoint,1,p,s)
-          tmp2(ipoint,2,p,s) = int2_grad1_u12_bimo_t(ipoint,2,p,s)
-          tmp2(ipoint,3,p,s) = int2_grad1_u12_bimo_t(ipoint,3,p,s)
-          tmp2(ipoint,4,p,s) = final_weight_at_r_vector(ipoint) * mos_l_in_r_array_transp(ipoint,p) * mos_r_in_r_array_transp(ipoint,s)
-
-        enddo ! ipoint
-
-        tmp1(:,4,p,s) = 0.d0
-        do i = istart, elec_beta_num
-          do ipoint = 1, n_points_final_grid
-            tmp1(ipoint,4,p,s) = tmp1(ipoint,4,p,s) + int2_grad1_u12_bimo_t(ipoint,1,p,i) * int2_grad1_u12_bimo_t(ipoint,1,i,s) &
-                                                    + int2_grad1_u12_bimo_t(ipoint,2,p,i) * int2_grad1_u12_bimo_t(ipoint,2,i,s) &
-                                                    + int2_grad1_u12_bimo_t(ipoint,3,p,i) * int2_grad1_u12_bimo_t(ipoint,3,i,s)
-          enddo ! ipoint
-        enddo ! i
-        do i = elec_beta_num+1, elec_alpha_num
-          do ipoint = 1, n_points_final_grid
-            tmp1(ipoint,4,p,s) = tmp1(ipoint,4,p,s) + 0.5d0 * int2_grad1_u12_bimo_t(ipoint,1,p,i) * int2_grad1_u12_bimo_t(ipoint,1,i,s) &
-                                                    + 0.5d0 * int2_grad1_u12_bimo_t(ipoint,2,p,i) * int2_grad1_u12_bimo_t(ipoint,2,i,s) &
-                                                    + 0.5d0 * int2_grad1_u12_bimo_t(ipoint,3,p,i) * int2_grad1_u12_bimo_t(ipoint,3,i,s)
-          enddo ! ipoint
-        enddo ! i
-
-      enddo ! p
-    enddo ! s
-    !$OMP END DO
-    !$OMP END PARALLEL
-
-    deallocate(tmp_O, tmp_J, tmp_A, tmp_B)
-
-
-    call dgemm( 'T', 'N', mo_num*mo_num, mo_num*mo_num, 4*n_points_final_grid, 0.5d0       &
-              , tmp1(1,1,1,1), 4*n_points_final_grid, tmp2(1,1,1,1), 4*n_points_final_grid &
-              , 0.d0, tmp(1,1,1,1), mo_num*mo_num)
-
-    deallocate(tmp1, tmp2)
-
-    call sum_a_at(tmp, mo_num*mo_num)
-
-    !$OMP PARALLEL            &
-    !$OMP DEFAULT(NONE)       &
-    !$OMP PRIVATE(t, s, q, p) &
-    !$OMP SHARED(mo_num, tmp, noL_2e)
-  
-    !$OMP DO COLLAPSE(3)
-    do t = 1, mo_num
-      do s = 1, mo_num
-        do q = 1, mo_num
-          do p = 1, mo_num
-            noL_2e(p,q,s,t) = tmp(p,s,q,t)
+    do s = 1, n_s
+      do t = 1, n_mo
+        do p = 1, n_mo
+          do q = 1, n_mo
+            noL_2e(q,p,t,s0+s) = noL_2e(q,p,t,s0+s) + X(p,s,q,t)
           enddo
         enddo
       enddo
     enddo
     !$OMP END DO
     !$OMP END PARALLEL
-  
-    deallocate(tmp)
 
-  endif
+  enddo ! s0
+
+  deallocate(tmp_O, tmp_J, tmp_A, tmp_B, tmp1, tmp2, tmp3, X, w)
 
   if(core_tc_op)then
    logical :: is_i_in_core, core_i, core_j, core_k, core_l

@@ -67,6 +67,11 @@ BEGIN_PROVIDER [double precision, ao_two_e_tc_tot, (ao_num, ao_num, ao_num, ao_n
 
     ! ---
 
+    ! the numeric integration builds both arrays at once: take the gradient
+    ! first, because the square is freed below
+    if((tc_integ_type .eq. "numeric") .and. (.not. var_tc)) then
+      PROVIDE int2_grad1_u12_ao
+    endif
     PROVIDE int2_grad1_u12_square_ao
 
     if(tc_save_mem_loops) then
@@ -313,10 +318,6 @@ BEGIN_PROVIDER [double precision, ao_two_e_tc_tot, (ao_num, ao_num, ao_num, ao_n
       !$OMP END DO
       !$OMP END PARALLEL
 !      FREE ao_integrals_map
-    endif
-
-    if((tc_integ_type .eq. "numeric") .and. (.not. tc_integ_num_seq)) then
-      FREE int2_grad1_u12_ao_num int2_grad1_u12_square_ao_num
     endif
 
   endif ! read_tc_integ
