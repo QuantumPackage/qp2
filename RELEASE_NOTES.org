@@ -17,6 +17,8 @@
   - Added transcorrelated SCF
   - Added bi-orthonormal transcorrelated CIPSI
   - Added Cholesky decomposition of AO integrals
+  - AO Cholesky decomposition: no endless loop when more than half of
+    qp_max_mem is already used
   - Added CCSD and CCSD(T)
   - Added MO localization
   - Changed coupling parameters for ROHF
