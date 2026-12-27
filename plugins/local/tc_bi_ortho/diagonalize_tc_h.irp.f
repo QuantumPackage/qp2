@@ -82,7 +82,6 @@ subroutine routine_diag()
   if(noL_standard) then
     PROVIDE noL_0e
     PROVIDE noL_1e
-    PROVIDE noL_2e
   endif
 
 

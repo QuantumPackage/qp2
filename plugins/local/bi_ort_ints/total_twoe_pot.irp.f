@@ -1,4 +1,6 @@
 
+use sizet
+
 ! ---
 
 double precision function bi_ortho_mo_ints(l, k, j, i)
@@ -42,7 +44,6 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_two_e_chemist, (mo_num, mo_num,
   implicit none
   integer                       :: i, j, k, l, m, n, p, q, s, r
   double precision              :: t1, t2, tt1, tt2
-  double precision, allocatable :: a1(:,:,:,:), a2(:,:,:,:)
   double precision, allocatable :: a_jkp(:,:,:), a_kpq(:,:,:), ao_two_e_tc_tot_tmp(:,:,:)
 
   print *, ' PROVIDING mo_bi_ortho_tc_two_e_chemist ...'
@@ -111,34 +112,10 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_two_e_chemist, (mo_num, mo_num,
 
     print*, ' memory scale of TC ao -> mo: O(N4) '
 
-    allocate(a2(ao_num,ao_num,ao_num,mo_num))
-  
-    call dgemm( 'T', 'N', ao_num*ao_num*ao_num, mo_num, ao_num, 1.d0     &
-              , ao_two_e_tc_tot(1,1,1,1), ao_num, mo_l_coef(1,1), ao_num &
-              , 0.d0, a2(1,1,1,1), ao_num*ao_num*ao_num)
-  
+    ! in place: no other array of size ao_num^4
+    PROVIDE ao_two_e_tc_tot
+    call ao_to_mo_bi_ortho_chemist(ao_two_e_tc_tot, mo_bi_ortho_tc_two_e_chemist)
     FREE ao_two_e_tc_tot
-
-    allocate(a1(ao_num,ao_num,mo_num,mo_num))
-  
-    call dgemm( 'T', 'N', ao_num*ao_num*mo_num, mo_num, ao_num, 1.d0 &
-              , a2(1,1,1,1), ao_num, mo_r_coef(1,1), ao_num          &
-              , 0.d0, a1(1,1,1,1), ao_num*ao_num*mo_num)
-  
-    deallocate(a2)
-    allocate(a2(ao_num,mo_num,mo_num,mo_num))
-  
-    call dgemm( 'T', 'N', ao_num*mo_num*mo_num, mo_num, ao_num, 1.d0 &
-              , a1(1,1,1,1), ao_num, mo_l_coef(1,1), ao_num          &
-              , 0.d0, a2(1,1,1,1), ao_num*mo_num*mo_num)
-  
-    deallocate(a1)
-  
-    call dgemm( 'T', 'N', mo_num*mo_num*mo_num, mo_num, ao_num, 1.d0 &
-              , a2(1,1,1,1), ao_num, mo_r_coef(1,1), ao_num          &
-              , 0.d0, mo_bi_ortho_tc_two_e_chemist(1,1,1,1), mo_num*mo_num*mo_num)
-  
-    deallocate(a2)
   
   endif
   
@@ -168,6 +145,73 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_two_e_chemist, (mo_num, mo_num,
   call print_memory_usage()
 
 END_PROVIDER 
+
+! ---
+
+subroutine ao_to_mo_bi_ortho_chemist(A, B)
+
+  BEGIN_DOC
+  !
+  ! B(k,i,l,j) = \sum_{pqrs} L(p,k) R(q,i) L(r,l) R(s,j) A(p,q,r,s)
+  !
+  ! where L and R are the left and right |MO| coefficients. A is overwritten:
+  ! besides A and B, only small buffers are allocated.
+  !
+  END_DOC
+
+  implicit none
+  double precision, intent(inout) :: A(int(ao_num,size_t)*ao_num,int(ao_num,size_t)*ao_num)
+  double precision, intent(out)   :: B(int(mo_num,size_t)*mo_num,int(mo_num,size_t)*mo_num)
+
+  integer(size_t),  parameter     :: n_rows = 32
+  integer(size_t)                 :: ao2, mo2, rs, lj, r0, r, nr
+  double precision, allocatable   :: X(:,:), Y(:,:)
+
+  PROVIDE mo_l_coef mo_r_coef
+
+  ao2 = int(ao_num,size_t)*ao_num
+  mo2 = int(mo_num,size_t)*mo_num
+
+  !$OMP PARALLEL                               &
+  !$OMP DEFAULT (NONE)                         &
+  !$OMP PRIVATE (rs, lj, r0, r, nr, X, Y)      &
+  !$OMP SHARED (ao2, mo2, ao_num, mo_num, A, B)
+  allocate(X(ao2,n_rows), Y(mo2,n_rows))
+
+  ! first pair of indices: the result is stored in the first mo2 rows of A
+  !$OMP DO SCHEDULE (static)
+  do rs = 1, ao2
+    call ao_to_mo_bi_ortho(A(1,rs), ao_num, Y(1,1), mo_num)
+    A(1:mo2,rs) = Y(1:mo2,1)
+  enddo
+  !$OMP END DO
+
+  ! second pair of indices, by blocks of rows
+  !$OMP DO SCHEDULE (dynamic)
+  do r0 = 1, mo2, n_rows
+    nr = min(n_rows, mo2-r0+1)
+    do rs = 1, ao2
+      do r = 1, nr
+        X(rs,r) = A(r0+r-1,rs)
+      enddo
+    enddo
+    do r = 1, nr
+      call ao_to_mo_bi_ortho(X(1,r), ao_num, Y(1,r), mo_num)
+    enddo
+    do lj = 1, mo2
+      do r = 1, nr
+        B(r0+r-1,lj) = Y(lj,r)
+      enddo
+    enddo
+  enddo
+  !$OMP END DO
+
+  deallocate(X, Y)
+  !$OMP END PARALLEL
+
+end subroutine ao_to_mo_bi_ortho_chemist
+
+! ---
 
 ! ---
 

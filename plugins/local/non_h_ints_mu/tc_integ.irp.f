@@ -74,11 +74,17 @@ BEGIN_PROVIDER [double precision, int2_grad1_u12_ao, (ao_num, ao_num, n_points_f
       print *, ' Numerical integration over r1 and r2 will be performed'
 
       if(tc_integ_num_seq) then
+        ! The gradient and its square are built together: the square is taken
+        ! first, then the gradient. The arrays are moved, never duplicated.
+        PROVIDE int2_grad1_u12_square_ao
         PROVIDE int2_grad1_u12_ao_num
-        int2_grad1_u12_ao = int2_grad1_u12_ao_num
+        call move_alloc(int2_grad1_u12_ao_num, int2_grad1_u12_ao)
+        FREE int2_grad1_u12_ao_num
       else
+        PROVIDE int2_grad1_u12_square_ao
         PROVIDE int2_grad1_u12_ao_num_1shot
-         int2_grad1_u12_ao = int2_grad1_u12_ao_num_1shot
+        call move_alloc(int2_grad1_u12_ao_num_1shot, int2_grad1_u12_ao)
+        FREE int2_grad1_u12_ao_num_1shot
       endif
 
     elseif(tc_integ_type .eq. "semi-analytic") then
@@ -208,10 +214,24 @@ BEGIN_PROVIDER [double precision, int2_grad1_u12_square_ao, (ao_num, ao_num, n_p
   
     if(tc_integ_num_seq) then
       PROVIDE int2_grad1_u12_square_ao_num
-      int2_grad1_u12_square_ao = int2_grad1_u12_square_ao_num
+      if(.not. allocated(int2_grad1_u12_square_ao_num)) then
+        print *, ' int2_grad1_u12_square_ao: already moved and freed'
+        stop 1
+      endif
+      call move_alloc(int2_grad1_u12_square_ao_num, int2_grad1_u12_square_ao)
+      if(var_tc) then ! the gradient is not used
+        FREE int2_grad1_u12_ao_num
+      endif
     else
       PROVIDE int2_grad1_u12_square_ao_num_1shot
-       int2_grad1_u12_square_ao = int2_grad1_u12_square_ao_num_1shot
+      if(.not. allocated(int2_grad1_u12_square_ao_num_1shot)) then
+        print *, ' int2_grad1_u12_square_ao: already moved and freed'
+        stop 1
+      endif
+      call move_alloc(int2_grad1_u12_square_ao_num_1shot, int2_grad1_u12_square_ao)
+      if(var_tc) then ! the gradient is not used
+        FREE int2_grad1_u12_ao_num_1shot
+      endif
     endif
 
   elseif(tc_integ_type .eq. "semi-analytic") then
