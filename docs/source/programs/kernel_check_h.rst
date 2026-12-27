@@ -40,11 +40,14 @@ kernel_check_h
  .. hlist:: 
     :columns: 3 
  
+    * :c:data:`c0_weight` 
     * :c:data:`mo_num` 
     * :c:data:`n_det` 
     * :c:data:`n_int` 
+    * :c:data:`n_states` 
     * :c:data:`psi_det` 
     * :c:data:`read_wf` 
+    * :c:data:`weight_selection` 
  
  Calls: 
  
@@ -54,9 +57,12 @@ kernel_check_h
     * :c:func:`build_fock_tmp` 
     * :c:func:`get_excitation_degree` 
     * :c:func:`i_h_j` 
+    * :c:func:`kernel_accumulate` 
     * :c:func:`kernel_diag` 
     * :c:func:`kernel_elem_l` 
     * :c:func:`kernel_elem_r` 
+    * :c:func:`kernel_weight` 
+    * :c:func:`pt2_alloc` 
  
  Touches: 
  
@@ -64,3 +70,4 @@ kernel_check_h
     :columns: 3 
  
     * :c:data:`read_wf` 
+    * :c:data:`weight_selection` 

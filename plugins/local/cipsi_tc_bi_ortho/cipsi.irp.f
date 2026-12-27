@@ -1,6 +1,6 @@
 use sizet
 
-subroutine run_cipsi
+subroutine run_cipsi_tc_bi_ortho
   use sizet
 
   BEGIN_DOC

@@ -183,6 +183,36 @@ Providers
 
 
  
+.. c:var:: double psi_selectors_coef_lr
+
+
+    File : :file:`selectors_kernel/selection_kernel.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: psi_selectors_coef_lr	(N_states,2,psi_selectors_size)
+
+
+    The two metric slabs of each selector as one contiguous (N_states,2)
+    block per selector: the driver passes psi_selectors_coef_lr(1,1,i) to
+    get_d0/get_d1/get_d2, whose Hermitian bodies declare the dummy
+    coefs(N_states) and so read the first :math:`N_\text{states}`  doubles --
+    the same doubles they read through psi_selectors_coef_l before T5b,
+    bit for bit -- while the transcorrelated bodies declare
+    coefs(N_states,2) and read both slabs. Hermitian: both slabs are
+    psi_selectors_coef_transp.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+       * :c:data:`psi_selectors_coef_transp`
+       * :c:data:`psi_selectors_size`
+
+
+ 
 .. c:var:: double psi_selectors_coef_r
 
 
@@ -247,6 +277,166 @@ Providers
  
 Subroutines / functions 
 ----------------------- 
+ 
+.. c:function:: void get_d0(void)
+
+
+    File : :file:`selectors_kernel/selection_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, coefs, mat_r)
+
+
+    Case of splash_pq where the internal determinant has
+    at most 2 orbitals not in the two-hole mask. Adds to
+    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
+    alpha = mask + (r, s); the element is a two-electron
+    integral signed by get_phase_bi, or i_h_j when (r, s)
+    overlaps those orbitals. mat_r is accepted for signature
+    parity and never written by this Hermitian body.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_integrals_threshold`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`n_states`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`splash_pq`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`apply_particles`
+       * :c:func:`get_mo_two_e_integrals_ij`
+       * :c:func:`kernel_elem_l`
+
+ 
+.. c:function:: void get_d1(void)
+
+
+    File : :file:`selectors_kernel/selection_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_d1(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs, mat_r)
+
+
+    nt == 3 case of splash_pq: the internal determinant
+    occupies 3 orbitals not in the two-hole mask. Adds to
+    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
+    alpha = mask + (r, s) with one of (r, s) among the 3
+    orbitals; the element is a two-electron integral with
+    a fixed orbital, or i_h_j when both are among them.
+    mat_r is accepted for signature parity and never written
+    by this Hermitian body.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`n_states`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`splash_pq`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`apply_particles`
+       * :c:func:`get_mo_two_e_integrals`
+       * :c:func:`kernel_elem_l`
+
+ 
+.. c:function:: void get_d2(void)
+
+
+    File : :file:`selectors_kernel/selection_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_d2(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs, mat_r)
+
+
+    nt == 4 case of splash_pq: the internal determinant
+    occupies 4 orbitals not in the two-hole mask. Adds to
+    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
+    alpha = mask + (r, s) with (r, s) among the 4 orbitals;
+    the element is a two-electron integral (or difference
+    of two) signed by get_phase_bi. mat_r is accepted for
+    signature parity and never written by this Hermitian body.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_integrals_threshold`
+       * :c:data:`mo_num`
+       * :c:data:`n_int`
+       * :c:data:`n_states`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`splash_pq`
+
+ 
+.. c:function:: void kernel_accumulate(void)
+
+
+    File : :file:`selectors_kernel/selection_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_accumulate(istate, e_pert, alpha_h_psi, pt2_data)
+
+
+    Accumulates the PT2 and variance contribution of one candidate
+    (state istate) into pt2_data: the Hermitian accounting exactly as
+    it stood inline in fill_buffer_$DOUBLE, i.e. the variance term is
+    alpha_h_psi$^2$ and the whole e_pert goes into the PT2.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`fill_buffer_double`
+       * :c:func:`fill_buffer_single`
+       * :c:func:`kernel_check_h`
+
  
 .. c:function:: void kernel_diag(void)
 
@@ -328,6 +518,7 @@ Subroutines / functions
        * :c:func:`get_d0`
        * :c:func:`get_d1`
        * :c:func:`kernel_check_h`
+       * :c:func:`splash_p`
 
     Calls:
 
@@ -377,6 +568,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`kernel_check_h`
+       * :c:func:`splash_p`
 
     Calls:
 
@@ -384,4 +576,42 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`i_h_j`
+
+ 
+.. c:function:: void kernel_weight(void)
+
+
+    File : :file:`selectors_kernel/selection_kernel.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_weight(istate, e_pert, coef, psi_h_alpha, alpha_h_psi, s_weight, c0, is_cfg, w)
+
+
+    Updates w with the selection weight of one candidate (state
+    istate): the weight_selection cases exactly as they stood inline in
+    fill_buffer_$DOUBLE (energy selection: min with e_pert weighted;
+    case 5: the alpha_h_psi$^2$ variance selection; case 6: the
+    coefficient selection; the CFG variants divide by c0), plus the
+    force-include of candidates with e_pert > 1d-8.
+    
+    psi_h_alpha is unused by the Hermitian arms; it stays in the
+    signature, which the two body sets share.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+       * :c:data:`weight_selection`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`fill_buffer_double`
+       * :c:func:`fill_buffer_single`
+       * :c:func:`kernel_check_h`
 

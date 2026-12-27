@@ -171,6 +171,15 @@ implementation shared by the Hermitian and TC paths. Behaviour is preserved
    8/8 in both orders, and every run must exit 0 — `| tee` hides the
    program's status, so the exit code is checked explicitly. Done: 8/8
    forward and reverse, rc=0; commits per the user's one-per-fix rule.
+    **Restart-path suspect for T6 (found in T5b/E1)**: on read-back TC
+    wavefunctions the stored `psi_coef` is the right coefficient vector, so
+    the core sort key (c_R squared) and the TC key (the |c_L*c_R| product)
+    diverge on ~99 % of positions; harmless to every closed gate (all runs
+    start at N_det=1; in memory `psi_coef = |l*r|` before the sorts) but
+    any `read_wf=True` restart path is affected. Two operational traps:
+    `touch` does not re-run IRPF90 provider bodies, and ninja never
+    regenerates `data/executables` (use
+    `scripts/module/create_executables_list.sh`).
 5. **T2 — Inventory.** One TSV: each TC file → duplicate / near-copy /
    unique, built / not built, test coverage, keep / archive. Produces the D5
    deletion list and the T5 semantic-diff shortlist. Done; re-generated in
@@ -323,11 +332,11 @@ All commands run in the T0 worktree after `source quantum_package.rc`.
   kernel step: recomputing the serial pivoted Cholesky at 1e-12 on 25 AOs
   costs >40 min (measured), so a fresh TC run must never recompute it.
 - **A3** After each task, the frozen energies hold: ≤2e-7 on the
-  deterministic cases (`11`, `31`), ≤1e-6 on the stochastic `13` (its
-  `N_det` wanders at fixed energy; repeats reach 2.1e-7). Measured worst
-  across tasks: 9.5e-8 (`31/Ne`), i.e. the band is real OpenMP/Davidson
-  reduction noise, not slack; 1e-8 is met by no case. The bats tolerance,
-  2e-4, is a floor, not the target.
+  deterministic cases (`11`, `31`), and on the stochastic `13` within the
+  measured determinism band of its protocol (7-draw distribution under the
+  restored fork semantics: mean +1.36e-7 on the pin, std 1.9e-6, width
+  5.7e-6 — the earlier 2.1e-7 band was a 3-draw underestimate). 1e-8 is
+  met by no case. The bats tolerance, 2e-4, is a floor, not the target.
 - **A4** τ=0: zero Jastrow, H2O/cc-pVDZ, `qp run fci` and the TC driver
   agree to |ΔE| < 1e-10 on the same determinant list. Measured 7.1e-14
   (H2O, N_det = 2815) and 6.7e-16 (H2, closed space); the check asserts the

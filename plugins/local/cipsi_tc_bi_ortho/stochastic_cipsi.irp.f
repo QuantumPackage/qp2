@@ -36,7 +36,7 @@ subroutine run_pouet
 end
 ! ---
 
-subroutine run_stochastic_cipsi
+subroutine run_stochastic_cipsi_tc_bi_ortho
   use sizet
 
   BEGIN_DOC
@@ -140,7 +140,7 @@ subroutine run_stochastic_cipsi
     call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
     call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, int(N_det,4))
 !    call print_mol_properties()
-    call write_cipsi_json(pt2_data,pt2_data_err)
+    call write_cipsi_json_tc_bi_ortho(pt2_data,pt2_data_err)
 
     if (qp_stop()) exit
 

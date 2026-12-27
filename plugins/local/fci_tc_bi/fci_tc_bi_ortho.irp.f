@@ -98,9 +98,9 @@ subroutine run_cipsi_tc()
   call json_init('fci_tc_bi_ortho')
 
   if(do_pt2) then
-    call run_stochastic_cipsi()
+    call run_stochastic_cipsi_tc_bi_ortho()
   else
-    call run_cipsi()
+    call run_cipsi_tc_bi_ortho()
   endif
 
 

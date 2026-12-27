@@ -3,6 +3,7 @@
 program kernel_check_h
  use sizet
  use bitmasks
+ use selection_types
  implicit none
  BEGIN_DOC
  ! Unit check of the Hermitian body set of the CIPSI selection kernel
@@ -36,16 +37,23 @@ program kernel_check_h
 
  integer(size_t) :: i, j, n
  integer :: degree, n_skip
+ integer :: ws, icfg, ws_save
  integer(bit_kind), allocatable :: dets(:,:,:)
  double precision, allocatable :: fock_diag_tmp(:,:)
  double precision :: vl, vr, vd, vh
  double precision :: err, max_lr, max_diag
+ type(pt2_type) :: pt2_ref, pt2_hook
+ double precision :: e_pert(N_states), coef(N_states)
+ double precision :: psi_h_alpha, alpha_h_psi, s_weight(N_states,N_states)
+ double precision :: c0(N_states), w_hook, w_ref
+ logical :: is_cfg
 
  ! the wave function stored in the EZFIO file, not a fresh one
  read_wf = .True.
  touch read_wf
  PROVIDE N_int mo_num
  PROVIDE N_det psi_det
+ PROVIDE N_states weight_selection c0_weight
 
  if (N_det < 1) then
    print *, 'FAIL kernel_check_h: no determinant in the EZFIO file'
@@ -112,5 +120,84 @@ program kernel_check_h
    stop 1
  endif
  print *, 'PASS kernel_diag == i_H_j diagonal'
+
+ ! Ruling 5: the two hooks the driver calls per candidate and state.
+ ! The Hermitian bodies must reproduce, bit for bit, the code that
+ ! stood inline in fill_buffer_$DOUBLE; the references below are that
+ ! same code evaluated on the same inputs.
+ call pt2_alloc(pt2_ref, N_states)
+ call pt2_alloc(pt2_hook, N_states)
+ e_pert = 0.d0
+ e_pert(1) = -1.2345678901234d-3
+ if (N_states > 1) e_pert(2) = 5.d-8
+ coef = 0.d0
+ coef(1) = 0.37d0
+ psi_h_alpha = 0.111d0
+ alpha_h_psi = 0.222d0
+ s_weight = 0.d0
+ s_weight(1,1) = 1.3d0
+ c0 = 0.d0
+ c0(1) = 2.1d0
+ ws_save = weight_selection
+
+ ! accumulate: the variance term alpha_h_psi^2 and the whole e_pert
+ pt2_ref % pt2 = 0.d0
+ pt2_ref % variance = 0.d0
+ pt2_hook % pt2 = 0.d0
+ pt2_hook % variance = 0.d0
+ pt2_ref % variance(1) = pt2_ref % variance(1) + alpha_h_psi * alpha_h_psi
+ pt2_ref % pt2(1)      = pt2_ref % pt2(1)      + e_pert(1)
+ call kernel_accumulate(1, e_pert, alpha_h_psi, pt2_hook)
+ if (pt2_hook % pt2(1) /= pt2_ref % pt2(1) .or. &
+     pt2_hook % variance(1) /= pt2_ref % variance(1)) then
+   print *, 'FAIL kernel_check_h: kernel_accumulate /= the inline accounting'
+   stop 1
+ endif
+
+ ! weight: every case, CFG and not, plus both force-include branches
+ do ws = 0, 6
+   weight_selection = ws
+   touch weight_selection
+   do icfg = 0, 1
+     is_cfg = (icfg == 1)
+     w_hook = -0.5d0
+     call kernel_weight(1, e_pert, coef, psi_h_alpha, alpha_h_psi, &
+         s_weight, c0, is_cfg, w_hook)
+     w_ref = -0.5d0
+     select case (ws)
+       case(5)
+         if (is_cfg) then
+           w_ref = min(w_ref, - alpha_h_psi * alpha_h_psi * s_weight(1,1)) &
+             / c0(1)
+         else
+           w_ref = min(w_ref, - alpha_h_psi * alpha_h_psi * s_weight(1,1))
+         endif
+       case(6)
+         if (is_cfg) then
+           w_ref = min(w_ref,- coef(1) * coef(1) * s_weight(1,1)) &
+             / c0(1)
+         else
+           w_ref = min(w_ref,- coef(1) * coef(1) * s_weight(1,1))
+         endif
+       case default
+         if (is_cfg) then
+           w_ref = min(w_ref, e_pert(1) * s_weight(1,1)) / c0(1)
+         else
+           w_ref = min(w_ref, e_pert(1) * s_weight(1,1))
+         endif
+     end select
+     if (e_pert(1) > 1d-8) then
+       w_ref = -huge(1.0)
+     endif
+     if (w_hook /= w_ref) then
+       print *, 'FAIL kernel_check_h: kernel_weight /= the inline weight, case ', ws
+       stop 1
+     endif
+   enddo
+ enddo
+ weight_selection = ws_save
+ touch weight_selection
+ print *, 'PASS kernel_accumulate == the inline accounting'
+ print *, 'PASS kernel_weight == the inline weight (cases 0-6, CFG on/off, force-include both branches)'
 
 end

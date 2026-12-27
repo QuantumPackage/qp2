@@ -1,4 +1,4 @@
-subroutine write_cipsi_json(pt2_data, pt2_data_err)
+subroutine write_cipsi_json_tc_bi_ortho(pt2_data, pt2_data_err)
     use selection_types
     use qp_json, only: json_add
     implicit none

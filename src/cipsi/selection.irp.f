@@ -97,6 +97,7 @@ subroutine select_connected(i_generator,E0,pt2_data,b,subset,csubset)
 
   double precision, allocatable  :: fock_diag_tmp(:,:)
 
+  PROVIDE do_singles_selection
   if (csubset == 0) return
 
   allocate(fock_diag_tmp(2,mo_num+1))
@@ -109,8 +110,11 @@ subroutine select_connected(i_generator,E0,pt2_data,b,subset,csubset)
       particle_mask(k,1) = iand(generators_bitmask(k,1,s_part), not(psi_det_generators(k,1,i_generator)) )
       particle_mask(k,2) = iand(generators_bitmask(k,2,s_part), not(psi_det_generators(k,2,i_generator)) )
   enddo
-  if ((subset == 1).and.(sum(hole_mask(:,2)) == 0_bit_kind)) then
-     ! No beta electron to excite
+  if ((subset == 1).and.(sum(hole_mask(:,2)) == 0_bit_kind) &
+      .and. do_singles_selection) then
+     ! No beta electron to excite, and the singles are selected:
+     ! do_singles_selection is .False. for the transcorrelated kernel,
+     ! whose fork never ported select_singles (T5b).
      call select_singles(i_generator,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_data,b)
   endif
   call select_singles_and_doubles(i_generator,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_data,b,subset,csubset)
@@ -207,7 +211,8 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   integer(bit_kind), allocatable        :: minilist(:, :, :), fullminilist(:, :, :)
   logical, allocatable                  :: banned(:,:,:), bannedOrb(:,:)
   double precision, allocatable         :: coef_fullminilist_rev(:,:)
-  double precision, allocatable         :: mat(:,:,:)
+  double precision, allocatable, target :: mat(:,:,:), mat_r(:,:,:)
+  double precision, pointer             :: mat_r_p(:,:,:)
   double precision, allocatable         :: hij_cache(:,:)
 
 
@@ -216,6 +221,7 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   PROVIDE psi_bilinear_matrix_transp_rows_loc psi_bilinear_matrix_transp_columns
   PROVIDE psi_selectors_coef_transp psi_det_sorted_order
   PROVIDE banned_excitation
+  PROVIDE kernel_is_hermitian
 
   monoAdo = .true.
   monoBdo = .true.
@@ -362,6 +368,17 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   allocate(banned(mo_num, mo_num,2), bannedOrb(mo_num, 2))
   allocate(mat(N_states, mo_num, mo_num))
   allocate(hij_cache(mo_num, mo_num))
+  ! The second numerator of the selection kernel.  Hermitian: mat_r is
+  ! the same object as mat (the alias is bound once, outside the hot
+  ! loop) and the Hermitian get_d0/1/2 bodies never write it.
+  ! Transcorrelated: the two numerators are distinct objects, both
+  ! filled by the transcorrelated get_d0/1/2 bodies of kernel_tc.
+  if (kernel_is_hermitian) then
+    mat_r_p => mat
+  else
+    allocate(mat_r(N_states, mo_num, mo_num))
+    mat_r_p => mat_r
+  endif
   maskInd = -1
 
   do s1 = 1, 2
@@ -563,9 +580,9 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
             call spot_isinwf(mask, fullminilist, i_generator, fullinteresting(0), banned, fullMatch, fullinteresting)
             if(fullMatch) cycle
 
-            call splash_pq(mask, sp, minilist, i_generator, interesting(0), bannedOrb, banned, mat, hij_cache, interesting)
+            call splash_pq(mask, sp, minilist, i_generator, interesting(0), bannedOrb, banned, mat, hij_cache, interesting, mat_r_p)
 
-            call fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat, mat)
+            call fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat, mat_r_p)
           end if
 
 
@@ -580,6 +597,7 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
   enddo
   deallocate(preinteresting, prefullinteresting, interesting, fullinteresting)
   deallocate(banned, bannedOrb, mat, hij_cache)
+  if (.not. kernel_is_hermitian) deallocate(mat_r)
 end subroutine
 
 BEGIN_TEMPLATE
@@ -623,7 +641,7 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
   double precision :: s_weight(N_states,N_states)
   logical :: is_cfg
   PROVIDE dominant_dets_of_cfgs N_dominant_dets_of_cfgs thresh_sym excitation_ref hf_bitmask elec_alpha_num
-  PROVIDE kernel_is_hermitian kernel_e0
+  PROVIDE kernel_is_hermitian kernel_e0 pt2_en_root
   ! Hoisted out of the candidate loops.  A character comparison in the inner
   ! loops compiles to a call to _gfortran_compare_string per (p1,p2) pair and
   ! was ~5% of the PT2 walk on the benzene fixture.
@@ -692,7 +710,11 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
       endif
 
       val = maxval(abs(mat(1:N_states, p1, p2)))
-      if( val == 0d0) cycle
+      ! Ruling 6: the fork does not skip here (its MANU comment:
+      ! <I|H|J> = 0 does not imply <I|H_tc|J> = 0, and the candidate's
+      ! coef = alpha_h_psi/delta_E still feeds the overlap), so the
+      ! transcorrelated path keeps zero-numerator candidates.
+      if( val == 0d0 .and. kernel_is_hermitian) cycle
       if ($IS_DOUBLE) then
         call apply_particles(mask, s1, p1, s2, p2, det, ok, N_int)
       else
@@ -823,33 +845,67 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
       logical :: do_diag
       do_diag = .False.
 
-      do istate=1,N_states
-        delta_E = kernel_e0(istate) - Hii + E_shift
-        ! The numerator pair of the selection kernel (T5a).  The Hermitian
-        ! kernel binds mat_l and mat_r to the same array, so psi_h_alpha and
-        ! alpha_h_psi are the same double and their sum is twice the element,
-        ! bit for bit: the arithmetic below is unchanged.
-        psi_h_alpha = mat_l(istate, p1, p2)
-        alpha_h_psi = mat_r(istate, p1, p2)
-        if (dabs(alpha_h_psi) < mo_integrals_threshold) cycle
+      ! Hand-unswitched EN-root gate (T5b).  pt2_en_root is a
+      ! run-constant provider, so the branch lives outside the istate
+      ! loop: the .True. arm below is the shifted Epstein-Nesbet root
+      ! exactly as it stood before T5b (PT2_DECODE_FASTPATH.md freezes
+      ! that instruction stream), the .False. arm is the transcorrelated
+      ! plain quotient of the fork's selection.irp.f:927-934, token for
+      ! token.  The fork's selection_tc sign filter is deliberately NOT
+      ! ported: it is a plugin-only keyword (tc_keywords/selection_tc)
+      ! whose provider cannot appear in core source; it stays a lazy,
+      ! unread symbol at its default 0.
+      if (pt2_en_root) then
+        do istate=1,N_states
+          delta_E = kernel_e0(istate) - Hii + E_shift
+          ! The numerator pair of the selection kernel (T5a).  The Hermitian
+          ! kernel binds mat_l and mat_r to the same array, so psi_h_alpha and
+          ! alpha_h_psi are the same double and their sum is twice the element,
+          ! bit for bit: the arithmetic below is unchanged.
+          psi_h_alpha = mat_l(istate, p1, p2)
+          alpha_h_psi = mat_r(istate, p1, p2)
+          ! Ruling 6: the guard is absent from the fork; the
+          ! transcorrelated path keeps small-|alpha| candidates.
+          if (dabs(alpha_h_psi) < mo_integrals_threshold &
+              .and. kernel_is_hermitian) cycle
 
-        val = psi_h_alpha + alpha_h_psi
-        tmp = dsqrt(delta_E * delta_E + val * val)
-        if (delta_E < 0.d0) then
-            tmp = -tmp
-        endif
+          val = psi_h_alpha + alpha_h_psi
+          tmp = dsqrt(delta_E * delta_E + val * val)
+          if (delta_E < 0.d0) then
+              tmp = -tmp
+          endif
 
-        !e_pert(istate) = alpha_h_psi * alpha_h_psi / (E0(istate) - Hii)
-        e_pert(istate) = 0.5d0 * (tmp - delta_E)
+          !e_pert(istate) = alpha_h_psi * alpha_h_psi / (E0(istate) - Hii)
+          e_pert(istate) = 0.5d0 * (tmp - delta_E)
 
-        if (dabs(alpha_h_psi) > 1.d-4) then
-          coef(istate) = e_pert(istate) / alpha_h_psi
-        else
-          coef(istate) = alpha_h_psi / delta_E
-        endif
-      enddo
+          if (dabs(alpha_h_psi) > 1.d-4) then
+            coef(istate) = e_pert(istate) / alpha_h_psi
+          else
+            coef(istate) = alpha_h_psi / delta_E
+          endif
+        enddo
+      else
+        do istate=1,N_states
+          delta_E = kernel_e0(istate) - Hii + E_shift
+          psi_h_alpha = mat_l(istate, p1, p2)
+          alpha_h_psi = mat_r(istate, p1, p2)
+          val = 4.d0 * psi_h_alpha * alpha_h_psi
+          tmp = dsqrt(delta_E * delta_E + val)
+          e_pert(istate) = 0.25 * val / delta_E
+          if(dsqrt(tmp).gt.1.d-4.and.dabs(psi_h_alpha).gt.1.d-4)then
+           coef(istate)   = e_pert(istate) / psi_h_alpha
+          else
+           coef(istate)   = alpha_h_psi / delta_E
+          endif
+        enddo
+      endif
 
-      do_diag = sum(dabs(coef)) > 0.001d0 .and. N_states > 1
+      do_diag = sum(dabs(coef)) > 0.001d0 .and. N_states > 1 &
+          .and. kernel_is_hermitian
+      ! The 2x2 block re-diagonalisation is symmetric; its biorthogonal
+      ! analogue would need a non-symmetric eigensolve of size
+      ! N_states+1, and no reference pins its numbers, so it stays
+      ! strictly Hermitian (T5a design, risk 3).
       !do_diag = .False.
 
       double precision :: eigvalues(N_states+1)
@@ -900,8 +956,11 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
         alpha_h_psi = mat_r(istate, p1, p2)
 
         pt2_data % overlap(:,istate) = pt2_data % overlap(:,istate) + coef(:) * coef(istate)
-        pt2_data % variance(istate)  = pt2_data % variance(istate) + alpha_h_psi * alpha_h_psi
-        pt2_data % pt2(istate)       = pt2_data % pt2(istate)      + e_pert(istate)
+        ! The PT2/variance accounting and the selection weight are
+        ! kernel semantics (Ruling 5, two hooks): each closure links
+        ! its own bodies of the same names, as for kernel_diag. The
+        ! overlap line is kernel-independent and stays here.
+        call kernel_accumulate(istate, e_pert, alpha_h_psi, pt2_data)
 
 !!!DEBUG
 !        delta_E = E0(istate) - Hii + E_shift
@@ -922,45 +981,8 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
 !        endif
 !!!DEBUG
 
-        select case (weight_selection)
-
-          case(5)
-            ! Variance selection
-            if (is_cfg) then
-              w = min(w, - alpha_h_psi * alpha_h_psi * s_weight(istate,istate)) &
-                / c0_weight(istate)
-            else
-              w = min(w, - alpha_h_psi * alpha_h_psi * s_weight(istate,istate))
-            endif
-
-          case(6)
-            if (is_cfg) then
-              w = min(w,- coef(istate) * coef(istate) * s_weight(istate,istate)) &
-                / c0_weight(istate)
-            else
-              w = min(w,- coef(istate) * coef(istate) * s_weight(istate,istate))
-            endif
-
-          case default
-            ! Energy selection
-            if (is_cfg) then
-              w = min(w, e_pert(istate) * s_weight(istate,istate)) / c0_weight(istate)
-            else
-!              if(dabs(e_pert(istate) * s_weight(istate,istate)).gt.1.d-5)then
-!              print*,w,e_pert(istate) * s_weight(istate,istate)
-!              endif
-              w = min(w, e_pert(istate) * s_weight(istate,istate))
-!              if(dabs(e_pert(istate) * s_weight(istate,istate)).gt.1.d-5)then
-!              print*,w
-!              endif
-            endif
-
-        end select
-
-        ! To force the inclusion of determinants with a positive pt2 contribution
-        if (e_pert(istate) > 1d-8) then
-          w = -huge(1.0)
-        endif
+        call kernel_weight(istate, e_pert, coef, mat_l(istate, p1, p2), &
+            alpha_h_psi, s_weight, c0_weight, is_cfg, w)
 
       end do
 
@@ -1012,7 +1034,7 @@ single ; do p1=1,mo_num ; enddo ; p2=1            ;       ; .False. ;;
 
 END_TEMPLATE
 
-subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting)
+subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting, mat_r)
  use sizet
   use bitmasks
   implicit none
@@ -1020,6 +1042,10 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
 ! Computes the contributions A(r,s) by
 ! comparing the external determinant to all the internal determinants det(i).
 ! an applying two particles (r,s) to the mask.
+!
+! mat_r carries the second numerator of a non-Hermitian kernel; the
+! Hermitian get_d0/get_d1/get_d2 bodies accept it and never write it
+! (the caller binds it to mat), the transcorrelated ones fill it.
   END_DOC
 
   integer, intent(in)            :: sp
@@ -1029,6 +1055,7 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
   logical, intent(inout)         :: bannedOrb(mo_num, 2), banned(mo_num, mo_num, 2)
   double precision, intent(inout) :: mat(N_states, mo_num, mo_num)
   double precision, intent(inout) :: hij_cache(mo_num, mo_num)
+  double precision, intent(inout) :: mat_r(N_states, mo_num, mo_num)
 
   integer(size_t)                :: i, ii, j, k, l
   integer(size_t)                :: h(0:2,2), p(0:4,2)
@@ -1036,8 +1063,9 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
   integer(bit_kind)              :: perMask(N_int, 2), mobMask(N_int, 2), negMask(N_int, 2)
   integer(bit_kind)             :: phasemask(N_int,2)
 
-  PROVIDE psi_selectors_coef_l psi_selectors_coef_transp psi_det_sorted
+  PROVIDE psi_selectors_coef_lr psi_selectors_coef_transp psi_det_sorted
   mat = 0d0
+  mat_r = 0d0
   p=0
 
   do i=1,N_int
@@ -1096,11 +1124,11 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
 
         call get_mask_phase(psi_det_sorted(1,1,interesting(i)), phasemask,N_int)
         if(nt == 4) then
-          call get_d2(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_l(1, interesting(i)))
+          call get_d2(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_lr(1, 1, interesting(i)), mat_r)
         else if(nt == 3) then
-          call get_d1(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_l(1, interesting(i)))
+          call get_d1(det(1,1,i), phasemask, bannedOrb, banned, mat, mask, h, p, sp, psi_selectors_coef_lr(1, 1, interesting(i)), mat_r)
         else
-          call get_d0(det(1,1,i), phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, psi_selectors_coef_l(1, interesting(i)))
+          call get_d0(det(1,1,i), phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, psi_selectors_coef_lr(1, 1, interesting(i)), mat_r)
         end if
     else if(nt == 4) then
         call bitstring_to_list_in_selection(mobMask(1,1), p(1,1), p(0,1), N_int)
@@ -1132,561 +1160,6 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
   end do
 
 end
-
-
-subroutine get_d2(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
- use sizet
-  use bitmasks
-  implicit none
-  BEGIN_DOC
-  ! nt == 4 case of splash_pq: the internal determinant
-  ! occupies 4 orbitals not in the two-hole mask. Adds to
-  ! mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-  ! alpha = mask + (r, s) with (r, s) among the 4 orbitals;
-  ! the element is a two-electron integral (or difference
-  ! of two) signed by get_phase_bi.
-  END_DOC
-
-  integer(bit_kind), intent(in) :: mask(N_int, 2), gen(N_int, 2)
-  integer(bit_kind), intent(in) :: phasemask(N_int,2)
-  logical, intent(in) :: bannedOrb(mo_num, 2), banned(mo_num, mo_num,2)
-  double precision, intent(in) :: coefs(N_states)
-  double precision, intent(inout) :: mat(N_states, mo_num, mo_num)
-  integer, intent(in) :: sp
-  integer(size_t), intent(in) :: h(0:2,2), p(0:4,2)
-
-  double precision, external :: get_phase_bi, mo_two_e_integral
-
-  integer(size_t) :: puti, putj, tip
-  integer :: i, j, k, ma, mi
-  integer(size_t) :: h1, h2, p1, p2
-  integer :: i1, i2
-  double precision :: hij, phase
-
-  integer, parameter:: turn2d(2,3,4) = reshape((/0,0, 0,0, 0,0,  3,4, 0,0, 0,0,  2,4, 1,4, 0,0,  2,3, 1,3, 1,2 /), (/2,3,4/))
-  integer, parameter :: turn2(2) = (/2, 1/)
-  integer, parameter :: turn3(2,3) = reshape((/2,3,  1,3, 1,2/), (/2,3/))
-
-  integer :: bant
-  bant = 1
-
-  PROVIDE mo_integrals_threshold
-  tip = p(0,1) * p(0,2)
-
-  ma = sp
-  if(p(0,1) > p(0,2)) ma = 1
-  if(p(0,1) < p(0,2)) ma = 2
-  mi = mod(ma, 2) + 1
-
-  if(sp == 3) then
-    if(ma == 2) bant = 2
-
-    if(tip == 3) then
-      puti = p(1, mi)
-      if(bannedOrb(puti, mi)) return
-      h1 = h(1, ma)
-      h2 = h(2, ma)
-
-      do i = 1, 3
-        putj = p(i, ma)
-        if(banned(putj,puti,bant)) cycle
-        i1 = turn3(1,i)
-        i2 = turn3(2,i)
-        p1 = p(i1, ma)
-        p2 = p(i2, ma)
-
-        hij = mo_two_e_integral(p1, p2, h1, h2) - mo_two_e_integral(p2, p1, h1, h2)
-        if (dabs(hij) < mo_integrals_threshold) cycle
-
-        hij = hij * get_phase_bi(phasemask, ma, ma, h1, p1, h2, p2, N_int)
-
-        if(ma == 1) then
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, putj, puti) = mat(k, putj, puti) + coefs(k) * hij
-          enddo
-        else
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, puti, putj) = mat(k, puti, putj) + coefs(k) * hij
-          enddo
-        end if
-      end do
-    else
-      h1 = h(1,1)
-      h2 = h(1,2)
-      do j = 1,2
-        putj = p(j, 2)
-        if(bannedOrb(putj, 2)) cycle
-        p2 = p(turn2(j), 2)
-        do i = 1,2
-          puti = p(i, 1)
-
-          if(banned(puti,putj,bant) .or. bannedOrb(puti,1)) cycle
-          p1 = p(turn2(i), 1)
-
-          hij = mo_two_e_integral(p1, p2, h1, h2)
-          if (dabs(hij) > mo_integrals_threshold) then
-            hij = hij * get_phase_bi(phasemask, 1, 2, h1, p1, h2, p2, N_int)
-            !DIR$ LOOP COUNT AVG(4)
-            do k=1,N_states
-              mat(k, puti, putj) = mat(k, puti, putj) + coefs(k) * hij
-            enddo
-          endif
-        end do
-      end do
-    end if
-
-  else
-    if(tip == 0) then
-      h1 = h(1, ma)
-      h2 = h(2, ma)
-      do i=1,3
-        puti = p(i, ma)
-        if(bannedOrb(puti,ma)) cycle
-        do j=i+1,4
-          putj = p(j, ma)
-          if(bannedOrb(putj,ma)) cycle
-          if(banned(puti,putj,1)) cycle
-
-          i1 = turn2d(1, i, j)
-          i2 = turn2d(2, i, j)
-          p1 = p(i1, ma)
-          p2 = p(i2, ma)
-          hij = mo_two_e_integral(p1, p2, h1, h2) - mo_two_e_integral(p2,p1, h1, h2)
-          if (dabs(hij) < mo_integrals_threshold) cycle
-
-          hij = hij * get_phase_bi(phasemask, ma, ma, h1, p1, h2, p2, N_int)
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, puti, putj) = mat(k, puti, putj) +coefs(k) * hij
-          enddo
-        end do
-      end do
-    else if(tip == 3) then
-      h1 = h(1, mi)
-      h2 = h(1, ma)
-      p1 = p(1, mi)
-      do i=1,3
-        puti = p(turn3(1,i), ma)
-        if(bannedOrb(puti,ma)) cycle
-        putj = p(turn3(2,i), ma)
-        if(bannedOrb(putj,ma)) cycle
-        if(banned(puti,putj,1)) cycle
-        p2 = p(i, ma)
-
-        hij = mo_two_e_integral(p1, p2, h1, h2)
-        if (dabs(hij) < mo_integrals_threshold) cycle
-
-        hij = hij * get_phase_bi(phasemask, mi, ma, h1, p1, h2, p2, N_int)
-        if (puti < putj) then
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, puti, putj) = mat(k, puti, putj) + coefs(k) * hij
-          enddo
-        else
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, putj, puti) = mat(k, putj, puti) + coefs(k) * hij
-          enddo
-        endif
-      end do
-    else ! tip == 4
-      puti = p(1, sp)
-      putj = p(2, sp)
-      if(.not. banned(puti,putj,1)) then
-        p1 = p(1, mi)
-        p2 = p(2, mi)
-        h1 = h(1, mi)
-        h2 = h(2, mi)
-        hij = (mo_two_e_integral(p1, p2, h1, h2) - mo_two_e_integral(p2,p1, h1, h2))
-        if (hij /= 0.d0) then
-          hij = hij * get_phase_bi(phasemask, mi, mi, h1, p1, h2, p2, N_int)
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, puti, putj) = mat(k, puti, putj) + coefs(k) * hij
-          enddo
-        end if
-      end if
-    end if
-  end if
-end
-
-
-subroutine get_d1(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
- use sizet
-  use bitmasks
-  implicit none
-  BEGIN_DOC
-  ! nt == 3 case of splash_pq: the internal determinant
-  ! occupies 3 orbitals not in the two-hole mask. Adds to
-  ! mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-  ! alpha = mask + (r, s) with one of (r, s) among the 3
-  ! orbitals; the element is a two-electron integral with
-  ! a fixed orbital, or i_h_j when both are among them.
-  END_DOC
-
-  integer(bit_kind), intent(in)  :: mask(N_int, 2), gen(N_int, 2)
-  integer(bit_kind), intent(in)  :: phasemask(N_int,2)
-  logical, intent(in)            :: bannedOrb(mo_num, 2), banned(mo_num, mo_num,2)
-  integer(bit_kind)              :: det(N_int, 2)
-  double precision, intent(in)   :: coefs(N_states)
-  double precision, intent(inout) :: mat(N_states, mo_num, mo_num)
-  integer, intent(in)            :: sp
-  integer(size_t), intent(in)    :: h(0:2,2), p(0:4,2)
-
-  double precision, external     :: get_phase_bi, mo_two_e_integral
-  logical                        :: ok
-
-  logical, allocatable           :: lbanned(:,:)
-  integer(size_t)                :: puti, putj
-  integer                        :: ma, mi, s1, s2, j
-  integer(size_t)                :: i, i1, i2
-  integer(size_t)                :: hfix, pfix, h1, h2, p1, p2, l
-  integer                        :: k
-  integer(size_t)                :: ib
-
-  integer, parameter             :: turn2(2) = (/2,1/)
-  integer, parameter             :: turn3(2,3) = reshape((/2,3,  1,3, 1,2/), (/2,3/))
-
-  integer                        :: bant
-  double precision, allocatable :: hij_cache1(:,:)
-  double precision               :: hij, tmp_row(N_states, mo_num), tmp_row2(N_states, mo_num)
-  PROVIDE mo_integrals_map N_int
-
-  allocate (lbanned(mo_num, 2))
-  allocate (hij_cache1(mo_num,2))
-  lbanned = bannedOrb
-
-  do i=1, p(0,1)
-    lbanned(p(i,1), 1) = .true.
-  end do
-  do i=1, p(0,2)
-    lbanned(p(i,2), 2) = .true.
-  end do
-
-  ma = 1
-  if(p(0,2) >= 2) ma = 2
-  mi = turn2(ma)
-
-  bant = 1
-
-  if(sp == 3) then
-    !move MA
-    if(ma == 2) bant = 2
-    puti = p(1,mi)
-    hfix = h(1,ma)
-    p1 = p(1,ma)
-    p2 = p(2,ma)
-    if(.not. bannedOrb(puti, mi)) then
-            call get_mo_two_e_integrals(hfix, p1, p2, int(mo_num,size_t), &
-                                  hij_cache1(1,1), mo_integrals_map)
-            call get_mo_two_e_integrals(hfix, p2, p1, int(mo_num,size_t), &
-                                  hij_cache1(1,2), mo_integrals_map)
-      tmp_row = 0d0
-      do putj=1, hfix-1
-        if(lbanned(putj, ma)) cycle
-        if(banned(putj, puti,bant)) cycle
-        hij = hij_cache1(putj,1) - hij_cache1(putj,2)
-        if (hij /= 0.d0) then
-          hij = hij * get_phase_bi(phasemask, ma, ma, putj, p1, hfix, p2, N_int)
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            tmp_row(k,putj) = tmp_row(k,putj) + hij * coefs(k)
-          enddo
-        endif
-      end do
-      do putj=hfix+1, mo_num
-        if(lbanned(putj, ma)) cycle
-        if(banned(putj, puti,bant)) cycle
-        hij = hij_cache1(putj,2) - hij_cache1(putj,1)
-        if (hij /= 0.d0) then
-          hij = hij * get_phase_bi(phasemask, ma, ma, hfix, p1, putj, p2, N_int)
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            tmp_row(k,putj) = tmp_row(k,putj) + hij * coefs(k)
-          enddo
-        endif
-      end do
-
-      if(ma == 1) then
-        mat(1:N_states,1:mo_num,puti) = mat(1:N_states,1:mo_num,puti) + tmp_row(1:N_states,1:mo_num)
-      else
-        do l=1,mo_num
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k,puti,l) = mat(k,puti,l) + tmp_row(k,l)
-          enddo
-        enddo
-      end if
-    end if
-
-    !MOVE MI
-    pfix = p(1,mi)
-    tmp_row = 0d0
-    tmp_row2 = 0d0
-        call get_mo_two_e_integrals(hfix, pfix, p1, int(mo_num,size_t), &
-                                hij_cache1(1,1), mo_integrals_map)
-        call get_mo_two_e_integrals(hfix, pfix, p2, int(mo_num,size_t), &
-                                hij_cache1(1,2), mo_integrals_map)
-    putj = p1
-    do puti=1,mo_num !HOT
-      if(lbanned(puti,mi)) cycle
-      !p1 fixed
-      putj = p1
-      if(.not. banned(putj,puti,bant)) then
-        hij = hij_cache1(puti,2)
-        if (hij /= 0.d0) then
-          hij = hij * get_phase_bi(phasemask, ma, mi, hfix, p2, puti, pfix, N_int)
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            tmp_row(k,puti) = tmp_row(k,puti) + hij * coefs(k)
-          enddo
-        endif
-      end if
-!    enddo
-!
-      putj = p2
-!    do puti=1,mo_num !HOT
-      if(.not. banned(putj,puti,bant)) then
-        hij = hij_cache1(puti,1)
-        if (hij /= 0.d0) then
-          hij = hij * get_phase_bi(phasemask, ma, mi, hfix, p1, puti, pfix, N_int)
-          do k=1,N_states
-            tmp_row2(k,puti) = tmp_row2(k,puti) + hij * coefs(k)
-          enddo
-        endif
-      end if
-    end do
-
-    if(mi == 1) then
-      mat(:,:,p1) = mat(:,:,p1) + tmp_row(:,:)
-      mat(:,:,p2) = mat(:,:,p2) + tmp_row2(:,:)
-    else
-      do l=1,mo_num
-        !DIR$ LOOP COUNT AVG(4)
-        do k=1,N_states
-          mat(k,p1,l) = mat(k,p1,l) + tmp_row(k,l)
-          mat(k,p2,l) = mat(k,p2,l) + tmp_row2(k,l)
-        enddo
-      enddo
-    end if
-
-  else  ! sp /= 3
-
-    if(p(0,ma) == 3) then
-      do i=1,3
-        hfix = h(1,ma)
-        puti = p(i, ma)
-        p1 = p(turn3(1,i), ma)
-        p2 = p(turn3(2,i), ma)
-      call get_mo_two_e_integrals(hfix, p1, p2, int(mo_num,size_t), &
-                                  hij_cache1(1,1), mo_integrals_map)
-      call get_mo_two_e_integrals(hfix, p2, p1, int(mo_num,size_t), &
-                                  hij_cache1(1,2), mo_integrals_map)
-        tmp_row = 0d0
-        do putj=1,hfix-1
-          if(banned(putj,puti,1)) cycle
-          if(lbanned(putj,ma)) cycle
-          hij = hij_cache1(putj,1) - hij_cache1(putj,2)
-          if (hij /= 0.d0) then
-            hij = hij * get_phase_bi(phasemask, ma, ma, putj, p1, hfix, p2, N_int)
-            tmp_row(:,putj) = tmp_row(:,putj) + hij * coefs(:)
-          endif
-        end do
-        do putj=hfix+1,mo_num
-          if(banned(putj,puti,1)) cycle
-          if(lbanned(putj,ma)) cycle
-          hij = hij_cache1(putj,2) - hij_cache1(putj,1)
-          if (hij /= 0.d0) then
-            hij = hij * get_phase_bi(phasemask, ma, ma, hfix, p1, putj, p2, N_int)
-            tmp_row(:,putj) = tmp_row(:,putj) + hij * coefs(:)
-          endif
-        end do
-
-        mat(:, :puti-1, puti) = mat(:, :puti-1, puti) + tmp_row(:,:puti-1)
-        do l=puti,mo_num
-          !DIR$ LOOP COUNT AVG(4)
-          do k=1,N_states
-            mat(k, puti, l) = mat(k, puti,l) + tmp_row(k,l)
-          enddo
-        enddo
-      end do
-    else
-      hfix = h(1,mi)
-      pfix = p(1,mi)
-      p1 = p(1,ma)
-      p2 = p(2,ma)
-      tmp_row = 0d0
-      tmp_row2 = 0d0
-            call get_mo_two_e_integrals(hfix, p1, pfix, int(mo_num,size_t), &
-                                  hij_cache1(1,1), mo_integrals_map)
-            call get_mo_two_e_integrals(hfix, p2, pfix, int(mo_num,size_t), &
-                                  hij_cache1(1,2), mo_integrals_map)
-      putj = p2
-      do puti=1,mo_num
-        if(lbanned(puti,ma)) cycle
-        putj = p2
-        if(.not. banned(puti,putj,1)) then
-          hij = hij_cache1(puti,1)
-          if (hij /= 0.d0) then
-            hij = hij * get_phase_bi(phasemask, mi, ma, hfix, pfix, puti, p1, N_int)
-            !DIR$ LOOP COUNT AVG(4)
-            do k=1,N_states
-              tmp_row(k,puti) = tmp_row(k,puti) + hij * coefs(k)
-            enddo
-          endif
-        end if
-
-        putj = p1
-        if(.not. banned(puti,putj,1)) then
-          hij = hij_cache1(puti,2)
-          if (hij /= 0.d0) then
-            hij = hij * get_phase_bi(phasemask, mi, ma, hfix, pfix, puti, p2, N_int)
-            do k=1,N_states
-              tmp_row2(k,puti) = tmp_row2(k,puti) + hij * coefs(k)
-            enddo
-          endif
-        end if
-      end do
-      mat(:,:p2-1,p2) = mat(:,:p2-1,p2) + tmp_row(:,:p2-1)
-      do l=p2,mo_num
-        !DIR$ LOOP COUNT AVG(4)
-        do k=1,N_states
-          mat(k,p2,l) = mat(k,p2,l) + tmp_row(k,l)
-        enddo
-      enddo
-      mat(:,:p1-1,p1) = mat(:,:p1-1,p1) + tmp_row2(:,:p1-1)
-      do l=p1,mo_num
-        !DIR$ LOOP COUNT AVG(4)
-        do k=1,N_states
-          mat(k,p1,l) = mat(k,p1,l) + tmp_row2(k,l)
-        enddo
-      enddo
-    end if
-  end if
-  deallocate(lbanned,hij_cache1)
-
- !! MONO
-    if(sp == 3) then
-      s1 = 1
-      s2 = 2
-    else
-      s1 = sp
-      s2 = sp
-    end if
-
-    do i1=1,p(0,s1)
-      ib = 1
-      if(s1 == s2) ib = i1+1
-      do i2=ib,p(0,s2)
-        p1 = p(i1,s1)
-        p2 = p(i2,s2)
-        if(bannedOrb(p1, s1) .or. bannedOrb(p2, s2) .or. banned(p1, p2, 1)) cycle
-        call apply_particles(mask, s1, p1, s2, p2, det, ok, N_int)
-        call kernel_elem_l(gen, det, hij)
-        !DIR$ LOOP COUNT AVG(4)
-        do k=1,N_states
-          mat(k, p1, p2) = mat(k, p1, p2) + coefs(k) * hij
-        enddo
-      end do
-    end do
-end
-
-
-
-
-subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, coefs)
- use sizet
-  use bitmasks
-  implicit none
-  BEGIN_DOC
-  ! Case of splash_pq where the internal determinant has
-  ! at most 2 orbitals not in the two-hole mask. Adds to
-  ! mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-  ! alpha = mask + (r, s); the element is a two-electron
-  ! integral signed by get_phase_bi, or i_h_j when (r, s)
-  ! overlaps those orbitals.
-  END_DOC
-
-  integer(bit_kind), intent(in) :: gen(N_int, 2), mask(N_int, 2)
-  integer(bit_kind), intent(in) :: phasemask(N_int,2)
-  logical, intent(in) :: bannedOrb(mo_num, 2), banned(mo_num, mo_num,2)
-  integer(bit_kind) :: det(N_int, 2)
-  double precision, intent(in) :: coefs(N_states)
-  double precision, intent(inout) :: mat(N_states, mo_num, mo_num)
-  integer, intent(in) :: sp
-  integer(size_t), intent(in) :: h(0:2,2), p(0:4,2)
-
-  integer(size_t) :: h1, h2, p1, p2, puti, putj
-  integer :: i, j, k, s
-  double precision :: hij, phase
-  double precision, external :: get_phase_bi, mo_two_e_integral
-  logical :: ok
-
-  integer, parameter :: bant=1
-
-  double precision, intent(inout) :: hij_cache(mo_num, mo_num)
-
-  PROVIDE mo_integrals_threshold
-
-  if(sp == 3) then ! AB
-
-    h1 = p(1,1)
-    h2 = p(1,2)
-        call get_mo_two_e_integrals_ij(h2, h1, int(mo_num,size_t), hij_cache, &
-                                   mo_integrals_map)
-    do p1=1, mo_num
-      if(bannedOrb(p1, 1)) cycle
-      do p2=1, mo_num
-        if(bannedOrb(p2,2)) cycle
-        if(banned(p1, p2, bant)) cycle ! rentable?
-        if(p1 == h1 .or. p2 == h2) then
-          call apply_particles(mask, 1,p1,2,p2, det, ok, N_int)
-          call kernel_elem_l(gen, det, hij)
-        else
-          phase = get_phase_bi(phasemask, 1, 2, h1, p1, h2, p2, N_int)
-          hij = hij_cache(p2,p1) * phase
-        end if
-        if (dabs(hij) < mo_integrals_threshold) cycle
-        !DIR$ LOOP COUNT AVG(4)
-        do k=1,N_states
-          mat(k, p1, p2) = mat(k, p1, p2) + coefs(k) * hij  ! HOTSPOT
-        enddo
-      end do
-    end do
-
-  else ! AA BB
-
-    p1 = p(1,sp)
-    p2 = p(2,sp)
-        call get_mo_two_e_integrals_ij(p2, p1, int(mo_num,size_t), hij_cache, &
-                                   mo_integrals_map)
-    do puti=1, mo_num
-      if (bannedOrb(puti, sp)) cycle
-      do putj=puti+1, mo_num
-        if(bannedOrb(putj, sp)) cycle
-        if(banned(puti, putj, bant)) cycle ! rentable?
-        if(puti == p1 .or. putj == p2 .or. puti == p2 .or. putj == p1) then
-          call apply_particles(mask, sp,puti,sp,putj, det, ok, N_int)
-          call kernel_elem_l(gen, det, hij)
-          if (dabs(hij) < mo_integrals_threshold) cycle
-        else
-          hij = hij_cache(putj,puti) - hij_cache(puti,putj)
-          if (dabs(hij) < mo_integrals_threshold) cycle
-          hij = hij * get_phase_bi(phasemask, sp, sp, puti, p1 , putj, p2, N_int)
-        end if
-        !DIR$ LOOP COUNT AVG(4)
-        do k=1,N_states
-          mat(k, puti, putj) = mat(k, puti, putj) + coefs(k) * hij
-        enddo
-      end do
-    end do
-
-  end if
-
-end
-
 
 subroutine spot_isinwf(mask, det, i_gen, N, banned, fullMatch, interesting)
  use sizet

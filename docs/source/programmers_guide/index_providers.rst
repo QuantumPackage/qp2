@@ -1205,6 +1205,7 @@ Index of Providers
     * :c:data:`psi_selectors` 
     * :c:data:`psi_selectors_coef` 
     * :c:data:`psi_selectors_coef_l` 
+    * :c:data:`psi_selectors_coef_lr` 
     * :c:data:`psi_selectors_coef_r` 
     * :c:data:`psi_selectors_coef_transp` 
     * :c:data:`psi_selectors_diag_h_mat` 
@@ -2082,10 +2083,12 @@ Index of Subroutines/Functions
     * :c:func:`iset_order_big` 
     * :c:func:`isnan` 
     * :c:func:`json_init` 
+    * :c:func:`kernel_accumulate` 
     * :c:func:`kernel_check_h` 
     * :c:func:`kernel_diag` 
     * :c:func:`kernel_elem_l` 
     * :c:func:`kernel_elem_r` 
+    * :c:func:`kernel_weight` 
     * :c:func:`knowles_function` 
     * :c:func:`kronecker_delta` 
     * :c:func:`ks_scf` 

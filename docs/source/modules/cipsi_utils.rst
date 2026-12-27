@@ -924,9 +924,8 @@ Subroutines / functions
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_selectors`
-       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
-       * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
        * :c:data:`pt2_overlap`
        * :c:data:`qp_max_mem`
@@ -1007,7 +1006,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`pt2_e0_denominator`
+       * :c:data:`kernel_e0`
        * :c:data:`pt2_f`
 
     Called by:
@@ -1087,6 +1086,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`kernel_check_h`
        * :c:func:`omp_selection`
        * :c:func:`pt2_omp_walk`
        * :c:func:`pt2_stochastic`
@@ -1390,9 +1390,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`kernel_e0`
        * :c:data:`n_det_generators`
        * :c:data:`nthreads_pt2`
-       * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
@@ -1559,9 +1559,8 @@ Subroutines / functions
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_selectors`
-       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
-       * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
        * :c:data:`pt2_n_teeth`

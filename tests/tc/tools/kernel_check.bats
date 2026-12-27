@@ -47,6 +47,8 @@ function have_prog() {
   [ "$status" -eq 0 ]
   echo "$output" | grep -q 'PASS kernel_elem_l == kernel_elem_r'
   echo "$output" | grep -q 'PASS kernel_diag == i_H_j diagonal'
+  echo "$output" | grep -q 'PASS kernel_accumulate == the inline accounting'
+  echo "$output" | grep -q 'PASS kernel_weight == the inline weight'
 }
 
 @test "transcorrelated kernel at tau=0" {
@@ -80,4 +82,7 @@ function have_prog() {
   [ "$status" -eq 0 ]
   echo "$output" | grep -q 'PASS kernel_elem_l == kernel_elem_r at tau=0'
   echo "$output" | grep -q 'PASS the kernel reproduces the fork values'
+  echo "$output" | grep -q 'PASS psi_det_sorted == psi_det_sorted_tc and the singles elements reproduce the fork values'
+  echo "$output" | grep -q 'PASS kernel_accumulate == the fork split (plain) and core accounting (shifted)'
+  echo "$output" | grep -q 'PASS kernel_weight == the fork weight'
 }

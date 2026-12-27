@@ -268,7 +268,7 @@ Subroutines / functions
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_1013`
+    File : :file:`cipsi/selection.irp.f_template_1035`
 
     .. code:: fortran
 
@@ -312,11 +312,11 @@ Subroutines / functions
        * :c:data:`psi_configuration_hii`
        * :c:data:`psi_det_generators`
        * :c:data:`psi_det_hii`
+       * :c:data:`pt2_en_root`
        * :c:data:`selection_weight`
        * :c:data:`seniority_max`
        * :c:data:`thresh_sym`
        * :c:data:`twice_hierarchy_max`
-       * :c:data:`weight_selection`
 
     Called by:
 
@@ -339,13 +339,15 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
+       * :c:func:`kernel_accumulate`
        * :c:func:`kernel_diag`
+       * :c:func:`kernel_weight`
 
  
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_1013`
+    File : :file:`cipsi/selection.irp.f_template_1035`
 
     .. code:: fortran
 
@@ -389,11 +391,11 @@ Subroutines / functions
        * :c:data:`psi_configuration_hii`
        * :c:data:`psi_det_generators`
        * :c:data:`psi_det_hii`
+       * :c:data:`pt2_en_root`
        * :c:data:`selection_weight`
        * :c:data:`seniority_max`
        * :c:data:`thresh_sym`
        * :c:data:`twice_hierarchy_max`
-       * :c:data:`weight_selection`
 
     Called by:
 
@@ -416,52 +418,9 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
+       * :c:func:`kernel_accumulate`
        * :c:func:`kernel_diag`
-
- 
-.. c:function:: void get_d0(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, coefs)
-
-
-    Case of splash_pq where the internal determinant has
-    at most 2 orbitals not in the two-hole mask. Adds to
-    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-    alpha = mask + (r, s); the element is a two-electron
-    integral signed by get_phase_bi, or i_h_j when (r, s)
-    overlaps those orbitals.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_map`
-       * :c:data:`mo_integrals_threshold`
-       * :c:data:`mo_num`
-       * :c:data:`n_int`
-       * :c:data:`n_states`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`splash_pq`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`apply_particles`
-       * :c:func:`get_mo_two_e_integrals_ij`
-       * :c:func:`kernel_elem_l`
+       * :c:func:`kernel_weight`
 
  
 .. c:function:: void get_d0_reference(void)
@@ -496,50 +455,6 @@ Subroutines / functions
        * :c:func:`i_h_j`
 
  
-.. c:function:: void get_d1(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_d1(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
-
-
-    nt == 3 case of splash_pq: the internal determinant
-    occupies 3 orbitals not in the two-hole mask. Adds to
-    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-    alpha = mask + (r, s) with one of (r, s) among the 3
-    orbitals; the element is a two-electron integral with
-    a fixed orbital, or i_h_j when both are among them.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_map`
-       * :c:data:`mo_num`
-       * :c:data:`n_int`
-       * :c:data:`n_states`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`splash_pq`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`apply_particles`
-       * :c:func:`get_mo_two_e_integrals`
-       * :c:func:`kernel_elem_l`
-
- 
 .. c:function:: void get_d1_reference(void)
 
 
@@ -570,41 +485,6 @@ Subroutines / functions
 
        * :c:func:`apply_particles`
        * :c:func:`i_h_j`
-
- 
-.. c:function:: void get_d2(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_d2(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
-
-
-    nt == 4 case of splash_pq: the internal determinant
-    occupies 4 orbitals not in the two-hole mask. Adds to
-    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-    alpha = mask + (r, s) with (r, s) among the 4 orbitals;
-    the element is a two-electron integral (or difference
-    of two) signed by get_phase_bi.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_threshold`
-       * :c:data:`mo_num`
-       * :c:data:`n_int`
-       * :c:data:`n_states`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`splash_pq`
 
  
 .. c:function:: void get_d2_reference(void)
@@ -1018,6 +898,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`do_singles_selection`
        * :c:data:`generators_bitmask`
        * :c:data:`mo_num`
        * :c:data:`n_int`
@@ -1059,6 +940,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_num`
        * :c:data:`n_det`
        * :c:data:`n_det_selectors`
@@ -1106,6 +988,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`banned_excitation`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_num`
        * :c:data:`n_det`
        * :c:data:`n_det_selectors`
@@ -1156,7 +1039,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
+        subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect, vect_r, i_gen)
 
 
     For the one-hole mask of the generator (hole in spin
@@ -1165,16 +1048,31 @@ Subroutines / functions
     det(i) with at most 3 occupied orbitals not in the
     mask; the count nt of such orbitals selects get_m2
     (nt == 3), get_m1 (nt == 2) or get_m0 (otherwise).
+    
+    vect_r carries the second numerator of a non-Hermitian
+    kernel; the Hermitian arm never writes it (the caller
+    binds it to vect), the transcorrelated arm fills it.
+    In the transcorrelated arm (T5b, D-SING option b) the
+    Hermitian decomposition into two-electron integrals has
+    no transcorrelated analogue, so each candidate element
+    is taken whole through kernel_elem_l/kernel_elem_r --
+    correct but slower; the performance pass is T9. i_gen is
+    the generator index: det(:,:,i) is selector i_gen+i-1,
+    whose metric coefficients are the psi_selectors_coef_l
+    and psi_selectors_coef_r slabs at that index.
 
     Needs:
 
     .. hlist::
        :columns: 3
 
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_num`
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`psi_det_sorted`
+       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_r`
 
     Called by:
 
@@ -1188,11 +1086,14 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`apply_particle`
        * :c:func:`bitstring_to_list`
        * :c:func:`get_m0`
        * :c:func:`get_m1`
        * :c:func:`get_m2`
        * :c:func:`get_mask_phase`
+       * :c:func:`kernel_elem_l`
+       * :c:func:`kernel_elem_r`
 
  
 .. c:function:: void splash_pq(void)
@@ -1202,12 +1103,16 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting)
+        subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting, mat_r)
 
 
     Computes the contributions A(r,s) by
     comparing the external determinant to all the internal determinants det(i).
     an applying two particles (r,s) to the mask.
+    
+    mat_r carries the second numerator of a non-Hermitian kernel; the
+    Hermitian get_d0/get_d1/get_d2 bodies accept it and never write it
+    (the caller binds it to mat), the transcorrelated ones fill it.
 
     Needs:
 
@@ -1218,7 +1123,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`psi_det_sorted`
-       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
 
     Called by:
