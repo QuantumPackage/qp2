@@ -695,7 +695,7 @@ contains
     double precision, intent(in) :: u(3)
     double precision, intent(out) :: y(0:lmax, -lmax:lmax)
 
-    integer :: l, m
+    integer :: l, m, ir
     double precision :: x, yy, zz, rho, pm(0:lmax,0:lmax)
     double precision :: cphi(-lmax:lmax), sphi(-lmax:lmax)
     double precision :: norm, rn
@@ -714,21 +714,23 @@ contains
     ! cos(m phi), sin(m phi) by the addition recurrence
     cphi(0) = 1.d0
     sphi(0) = 0.d0
-    if (rho > 1.d-300) then
-      cphi(1) = x/rho
-      sphi(1) = yy/rho
-    else
-      cphi(1) = 0.d0
-      sphi(1) = 0.d0
+    if (lmax >= 1) then
+      if (rho > 1.d-300) then
+        cphi(1) = x/rho
+        sphi(1) = yy/rho
+      else
+        cphi(1) = 0.d0
+        sphi(1) = 0.d0
+      end if
+      do m = 2, lmax
+        cphi(m) = cphi(m-1)*cphi(1) - sphi(m-1)*sphi(1)
+        sphi(m) = sphi(m-1)*cphi(1) + cphi(m-1)*sphi(1)
+      end do
+      do m = 1, lmax
+        cphi(-m) = cphi(m)
+        sphi(-m) = -sphi(m)
+      end do
     end if
-    do m = 2, lmax
-      cphi(m) = cphi(m-1)*cphi(1) - sphi(m-1)*sphi(1)
-      sphi(m) = sphi(m-1)*cphi(1) + cphi(m-1)*sphi(1)
-    end do
-    do m = 1, lmax
-      cphi(-m) = cphi(m)
-      sphi(-m) = -sphi(m)
-    end do
 
     ! Ptilde_l^m(cos theta), the associated Legendre function without
     ! the Condon-Shortley phase: Ptilde_m^m = (2m-1)!! sin^m theta
@@ -757,8 +759,8 @@ contains
       do m = 1, l
         ! sqrt((2l+1)/(4pi) (l-m)!/(l+m)!) * sqrt(2)
         norm = dble(2*l+1)/ecp_fourpi
-        do rn = 1, m
-          norm = norm/dble(l-m+rn)/dble(l+rn)
+        do ir = 1, m
+          norm = norm/dble(l-m+ir)/dble(l+ir)
         end do
         norm = ecp_sqrt2*sqrt(norm)
         y(l,m) = norm*pm(m,l)*cphi(m)
@@ -1759,7 +1761,8 @@ end
 
   subroutine ecp_check_ylm(n, u, w, maxabs_exp, maxabs_orth, nbad)
     !! Validate the check route's Y_lm before trusting it for G:
-    !!  - ecp_ylm_all against the explicit cartesian formulas, l <= 3;
+    !!  - ecp_ylm_all against the explicit cartesian formulas, l <= 3,
+    !!    including the lmax=0 boundary;
     !!  - orthonormality on the rule: |4 pi sum_i w_i Y_lm Y_l'm' -
     !!    delta| <= tol, which needs degree 2*l <= rule degree.
     implicit none
@@ -1769,11 +1772,16 @@ end
     integer, intent(out) :: nbad
 
     integer :: i, l, m, lp, mp, lmax_c
-    double precision :: y(0:3,-3:3), accu, val, err
+    double precision :: y(0:3,-3:3), y0(0:0,0:0), u0(3)
+    double precision :: accu, val, err
 
     maxabs_exp = 0.d0
     maxabs_orth = 0.d0
     nbad = 0
+    u0 = (/0.3d0, -0.4d0, 0.5d0/)
+    call ecp_ylm_all(0, u0, y0)
+    err = abs(y0(0,0)-ecp_ylm_explicit(0,0,u0))
+    maxabs_exp = max(maxabs_exp,err)
     do i = 1, n
       call ecp_ylm_all(3, u(:,i), y)
       do l = 0, 3
