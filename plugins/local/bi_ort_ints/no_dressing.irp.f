@@ -257,9 +257,9 @@ BEGIN_PROVIDER [double precision, noL_1e_v0, (mo_num, mo_num)]
   if(core_tc_op)then
    logical :: is_i_in_core, core_i, core_j
    do i = 1, mo_num
-    core_i = is_i_in_core(i)
+    core_i = is_i_in_core(int(i,size_t))
     do j = 1, mo_num
-     core_j = is_i_in_core(j)
+     core_j = is_i_in_core(int(j,size_t))
       if(core_i.or.core_j)then
        noL_1e_v0(j,i) = 0.d0
       endif
@@ -373,13 +373,13 @@ BEGIN_PROVIDER [double precision, noL_2e_v0, (mo_num, mo_num, mo_num, mo_num)]
   if(core_tc_op)then
    logical :: is_i_in_core, core_i, core_j, core_k, core_l
    do i = 1, mo_num
-    core_i = is_i_in_core(i)
+    core_i = is_i_in_core(int(i,size_t))
     do j = 1, mo_num
-     core_j = is_i_in_core(j)
+     core_j = is_i_in_core(int(j,size_t))
      do k = 1, mo_num
-      core_k = is_i_in_core(k)
+      core_k = is_i_in_core(int(k,size_t))
       do l = 1, mo_num
-       core_l = is_i_in_core(l)
+       core_l = is_i_in_core(int(l,size_t))
        if(core_i.or.core_j.or.core_k.or.core_l)then
         noL_2e_v0(l,k,j,i) = 0.d0
        endif
@@ -833,7 +833,7 @@ BEGIN_PROVIDER [double precision, noL_1e, (mo_num, mo_num)]
   PROVIDE int2_grad1_u12_bimo_t
   PROVIDE mos_l_in_r_array_transp mos_r_in_r_array_transp
 
-  n_points4 = int(n_points_final_grid, 4)
+  n_points4 = int4_from_size_t(n_points_final_grid)
 
   call wall_time(t0)
   print*, " Providing noL_1e ..."
@@ -963,8 +963,8 @@ BEGIN_PROVIDER [double precision, noL_1e, (mo_num, mo_num)]
     !$OMP END DO
     !$OMP END PARALLEL
 
-    call dgemv( 'T', 4*n_points4, mo_num*mo_num, 2.d0           &
-              , tmp1(1,1,1,1), 4*n_points4                      &
+    call dgemv( 'T', int4_from_size_t(4*int(n_points4,size_t)), int4_from_size_t(int(mo_num,size_t)*mo_num), 2.d0           &
+              , tmp1(1,1,1,1), int4_from_size_t(4*int(n_points4,size_t))                      &
               , tmp2(1,1), 1                                    &
               , 0.d0, noL_1e(1,1), 1)
 
@@ -1057,8 +1057,8 @@ BEGIN_PROVIDER [double precision, noL_1e, (mo_num, mo_num)]
 
     deallocate(tmp_L, tmp_R, tmp_J, tmp_S)
 
-    call dgemm( 'T', 'N', mo_num, mo_num, 5*n_points4, 1.d0                  &
-              , tmp3(1,1,1), 5*n_points4, tmp4(1,1,1), 5*n_points4           &
+    call dgemm( 'T', 'N', mo_num, mo_num, int4_from_size_t(5*int(n_points4,size_t)), 1.d0                  &
+              , tmp3(1,1,1), int4_from_size_t(5*int(n_points4,size_t)), tmp4(1,1,1), int4_from_size_t(5*int(n_points4,size_t))           &
               , 1.d0, noL_1e(1,1), mo_num)
    
     deallocate(tmp3, tmp4)
@@ -1246,8 +1246,8 @@ BEGIN_PROVIDER [double precision, noL_1e, (mo_num, mo_num)]
     !$OMP END DO
     !$OMP END PARALLEL
 
-    call dgemv( 'T', 4*n_points4, mo_num*mo_num, 2.d0           &
-              , tmp1(1,1,1,1), 4*n_points4                      &
+    call dgemv( 'T', int4_from_size_t(4*int(n_points4,size_t)), int4_from_size_t(int(mo_num,size_t)*mo_num), 2.d0           &
+              , tmp1(1,1,1,1), int4_from_size_t(4*int(n_points4,size_t))                      &
               , tmp2(1,1), 1                                    &
               , 0.d0, noL_1e(1,1), 1)
 
@@ -1397,8 +1397,8 @@ BEGIN_PROVIDER [double precision, noL_1e, (mo_num, mo_num)]
 
     deallocate(tmp_L0, tmp_L, tmp_R0, tmp_R, tmp_J, tmp_S)
 
-    call dgemm( 'T', 'N', mo_num, mo_num, 8*n_points4, 1.d0                  &
-              , tmp3(1,1,1), 8*n_points4, tmp4(1,1,1), 8*n_points4           &
+    call dgemm( 'T', 'N', mo_num, mo_num, int4_from_size_t(8*int(n_points4,size_t)), 1.d0                  &
+              , tmp3(1,1,1), int4_from_size_t(8*int(n_points4,size_t)), tmp4(1,1,1), int4_from_size_t(8*int(n_points4,size_t))           &
               , 1.d0, noL_1e(1,1), mo_num)
    
     deallocate(tmp3, tmp4)
@@ -1408,9 +1408,9 @@ BEGIN_PROVIDER [double precision, noL_1e, (mo_num, mo_num)]
   if(core_tc_op)then
    logical :: is_i_in_core, core_i, core_j
    do i = 1, mo_num
-    core_i = is_i_in_core(i)
+    core_i = is_i_in_core(int(i,size_t))
     do j = 1, mo_num
-     core_j = is_i_in_core(j)
+     core_j = is_i_in_core(int(j,size_t))
       if(core_i.or.core_j)then
        noL_1e(j,i) = 0.d0
       endif
@@ -1460,7 +1460,7 @@ BEGIN_PROVIDER [double precision, noL_2e, (mo_num, mo_num, mo_num, mo_num)]
   PROVIDE int2_grad1_u12_bimo_t
   PROVIDE mos_l_in_r_array_transp mos_r_in_r_array_transp
 
-  n_points4 = int(n_points_final_grid, 4)
+  n_points4 = int4_from_size_t(n_points_final_grid)
 
   call wall_time(t0)
   print*, " Providing noL_2e ..."
@@ -1556,9 +1556,9 @@ BEGIN_PROVIDER [double precision, noL_2e, (mo_num, mo_num, mo_num, mo_num)]
     !$OMP END DO
     !$OMP END PARALLEL
 
-    call dgemm( 'T', 'N', n_mo*n_s, n_mo*n_mo, 3*n_points4, 0.5d0    &
-              , tmp1(1,1,1,1), 3*n_points4, int2_grad1_u12_bimo_t(1,1,1,1), 3*n_points4 &
-              , 0.d0, X(1,1,1,1), n_mo*ns)
+    call dgemm( 'T', 'N', int4_from_size_t(int(n_mo,size_t)*n_s), int4_from_size_t(int(n_mo,size_t)*n_mo), int4_from_size_t(3*int(n_points4,size_t)), 0.5d0    &
+              , tmp1(1,1,1,1), int4_from_size_t(3*int(n_points4,size_t)), int2_grad1_u12_bimo_t(1,1,1,1), int4_from_size_t(3*int(n_points4,size_t)) &
+              , 0.d0, X(1,1,1,1), int4_from_size_t(int(n_mo,size_t)*ns))
 
     do t = 1, n_mo
       !$OMP PARALLEL DO DEFAULT(NONE) PRIVATE(q, ipoint)      &
@@ -1570,9 +1570,9 @@ BEGIN_PROVIDER [double precision, noL_2e, (mo_num, mo_num, mo_num, mo_num)]
         enddo
       enddo
       !$OMP END PARALLEL DO
-      call dgemm( 'T', 'N', n_mo*n_s, n_mo, n_points4, 0.5d0  &
+      call dgemm( 'T', 'N', int4_from_size_t(int(n_mo,size_t)*n_s), n_mo, n_points4, 0.5d0  &
                 , tmp2(1,1,1), n_points4, tmp3(1,1), n_points4  &
-                , 1.d0, X(1,1,1,t), n_mo*ns)
+                , 1.d0, X(1,1,1,t), int4_from_size_t(int(n_mo,size_t)*ns))
     enddo
 
     !$OMP PARALLEL               &
@@ -1611,13 +1611,13 @@ BEGIN_PROVIDER [double precision, noL_2e, (mo_num, mo_num, mo_num, mo_num)]
    logical :: is_i_in_core, core_i, core_j, core_k, core_l
    integer :: j,k,l
    do i = 1, mo_num
-    core_i = is_i_in_core(i)
+    core_i = is_i_in_core(int(i,size_t))
     do j = 1, mo_num
-     core_j = is_i_in_core(j)
+     core_j = is_i_in_core(int(j,size_t))
      do k = 1, mo_num
-      core_k = is_i_in_core(k)
+      core_k = is_i_in_core(int(k,size_t))
       do l = 1, mo_num
-       core_l = is_i_in_core(l)
+       core_l = is_i_in_core(int(l,size_t))
        if(core_i.or.core_j.or.core_k.or.core_l)then
         noL_2e(l,k,j,i) = 0.d0
        endif

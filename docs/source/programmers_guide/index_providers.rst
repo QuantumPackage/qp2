@@ -1805,6 +1805,7 @@ Index of Subroutines/Functions
     * :c:func:`get_excitation_degree_vector_single_or_exchange`
     * :c:func:`get_excitation_degree_vector_single_or_exchange_verbose`
     * :c:func:`get_excitation_general`
+    * :c:func:`get_excitation_general_cc`
     * :c:func:`get_excitation_spin`
     * :c:func:`get_fock_matrix_spin`
     * :c:func:`get_holes_general`
@@ -1837,6 +1838,7 @@ Index of Subroutines/Functions
     * :c:func:`get_phase`
     * :c:func:`get_phase_bi`
     * :c:func:`get_phase_general`
+    * :c:func:`get_phase_general_cc`
     * :c:func:`get_phasemask_bit`
     * :c:func:`get_pseudo_inverse`
     * :c:func:`get_pseudo_inverse_complex`

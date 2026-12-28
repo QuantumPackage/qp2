@@ -78,7 +78,7 @@ subroutine htilde_mu_mat_bi_ortho_slow(key_j, key_i, Nint, hmono, htwoe, hthree,
     else if((degree == 1) .and. (elec_num .gt. 2) .and. three_e_4_idx_term) then
       call single_htilde_three_body_ints_bi_ort_slow(Nint, key_j, key_i, hthree)
     else if((degree == 0) .and. (elec_num .gt. 2) .and. three_e_3_idx_term) then
-      call diag_htc_bi_orth_3e_brute(Nint, key_i, hthree)
+      call diag_htc_bi_orth_3e_brute_no_opt(Nint, key_i, hthree)
     endif
   endif
 

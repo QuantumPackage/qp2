@@ -38,7 +38,8 @@ BEGIN_PROVIDER [ logical, ao_tc_sym_two_e_pot_in_map ]
   integer                        :: kk, m, j1, i1, lmax
   character*(64)                 :: fmt
 
-  integral = ao_tc_sym_two_e_pot(1,1,1,1)
+  integral = ao_tc_sym_two_e_pot(int(1,size_t),int(1,size_t), &
+       int(1,size_t),int(1,size_t))
 
   double precision               :: map_mb
 

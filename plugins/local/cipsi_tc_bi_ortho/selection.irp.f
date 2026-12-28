@@ -236,7 +236,8 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
     do l_a=psi_bilinear_matrix_columns_loc(j), psi_bilinear_matrix_columns_loc(j+1)-1
       i = psi_bilinear_matrix_rows(l_a)
       if (nt + exc_degree(i) <= 4) then
-        idx = psi_det_sorted_tc_order(psi_bilinear_matrix_order(l_a))
+        idx = int(psi_det_sorted_tc_order( &
+             psi_bilinear_matrix_order(l_a)),size_t)
         ! Removed to avoid introducing determinants already presents in the wf
         !if (psi_average_norm_contrib_sorted_tc(idx) > norm_thr) then
           indices(k) = idx
@@ -261,9 +262,9 @@ subroutine select_singles_and_doubles(i_generator, hole_mask, particle_mask, foc
       i = psi_bilinear_matrix_transp_columns(l_a)
       if (exc_degree(i) < 3) cycle
       if (nt + exc_degree(i) <= 4) then
-        idx = psi_det_sorted_tc_order(                                  &
+        idx = int(psi_det_sorted_tc_order(                              &
             psi_bilinear_matrix_order(                               &
-            psi_bilinear_matrix_transp_order(l_a)))
+            psi_bilinear_matrix_transp_order(l_a))),size_t)
         ! Removed to avoid introducing determinants already presents in the wf
         !if(psi_average_norm_contrib_sorted_tc(idx) > norm_thr) then
           indices(k) = idx

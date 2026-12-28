@@ -222,7 +222,7 @@ subroutine main()
 
 
   call wall_time(wall_ttime0)
-  call sum_A_At(int_2e_ao(1,1,1,1), ao_num*ao_num)
+  call sum_A_At(int_2e_ao(1,1,1,1), int(ao_num,size_t)*ao_num)
   call wall_time(wall_ttime1)
   write(*,"(A,2X,F15.7)") ' wall time of A + A.T (sec) = ', wall_ttime1 - wall_ttime0
 

@@ -18,7 +18,7 @@ subroutine provide_no_2e(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in_r, 
 
   integer(size_t)              :: ipoint
   integer                       :: p, q, s, t, i
-  integer                       :: n_grid4
+  integer                       :: n_grid4, n_grid4_x4, n_mo2_4
   double precision              :: t0, t1
   double precision, allocatable :: tmpO(:), tmpJ(:,:)
   double precision, allocatable :: tmpA(:,:,:), tmpB(:,:,:)
@@ -28,7 +28,9 @@ subroutine provide_no_2e(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in_r, 
 
   call wall_time(t0)
 
-  n_grid4 = int(n_grid, 4)
+  n_grid4 = int4_from_size_t(n_grid)
+  n_grid4_x4 = int4_from_size_t(4*int(n_grid4,size_t))
+  n_mo2_4 = int4_from_size_t(int(n_mo,size_t)*n_mo)
 
   if(ne_a .eq. ne_b) then
 
@@ -129,13 +131,13 @@ subroutine provide_no_2e(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in_r, 
     deallocate(tmpO, tmpJ, tmpA, tmpB)
 
 
-    call dgemm( 'T', 'N', n_mo*n_mo, n_mo*n_mo, 4*n_grid4, 0.5d0  &
-              , tmpC(1,1,1,1), 4*n_grid4, tmpD(1,1,1,1), 4*n_grid4 &
-              , 0.d0, tmpE(1,1,1,1), n_mo*n_mo)
+    call dgemm( 'T', 'N', n_mo2_4, n_mo2_4, n_grid4_x4, 0.5d0  &
+              , tmpC(1,1,1,1), n_grid4_x4, tmpD(1,1,1,1), n_grid4_x4 &
+              , 0.d0, tmpE(1,1,1,1), n_mo2_4)
 
     deallocate(tmpC, tmpD)
 
-    call sum_a_at(tmpE, n_mo*n_mo)
+    call sum_a_at(tmpE, int(n_mo,size_t)*n_mo)
 
     !$OMP PARALLEL            &
     !$OMP DEFAULT(NONE)       &
@@ -281,13 +283,13 @@ subroutine provide_no_2e(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in_r, 
     deallocate(tmpO, tmpJ, tmpA, tmpB)
 
 
-    call dgemm( 'T', 'N', n_mo*n_mo, n_mo*n_mo, 4*n_grid4, 0.5d0  &
-              , tmpC(1,1,1,1), 4*n_grid4, tmpD(1,1,1,1), 4*n_grid4 &
-              , 0.d0, tmpE(1,1,1,1), n_mo*n_mo)
+    call dgemm( 'T', 'N', n_mo2_4, n_mo2_4, n_grid4_x4, 0.5d0  &
+              , tmpC(1,1,1,1), n_grid4_x4, tmpD(1,1,1,1), n_grid4_x4 &
+              , 0.d0, tmpE(1,1,1,1), n_mo2_4)
 
     deallocate(tmpC, tmpD)
 
-    call sum_a_at(tmpE, n_mo*n_mo)
+    call sum_a_at(tmpE, int(n_mo,size_t)*n_mo)
 
     !$OMP PARALLEL            &
     !$OMP DEFAULT(NONE)       &
@@ -340,13 +342,15 @@ subroutine provide_no_2e_tmp(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in
 
   integer(size_t)              :: ipoint
   integer                       :: p, q, s, t, i
-  integer                       :: n_grid4
+  integer                       :: n_grid4, n_grid4_x4, n_mo2_4
   double precision              :: t0, t1
 
 
   call wall_time(t0)
 
-  n_grid4 = int(n_grid, 4)
+  n_grid4 = int4_from_size_t(n_grid)
+  n_grid4_x4 = int4_from_size_t(4*int(n_grid4,size_t))
+  n_mo2_4 = int4_from_size_t(int(n_mo,size_t)*n_mo)
 
   if(ne_a .eq. ne_b) then
 
@@ -440,11 +444,11 @@ subroutine provide_no_2e_tmp(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in
     !$OMP END PARALLEL
 
 
-    call dgemm( 'T', 'N', n_mo*n_mo, n_mo*n_mo, 4*n_grid4, 0.5d0  &
-              , tmpC(1,1,1,1), 4*n_grid4, tmpD(1,1,1,1), 4*n_grid4 &
-              , 0.d0, tmpE(1,1,1,1), n_mo*n_mo)
+    call dgemm( 'T', 'N', n_mo2_4, n_mo2_4, n_grid4_x4, 0.5d0  &
+              , tmpC(1,1,1,1), n_grid4_x4, tmpD(1,1,1,1), n_grid4_x4 &
+              , 0.d0, tmpE(1,1,1,1), n_mo2_4)
 
-    call sum_a_at(tmpE, n_mo*n_mo)
+    call sum_a_at(tmpE, int(n_mo,size_t)*n_mo)
 
     !$OMP PARALLEL            &
     !$OMP DEFAULT(NONE)       &
@@ -581,11 +585,11 @@ subroutine provide_no_2e_tmp(n_grid, n_mo, ne_a, ne_b, wr1, mos_l_in_r, mos_r_in
     !$OMP END PARALLEL
 
 
-    call dgemm( 'T', 'N', n_mo*n_mo, n_mo*n_mo, 4*n_grid4, 0.5d0  &
-              , tmpC(1,1,1,1), 4*n_grid4, tmpD(1,1,1,1), 4*n_grid4 &
-              , 0.d0, tmpE(1,1,1,1), n_mo*n_mo)
+    call dgemm( 'T', 'N', n_mo2_4, n_mo2_4, n_grid4_x4, 0.5d0  &
+              , tmpC(1,1,1,1), n_grid4_x4, tmpD(1,1,1,1), n_grid4_x4 &
+              , 0.d0, tmpE(1,1,1,1), n_mo2_4)
 
-    call sum_a_at(tmpE, n_mo*n_mo)
+    call sum_a_at(tmpE, int(n_mo,size_t)*n_mo)
 
     !$OMP PARALLEL            &
     !$OMP DEFAULT(NONE)       &

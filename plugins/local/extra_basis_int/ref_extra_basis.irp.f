@@ -24,6 +24,7 @@ subroutine ref_overlap
 end
 
 subroutine ref_pot
+ use sizet
  implicit none
  integer :: i,j
  double precision :: integral, C_center(3), mu_in
@@ -34,13 +35,14 @@ subroutine ref_pot
  mu_in = 1.d10
  do i = 1, ao_num
   do j = 1, ao_num
-   integral = NAI_pol_mult_erf_ao(i, j, mu_in, C_center)
+   integral = NAI_pol_mult_erf_ao(int(i,size_t), int(j,size_t), mu_in, C_center)
    write(34,*)j,i,integral
   enddo
  enddo
 end
 
 subroutine ref_pot_mixed
+ use sizet
  implicit none
  integer ::i,j
  double precision :: integral, C_center(3), mu_in
@@ -51,7 +53,7 @@ subroutine ref_pot_mixed
  mu_in = 1.d10
  do i=1, 5
   do j = 6, ao_num
-   integral = NAI_pol_mult_erf_ao(i, j, mu_in, C_center)
+   integral = NAI_pol_mult_erf_ao(int(i,size_t), int(j,size_t), mu_in, C_center)
    write(34,*)integral
   enddo
  enddo
@@ -117,6 +119,7 @@ subroutine ref_pot_ne_extra_mixed
 end
 
 subroutine ref_v_ee_mixed_direct
+ use sizet
  implicit none
  integer :: i,j,k,l
  double precision :: ao_two_e_integral
@@ -124,7 +127,8 @@ subroutine ref_v_ee_mixed_direct
   do j = 1, 15
    do k = 16, ao_num
     do l = 16, ao_num
-     write(33,*)ao_two_e_integral(i, j, k, l)
+     write(33,*)ao_two_e_integral( &
+          int(i,size_t),int(j,size_t),int(k,size_t),int(l,size_t))
     enddo
    enddo
   enddo
@@ -133,6 +137,7 @@ subroutine ref_v_ee_mixed_direct
 end
 
 subroutine ref_v_ee_mixed_exchange
+ use sizet
  implicit none
  integer :: i,j,k,l
  double precision :: ao_two_e_integral
@@ -140,7 +145,8 @@ subroutine ref_v_ee_mixed_exchange
   do j = 16, ao_num
    do k = 1, 15
     do l = 16, ao_num
-     write(33,*)ao_two_e_integral(i, j, k, l)
+     write(33,*)ao_two_e_integral( &
+          int(i,size_t),int(j,size_t),int(k,size_t),int(l,size_t))
     enddo
    enddo
   enddo

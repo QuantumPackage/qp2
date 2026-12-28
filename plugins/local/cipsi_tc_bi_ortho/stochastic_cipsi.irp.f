@@ -80,7 +80,7 @@ subroutine run_stochastic_cipsi_status(status, reason)
   threshold_generators = 1.d0
   SOFT_TOUCH threshold_generators
 
-  rss = memory_of_double(N_states)*4.d0
+  rss = memory_of_double(int(N_states,size_t))*4.d0
   call check_mem(rss, irp_here)
 
   allocate(zeros(N_states),E_tc(N_states), norm(N_states))
@@ -127,7 +127,7 @@ subroutine run_stochastic_cipsi_status(status, reason)
     print*,pt2_max
     write(*,'(A)')  '--------------------------------------------------------------------------------'
 
-    to_select = int(sqrt(dble(N_states))*dble(N_det)*selection_factor)
+    to_select = int(sqrt(dble(N_states))*dble(N_det)*selection_factor,size_t)
     to_select = max(int(N_states_diag, size_t), to_select)
 
     print*,'E_tc = ',E_tc
