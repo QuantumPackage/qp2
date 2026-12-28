@@ -2029,4 +2029,3 @@ Subroutines / functions
 
        * :c:func:`f_hf_valence_ab`
        * :c:func:`give_f_ii_val_ab`
-

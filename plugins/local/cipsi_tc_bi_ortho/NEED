@@ -5,4 +5,7 @@ mpi
 perturbation
 iterations
 csf
-tc_bi_ortho
+bi_ortho
+tc_hamiltonian
+tc_keywords
+davidson_keywords

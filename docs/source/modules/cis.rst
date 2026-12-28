@@ -513,4 +513,3 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`connected_to_hf`
        * :c:func:`fill_h_apply_buffer_no_selection`
-

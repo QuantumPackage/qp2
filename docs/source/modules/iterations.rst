@@ -170,6 +170,7 @@ Subroutines / functions
 
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
     Calls:
 
@@ -232,6 +233,7 @@ Subroutines / functions
 
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
     Calls:
 
@@ -264,14 +266,6 @@ Subroutines / functions
        * :c:data:`pg_n_col`
        * :c:data:`s2_eig`
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`run_cipsi_status`
-       * :c:func:`run_stochastic_cipsi_status`
-
 
 .. c:function:: void print_summary_tc(void)
 
@@ -295,3 +289,10 @@ Subroutines / functions
        * :c:data:`only_expected_s2`
        * :c:data:`s2_eig`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`kernel_cipsi_print_summary`
+       * :c:func:`tc_pt2_status`

@@ -8,35 +8,27 @@
 biortho
 ======
 
-Unit test module for the biorthogonal (left and right) eigensolver
-utilities of the core ``utils`` module: :c:func:`diag_nonsym_bi`
-(``src/utils/linear_algebra.irp.f``) and the ``bi_ortho_*`` routines
-(``src/utils/biortho.irp.f``), plus the two T3c fixes of
-:c:func:`diag_nonsym_right` and the legacy scaling contract of
-``non_hermit_dav``'s ``non_hrmt_real_diag``.
+Unit test module for the biorthogonal (left and right) eigensolver utilities.
+:c:func:`diag_nonsym_bi` and :c:func:`diag_nonsym_right` remain in
+``src/utils/linear_algebra.irp.f``; the ``bi_ortho_*`` routines moved to
+``src/bi_ortho/biortho.irp.f``. The module contains no library code, only the
+program ``test_biortho``.
 
-This module contains no library code, only the program
-``test_biortho``, which builds six synthetic cases (diagonalisable
-non-symmetric, complex pair, defective Jordan block, degenerate
-eigenvalues, ``diag_nonsym_right`` pair adjacency, wrapper scaling),
-prints one ``PASS case_x`` line per case, and exits non-zero when one
-fails. It reads no EZFIO file and no keyword: the binary is run directly
-by ``src/biortho/05.biortho.bats``.
+The program builds five synthetic cases (a-e): diagonalisable non-symmetric
+matrices, a complex pair, a defective Jordan block, degenerate eigenvalues,
+and ``diag_nonsym_right`` pair adjacency. It prints one ``PASS case_x`` line
+per case and exits non-zero when one fails. It reads no EZFIO file and no
+keyword; ``src/biortho/05.biortho.bats`` runs the binary directly.
 
-Why not in ``utils`` directly: ``src/utils/NEED`` is empty while
-``src/utils/EZFIO.cfg`` exists, so the generated
-``src/utils/ezfio_interface.irp.f`` PROVIDEs ``ezfio_filename`` and uses
-``mpi_master``. A program inside ``utils`` forces that module through
-IRPF90, where neither entity resolves; giving ``utils`` the
-``ezfio_files`` it needs would close the cycle
-``utils -> ezfio_files -> utils`` (``src/ezfio_files/NEED`` lists
-``utils``). ``biortho`` NEEDs ``utils`` and ``ezfio_files`` instead.
+``biortho`` NEEDs ``bi_ortho ezfio_files tc_keywords``. ``bi_ortho`` carries
+``utils`` transitively, so the linear-algebra routines remain available.
+``tc_keywords`` is the interim provider carrier for the ``bi_ortho`` library
+until T7; the former ``non_hermit_dav`` dependency and the stale case-f text
+were removed because no such case exists.
 
-Case f additionally calls ``non_hrmt_real_diag``, so ``NEED`` also lists
-``tc_keywords`` and ``non_hermit_dav``. That dependency is the price of
-testing the wrapper's legacy scaling where it lives; when T7 removes the
-plugins, case f goes with it and ``NEED`` drops back to
-``utils ezfio_files``.
+The test module stays separate from ``utils`` directly: ``src/utils/NEED`` is
+empty while ``src/utils/EZFIO.cfg`` exists, and adding ``ezfio_files`` to
+``utils`` would close the ``utils -> ezfio_files -> utils`` cycle.
 
 
 
@@ -353,4 +345,3 @@ Subroutines / functions
        * :c:func:`tb_case_b`
        * :c:func:`tb_case_d`
        * :c:func:`tb_case_e`
-

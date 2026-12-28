@@ -350,4 +350,3 @@ Subroutines / functions
        * :c:func:`map_unique`
        * :c:func:`trexio_assert`
        * :c:func:`two_e_integrals_index`
-

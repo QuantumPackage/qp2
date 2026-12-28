@@ -1036,4 +1036,3 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_energy`
        * :c:data:`psi_energy`
-

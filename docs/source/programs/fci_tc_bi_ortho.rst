@@ -66,6 +66,7 @@ fci_tc_bi_ortho
  .. hlist::
     :columns: 3
 
+    * :c:func:`json_init`
     * :c:func:`run_cipsi_tc`
     * :c:func:`write_int`
 

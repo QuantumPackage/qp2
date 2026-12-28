@@ -6,22 +6,17 @@
 # `bats 13.fci_tc_bi_ortho.bats` alone is valid on a clean tests/work, and it
 # still takes the fast path when 11 and 31 ran first, as in the A2 order.
 #
-# D-e: the old extraction grepped 'E(before) +rPT2   =', a header that this
-# tree never prints (and in BRE the parentheses are literal). What is printed,
-# once per state and per CIPSI iteration, is
-#   ` E+rPT2          =   -74.971049840223          +/-    1.1E-006`
-# so the pattern below anchors on that leading space and `tail -1` keeps the
-# last line, i.e. the final answer of the run. stdout is the only source
-# today because neither fci_tc_bi_ortho nor diagonalize_tc_h calls json_init:
-# AGENTS.md §9 says stdout is not a contract. T6/T8 replaces this extraction
-# by a JSON record (/results/fci_tc_bi_ortho/...), not by a stricter grep.
+# T6c: the final E+rPT2 is read from the TC JSON method record.  The shared
+# /results/cipsi history remains available, while
+# /results/tc_bi_ortho/states/extrapolated_energy is the exact final summary
+# quantity used by this assertion.  stdout is only the human log.
 source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
 
 # Self-sufficiency helper: recreate O_tc_scf only when it is missing,
 # replaying 11.tc_scf.bats' protocol for O verbatim (cc-pcvdz, `-m 3`, SCF,
-# then the tc_keywords/jastrow/hamiltonian block and tc_scf). The marker is
+# then the tc_hamiltonian/hamiltonian block and tc_scf). The marker is
 # the tc_scf scalar, which only a completed 11 writes.
 # usage: ensure_tc_scf <case> [extra create_ezfio args...]
 function ensure_tc_scf() {
@@ -35,12 +30,12 @@ function ensure_tc_scf() {
   qp create_ezfio -b cc-pcvdz "${case}.xyz" -o "$ezfio" "$@"
   qp run scf
 
-  qp set tc_keywords tc_integ_type numeric
-  qp set jastrow env_type Sum_Gauss
+  qp set tc_hamiltonian tc_integ_type numeric
+  qp set tc_hamiltonian env_type Sum_Gauss
   qp set hamiltonian mu_erf 0.87
-  qp set jastrow j1e_type None
-  qp set jastrow env_coef "[1.]"
-  qp set jastrow env_expo "[1.5]"
+  qp set tc_hamiltonian j1e_type None
+  qp set tc_hamiltonian env_coef "[1.]"
+  qp set tc_hamiltonian env_expo "[1.5]"
 
   qp run tc_scf | tee "${ezfio}.tc_scf.out"
   return 0
@@ -49,13 +44,16 @@ function ensure_tc_scf() {
 function run_O() {
   ensure_tc_scf O -m 3
   qp set_file O_tc_scf
-  FILE=O_tc_scf/tc_bi_ortho/psi_l_coef_bi_ortho.gz
+  FILE=O_tc_scf/bi_ortho/psi_l_coef_bi_ortho.gz
   if test -f "$FILE"; then
-    rm O_tc_scf/tc_bi_ortho/psi*
+    rm O_tc_scf/bi_ortho/psi*
   fi
   qp set determinants n_det_max 20000
   file=${EZFIO_FILE}.fci_tc_bi_ortho.out
-  qp run fci_tc_bi_ortho | tee $file
+  qp run fci_tc_bi_ortho > "$file" 2>&1
+  rc=$?
+  cat "$file"
+  test "$rc" -eq 0
   # Re-pinned in T1b at base c9af922d from the run this file performs
   # (forward/A2 order, binaries of 2026-12-17 12:32-12:33):
   #   -74.971156353262742   (N_det = 25064, stopped on |PT2| = 6.9e-5 < pt2_max)
@@ -66,7 +64,10 @@ function run_O() {
   #   reproduced by today's code to +3.25e-5, so this re-pin is a provenance
   #   refresh, not a correction: no drift of the PT2 path was found.
   eref=-74.971156353262742
-  energy="$(grep -E '^ E\+rPT2 +=' "$file" | tail -1 | sed -E 's/^ *E\+rPT2 *= *//; s/ .*//')"
+  energy="$(python3 "$QP_ROOT/tests/tc/tools/json_extract.py" \
+    "$EZFIO_FILE" fci_tc_bi_ortho \
+    results/tc_bi_ortho/states/extrapolated_energy --index 0 \
+    --copy "${EZFIO_FILE}.fci_tc_bi_ortho.json")"
   eq $energy $eref 1e-4
 }
 

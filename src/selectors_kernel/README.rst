@@ -60,3 +60,12 @@ transcorrelated one is
 ``plugins/local/fci_tc_bi/kernel_check_tc.irp.f`` (it lives in the module
 that hosts the transcorrelated executable, whose closure is the complete
 one); the bats case driving both is ``tests/tc/tools/kernel_check.bats``.
+
+The same one-body-set-per-closure mechanism carries the eight CIPSI loop
+hooks (``kernel_cipsi_diag_first``, ``kernel_cipsi_diag``,
+``kernel_cipsi_truncate``, ``kernel_cipsi_prepare_pt2``,
+``kernel_cipsi_print_summary``, ``kernel_cipsi_after_iter``,
+``kernel_cipsi_copy``, ``kernel_cipsi_finalize``): the Hermitian bodies
+below are token-verbatim ports of the code inline in the core loops, the
+transcorrelated bodies are in
+``plugins/local/fci_tc_bi/kernel_loop_tc.irp.f`` (T6a).

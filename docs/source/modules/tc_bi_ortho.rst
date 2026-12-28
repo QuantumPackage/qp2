@@ -11,35 +11,6 @@ No README.rst in this module; the providers and
 subroutines below are documented from the irpf90 man pages.
 
 
-EZFIO parameters
-----------------
-
-.. option:: psi_l_coef_bi_ortho
-
-    Coefficients for the left wave function
-
-
-.. option:: psi_r_coef_bi_ortho
-
-    Coefficients for the right wave function
-
-
-.. option:: tc_gs_energy
-
-    TC GS Energy
-
-
-.. option:: tc_gs_var
-
-    TC GS VAR
-
-
-
-Programs
---------
-
- * :ref:`diagonalize_tc_h`
-
 Providers
 ---------
 
@@ -2337,6 +2308,66 @@ Subroutines / functions
        * :c:data:`psi_r_coef_bi_ortho`
 
 
+.. c:function:: void diagonalize_tc_h(void)
+
+
+    File : :file:`diagonalize_tc_h.irp.f`
+
+    .. code:: fortran
+
+        subroutine diagonalize_tc_h
+
+
+
+    TODO : Reads psi_det in the EZFIO folder and prints out the left- and right-eigenvectors together
+           with the energy. Saves the left-right wave functions at the end.
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`n_det`
+       * :c:data:`n_int`
+       * :c:data:`n_states`
+       * :c:data:`pruning`
+       * :c:data:`read_wf`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_diag`
+       * :c:func:`write_int`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`pruning`
+       * :c:data:`read_wf`
+
+
 .. c:function:: void direct_sym_3_e_int(void)
 
 
@@ -3237,4 +3268,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`htilde_mu_mat_opt_bi_ortho`
-

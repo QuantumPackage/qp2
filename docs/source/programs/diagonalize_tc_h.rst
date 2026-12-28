@@ -41,6 +41,7 @@ diagonalize_tc_h
  .. hlist::
     :columns: 3
 
+    * :c:func:`json_init`
     * :c:func:`routine_diag`
     * :c:func:`write_int`
 

@@ -1080,12 +1080,13 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`kernel_check_h`
+       * :c:func:`kernel_check_tc`
        * :c:func:`omp_selection`
        * :c:func:`pt2_omp_walk`
        * :c:func:`pt2_stochastic`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
 
 .. c:function:: void pt2_dealloc(void)
@@ -1111,6 +1112,7 @@ Subroutines / functions
        * :c:func:`pt2_stochastic`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
 
 .. c:function:: void pt2_deserialize(void)
@@ -1573,8 +1575,10 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`kernel_cipsi_final_pt2`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
     Calls:
 
@@ -1766,4 +1770,3 @@ Subroutines / functions
        * :c:data:`pt2_match_weight`
        * :c:data:`threshold_davidson_pt2`
        * :c:data:`variance_match_weight`
-

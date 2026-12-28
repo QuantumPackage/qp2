@@ -1106,4 +1106,3 @@ Subroutines / functions
 
        * :c:func:`lock_io`
        * :c:func:`unlock_io`
-

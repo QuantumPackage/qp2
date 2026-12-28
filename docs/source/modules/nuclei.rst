@@ -905,4 +905,3 @@ Providers
        * :c:data:`nucl_num`
        * :c:data:`slater_bragg_radii_per_atom_ua`
 
-

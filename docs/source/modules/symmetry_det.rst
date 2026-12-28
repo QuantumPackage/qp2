@@ -3324,4 +3324,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`psi_coef`
-

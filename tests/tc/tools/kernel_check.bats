@@ -8,7 +8,7 @@
 #    src/selectors_kernel: on the first 10 determinants of a `qp run fci`
 #    wave function it asserts kernel_elem_l == kernel_elem_r element-wise
 #    and kernel_diag == the i_H_j diagonal.
-#  * kernel_check_tc (plugins/local/fci_tc_bi, the module that hosts the
+#  * kernel_check_tc (src/transcorrelated, the module that hosts the
 #    transcorrelated executable) links the transcorrelated bodies: on a
 #    tau=0 wave function (env_type
 #    Prod_Gauss with env_expo = 0, i.e. a Jastrow factor of 1, the
@@ -58,14 +58,14 @@ function have_prog() {
     -o kcheck_tc.ezfio > create_tc.log 2>&1
   qp set_file kcheck_tc.ezfio
   qp run scf > scf_tc.log 2>&1
-  qp set tc_keywords tc_integ_type numeric
+  qp set tc_hamiltonian tc_integ_type numeric
   qp set tc_keywords tc_save_mem True
   qp set ao_two_e_ints io_ao_cholesky Write
-  qp set jastrow j1e_type None
-  qp set jastrow j2e_type Mu
-  qp set jastrow env_type Prod_Gauss
-  qp set jastrow env_coef "[1.0, 1.0, 1.0]"
-  qp set jastrow env_expo "[0.0, 0.0, 0.0]"
+  qp set tc_hamiltonian j1e_type None
+  qp set tc_hamiltonian j2e_type Mu
+  qp set tc_hamiltonian env_type Prod_Gauss
+  qp set tc_hamiltonian env_coef "[1.0, 1.0, 1.0]"
+  qp set tc_hamiltonian env_expo "[0.0, 0.0, 0.0]"
   qp set determinants read_wf False
   qp set determinants s2_eig False
   qp set determinants n_det_max 10

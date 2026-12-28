@@ -109,4 +109,3 @@ Providers
 
        * :c:data:`cholesky_ao_num`
        * :c:data:`ormas_max_e`
-

@@ -1331,4 +1331,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ecpw`
-

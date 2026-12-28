@@ -2416,4 +2416,3 @@ Subroutines / functions
        * :c:data:`ao_nucl`
        * :c:data:`ao_power`
        * :c:data:`nucl_coord`
-

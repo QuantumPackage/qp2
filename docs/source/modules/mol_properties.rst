@@ -1049,4 +1049,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`print_mol_properties`
-

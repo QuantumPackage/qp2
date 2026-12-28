@@ -974,4 +974,3 @@ Subroutines / functions
        * :c:data:`ci_energy`
        * :c:data:`n_states`
        * :c:data:`state_average_weight`
-

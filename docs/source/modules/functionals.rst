@@ -3516,4 +3516,3 @@ Providers
        :columns: 3
 
        * :c:data:`potential_xc_alpha_ao`
-

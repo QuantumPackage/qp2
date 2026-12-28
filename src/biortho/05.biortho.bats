@@ -3,9 +3,9 @@
 source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
-# Unit test of the additive T3a core work: diag_nonsym_bi and the
-# bi_ortho_* utilities of src/utils, plus the two T3c fixes of
-# diag_nonsym_right.
+# Unit test of the additive T3a core work: diag_nonsym_bi and
+# diag_nonsym_right of src/utils/linear_algebra.irp.f, plus the bi_ortho_*
+# utilities of src/bi_ortho/biortho.irp.f.
 #
 # It reads no EZFIO file and no keyword: the binary is run directly, so
 # the case is numbered 05, before every test that needs an EZFIO

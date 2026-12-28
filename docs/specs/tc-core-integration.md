@@ -150,6 +150,14 @@ implementation shared by the Hermitian and TC paths. Behaviour is preserved
 
 ## Task list
 
+**T6 plan (2026-12-27, parent-written after three orchestrator sessions died on connection errors before dispatching):**
+
+- **T6a — CIPSI-loop unification.** Semantic diff of each fork loop file vs its core counterpart (`run_cipsi`/`run_stochastic_cipsi`/`write_cipsi_json` vs the `*_tc_bi_ortho` renames), then unify: core drivers grow the TC entry points, the plugin keeps renamed copies only where genuinely TC physics. Delete the unread `[selection_tc]` EZFIO block with the interface regen. Decide here whether the restart-path sort-key suspect is in scope; if the unification touches read_wf paths, add a `read_wf=True` TC restart test or prove it harmless, else record it deferred to T6d with the protocol. Gates: TC suite 8/8 both orders, kernel_check 2/2, biortho 4/4, A3 bands, Hermitian content-md5 bit-identity exact.
+- **T6b — the four core modules.** `src/bi_ortho`, `src/tc_hamiltonian`, `src/tc_scf`, `src/transcorrelated`. File-movement manifest from `tc-core-inventory.tsv` with per-file verdicts (move/adapt/delete), approved before moving. `src/generators_full_tc` stops reading plugin providers. Namespaces + inert defaults; `README.rst`/`BEGIN_DOC` everywhere public.
+- **T6c — the JSON contract.** `json_init` + JSON record in `diagonalize_tc_h`/`fci_tc_bi_ortho`; convert `tests/tc/tools/*` and the bats to read JSON. Pin refresh prepared but staged only on parent approval — never bundled with a refactor commit.
+- **T6d — eigensolver adoption + consumer audit.** Audit `psi_coef` semantics and coefficient scaling before touching any caller; adoption gated on invariants + an RCOND policy, not byte equality.
+- **T6e — plugin removal prep.** T7 list (core-complete modules, D5 deletions, `ci/plugins.txt`, docs/man regen). Prepare only.
+
 1. **T0 — Branch hygiene.** Dedicated worktree off `origin/qp3` (not off
    `feat/ecp-integrals`, which carries unrelated commits and uncommitted
    CCSD work). Record the base SHA. Run `./configure` once in the worktree,

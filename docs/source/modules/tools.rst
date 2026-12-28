@@ -388,4 +388,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`i_h_j`
-

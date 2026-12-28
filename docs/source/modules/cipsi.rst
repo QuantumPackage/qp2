@@ -231,12 +231,6 @@ Providers
        * :c:data:`psi_det_hii`
        * :c:data:`psi_energy`
 
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`kernel_e0`
 
 
 
@@ -274,13 +268,49 @@ Subroutines / functions
         subroutine cipsi_json_iteration(algorithm, pt2_data, pt2_data_err, converged, istat)
 
 
+    Legacy entry point using the provider energy snapshot.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`cipsi_json_iteration_energy`
+
+
+.. c:function:: void cipsi_json_iteration_energy(void)
+
+
+    File : :file:`cipsi/write_cipsi_json.irp.f`
+
+    .. code:: fortran
+
+        subroutine cipsi_json_iteration_energy(algorithm, pt2_data, pt2_data_err, &
+            converged, istat, energy_in)
+
+
     Publish one complete CIPSI iteration in a single outer transaction.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
 
     Called by:
 
     .. hlist::
        :columns: 3
 
+       * :c:func:`cipsi_json_iteration`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
 
@@ -293,7 +323,7 @@ Subroutines / functions
        * :c:func:`json_txn_abort`
        * :c:func:`json_txn_begin`
        * :c:func:`json_txn_commit`
-       * :c:func:`write_cipsi_json_full`
+       * :c:func:`write_cipsi_json_full_energy`
 
 
 .. c:function:: void fill_buffer_double(void)
@@ -687,18 +717,6 @@ Subroutines / functions
        * :c:func:`splash_pq`
 
 
-.. c:function:: void get_phase_bi(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        double precision function get_phase_bi(phasemask, s1, s2, h1, p1, h2, p2, Nint)
-
-
-
-
 .. c:function:: void run_cipsi(void)
 
 
@@ -723,14 +741,13 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -738,11 +755,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -763,6 +786,12 @@ Subroutines / functions
     Selected Full Configuration Interaction with deterministic selection and
     stochastic PT2.
 
+    The only CIPSI loop implementation (T6a).  The transcorrelated
+    blocks of the fork live in per-closure bodies of the kernel_cipsi_*
+    hooks, like kernel_weight/kernel_accumulate (Ruling 5): this body
+    keeps no physics branch, and the Hermitian bodies it links are in
+    src/selectors_kernel/cipsi_loop_hooks.irp.f.
+
     Needs:
 
     .. hlist::
@@ -775,17 +804,10 @@ Subroutines / functions
        * :c:data:`n_det_max`
        * :c:data:`n_states`
        * :c:data:`n_states_diag`
-       * :c:data:`psi_coef`
-       * :c:data:`psi_configuration`
-       * :c:data:`psi_det`
-       * :c:data:`psi_det_sorted`
        * :c:data:`psi_energy`
-       * :c:data:`psi_energy_with_nucl_rep`
        * :c:data:`pt2_max`
        * :c:data:`pt2_relative_error`
        * :c:data:`ref_bitmask_energy`
-       * :c:data:`s2_eig`
-       * :c:data:`save_wf_after_selection`
        * :c:data:`selection_factor`
        * :c:data:`threshold_generators`
        * :c:data:`variance_max`
@@ -795,8 +817,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`fci`
        * :c:func:`run_cipsi`
+       * :c:func:`run_cipsi_tc`
 
     Calls:
 
@@ -804,37 +826,38 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
-       * :c:func:`cipsi_json_iteration`
-       * :c:func:`copy_h_apply_buffer_to_wf`
-       * :c:func:`diagonalize_ci`
+       * :c:func:`cipsi_json_iteration_energy`
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
-       * :c:func:`make_s2_eigenfunction`
+       * :c:func:`kernel_cipsi_after_iter`
+       * :c:func:`kernel_cipsi_copy`
+       * :c:func:`kernel_cipsi_diag`
+       * :c:func:`kernel_cipsi_diag_first`
+       * :c:func:`kernel_cipsi_final_json`
+       * :c:func:`kernel_cipsi_final_pt2`
+       * :c:func:`kernel_cipsi_prepare_pt2`
+       * :c:func:`kernel_cipsi_print_summary`
+       * :c:func:`kernel_cipsi_truncate`
        * :c:func:`omp_selection`
        * :c:func:`print_extrapolated_energy`
-       * :c:func:`print_mol_properties`
-       * :c:func:`print_summary`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
-       * :c:func:`save_wavefunction`
-       * :c:func:`write_double`
 
     Touches:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -842,11 +865,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -878,14 +907,13 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -893,11 +921,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -917,12 +951,17 @@ Subroutines / functions
 
     Selected Full Configuration Interaction with Stochastic selection and PT2.
 
+    The only stochastic CIPSI loop implementation (T6a).  The
+    transcorrelated blocks of the fork live in per-closure bodies of the
+    kernel_cipsi_* hooks, like kernel_weight/kernel_accumulate (Ruling 5):
+    this body keeps no physics branch, and the Hermitian bodies it links
+    are in src/selectors_kernel/cipsi_loop_hooks.irp.f.
+
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`all_mo_integrals`
        * :c:data:`consecutive_target_rounds`
        * :c:data:`correlation_energy_ratio_max`
        * :c:data:`h_apply_buffer_allocated`
@@ -930,17 +969,10 @@ Subroutines / functions
        * :c:data:`n_det_max`
        * :c:data:`n_states`
        * :c:data:`n_states_diag`
-       * :c:data:`psi_coef`
-       * :c:data:`psi_configuration`
-       * :c:data:`psi_det`
-       * :c:data:`psi_det_sorted`
        * :c:data:`psi_energy`
-       * :c:data:`psi_energy_with_nucl_rep`
        * :c:data:`pt2_max`
        * :c:data:`pt2_relative_error`
        * :c:data:`ref_bitmask_energy`
-       * :c:data:`s2_eig`
-       * :c:data:`save_wf_after_selection`
        * :c:data:`selection_factor`
        * :c:data:`threshold_generators`
        * :c:data:`variance_max`
@@ -950,7 +982,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`fci`
+       * :c:func:`run_cipsi_tc`
        * :c:func:`run_stochastic_cipsi`
 
     Calls:
@@ -959,36 +991,38 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
-       * :c:func:`cipsi_json_iteration`
-       * :c:func:`copy_h_apply_buffer_to_wf`
-       * :c:func:`diagonalize_ci`
+       * :c:func:`cipsi_json_iteration_energy`
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
-       * :c:func:`make_s2_eigenfunction`
+       * :c:func:`kernel_cipsi_after_iter`
+       * :c:func:`kernel_cipsi_copy`
+       * :c:func:`kernel_cipsi_diag`
+       * :c:func:`kernel_cipsi_diag_first`
+       * :c:func:`kernel_cipsi_final_json`
+       * :c:func:`kernel_cipsi_final_pt2`
+       * :c:func:`kernel_cipsi_prepare_pt2`
+       * :c:func:`kernel_cipsi_print_summary`
+       * :c:func:`kernel_cipsi_stochastic_setup`
+       * :c:func:`kernel_cipsi_truncate`
        * :c:func:`print_extrapolated_energy`
-       * :c:func:`print_mol_properties`
-       * :c:func:`print_summary`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
-       * :c:func:`save_wavefunction`
-       * :c:func:`write_double`
 
     Touches:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -996,11 +1030,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -1384,11 +1424,48 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine write_cipsi_json_full(pt2_data, pt2_data_err, history_length, rollback)
+        subroutine write_cipsi_json_full(pt2_data, pt2_data_err, &
+            history_length, rollback)
 
 
-    Log the current CIPSI iteration.  The caller owns the outer JSON
-    transaction.  Optional rollback discards the last uncommitted history row.
+    Legacy entry point using the provider energy snapshot.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`write_cipsi_json`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`write_cipsi_json_full_energy`
+
+
+.. c:function:: void write_cipsi_json_full_energy(void)
+
+
+    File : :file:`cipsi/write_cipsi_json.irp.f`
+
+    .. code:: fortran
+
+        subroutine write_cipsi_json_full_energy(pt2_data, pt2_data_err, &
+            history_length, rollback, energy_in)
+
+
+    Log the current CIPSI iteration with a required energy snapshot.
+    The caller owns the outer JSON transaction.  Rollback discards the last
+    uncommitted history row.
 
     Needs:
 
@@ -1403,7 +1480,6 @@ Subroutines / functions
        * :c:data:`n_states`
        * :c:data:`psi_configuration`
        * :c:data:`psi_energy`
-       * :c:data:`psi_energy_with_nucl_rep`
        * :c:data:`s2_eig`
 
     Called by:
@@ -1411,8 +1487,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`cipsi_json_iteration`
-       * :c:func:`write_cipsi_json`
+       * :c:func:`cipsi_json_iteration_energy`
+       * :c:func:`write_cipsi_json_full`
 
     Calls:
 
@@ -1422,4 +1498,3 @@ Subroutines / functions
        * :c:func:`json_add`
        * :c:func:`resident_memory`
        * :c:func:`wall_time`
-

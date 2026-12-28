@@ -4,11 +4,35 @@
 
 .. default-role:: option
 
+======
 tc_scf
 ======
 
-No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages.
+Core module (T6b, D4): the TC-SCF Fock builder passed to the generic SCF
+driver. Replaces the same-named plugin; the EZFIO group ``tc_scf`` is
+unchanged (no fixture or bats breakage — ``qp get tc_scf tcscf_energy``
+keeps working).
+
+Scope (per docs/specs/t6b-movement-manifest.md section 1c):
+
+- the TC-SCF Fock builder (AO and MO Fock matrices of H̃, ``fock_tc*``);
+- the bi-orthogonal TC-SCF DIIS/damping loops passed to the generic SCF
+  driver;
+- left/right angle minimization, and the TC-SCF driver program.
+
+Program names are unchanged (``tc_scf``, ``diis_history_qp_test``,
+``minimize_tc_angles``, ``molden_lr_mos``, ``print_overlap_bi_ort``,
+``write_ao_2e_tc_integ``); only their binary paths in ``data/executables``
+change. EZFIO group ``tc_scf`` keys keep their paths.
+
+Note: ``fock_three_bi_ortho.irp.f`` (the three-body bi-orthogonal Fock,
+defining ``fock_a/b_tot_3e_bi_orth``) lives in ``tc_hamiltonian`` — the
+mutual tc_hamiltonian↔tc_scf provider dependency found at move time makes
+the module graph cyclic otherwise; this matches the one-way
+``tc_scf → tc_hamiltonian`` NEED below.
+
+NEED: hartree_fock scf_utils bi_ortho tc_hamiltonian (one-way D3).
+
 
 
 EZFIO parameters
@@ -496,232 +520,6 @@ Providers
 
        * :c:data:`fock_3e_mo_a`
        * :c:data:`fock_3e_mo_b`
-
-
-.. c:var:: double fock_a_tmp1_bi_ortho
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_a_tmp1_bi_ortho	(mo_num,mo_num)
-
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
-       * :c:data:`final_grid_points`
-       * :c:data:`int2_grad1_u12_bimo_t`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-       * :c:data:`mos_l_in_r_array_transp`
-       * :c:data:`n_points_final_grid`
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_a_tot_3e_bi_orth`
-
-
-.. c:var:: double fock_a_tmp2_bi_ortho
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_a_tmp2_bi_ortho	(mo_num,mo_num)
-
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_a_tot_3e_bi_orth`
-
-
-.. c:var:: double fock_a_tot_3e_bi_orth
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_a_tot_3e_bi_orth	(mo_num,mo_num)
-
-
-
-    Alpha part of the Fock matrix from three-electron terms
-
-    WARNING :: non hermitian if bi-ortho MOS used
-
-    This calculation becomes the dominant part one the integrals are provided
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_a_tmp1_bi_ortho`
-       * :c:data:`fock_a_tmp2_bi_ortho`
-       * :c:data:`fock_cs_3e_bi_orth`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-
-
-
-.. c:var:: double fock_b_tmp1_bi_ortho
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_b_tmp1_bi_ortho	(mo_num,mo_num)
-
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
-       * :c:data:`final_grid_points`
-       * :c:data:`int2_grad1_u12_bimo_t`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-       * :c:data:`mos_l_in_r_array_transp`
-       * :c:data:`n_points_final_grid`
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_b_tot_3e_bi_orth`
-
-
-.. c:var:: double fock_b_tmp2_bi_ortho
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_b_tmp2_bi_ortho	(mo_num,mo_num)
-
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`elec_alpha_num`
-       * :c:data:`elec_beta_num`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_b_tot_3e_bi_orth`
-
-
-.. c:var:: double fock_b_tot_3e_bi_orth
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_b_tot_3e_bi_orth	(mo_num,mo_num)
-
-
-
-    Beta part of the Fock matrix from three-electron terms
-
-    WARNING :: non hermitian if bi-ortho MOS used
-
-    This calculation becomes the dominant part one the integrals are provided
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_b_tmp1_bi_ortho`
-       * :c:data:`fock_b_tmp2_bi_ortho`
-       * :c:data:`fock_cs_3e_bi_orth`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-
-
-
-.. c:var:: double fock_cs_3e_bi_orth
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: fock_cs_3e_bi_orth	(mo_num,mo_num)
-
-
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`elec_beta_num`
-       * :c:data:`final_grid_points`
-       * :c:data:`int2_grad1_u12_bimo_t`
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_num`
-       * :c:data:`mo_r_coef`
-       * :c:data:`mos_l_in_r_array_transp`
-       * :c:data:`n_points_final_grid`
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_a_tot_3e_bi_orth`
-       * :c:data:`fock_b_tot_3e_bi_orth`
 
 
 .. c:var:: double fock_matrix_alpha_tc_mo_valence_eri
@@ -2057,104 +1855,6 @@ Subroutines / functions
        * :c:func:`dgemm`
 
 
-.. c:function:: void contrib_3e_soo(void)
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        subroutine contrib_3e_soo(a,i,j,k,integral)
-
-
-    returns the same spin / opposite spin / opposite spin contribution to F(a,i) from two orbitals j,k
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_r_coef`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_b_tmp2_bi_ortho`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`give_integrals_3_body_bi_ort`
-
-
-.. c:function:: void contrib_3e_sos(void)
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        subroutine contrib_3e_sos(a, i, j, k, integral)
-
-
-    returns the same spin / opposite spin / same spin contribution to F(a,i) from two orbitals j,k
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_r_coef`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`give_integrals_3_body_bi_ort`
-
-
-.. c:function:: void contrib_3e_sss(void)
-
-
-    File : :file:`fock_three_bi_ortho.irp.f`
-
-    .. code:: fortran
-
-        subroutine contrib_3e_sss(a, i, j, k, integral)
-
-
-    returns the pure same spin contribution to F(a,i) from two orbitals j,k
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_l_coef`
-       * :c:data:`mo_r_coef`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`fock_a_tmp2_bi_ortho`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`give_integrals_3_body_bi_ort`
-
-
 .. c:function:: void create_guess(void)
 
 
@@ -2205,28 +1905,6 @@ Subroutines / functions
        * :c:data:`fock_matrix_ao_alpha`
        * :c:data:`mo_coef`
        * :c:data:`mo_label`
-
-
-.. c:function:: void diis_history_qp_test(void)
-
-
-    File : :file:`diis_history_qp_test.irp.f`
-
-    .. code:: fortran
-
-        subroutine diis_history_qp_test
-
-
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`diis_get_entry`
-       * :c:func:`diis_initialize`
-       * :c:func:`diis_push`
-       * :c:func:`diis_reset`
 
 
 .. c:function:: void ltxsxr(void)
@@ -2622,8 +2300,8 @@ Subroutines / functions
        * :c:func:`diis_initialize`
        * :c:func:`diis_push`
        * :c:func:`diis_reset`
-       * :c:func:`ezfio_set_bi_ortho_mos_mo_l_coef`
-       * :c:func:`ezfio_set_bi_ortho_mos_mo_r_coef`
+       * :c:func:`ezfio_set_bi_ortho_mo_l_coef`
+       * :c:func:`ezfio_set_bi_ortho_mo_r_coef`
        * :c:func:`ezfio_set_tc_scf_converged_tcscf`
        * :c:func:`ezfio_set_tc_scf_tcscf_energy`
        * :c:func:`json_add`
@@ -2695,8 +2373,8 @@ Subroutines / functions
 
        * :c:func:`build_s_matrix`
        * :c:func:`dgemm`
-       * :c:func:`ezfio_set_bi_ortho_mos_mo_l_coef`
-       * :c:func:`ezfio_set_bi_ortho_mos_mo_r_coef`
+       * :c:func:`ezfio_set_bi_ortho_mo_l_coef`
+       * :c:func:`ezfio_set_bi_ortho_mo_r_coef`
        * :c:func:`give_degen_full_list`
        * :c:func:`give_degen_full_listcore`
        * :c:func:`impose_weighted_biorthog_svd`
@@ -2820,4 +2498,3 @@ Subroutines / functions
 
        * :c:func:`dpotrf`
        * :c:func:`dtrsm`
-

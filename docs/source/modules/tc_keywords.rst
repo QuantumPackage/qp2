@@ -26,47 +26,11 @@ EZFIO parameters
 
     Default: False
 
-.. option:: three_body_h_tc
-
-    If |true|, three-body terms are included
-
-    Default: False
-
-.. option:: three_e_3_idx_term
-
-    If |true|, the diagonal 3-idx terms of the 3-e interaction are taken
-
-    Default: True
-
-.. option:: three_e_4_idx_term
-
-    If |true|, the off-diagonal 4-idx terms of the 3-e interaction are taken
-
-    Default: True
-
-.. option:: three_e_5_idx_term
-
-    If |true|, the off-diagonal 5-idx terms of the 3-e interaction are taken
-
-    Default: True
-
 .. option:: pure_three_body_h_tc
 
     If |true|, pure triple excitation three-body terms are included
 
     Default: False
-
-.. option:: double_normal_ord
-
-    If |true|, contracted double excitation three-body terms are included
-
-    Default: False
-
-.. option:: noL_standard
-
-    If |true|, standard normal-ordering for L (to be used with three_body_h_tc |false|)
-
-    Default: True
 
 .. option:: core_tc_op
 
@@ -122,30 +86,6 @@ EZFIO parameters
 
     Default: False
 
-.. option:: selection_tc
-
-    if +1: only positive is selected, -1: only negative is selected, :0 both positive and negative
-
-    Default: 0
-
-.. option:: mu_r_ct
-
-    a parameter used to define mu(r)
-
-    Default: 1.5
-
-.. option:: beta_rho_power
-
-    a parameter used to define mu(r)
-
-    Default: 0.33333
-
-.. option:: zeta_erf_mu_of_r
-
-    a parameter used to define mu(r)
-
-    Default: 1.
-
 .. option:: thr_degen_tc
 
     Threshold to determine if two orbitals are degenerate in TCSCF in order to avoid random quasi orthogonality between the right- and left-eigenvector for the same eigenvalue
@@ -188,18 +128,6 @@ EZFIO parameters
 
     Default: False
 
-.. option:: io_tc_integ
-
-    Read/Write integrals int2_grad1_u12_ao, tc_grad_square_ao and tc_grad_and_lapl_ao from/to disk [ Write | Read | None ]
-
-    Default: None
-
-.. option:: io_tc_norm_ord
-
-    Read/Write normal_two_body_bi_orth from/to disk [ Write | Read | None ]
-
-    Default: None
-
 .. option:: only_spin_tc_right
 
     If |true|, only the right part of WF is used to compute spin dens
@@ -218,36 +146,6 @@ EZFIO parameters
 
     Default: True
 
-.. option:: tc_grid1_a
-
-    size of angular grid over r1: [ 6 | 14 | 26 | 38 | 50 | 74 | 86 | 110 | 146 | 170 | 194 | 230 | 266 | 302 | 350 | 434 | 590 | 770 | 974 | 1202 | 1454 | 1730 | 2030 | 2354 | 2702 | 3074 | 3470 | 3890 | 4334 | 4802 | 5294 | 5810 ]
-
-    Default: 50
-
-.. option:: tc_grid1_r
-
-    size of radial grid over r1
-
-    Default: 30
-
-.. option:: tc_grid2_a
-
-    size of angular grid over r2: [ 6 | 14 | 26 | 38 | 50 | 74 | 86 | 110 | 146 | 170 | 194 | 230 | 266 | 302 | 350 | 434 | 590 | 770 | 974 | 1202 | 1454 | 1730 | 2030 | 2354 | 2702 | 3074 | 3470 | 3890 | 4334 | 4802 | 5294 | 5810 ]
-
-    Default: 266
-
-.. option:: tc_grid2_r
-
-    size of radial grid over r2
-
-    Default: 70
-
-.. option:: tc_integ_type
-
-    approach used to evaluate TC integrals [ analytic | numeric | semi-analytic ]
-
-    Default: numeric
-
 .. option:: minimize_lr_angles
 
     If |true|, you minimize the angle between the left and right vectors associated to degenerate orbitals
@@ -259,18 +157,6 @@ EZFIO parameters
     Thresholds on delta E for changing angles between orbitals
 
     Default: 1.e-6
-
-.. option:: ao_to_mo_tc_n3
-
-    If |true|, memory scale of TC ao -> mo: O(N3)
-
-    Default: False
-
-.. option:: tc_save_mem_loops
-
-    If |true|, use loops to save memory TC
-
-    Default: False
 
 .. option:: tc_save_mem
 

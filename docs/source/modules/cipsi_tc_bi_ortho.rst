@@ -11,46 +11,6 @@ No README.rst in this module; the providers and
 subroutines below are documented from the irpf90 man pages.
 
 
-EZFIO parameters
-----------------
-
-.. option:: save_wf_after_selection
-
-    If true, saves the wave function after the selection, before the diagonalization
-
-    Default: False
-
-.. option:: seniority_max
-
-    Maximum number of allowed open shells. Using -1 selects all determinants
-
-    Default: -1
-
-.. option:: excitation_ref
-
-    1: Hartree-Fock determinant, 2:All determinants of the dominant configuration
-
-    Default: 1
-
-.. option:: excitation_max
-
-    Maximum number of excitation with respect to the Hartree-Fock determinant. Using -1 selects all determinants
-
-    Default: -1
-
-.. option:: excitation_alpha_max
-
-    Maximum number of excitation for alpha determinants with respect to the Hartree-Fock determinant. Using -1 selects all determinants
-
-    Default: -1
-
-.. option:: excitation_beta_max
-
-    Maximum number of excitation for beta determinants with respect to the Hartree-Fock determinant. Using -1 selects all determinants
-
-    Default: -1
-
-
 Providers
 ---------
 
@@ -1572,4 +1532,3 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`unlock_io`
        * :c:func:`wall_time`
-

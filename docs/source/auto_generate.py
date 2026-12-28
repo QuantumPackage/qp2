@@ -35,7 +35,7 @@ def write_rst(path, lines):
   """Write RST without generator-introduced trailing whitespace."""
   text = "\n".join(lines)
   cleaned = "\n".join(line.rstrip() for line in text.splitlines())
-  if text.endswith("\n"):
+  if text.endswith("\n") and not cleaned.endswith("\n"):
     cleaned += "\n"
   with open(path, 'w') as f:
     f.write(cleaned)

@@ -30,26 +30,6 @@ debug programs for the individual pieces.
 
 
 
-Programs
---------
-
- * :ref:`deb_aos`
- * :ref:`deb_deriv_mu`
- * :ref:`deb_j_bump`
- * :ref:`deb_j_gauss`
- * :ref:`deb_j_mu_of_r`
- * :ref:`deb_j_psi`
- * :ref:`deb_mos`
- * :ref:`debug_fit`
- * :ref:`debug_integ_jmu_modif`
- * :ref:`plot_j_gauss`
- * :ref:`plot_mo`
- * :ref:`plot_mu_of_r`
- * :ref:`print_j1ecoef_info`
- * :ref:`print_jastrow_psi`
- * :ref:`test_mu_of_r_tc`
- * :ref:`test_non_h_ints`
-
 Providers
 ---------
 
@@ -1883,6 +1863,286 @@ Subroutines / functions
 
        * :c:func:`give_all_aos_and_grad_at_r`
        * :c:func:`grad1_env_nucl_square_num`
+
+
+.. c:function:: void deb_aos(void)
+
+
+    File : :file:`deb_aos.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_aos
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_aos`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void deb_deriv_mu(void)
+
+
+    File : :file:`deb_deriv_mu.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_deriv_mu
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_deriv_mu_j12`
+
+
+.. c:function:: void deb_j_bump(void)
+
+
+    File : :file:`deb_j_bump.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_bump
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_test_mu_of_r_tot`
+
+
+.. c:function:: void deb_j_gauss(void)
+
+
+    File : :file:`deb_j_gauss.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_gauss
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_test_mu_of_r_tot`
+
+
+.. c:function:: void deb_j_mu_of_r(void)
+
+
+    File : :file:`deb_j_mu_of_r.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_mu_of_r
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_test_mu_of_r_tot`
+
+
+.. c:function:: void deb_j_psi(void)
+
+
+    File : :file:`deb_j_psi.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_psi
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_deb_j_psi`
+
+
+.. c:function:: void deb_mos(void)
+
+
+    File : :file:`deb_mos.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_mos
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_mos`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void debug_fit(void)
+
+
+    File : :file:`debug_fit.irp.f`
+
+    .. code:: fortran
+
+        subroutine debug_fit
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`env_expo`
+       * :c:data:`env_expo`
+       * :c:data:`env_type`
+       * :c:data:`j1e_expo`
+       * :c:data:`j1e_expo`
+       * :c:data:`j1e_type`
+       * :c:data:`j2e_type`
+       * :c:data:`mu_erf`
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_grad1_u12_withsq_num`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void debug_integ_jmu_modif(void)
+
+
+    File : :file:`debug_integ_jmu_modif.irp.f`
+
+    .. code:: fortran
+
+        subroutine debug_integ_jmu_modif
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mu_erf`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_grid`
 
 
 .. c:function:: void denom_jpsi(void)
@@ -4293,6 +4553,84 @@ Subroutines / functions
        * :c:func:`get_grad_r1_jastrow_psi`
 
 
+.. c:function:: void plot_j_gauss(void)
+
+
+    File : :file:`plot_j_gauss.irp.f`
+
+    .. code:: fortran
+
+        subroutine plot_j_gauss
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ezfio_filename`
+
+
+.. c:function:: void plot_mo(void)
+
+
+    File : :file:`plot_mo.irp.f`
+
+    .. code:: fortran
+
+        subroutine plot_mo
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`give_all_mos_at_r`
+
+
+.. c:function:: void plot_mu_of_r(void)
+
+
+    File : :file:`plot_mu_of_r.irp.f`
+
+    .. code:: fortran
+
+        subroutine plot_mu_of_r
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`read_wf`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_print`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`read_wf`
+
+
 .. c:function:: void plot_mu_of_r_mf(void)
 
 
@@ -4426,6 +4764,76 @@ Subroutines / functions
        * :c:func:`ezfio_has_jastrow_j1e_coef_ao2`
        * :c:func:`ezfio_set_jastrow_j1e_coef_ao2`
        * :c:func:`get_j1e_coef_fit_ao2`
+
+
+.. c:function:: void print_j1ecoef_info(void)
+
+
+    File : :file:`print_j1ecoef_info.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_j1ecoef_info
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_j1ecoef`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void print_jastrow_psi(void)
+
+
+    File : :file:`print_jastrow_psi.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_jastrow_psi
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`c_ij_ab_jastrow`
+       * :c:data:`elec_alpha_num`
+       * :c:data:`elec_beta_num`
+       * :c:data:`mo_num`
 
 
 .. c:function:: void print_mos(void)
@@ -5289,6 +5697,79 @@ Subroutines / functions
        * :c:func:`dgemm`
 
 
+.. c:function:: void test_mu_of_r_tc(void)
+
+
+    File : :file:`test_mu_of_r_tc.irp.f`
+
+    .. code:: fortran
+
+        subroutine test_mu_of_r_tc
+
+
+    TODO
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`plot_mu_of_r_mf`
+       * :c:func:`test_grad_f_mean_field`
+       * :c:func:`test_grad_mu_mf`
+
+
+.. c:function:: void test_non_h_ints(void)
+
+
+    File : :file:`test_non_h_ints.irp.f`
+
+    .. code:: fortran
+
+        subroutine test_non_h_ints
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`env_type`
+       * :c:data:`j1e_type`
+       * :c:data:`j2e_type`
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_fit_coef_testinva`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
 .. c:function:: void test_tc_grad_and_lapl_ao_new(void)
 
 
@@ -5549,6 +6030,5 @@ Subroutines / functions
     .. code:: fortran
 
         double precision function wigner_radius(rho)
-
 
 

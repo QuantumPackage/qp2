@@ -4168,6 +4168,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`kernel_cipsi_diag`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
 
@@ -4258,4 +4259,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`dposv`
-

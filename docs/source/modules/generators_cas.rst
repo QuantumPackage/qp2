@@ -59,4 +59,3 @@ Subroutines / functions
        * :c:data:`n_det`
        * :c:data:`psi_coef`
        * :c:data:`psi_det`
-

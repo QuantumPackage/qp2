@@ -237,6 +237,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`kernel_cipsi_diag`
        * :c:func:`run`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
@@ -248,4 +249,3 @@ Subroutines / functions
 
        * :c:func:`ezfio_set_fci_energy`
        * :c:func:`ezfio_set_fci_energy_pt2`
-

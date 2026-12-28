@@ -3832,4 +3832,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`pg_parse_table`
-

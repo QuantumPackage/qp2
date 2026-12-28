@@ -11,7 +11,7 @@ test_biortho
 
  Standalone unit test of `diag_nonsym_bi` (in
  src/utils/linear_algebra.irp.f) and of the biorthogonal utilities of
- src/utils/biortho.irp.f. It needs no EZFIO file and reads no
+ src/bi_ortho/biortho.irp.f. It needs no EZFIO file and reads no
  keyword: the binary is run directly, see src/biortho/05.biortho.bats.
 
  Four cases, each printing one 'PASS case_x' line:

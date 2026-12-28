@@ -736,4 +736,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`nthreads_davidson`
-

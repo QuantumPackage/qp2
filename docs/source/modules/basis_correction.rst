@@ -763,4 +763,3 @@ Subroutines / functions
 
        * :c:func:`test_chol_bas`
        * :c:func:`test_proj_op`
-

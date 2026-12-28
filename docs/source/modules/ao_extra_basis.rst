@@ -2091,4 +2091,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ezfio_set_becke_numerical_grid_io_extra_grid`
-

@@ -3733,4 +3733,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`h_s2_u_0_nstates_openmp`
-

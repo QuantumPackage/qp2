@@ -32,11 +32,6 @@ Three-electron integrals
 
 
 
-Programs
---------
-
- * :ref:`bi_ort_ints`
-
 Providers
 ---------
 
@@ -2616,6 +2611,46 @@ Subroutines / functions
        * :c:func:`ao_to_mo_bi_ortho`
 
 
+.. c:function:: void bi_ort_ints(void)
+
+
+    File : :file:`bi_ort_ints.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ort_ints
+
+
+    TODO : Put the documentation of the program here
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_total_fc`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
 .. c:function:: void bi_ortho_mo_coul_ints(void)
 
 
@@ -3114,4 +3149,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`three_e_5_idx_direct_bi_ort`
-

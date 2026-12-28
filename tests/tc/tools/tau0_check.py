@@ -7,9 +7,8 @@ With a Jastrow that is identically zero, ``u(r1,r2) = j(r12) v(r1) v(r2) = 0``
 everywhere, so every ``u``-dependent term of the TC Hamiltonian vanishes and
 ``H_tc`` must coincide with the plain electronic Hamiltonian ``H``.  On one
 and the same determinant list, ``qp run fci`` (which diagonalises ``H``) and
-``qp run diagonalize_tc_h`` (which diagonalises ``H_tc`` and prints
-``eigval_right_tc_bi_orth``, nuclear repulsion included) must therefore give
-the same total energy,
+``qp run diagonalize_tc_h`` (which diagonalises ``H_tc`` on the same stored
+wave function) must therefore give the same total energy,
 
     |E_tc - E_fci| < 1e-10   (default tolerance, ``--tol``).
 
@@ -156,7 +155,7 @@ H    0.0000000000   -0.7570000000    0.5860000000
 H    0.0000000000    0.7570000000    0.5860000000
 """
 
-# `tc_grid` is (r1, a1, r2, a2) for the four `tc_keywords` grid sizes, or None
+# `tc_grid` is (r1, a1, r2, a2) for the four `tc_hamiltonian` grid sizes, or None
 # to keep the code defaults (radial 30 / angular 50 for r1, 70 / 266 for r2).
 # A small grid is legitimate here and only here: with u = 0 the integrands of
 # both grid terms are exact zeros, so the grid size cannot change the answer
@@ -211,12 +210,12 @@ def keyword_lines(case, opts):
         "#     env(r) = prod_i (1-exp(0)) = 0 exactly, so u(r1,r2) = 0.",
         "#     j2e_type stays at its default Mu (none of the 'None' paths",
         "#     exist: they stop), and mu_erf stays at its default.",
-        "qp set tc_keywords tc_integ_type numeric",
-        "qp set jastrow j2e_type Mu",
-        "qp set jastrow j1e_type None",
-        "qp set jastrow env_type Prod_Gauss",
-        'qp set jastrow env_coef "[%s]"' % ", ".join(["1.0"] * n),
-        'qp set jastrow env_expo "[%s]"' % ", ".join(["0.0"] * n),
+        "qp set tc_hamiltonian tc_integ_type numeric",
+        "qp set tc_hamiltonian j2e_type Mu",
+        "qp set tc_hamiltonian j1e_type None",
+        "qp set tc_hamiltonian env_type Prod_Gauss",
+        'qp set tc_hamiltonian env_coef "[%s]"' % ", ".join(["1.0"] * n),
+        'qp set tc_hamiltonian env_expo "[%s]"' % ", ".join(["0.0"] * n),
         "# --- H diagonalisation: deterministic CIPSI, LAPACK on the list",
         "qp set determinants n_states 1",
         "qp set determinants read_wf False",
@@ -230,10 +229,10 @@ def keyword_lines(case, opts):
         r1, a1, r2, a2 = case["tc_grid"]
         lines += [
             "# --- small TC grid (exact for u=0, see the module docstring)",
-            "qp set tc_keywords tc_grid1_r %d" % r1,
-            "qp set tc_keywords tc_grid1_a %d" % a1,
-            "qp set tc_keywords tc_grid2_r %d" % r2,
-            "qp set tc_keywords tc_grid2_a %d" % a2,
+            "qp set tc_hamiltonian tc_grid1_r %d" % r1,
+            "qp set tc_hamiltonian tc_grid1_a %d" % a1,
+            "qp set tc_hamiltonian tc_grid2_r %d" % r2,
+            "qp set tc_hamiltonian tc_grid2_a %d" % a2,
         ]
     if opts.tc_save_mem:
         lines += [
@@ -249,12 +248,12 @@ def assertion_lines(case, opts):
     n = case["nucl_num"]
     expected = [
         ("tc_keywords", "var_tc", "False"),
-        ("tc_keywords", "three_body_h_tc", "False"),
-        ("jastrow", "env_type", "'Prod_Gauss'"),
-        ("jastrow", "j2e_type", "'Mu'"),
-        ("jastrow", "j1e_type", "'None'"),
-        ("jastrow", "env_coef", "[%s]" % ", ".join(["1.0"] * n)),
-        ("jastrow", "env_expo", "[%s]" % ", ".join(["0.0"] * n)),
+        ("tc_hamiltonian", "three_body_h_tc", "False"),
+        ("tc_hamiltonian", "env_type", "'Prod_Gauss'"),
+        ("tc_hamiltonian", "j2e_type", "'Mu'"),
+        ("tc_hamiltonian", "j1e_type", "'None'"),
+        ("tc_hamiltonian", "env_coef", "[%s]" % ", ".join(["1.0"] * n)),
+        ("tc_hamiltonian", "env_expo", "[%s]" % ", ".join(["0.0"] * n)),
         ("determinants", "n_states", "1"),
         ("perturbation", "do_pt2", "False"),
         ("davidson_keywords", "n_det_max_full", str(case["n_det_max_full"])),
@@ -344,53 +343,35 @@ def build_script(case_name, case, opts, ez_dir, xyz_path, commands_path):
 # parsing
 # ---------------------------------------------------------------------------
 
-# `print_summary` row, single state: (1X,I5,I9,F16.8,F16.8,...)
-# (src/iterations/print_summary.irp.f).  Anchoring on the 8 decimals of the
-# F16.8 fields keeps unrelated stdout numbers out.
-RE_FCI_ROW = re.compile(r"^\s+(\d+)\s+(\d+)\s+(-?\d+\.\d{8})\s+(-?\d+\.\d{8})", re.M)
-RE_TC_NDET = re.compile(r"nb of det\s*=\s*(\d+)")
-RE_TC_E = re.compile(r"eigval_right_tc_bi_orth\s*=\s*(\S+)")
 RE_ASSERT_FAIL = re.compile(r"^TAU0_ASSERT_FAIL (.*)$", re.M)
 RE_POINT_GROUP = re.compile(r"State irreps: group (\S+),\s*(\d+) irreps")
 
 
-def fortran_float(text):
-    """Parse a Fortran list-directed real (`1.234`, `1.2E+01`, `1.2D+01`)."""
-    return float(text.strip().replace("D", "E").replace("d", "e"))
-
-
-def parse_fci_stdout(log):
-    """(n_det, E_var, E_plus_pt2) of the last CIPSI table row, or None."""
-    start = log.rfind("CIPSI")
-    if start < 0:
-        return None
-    rows = RE_FCI_ROW.findall(log[start:])
-    if not rows:
-        return None
-    _it, n_det, e_var, e_pt2 = rows[-1]
-    return int(n_det), float(e_var), float(e_pt2)
-
-
-def parse_tc_stdout(log):
-    """(n_det, E_tc) from diagonalize_tc_h, or (None, None)."""
-    ndet = RE_TC_NDET.findall(log)
-    energies = RE_TC_E.findall(log)
-    n = int(ndet[-1]) if ndet else None
-    e = fortran_float(energies[0]) if len(energies) == 1 else None
-    return n, e, len(energies)
-
-
-def cipsi_json(ez_dir):
-    """(path, document) of the newest JSON record holding a cipsi result."""
-    for path in sorted(glob.glob(os.path.join(ez_dir, "json", "*.json")), reverse=True):
+def json_for_kind(ez_dir, kind):
+    """Newest valid qp3/1 document written by *kind*, or (None, None)."""
+    pattern = os.path.join(ez_dir, "json", "[0-9][0-9][0-9][0-9][0-9].json")
+    for path in sorted(glob.glob(pattern), reverse=True):
         try:
             with open(path) as handle:
                 doc = json.load(handle)
         except (ValueError, OSError):
             continue
-        if isinstance(doc, dict) and "cipsi" in doc.get("results", {}):
+        if not isinstance(doc, dict) or doc.get("schema") != "qp3/1":
+            continue
+        if doc.get("run", {}).get("kind") == kind:
             return path, doc
     return None, None
+
+
+def read_result_json(ez_dir, kind, method):
+    """Return (path, results[method]) for one program and method."""
+    path, doc = json_for_kind(ez_dir, kind)
+    if doc is None:
+        return None, None
+    blob = doc.get("results", {}).get(method)
+    if not isinstance(blob, dict):
+        return None, None
+    return path, blob
 
 
 def first(value):
@@ -474,27 +455,28 @@ def run_case(case_name, opts):
     with open(log_path, "w") as handle:
         handle.write(log)
 
-    # ---- parse ---------------------------------------------------------
-    fci_json_path, fci_doc = cipsi_json(ez_dir)
+    # ---- JSON records (stdout is only the human log) -------------------
+    fci_json_path, fci_blob = read_result_json(ez_dir, "fci", "cipsi")
+    tc_json_path, tc_blob = read_result_json(
+        ez_dir, "diagonalize_tc_h", "tc_bi_ortho"
+    )
     n_det_json = e_fci_json = pt2_json = None
-    if fci_doc is not None:
-        blob = fci_doc["results"]["cipsi"]
-        n_det_json = blob.get("n_det")
-        e_fci_json = first(blob.get("states", {}).get("energy"))
-        pt2_json = first(blob.get("states", {}).get("pt2"))
+    if fci_blob is not None:
+        n_det_json = fci_blob.get("n_det")
+        e_fci_json = first(fci_blob.get("states", {}).get("energy"))
+        pt2_json = first(fci_blob.get("states", {}).get("pt2"))
 
-    fci_stdout = parse_fci_stdout(log)
-    n_det_tc, e_tc, n_tc_e_lines = parse_tc_stdout(log)
+    n_det_tc = e_tc = None
+    if tc_blob is not None:
+        n_det_tc = tc_blob.get("n_det")
+        e_tc = first(tc_blob.get("states", {}).get("energy"))
+
     asserts_failed = RE_ASSERT_FAIL.findall(log)
     point_group_match = RE_POINT_GROUP.search(log)
     point_group = point_group_match.group(1) if point_group_match else None
 
-    n_det_fci = n_det_json if n_det_json is not None else (
-        fci_stdout[0] if fci_stdout else None
-    )
-    e_fci = e_fci_json if e_fci_json is not None else (
-        fci_stdout[1] if fci_stdout else None
-    )
+    n_det_fci = n_det_json
+    e_fci = e_fci_json
 
     # ---- verdict -------------------------------------------------------
     problems = []
@@ -503,13 +485,10 @@ def run_case(case_name, opts):
     if asserts_failed:
         problems.append("assert failed: " + "; ".join(asserts_failed))
     if n_det_fci is None or e_fci is None:
-        problems.append("could not read E_fci / N_det (JSON and stdout both)")
+        problems.append("could not read E_fci / N_det from the fci JSON record")
     if n_det_tc is None or e_tc is None:
-        problems.append("could not read E_tc / N_det from diagonalize_tc_h stdout")
-    if n_tc_e_lines != 1:
         problems.append(
-            "diagonalize_tc_h printed %d 'eigval_right_tc_bi_orth' lines, expected 1"
-            % n_tc_e_lines
+            "could not read E_tc / N_det from the diagonalize_tc_h JSON record"
         )
     if n_det_fci is not None and n_det_tc is not None and n_det_fci != n_det_tc:
         problems.append(
@@ -584,30 +563,24 @@ def run_case(case_name, opts):
         "point_group": point_group,
         "verdict": verdict,
         "problems": problems,
-        "stdout_table": {
-            "n_det": fci_stdout[0] if fci_stdout else None,
-            "e_var": fci_stdout[1] if fci_stdout else None,
-            "e_plus_pt2": fci_stdout[2] if fci_stdout else None,
-        },
         "json_records": {
             "fci": fci_json_path,
-            "tc": None,
-            "tc_note": "diagonalize_tc_h does not call json_init: no JSON record"
-            " exists for the TC driver, the energy is the stdout line"
-            " 'eigval_right_tc_bi_orth' (the value the .bats grep for)",
+            "tc": tc_json_path,
+            "tc_note": "diagonalize_tc_h writes results/tc_bi_ortho; "
+            "the energy and determinant count come from that record",
         },
         "keywords": {
-            "tc_keywords/tc_integ_type": "numeric",
-            "jastrow/j2e_type": "Mu (default)",
-            "jastrow/j1e_type": "None",
-            "jastrow/env_type": "Prod_Gauss",
-            "jastrow/env_coef": [1.0] * case["nucl_num"],
-            "jastrow/env_expo": [0.0] * case["nucl_num"],
+            "tc_hamiltonian/tc_integ_type": "numeric",
+            "tc_hamiltonian/j2e_type": "Mu (default)",
+            "tc_hamiltonian/j1e_type": "None",
+            "tc_hamiltonian/env_type": "Prod_Gauss",
+            "tc_hamiltonian/env_coef": [1.0] * case["nucl_num"],
+            "tc_hamiltonian/env_expo": [0.0] * case["nucl_num"],
             "hamiltonian/mu_erf": "untouched default",
             "tc_keywords/var_tc": False,
-            "tc_keywords/three_body_h_tc": False,
+            "tc_hamiltonian/three_body_h_tc": False,
             "tc_keywords/tc_save_mem": bool(opts.tc_save_mem),
-            "tc_keywords/tc_grid": case["tc_grid"],
+            "tc_hamiltonian/tc_grid": case["tc_grid"],
             "determinants/n_states": 1,
             "determinants/n_det_max": case["n_det_max"],
             "perturbation/do_pt2": False,
@@ -647,8 +620,8 @@ def run_case(case_name, opts):
         "claim             : %s (%s)" % (claim, record["claim_meaning"]),
         "E(H)   qp run fci : %s   (json record: %s)"
         % ("%.17g" % e_fci if e_fci is not None else "nan", fci_json_path),
-        "E(Htc) diagonalize: %s   (stdout eigval_right_tc_bi_orth)"
-        % ("%.17g" % e_tc if e_tc is not None else "nan"),
+        "E(Htc) diagonalize: %s   (json record: %s)"
+        % ("%.17g" % e_tc if e_tc is not None else "nan", tc_json_path),
         "|dE|              : %s   (tolerance %g)"
         % ("%.3e" % delta if delta is not None else "nan", opts.tol),
         "|PT2| of the FCI  : %s"

@@ -790,4 +790,3 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
-

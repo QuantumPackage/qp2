@@ -11,30 +11,6 @@ No README.rst in this module; the providers and
 subroutines below are documented from the irpf90 man pages.
 
 
-EZFIO parameters
-----------------
-
-.. option:: mo_r_coef
-
-    right-coefficient of the i-th |AO| on the j-th |MO|
-
-
-.. option:: mo_l_coef
-
-    right-coefficient of the i-th |AO| on the j-th |MO|
-
-
-.. option:: mo_r_coef_read
-
-    right-coefficient of the i-th |AO| on the j-th |MO|
-
-
-.. option:: mo_l_coef_read
-
-    right-coefficient of the i-th |AO| on the j-th |MO|
-
-
-
 Providers
 ---------
 
@@ -149,6 +125,7 @@ Providers
        * :c:data:`mo_v_ki_bi_ortho_erf_rk_cst_mu`
        * :c:data:`mo_x_v_ki_bi_ortho_erf_rk_cst_mu`
        * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`natorb_tc_reigvec_ao`
        * :c:data:`nol_0e_naive`
        * :c:data:`nol_0e_v0`
        * :c:data:`nol_1e_naive`
@@ -161,7 +138,10 @@ Providers
        * :c:data:`overlap_mo_read_r`
        * :c:data:`q_alpha`
        * :c:data:`q_beta`
+       * :c:data:`ref_tc_energy_tot`
        * :c:data:`tc_hf_energy`
+       * :c:data:`tc_spin_transition_matrix_ao`
+       * :c:data:`tc_transition_matrix_ao`
        * :c:data:`tcscf_bi_ort_dm_ao`
        * :c:data:`tcscf_bi_ort_dm_ao_alpha`
        * :c:data:`tcscf_bi_ort_dm_ao_beta`
@@ -188,6 +168,7 @@ Providers
        * :c:data:`three_e_5_idx_exch12_bi_ort_old`
        * :c:data:`three_e_5_idx_exch13_bi_ort_old`
        * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_diag_parrallel_spin_prov`
        * :c:data:`two_e_tc_integral_alpha`
 
 
@@ -342,12 +323,14 @@ Providers
        * :c:data:`mo_bi_ortho_one_e`
        * :c:data:`mo_bi_ortho_tc_one_e`
        * :c:data:`mo_bi_ortho_tc_two_e_chemist`
+       * :c:data:`mo_r_coef_normalized`
        * :c:data:`mo_r_coef_transp`
        * :c:data:`mo_r_core_coef`
        * :c:data:`mo_r_valence_coef`
        * :c:data:`mo_v_ki_bi_ortho_erf_rk_cst_mu`
        * :c:data:`mo_x_v_ki_bi_ortho_erf_rk_cst_mu`
        * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`natorb_tc_reigvec_ao`
        * :c:data:`nol_0e_naive`
        * :c:data:`nol_0e_v0`
        * :c:data:`nol_1e_naive`
@@ -360,7 +343,10 @@ Providers
        * :c:data:`overlap_mo_read_r`
        * :c:data:`q_alpha`
        * :c:data:`q_beta`
+       * :c:data:`ref_tc_energy_tot`
        * :c:data:`tc_hf_energy`
+       * :c:data:`tc_spin_transition_matrix_ao`
+       * :c:data:`tc_transition_matrix_ao`
        * :c:data:`tcscf_bi_ort_dm_ao`
        * :c:data:`tcscf_bi_ort_dm_ao_alpha`
        * :c:data:`tcscf_bi_ort_dm_ao_beta`
@@ -387,6 +373,7 @@ Providers
        * :c:data:`three_e_5_idx_exch12_bi_ort_old`
        * :c:data:`three_e_5_idx_exch13_bi_ort_old`
        * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_diag_parrallel_spin_prov`
        * :c:data:`two_e_tc_integral_alpha`
 
 
@@ -646,6 +633,12 @@ Providers
        * :c:data:`fock_a_tmp1_bi_ortho`
        * :c:data:`fock_b_tmp1_bi_ortho`
        * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
        * :c:data:`nol_0e`
        * :c:data:`nol_0e_naive`
        * :c:data:`nol_0e_v0`
@@ -655,6 +648,8 @@ Providers
        * :c:data:`nol_2e`
        * :c:data:`nol_2e_naive`
        * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
+       * :c:data:`normal_two_body_bi_orth_v0`
        * :c:data:`three_body_ints_bi_ort`
        * :c:data:`three_e_3_idx_cycle_1_bi_ort`
        * :c:data:`three_e_3_idx_cycle_2_bi_ort`
@@ -864,6 +859,12 @@ Providers
        * :c:data:`fock_a_tmp1_bi_ortho`
        * :c:data:`fock_b_tmp1_bi_ortho`
        * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
        * :c:data:`nol_0e`
        * :c:data:`nol_0e_naive`
        * :c:data:`nol_0e_v0`
@@ -873,6 +874,8 @@ Providers
        * :c:data:`nol_2e`
        * :c:data:`nol_2e_naive`
        * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
+       * :c:data:`normal_two_body_bi_orth_v0`
        * :c:data:`three_body_ints_bi_ort`
        * :c:data:`three_e_3_idx_cycle_1_bi_ort`
        * :c:data:`three_e_3_idx_cycle_2_bi_ort`
@@ -1650,4 +1653,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`dgemm`
-
