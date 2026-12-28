@@ -83,6 +83,8 @@
     direct replay, with reuse restricted to the current Davidson call.
     The experimental ~distributed_davidson~ keyword and its chunked
     dispatchers were removed.
+  - Fix review issues #527–#545 in neighbourhood caching, ECP assembly,
+    Davidson/stored-H, CIPSI JSON/convergence, spin wrappers, and Bats tests.
 
 * Version 2.3
 
