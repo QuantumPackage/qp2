@@ -1,3 +1,5 @@
+use sizet
+
 BEGIN_PROVIDER [ double precision, pot_vne_A_extra_basis, (ao_extra_num,ao_extra_num)]
  implicit none
   BEGIN_DOC
@@ -39,7 +41,8 @@ BEGIN_PROVIDER [ double precision, pot_vne_extra_basis, (ao_num,ao_num)]
     do k_nucl = 1, extra_nucl_num
      R_nucl(1:3) = extra_nucl_coord_transp(1:3,k_nucl)
      charge_nucl = extra_nucl_charge(k_nucl)
-     integral = NAI_pol_mult_erf_ao(mu, nu, mu_in, R_nucl)
+     integral = NAI_pol_mult_erf_ao(int(mu,size_t), int(nu,size_t), &
+          mu_in, R_nucl)
      pot_vne_extra_basis(nu,mu) += -integral * charge_nucl
     enddo
    enddo

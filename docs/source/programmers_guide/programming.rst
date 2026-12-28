@@ -94,6 +94,14 @@ The opt-in |Ninja| build system (:command:`./configure -c <cfg> -b
 ninja`) works the same way with :command:`ninja` at the root of the
 repository or inside a module directory.
 
+GPU acceleration
+----------------
+
+QP does not contain CUDA code. GPU kernels must be supplied by an external
+library with a CPU counterpart, such as `simple-gpu` (`simple_gpu` in QP).
+The default build and tests must work without a CUDA toolchain, with the CPU
+counterpart providing the fallback implementation.
+
 Files that the build creates
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

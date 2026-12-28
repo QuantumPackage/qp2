@@ -30,7 +30,8 @@ double precision function num_v_ij_u_cst_mu_env(i, j, ipoint)
     r2(2) = final_grid_points(2,jpoint)
     r2(3) = final_grid_points(3,jpoint)
 
-    num_v_ij_u_cst_mu_env += ao_value(i, r2) * ao_value(j, r2) * j12_mu_gauss(r1, r2) * env_nucl(r2) * final_weight_at_r_vector(jpoint)
+    num_v_ij_u_cst_mu_env += ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          j12_mu_gauss(r1, r2) * env_nucl(r2) * final_weight_at_r_vector(jpoint)
   enddo
 
   return
@@ -76,7 +77,8 @@ double precision function num_int2_u2_env2(i, j, ipoint)
     r12   = dsqrt(x2)
 
     tmp1 = env_nucl(r2)
-    tmp2 = tmp1 * tmp1 * ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint)
+    tmp2 = tmp1 * tmp1 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint)
     
     !tmp3 = 0.d0
     !do i_fit = 1, n_max_fit_slat
@@ -132,7 +134,8 @@ double precision function num_int2_grad1u2_grad2u2_env2(i, j, ipoint)
     r12   = dsqrt(x2)
 
     tmp1 = env_nucl(r2)
-    tmp2 = tmp1 * tmp1 * ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint)
+    tmp2 = tmp1 * tmp1 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint)
     
     !tmp3 = 0.d0
     !do i_fit = 1, n_max_fit_slat
@@ -189,7 +192,8 @@ double precision function num_v_ij_erf_rk_cst_mu_env(i, j, ipoint)
     if(r12 .lt. 1d-10) cycle
 
     tmp1  = (derf(mu_erf * r12) - 1.d0) / r12
-    tmp2  = tmp1 * ao_value(i, r2) * ao_value(j, r2) * env_nucl(r2) * final_weight_at_r_vector(jpoint)
+    tmp2  = tmp1 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          env_nucl(r2) * final_weight_at_r_vector(jpoint)
 
     num_v_ij_erf_rk_cst_mu_env += tmp2
   enddo
@@ -239,7 +243,8 @@ subroutine num_x_v_ij_erf_rk_cst_mu_env(i, j, ipoint, integ)
     if(r12 .lt. 1d-10) cycle
 
     tmp1  = (derf(mu_erf * r12) - 1.d0) / r12
-    tmp2  = tmp1 * ao_value(i, r2) * ao_value(j, r2) * env_nucl(r2) * final_weight_at_r_vector(jpoint)
+    tmp2  = tmp1 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          env_nucl(r2) * final_weight_at_r_vector(jpoint)
 
     tmp_x += tmp2 * r2(1)
     tmp_y += tmp2 * r2(2)
@@ -286,7 +291,8 @@ subroutine num_int2_grad1_u12_ao(i, j, ipoint, integ)
     r2(1) = final_grid_points(1,jpoint)
     r2(2) = final_grid_points(2,jpoint)
     r2(3) = final_grid_points(3,jpoint)
-    tmp   = ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint)
+    tmp   = ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint)
 
     call grad1_jmu_modif_num(r1, r2, grad)
 
@@ -361,7 +367,8 @@ double precision function num_grad12_j12(i, j, ipoint)
 
     fst_term = 0.5d0 * tmp1 * tmp1 * v1_tmp * v1_tmp
 
-    tmp = -0.5d0 * ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint) * fst_term * v2_tmp * v2_tmp
+    tmp = -0.5d0 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint) * fst_term * v2_tmp * v2_tmp
 
     num_grad12_j12 += tmp
   enddo
@@ -428,7 +435,8 @@ double precision function num_u12sq_envsq(i, j, ipoint)
 
     scd_term = u12_tmp * u12_tmp * (dx1_v1*dx1_v1 + dy1_v1*dy1_v1 + dz1_v1*dz1_v1)
 
-    tmp = -0.5d0 * ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint) * scd_term * v2_tmp * v2_tmp
+    tmp = -0.5d0 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint) * scd_term * v2_tmp * v2_tmp
 
     num_u12sq_envsq += tmp
   enddo
@@ -495,7 +503,8 @@ double precision function num_u12_grad1_u12_env_grad1_env(i, j, ipoint)
 
     thd_term = 2.d0 * v1_tmp * u12_tmp * (dx1_v1*grad_u12(1) + dy1_v1*grad_u12(2) + dz1_v1*grad_u12(3))
 
-    tmp = -0.5d0 * ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint) * thd_term * v2_tmp * v2_tmp
+    tmp = -0.5d0 * ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint) * thd_term * v2_tmp * v2_tmp
 
     num_u12_grad1_u12_env_grad1_env += tmp
   enddo
@@ -547,7 +556,9 @@ subroutine num_int2_u_grad1u_total_env2(i, j, ipoint, integ)
 
     tmp0 = env_nucl(r2)
     tmp1 = 0.5d0 * j12_mu(r1, r2) * (1.d0 - derf(mu_erf * r12)) / r12
-    tmp2 = tmp0 * tmp0 * tmp1 * ao_value(i, r2) * ao_value(j, r2) * final_weight_at_r_vector(jpoint)
+    tmp2 = tmp0 * tmp0 * tmp1 * &
+         ao_value(int(i,4), r2) * ao_value(int(j,4), r2) * &
+          final_weight_at_r_vector(jpoint)
 
     tmp_x += tmp2 * dx 
     tmp_y += tmp2 * dy 

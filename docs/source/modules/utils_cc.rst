@@ -3568,14 +3568,15 @@ Subroutines / functions
        * :c:func:`shift_idx_spin`
 
 
-.. c:function:: void get_excitation_general(void)
+.. c:function:: void get_excitation_general_cc(void)
 
 
     File : :file:`phase.irp.f`
 
     .. code:: fortran
 
-        subroutine get_excitation_general(det1,det2,degree,n,list_anni,list_crea,phase,Nint)
+        subroutine get_excitation_general_cc(det1,det2,degree,n,list_anni, &
+             list_crea,phase,Nint)
 
 
     Excitation that maps det1 onto det2. list_anni (list_crea) are
@@ -3590,7 +3591,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`get_phase_general`
+       * :c:func:`get_phase_general_cc`
 
     Calls:
 
@@ -3640,18 +3641,18 @@ Subroutines / functions
        * :c:func:`apply_hole`
 
 
-.. c:function:: void get_phase_general(void)
+.. c:function:: void get_phase_general_cc(void)
 
 
     File : :file:`phase.irp.f`
 
     .. code:: fortran
 
-        subroutine get_phase_general(det1,det2,phase,degree,Nint)
+        subroutine get_phase_general_cc(det1,det2,phase,degree,Nint)
 
 
     Phase and degree of the excitation that maps det1 onto det2.
-    Thin wrapper around get_excitation_general: the orbital lists
+    Thin wrapper around get_excitation_general_cc: the orbital lists
     are discarded, only phase and degree are returned. det1 and
     det2 must have the same number of electrons per spin,
     otherwise the subroutine aborts.
@@ -3668,7 +3669,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`get_excitation_general`
+       * :c:func:`get_excitation_general_cc`
 
 
 .. c:function:: void guess_t1(void)

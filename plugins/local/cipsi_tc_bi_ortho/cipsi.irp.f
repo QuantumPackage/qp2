@@ -44,7 +44,7 @@ subroutine run_cipsi_status(status, reason)
   threshold_generators = 1.d0
   SOFT_TOUCH threshold_generators
 
-  rss = memory_of_double(N_states)*4.d0
+  rss = memory_of_double(int(N_states,size_t))*4.d0
   call check_mem(rss,irp_here)
 
   allocate (zeros(N_states))
@@ -79,7 +79,7 @@ subroutine run_cipsi_status(status, reason)
   if (N_det > N_det_max) then
     psi_det(1:N_int,1:2,1:N_det) = psi_det_generators(1:N_int,1:2,1:N_det)
     psi_coef(1:N_det,1:N_states) = psi_coef_sorted_gen(1:N_det,1:N_states)
-    N_det = N_det_max
+    N_det = int(N_det_max,size_t)
     soft_touch N_det psi_det psi_coef
     if (s2_eig) then
       call make_s2_eigenfunction
@@ -99,7 +99,7 @@ subroutine run_cipsi_status(status, reason)
       write(*,'(A)')  '--------------------------------------------------------------------------------'
 
 
-    to_select = int(sqrt(dble(N_states))*dble(N_det)*selection_factor)
+    to_select = int(sqrt(dble(N_states))*dble(N_det)*selection_factor,size_t)
     to_select = max(int(N_states_diag, size_t), to_select)
 
     E_denom = E_tc ! TC Energy of the current wave function 

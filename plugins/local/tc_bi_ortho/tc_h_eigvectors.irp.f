@@ -186,14 +186,14 @@ end
         coef_hf_r(i) = -dabs(reigvec_tc_bi_orth_tmp(index_HF_psi_det,i))
       enddo
       call dsort(coef_hf_r,iorder,int(N_det,4))
-      igood_r = iorder(1)
+      igood_r = int(iorder(1),size_t)
       print*,'igood_r, coef_hf_r = ',igood_r,coef_hf_r(1)
       do i = 1,N_det
         iorder(i) = i
         coef_hf_l(i) = -dabs(leigvec_tc_bi_orth_tmp(index_HF_psi_det,i))
       enddo
       call dsort(coef_hf_l,iorder,int(N_det,4))
-      igood_l = iorder(1)
+      igood_l = int(iorder(1),size_t)
       print*,'igood_l, coef_hf_l = ',igood_l,coef_hf_l(1)
        
       if(igood_r.ne.igood_l .and. igood_r.ne.1) then

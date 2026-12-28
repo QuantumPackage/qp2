@@ -22,6 +22,7 @@ use sizet
 
 
 subroutine gradient_localization(tmp_n, tmp_list_size, tmp_list, v_grad, max_elem, norm_grad)
+use sizet
   
   include 'pi.h'
 
@@ -57,6 +58,7 @@ end
 
 
 subroutine hessian_localization(tmp_n, tmp_list_size, tmp_list, H)
+use sizet
 
   include 'pi.h'
 
@@ -90,6 +92,7 @@ end
 
 
 subroutine criterion_localization(tmp_list_size, tmp_list,criterion)
+use sizet
 
   include 'pi.h'
   
@@ -149,6 +152,7 @@ end
 
 
 subroutine theta_localization(tmp_list, tmp_list_size, tmp_m_x, max_elem)
+use sizet
   
   include 'pi.h'
 
@@ -191,6 +195,7 @@ end
 
 
 subroutine gradient_FB(tmp_n, tmp_list_size, tmp_list, v_grad, max_elem, norm_grad)
+use sizet
   
   implicit none
   
@@ -261,6 +266,7 @@ end subroutine
 ! Gradient (OMP)
 
 subroutine gradient_FB_omp(tmp_n, tmp_list_size, tmp_list, v_grad, max_elem, norm_grad)
+use sizet
   
   use omp_lib
 
@@ -362,6 +368,7 @@ end subroutine
 
 
 subroutine hessian_FB(tmp_n, tmp_list_size, tmp_list, H)
+use sizet
 
   implicit none
   
@@ -416,6 +423,7 @@ end subroutine
 ! Hessian (OMP)
 
 subroutine hessian_FB_omp(tmp_n, tmp_list_size, tmp_list, H)
+use sizet
 
   implicit none
 
@@ -492,6 +500,7 @@ end subroutine
 ! Gradient v1
 
 subroutine grad_pipek(tmp_n, tmp_list_size, tmp_list, v_grad, max_elem, norm_grad)
+use sizet
 
   implicit none
 
@@ -619,6 +628,7 @@ end subroutine grad_pipek
 
 
 subroutine gradient_PM(tmp_n, tmp_list_size, tmp_list, v_grad, max_elem, norm_grad)
+use sizet
 
   implicit none
 
@@ -759,6 +769,7 @@ end
 ! Hessian v1
 
 subroutine hess_pipek(tmp_n, tmp_list_size, tmp_list, H)
+use sizet
 
   implicit none
 
@@ -839,6 +850,7 @@ end
 
 
 subroutine hessian_PM(tmp_n, tmp_list_size, tmp_list, H)
+use sizet
 
   implicit none
   
@@ -960,6 +972,7 @@ end
 ! Criterion PM (old)
 
 subroutine compute_crit_pipek(criterion)
+use sizet
 
   implicit none
   
@@ -1017,6 +1030,7 @@ end
 
 
 subroutine criterion_PM(tmp_list_size,tmp_list,criterion)
+use sizet
 
   implicit none
   
@@ -1076,6 +1090,7 @@ end
 ! Criterion PM v3
 
 subroutine criterion_PM_v3(tmp_list_size,tmp_list,criterion)
+use sizet
 
   implicit none
   
@@ -1209,6 +1224,7 @@ end
 
 
 subroutine criterion_FB_old(criterion)
+use sizet
 
   implicit none
 
@@ -1231,6 +1247,7 @@ end subroutine
 ! Criterion FB
 
 subroutine criterion_FB(tmp_list_size, tmp_list, criterion)
+use sizet
 
   implicit none
 
@@ -1253,6 +1270,7 @@ subroutine criterion_FB(tmp_list_size, tmp_list, criterion)
 end subroutine
 
 subroutine theta_FB(l, n, m_x, max_elem)
+use sizet
 
   include 'pi.h'
 
@@ -1387,6 +1405,7 @@ subroutine theta_FB(l, n, m_x, max_elem)
 end
 
 subroutine theta_PM(l, n, m_x, max_elem)
+use sizet
   
   include 'pi.h'
 
@@ -1494,6 +1513,7 @@ end
 
 
 subroutine compute_spatial_extent(spatial_extent)
+use sizet
 
   implicit none
 
@@ -1525,29 +1545,37 @@ subroutine compute_spatial_extent(spatial_extent)
   average_core = 0d0
   std_var_core = 0d0
   if (dim_list_core_orb >= 2) then
-    call compute_average_sp_ext(spatial_extent, list_core, dim_list_core_orb, average_core)
-    call compute_std_var_sp_ext(spatial_extent, list_core, dim_list_core_orb, average_core, std_var_core)
+    call compute_average_sp_ext(spatial_extent, int(list_core,4), &
+         int(dim_list_core_orb,4), average_core)
+    call compute_std_var_sp_ext(spatial_extent, int(list_core,4), &
+         int(dim_list_core_orb,4), average_core, std_var_core)
   endif
 
   average_act = 0d0
   std_var_act = 0d0
   if (dim_list_act_orb >= 2) then
-    call compute_average_sp_ext(spatial_extent, list_act, dim_list_act_orb, average_act)
-    call compute_std_var_sp_ext(spatial_extent, list_act, dim_list_act_orb, average_act, std_var_act)
+    call compute_average_sp_ext(spatial_extent, int(list_act,4), &
+         int(dim_list_act_orb,4), average_act)
+    call compute_std_var_sp_ext(spatial_extent, int(list_act,4), &
+         int(dim_list_act_orb,4), average_act, std_var_act)
   endif
   
   average_inact = 0d0
   std_var_inact = 0d0
   if (dim_list_inact_orb >= 2) then
-    call compute_average_sp_ext(spatial_extent, list_inact, dim_list_inact_orb, average_inact)
-    call compute_std_var_sp_ext(spatial_extent, list_inact, dim_list_inact_orb, average_inact, std_var_inact)
+    call compute_average_sp_ext(spatial_extent, int(list_inact,4), &
+         int(dim_list_inact_orb,4), average_inact)
+    call compute_std_var_sp_ext(spatial_extent, int(list_inact,4), &
+         int(dim_list_inact_orb,4), average_inact, std_var_inact)
   endif
 
   average_virt = 0d0
   std_var_virt = 0d0
   if (dim_list_virt_orb >= 2) then
-    call compute_average_sp_ext(spatial_extent, list_virt, dim_list_virt_orb, average_virt)
-    call compute_std_var_sp_ext(spatial_extent, list_virt, dim_list_virt_orb, average_virt, std_var_virt)
+    call compute_average_sp_ext(spatial_extent, int(list_virt,4), &
+         int(dim_list_virt_orb,4), average_virt)
+    call compute_std_var_sp_ext(spatial_extent, int(list_virt,4), &
+         int(dim_list_virt_orb,4), average_virt, std_var_virt)
   endif
 
   print*,''
@@ -1594,6 +1622,7 @@ subroutine compute_spatial_extent(spatial_extent)
 end
 
 subroutine compute_average_sp_ext(spatial_extent, list, list_size, average)
+use sizet
 
   implicit none
   
@@ -1617,6 +1646,7 @@ subroutine compute_average_sp_ext(spatial_extent, list, list_size, average)
 end
 
 subroutine compute_std_var_sp_ext(spatial_extent, list, list_size, average, std_var)
+use sizet
 
   implicit none
 
@@ -1766,6 +1796,7 @@ subroutine apply_pre_rotation()
 end
 
 subroutine x_tmp_orb_loc_v2(tmp_n, tmp_list_size, tmp_list, v_grad, H,tmp_x, tmp_m_x)
+use sizet
 
   implicit none
 
@@ -1825,6 +1856,7 @@ subroutine x_tmp_orb_loc_v2(tmp_n, tmp_list_size, tmp_list, v_grad, H,tmp_x, tmp
 end subroutine
 
 subroutine ao_to_mo_no_sym(A_ao,LDA_ao,A_mo,LDA_mo)
+use sizet
   implicit none
   BEGIN_DOC
   ! Transform A from the |AO| basis to the |MO| basis
@@ -1853,6 +1885,7 @@ subroutine ao_to_mo_no_sym(A_ao,LDA_ao,A_mo,LDA_mo)
 end
 
 subroutine run_sort_by_fock_energies()
+use sizet
   
   implicit none
   
@@ -1940,6 +1973,7 @@ subroutine run_sort_by_fock_energies()
 end
 
 function is_core(i)
+use sizet
 
   implicit none
 
@@ -1966,6 +2000,7 @@ function is_core(i)
 end
 
 function is_del(i)
+use sizet
 
   implicit none
 
@@ -1992,6 +2027,7 @@ function is_del(i)
 end
 
 subroutine set_classes_loc()
+use sizet
 
   implicit none
 
@@ -2020,6 +2056,7 @@ subroutine set_classes_loc()
 end
 
 subroutine unset_classes_loc()
+use sizet
 
   implicit none
 

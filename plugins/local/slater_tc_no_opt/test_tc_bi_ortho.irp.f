@@ -51,6 +51,7 @@ subroutine test_h_u0
  double precision :: accu 
  logical :: do_right
  integer(size_t) :: i
+ PROVIDE psi_r_coef_bi_ortho
  allocate(v_0_new(N_det),v_0_ref(N_det),u_0(N_det),v_0_ref_dagger(N_det))
  do_right = .True.
  do i = 1, N_det
@@ -69,7 +70,7 @@ subroutine test_h_u0
  v_0_new = 0.d0
  call H_tc_u_0_nstates_openmp(v_0_new,u_0,N_states,int(N_det,size_t), do_right)
  call htcdag_bi_ortho_calc_tdav_slow(v_0_ref_dagger,u_0, &
-      N_states,int(N_det,size_t), do_right)
+      N_states,int(N_det,size_t))
  print*,'difference left'
  accu = 0.d0
  do i = 1, N_det

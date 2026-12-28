@@ -44,7 +44,7 @@ subroutine tc_pt2_status(status, reason)
   threshold_generators = 1.d0
   SOFT_TOUCH threshold_generators
 
-  rss = memory_of_double(N_states)*4.d0
+  rss = memory_of_double(int(N_states,size_t))*4.d0
   call check_mem(rss,irp_here)
 
   allocate (zeros(N_states))
