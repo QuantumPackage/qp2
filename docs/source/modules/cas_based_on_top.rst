@@ -1,9 +1,9 @@
-.. _module_cas_based_on_top: 
- 
-.. program:: cas_based_on_top 
- 
-.. default-role:: option 
- 
+.. _module_cas_based_on_top:
+
+.. program:: cas_based_on_top
+
+.. default-role:: option
+
 ================
 cas_based_on_top
 ================
@@ -29,18 +29,18 @@ and the related quantities:
 
 The programs :ref:`cas_based_on_top` and :ref:`cas_based_density`
 are small examples of the use of these quantities.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`cas_based_density` 
- * :ref:`cas_based_on_top` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`cas_based_density`
+ * :ref:`cas_based_on_top`
+
+Providers
+---------
+
 .. c:var:: double act_mos_in_r_array
 
 
@@ -73,7 +73,7 @@ Providers
        * :c:data:`one_e_act_density_beta`
        * :c:data:`total_cas_on_top_density`
 
- 
+
 .. c:var:: double act_mos_in_r_array_transp
 
 
@@ -106,7 +106,7 @@ Providers
        * :c:data:`one_e_act_density_beta`
        * :c:data:`total_cas_on_top_density`
 
- 
+
 .. c:var:: double average_on_top
 
 
@@ -133,7 +133,7 @@ Providers
        * :c:data:`total_cas_on_top_density`
 
 
- 
+
 .. c:var:: double core_density
 
 
@@ -145,9 +145,9 @@ Providers
 
 
     CORE part of the density for alpha/beta.
-    
+
     WARNING :: IF YOU NEED THE TOTAL DENSITY COMING FROM THE CORE,
-    
+
                YOU MUST MULTIPLY BY TWO
 
     Needs:
@@ -167,7 +167,7 @@ Providers
        * :c:data:`one_e_cas_total_density`
        * :c:data:`total_cas_on_top_density`
 
- 
+
 .. c:var:: double core_inact_act_mos_grad_in_r_array
 
 
@@ -200,7 +200,7 @@ Providers
 
        * :c:data:`grad_total_cas_on_top_density`
 
- 
+
 .. c:var:: double core_inact_act_mos_in_r_array
 
 
@@ -232,7 +232,7 @@ Providers
 
        * :c:data:`grad_total_cas_on_top_density`
 
- 
+
 .. c:var:: double core_inact_act_mos_in_r_array_transp
 
 
@@ -264,7 +264,7 @@ Providers
 
        * :c:data:`grad_total_cas_on_top_density`
 
- 
+
 .. c:var:: double core_mos_in_r_array
 
 
@@ -295,7 +295,7 @@ Providers
 
        * :c:data:`core_density`
 
- 
+
 .. c:var:: double core_mos_in_r_array_transp
 
 
@@ -326,7 +326,7 @@ Providers
 
        * :c:data:`core_density`
 
- 
+
 .. c:var:: double effective_alpha_dm
 
 
@@ -355,7 +355,7 @@ Providers
        * :c:data:`total_cas_on_top_density`
 
 
- 
+
 .. c:var:: double effective_beta_dm
 
 
@@ -384,7 +384,7 @@ Providers
        * :c:data:`total_cas_on_top_density`
 
 
- 
+
 .. c:var:: double effective_spin_dm
 
 
@@ -418,7 +418,7 @@ Providers
 
        * :c:data:`effective_alpha_dm`
 
- 
+
 .. c:var:: double grad_effective_alpha_dm
 
 
@@ -447,7 +447,7 @@ Providers
        * :c:data:`total_cas_on_top_density`
 
 
- 
+
 .. c:var:: double grad_effective_beta_dm
 
 
@@ -476,7 +476,7 @@ Providers
        * :c:data:`total_cas_on_top_density`
 
 
- 
+
 .. c:var:: double grad_effective_spin_dm
 
 
@@ -510,7 +510,7 @@ Providers
 
        * :c:data:`effective_alpha_dm`
 
- 
+
 .. c:var:: double grad_total_cas_on_top_density
 
 
@@ -519,11 +519,11 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: grad_total_cas_on_top_density	(4,n_points_final_grid,N_states)
-        double precision	:: wall_time_core_inact_act_on_top_of_r	
+        double precision	:: wall_time_core_inact_act_on_top_of_r
 
 
     grad_total_cas_on_top_density(1:3,ipoint,istate) : provider for the on top pair density gradient (x,y,z) for the point 'ipoint' and state 'istate'
-    
+
     grad_total_cas_on_top_density(4,ipoint,istate)   : on top pair density for the point 'ipoint' and state 'istate'
 
     Needs:
@@ -545,7 +545,7 @@ Providers
 
        * :c:data:`effective_spin_dm`
 
- 
+
 .. c:var:: double inact_density
 
 
@@ -557,9 +557,9 @@ Providers
 
 
     INACTIVE part of the density for alpha/beta.
-    
+
     WARNING :: IF YOU NEED THE TOTAL DENSITY COMING FROM THE INACTIVE,
-    
+
                YOU MUST MULTIPLY BY TWO
 
     Needs:
@@ -579,7 +579,7 @@ Providers
        * :c:data:`one_e_cas_total_density`
        * :c:data:`total_cas_on_top_density`
 
- 
+
 .. c:var:: double inact_mos_in_r_array
 
 
@@ -610,7 +610,7 @@ Providers
 
        * :c:data:`inact_density`
 
- 
+
 .. c:var:: double inact_mos_in_r_array_transp
 
 
@@ -641,7 +641,7 @@ Providers
 
        * :c:data:`inact_density`
 
- 
+
 .. c:var:: double one_e_act_density_alpha
 
 
@@ -673,7 +673,7 @@ Providers
        * :c:data:`one_e_cas_total_density`
        * :c:data:`total_cas_on_top_density`
 
- 
+
 .. c:var:: double one_e_act_density_beta
 
 
@@ -705,7 +705,7 @@ Providers
        * :c:data:`one_e_cas_total_density`
        * :c:data:`total_cas_on_top_density`
 
- 
+
 .. c:var:: double one_e_act_dm_alpha_mo_for_dft
 
 
@@ -735,7 +735,7 @@ Providers
 
        * :c:data:`one_e_act_density_alpha`
 
- 
+
 .. c:var:: double one_e_act_dm_beta_mo_for_dft
 
 
@@ -765,7 +765,7 @@ Providers
 
        * :c:data:`one_e_act_density_beta`
 
- 
+
 .. c:var:: double one_e_cas_total_density
 
 
@@ -777,7 +777,7 @@ Providers
 
 
     one_e_cas_total_density = TOTAL DENSITY FOR a CAS wave function
-    
+
     WARNING : if "no_core_density" == .True. then the core part of density is ignored
 
     Needs:
@@ -794,7 +794,7 @@ Providers
        * :c:data:`one_e_act_density_beta`
 
 
- 
+
 .. c:var:: double total_cas_on_top_density
 
 
@@ -806,9 +806,9 @@ Providers
 
 
     on top pair density :: n2(r,r) at each of the Becke's grid point of a CAS-BASED wf
-    
+
     Contains all core/inact/act contribution.
-    
+
     !!!!! WARNING !!!!! If no_core_density then you REMOVE ALL CONTRIBUTIONS COMING FROM THE CORE ORBITALS
 
     Needs:
@@ -836,7 +836,7 @@ Providers
        * :c:data:`effective_alpha_dm`
        * :c:data:`effective_spin_dm`
 
- 
+
 .. c:var:: double virt_mos_in_r_array
 
 
@@ -861,7 +861,7 @@ Providers
        * :c:data:`n_virt_orb`
 
 
- 
+
 .. c:var:: double virt_mos_in_r_array_transp
 
 
@@ -886,7 +886,7 @@ Providers
        * :c:data:`n_virt_orb`
 
 
- 
+
 .. c:var:: double wall_time_core_inact_act_on_top_of_r
 
 
@@ -895,11 +895,11 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: grad_total_cas_on_top_density	(4,n_points_final_grid,N_states)
-        double precision	:: wall_time_core_inact_act_on_top_of_r	
+        double precision	:: wall_time_core_inact_act_on_top_of_r
 
 
     grad_total_cas_on_top_density(1:3,ipoint,istate) : provider for the on top pair density gradient (x,y,z) for the point 'ipoint' and state 'istate'
-    
+
     grad_total_cas_on_top_density(4,ipoint,istate)   : on top pair density for the point 'ipoint' and state 'istate'
 
     Needs:
@@ -921,11 +921,11 @@ Providers
 
        * :c:data:`effective_spin_dm`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void act_on_top_on_grid_pt(void)
 
 
@@ -937,7 +937,7 @@ Subroutines / functions
 
 
     act_on_top_on_grid_pt returns the purely ACTIVE part of the on top pair density
-    
+
     at the grid point ipoint, for the state istate
 
     Needs:
@@ -964,7 +964,7 @@ Subroutines / functions
        * :c:func:`dgemv`
        * :c:func:`dger`
 
- 
+
 .. c:function:: void give_active_on_top_in_r_one_state(void)
 
 
@@ -994,7 +994,7 @@ Subroutines / functions
 
        * :c:func:`give_on_top_in_r_one_state`
 
- 
+
 .. c:function:: void give_cas_density_in_r(void)
 
 
@@ -1006,15 +1006,15 @@ Subroutines / functions
 
 
     returns the different component of the density at grid point r(3) for a CAS wave function
-    
+
     core_dens      : density coming from the CORE orbitals
-    
+
     inact_dens     : density coming from the INACT orbitals
-    
+
     act_dens(1/2,1:N_states)  : active part of the alpha/beta electrons for all states
-    
+
     total_cas_dens : total density of the cas wave function
-    
+
     WARNING : if "no_core_density" == .True. then the core part of density is ignored in total_cas_dens
 
     Needs:
@@ -1049,7 +1049,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_core_inact_act_density_in_r(void)
 
 
@@ -1061,11 +1061,11 @@ Subroutines / functions
 
 
     core, inactive and active part of the density for alpha/beta electrons
-    
+
     the density coming from the core and inactive are the same for alpha/beta electrons
-    
+
     act_density(1/2, i) = alpha/beta density for the ith state
-    
+
     total_density(i) = 2 * (core_density_in_r+inact_density_in_r) + act_density_in_r(1,i) + act_density_in_r(2,i)
 
     Needs:
@@ -1091,7 +1091,7 @@ Subroutines / functions
 
        * :c:func:`give_on_top_in_r_one_state`
 
- 
+
 .. c:function:: void give_n2_aa_val_ab(void)
 
 
@@ -1128,7 +1128,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_n2_cas(void)
 
 
@@ -1150,7 +1150,7 @@ Subroutines / functions
        * :c:func:`give_n2_ia_val_ab`
        * :c:func:`give_n2_ii_val_ab`
 
- 
+
 .. c:function:: void give_n2_ia_val_ab(void)
 
 
@@ -1190,7 +1190,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_n2_ii_val_ab(void)
 
 
@@ -1226,7 +1226,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_on_top_gradient(void)
 
 
@@ -1258,7 +1258,7 @@ Subroutines / functions
 
        * :c:data:`grad_total_cas_on_top_density`
 
- 
+
 .. c:function:: void give_on_top_in_r_one_state(void)
 
 
@@ -1270,7 +1270,7 @@ Subroutines / functions
 
 
     on top pair density in r for the state istate a CAS-BASED wf
-    
+
     note that if no_core_density .EQ. .True., all core contributions are excluded
 
     Needs:
@@ -1301,7 +1301,7 @@ Subroutines / functions
        * :c:func:`give_all_mos_at_r`
        * :c:func:`give_core_inact_act_density_in_r`
 
- 
+
 .. c:function:: void routine(void)
 
 
@@ -1339,7 +1339,7 @@ Subroutines / functions
 
        * :c:func:`cas_based_on_top`
 
- 
+
 .. c:function:: void routine_test_cas_based_density(void)
 
 
@@ -1381,7 +1381,7 @@ Subroutines / functions
 
        * :c:func:`give_cas_density_in_r`
 
- 
+
 .. c:function:: void write_on_top_in_real_space(void)
 
 

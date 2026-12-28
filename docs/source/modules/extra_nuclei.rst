@@ -1,9 +1,9 @@
-.. _module_extra_nuclei: 
- 
-.. program:: extra_nuclei 
- 
-.. default-role:: option 
- 
+.. _module_extra_nuclei:
+
+.. program:: extra_nuclei
+
+.. default-role:: option
+
 ============
 extra_nuclei
 ============
@@ -19,72 +19,72 @@ pair distances :c:data:`extra_nucl_dist` and the center of mass
 
 The program :ref:`extra_nuclei` is a small example of the use of
 these providers.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: extra_nucl_num
- 
+
     Number of nuclei
- 
- 
+
+
 .. option:: extra_nucl_pouet
- 
+
     Number of nuclei
- 
+
     Default: 1
- 
+
 .. option:: extra_nucl_label
- 
+
     Nuclear labels
- 
- 
+
+
 .. option:: extra_nucl_charge
- 
+
     Nuclear charges
- 
- 
+
+
 .. option:: extra_nucl_coord
- 
+
     Nuclear coordinates in the format (:, {x,y,z})
- 
- 
+
+
 .. option:: extra_nucl_real_num
- 
+
     Number of real nuclei
- 
- 
+
+
 .. option:: extra_nucl_fictious_num
- 
+
     Number of fictious nuclei
- 
- 
+
+
 .. option:: extra_nucl_real_fictious_list
- 
+
     List of real nuclei to which fictious nuclei are attached to
- 
- 
+
+
 .. option:: extra_nucl_fictious_list
- 
+
     List of fictious nuclei
- 
- 
+
+
 .. option:: extra_nucl_real_list
- 
+
     List of real nuclei
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`extra_nuclei` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`extra_nuclei`
+
+Providers
+---------
+
 .. c:var:: double extra_center_of_mass
 
 
@@ -108,7 +108,7 @@ Providers
        * :c:data:`extra_nucl_num`
 
 
- 
+
 .. c:var:: double extra_nucl_coord
 
 
@@ -130,7 +130,7 @@ Providers
        * :c:data:`extra_nucl_label`
        * :c:data:`extra_nucl_num`
        * :c:data:`ezfio_filename`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`output_wall_time_0`
 
@@ -143,7 +143,7 @@ Providers
        * :c:data:`extra_nucl_coord_transp`
        * :c:data:`extra_nucl_dist`
 
- 
+
 .. c:var:: double extra_nucl_coord_transp
 
 
@@ -165,7 +165,7 @@ Providers
        * :c:data:`extra_nucl_num`
 
 
- 
+
 .. c:var:: double extra_nucl_dist
 
 
@@ -189,7 +189,7 @@ Providers
        * :c:data:`extra_nucl_num`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
+
+
+Subroutines / functions
+-----------------------

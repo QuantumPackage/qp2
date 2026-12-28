@@ -1,9 +1,9 @@
-.. _module_dft_utils_func: 
- 
-.. program:: dft_utils_func 
- 
-.. default-role:: option 
- 
+.. _module_dft_utils_func:
+
+.. program:: dft_utils_func
+
+.. default-role:: option
+
 ===============
 dft_utils_func
 ===============
@@ -32,12 +32,12 @@ Exchange and correlation functionals of |DFT| and |RSDFT|.
   density, for the screened Coulomb interaction:
   `rho_ab_to_rho_tot.irp.f` (:c:data:`rho_oc_to_rho_ab`,
   :c:data:`v_rho_oc_to_v_rho_ab` and their variants)
- 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void berf(void)
 
 
@@ -54,7 +54,7 @@ Subroutines / functions
     series for a < 0.075 and for a > 50, exact expression (with
     derf) in between.
 
- 
+
 .. c:function:: void beta_rs(void)
 
 
@@ -66,7 +66,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void correction_to_on_top_from_ueg(void)
 
 
@@ -92,7 +92,7 @@ Subroutines / functions
 
        * :c:func:`dm_dft_alpha_beta_at_r`
 
- 
+
 .. c:function:: void dberfda(void)
 
 
@@ -107,7 +107,7 @@ Subroutines / functions
     berf for the erf interaction. Same branches and damping factor
     as berf.
 
- 
+
 .. c:function:: void delta_lrsr_ldaerf(void)
 
 
@@ -131,7 +131,7 @@ Subroutines / functions
 
        * :c:func:`esrc_md_ldaerf`
 
- 
+
 .. c:function:: void dpol(void)
 
 
@@ -143,7 +143,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void dpold(void)
 
 
@@ -155,7 +155,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void dpoldd(void)
 
 
@@ -167,7 +167,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void ec_lda(void)
 
 
@@ -200,7 +200,7 @@ Subroutines / functions
 
        * :c:func:`ecpw`
 
- 
+
 .. c:function:: void ec_lda_sr(void)
 
 
@@ -240,7 +240,7 @@ Subroutines / functions
        * :c:func:`ecpw`
        * :c:func:`vcorrlr`
 
- 
+
 .. c:function:: void ec_lyp2(void)
 
 
@@ -252,7 +252,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void ec_lyp_88(void)
 
 
@@ -266,7 +266,7 @@ Subroutines / functions
     LYP functional of the Lee, Yan, Parr, Phys. Rev B 1988, Vol 37, page 785.
     The expression used is the one by Miehlich, Savin, Stoll, Preuss, CPL, 1989 which gets rid of the laplacian of the density
 
- 
+
 .. c:function:: void ec_md_on_top_pbe_mu_corrected(void)
 
 
@@ -278,9 +278,9 @@ Subroutines / functions
 
 
     enter with "r(3)", and "two_dm(N_states)" which is the on-top pair density at "r" for each states
-    
+
     you get out with the energy density defined in J. Chem. Phys.150, 084103 (2019); doi: 10.1063/1.508263
-    
+
     by Eq. (26), which includes the correction of the on-top pair density of Eq. (29).
 
     Needs:
@@ -301,7 +301,7 @@ Subroutines / functions
        * :c:func:`grad_rho_ab_to_grad_rho_oc`
        * :c:func:`rho_ab_to_rho_oc`
 
- 
+
 .. c:function:: void ec_md_pbe_on_top_general(void)
 
 
@@ -312,19 +312,19 @@ Subroutines / functions
         subroutine ec_md_pbe_on_top_general(mu,rho_a,rho_b,grad_rho_a,grad_rho_b,on_top,eps_c_md_on_top_PBE)
 
 
-    
+
     General e_cmd functional interpolating between :
-    
+
                                                      +) the large mu behaviour in cst/(\mu^3) on-top
-    
+
                                                      +) mu= 0 with the usal ec_pbe at
-    
+
     Depends on : mu, the density (rho_a,rho_b), the square of the density gradient (grad_rho_a,grad_rho_b)
-    
+
                  the flavour of on-top densiyt (on_top) you fill in: in principle it should be the exact on-top
-    
+
     The form of the functional was originally introduced in JCP, 150, 084103 1-10 (2019)
-    
+
 
     Calls:
 
@@ -335,7 +335,7 @@ Subroutines / functions
        * :c:func:`grad_rho_ab_to_grad_rho_oc`
        * :c:func:`rho_ab_to_rho_oc`
 
- 
+
 .. c:function:: void ec_only_lda_sr(void)
 
 
@@ -368,7 +368,7 @@ Subroutines / functions
        * :c:func:`ecorrlr`
        * :c:func:`ecpw`
 
- 
+
 .. c:function:: void ec_pbe_only(void)
 
 
@@ -380,23 +380,23 @@ Subroutines / functions
 
 
     Short-range pbe correlation energy functional for erf interaction
-    
+
     input : ==========
-    
+
     mu = range separated parameter
-    
+
     rhoc, rhoo = total density and spin density
-    
+
     sigmacc    = square of the gradient of the total density
-    
+
     sigmaco    = square of the gradient of the spin density
-    
+
     sigmaoo    = scalar product between the gradient of the total density and the one of the spin density
-    
+
     output: ==========
-    
+
     ec         = correlation energy
-    
+
 
     Called by:
 
@@ -417,7 +417,7 @@ Subroutines / functions
        * :c:func:`ec_lda`
        * :c:func:`ec_lda_sr`
 
- 
+
 .. c:function:: void ec_pbe_sr(void)
 
 
@@ -429,33 +429,33 @@ Subroutines / functions
 
 
     Short-range pbe correlation energy functional for erf interaction
-    
+
     input : ==========
-    
+
     mu = range separated parameter
-    
+
     rhoc, rhoo = total density and spin density
-    
+
     sigmacc    = square of the gradient of the total density
-    
+
     sigmaco    = square of the gradient of the spin density
-    
+
     sigmaoo    = scalar product between the gradient of the total density and the one of the spin density
-    
+
     output: ==========
-    
+
     ec         = correlation energy
-    
+
     all variables v** are energy derivatives with respect to components of the density
-    
+
     vrhoc      = derivative with respect to the total density
-    
+
     vrhoo      = derivative with respect to spin density
-    
+
     vsigmacc   = derivative with respect to the square of the gradient of the total density
-    
+
     vsigmaco   = derivative with respect to scalar product between the gradients of total and spin densities
-    
+
     vsigmaoo   = derivative with respect to the square of the gradient of the psin density
 
     Called by:
@@ -473,7 +473,7 @@ Subroutines / functions
        * :c:func:`ec_lda`
        * :c:func:`ec_lda_sr`
 
- 
+
 .. c:function:: void ec_scan(void)
 
 
@@ -492,7 +492,7 @@ Subroutines / functions
 
        * :c:func:`ec_only_lda_sr`
 
- 
+
 .. c:function:: void ecmd_pbe_ueg_at_r(void)
 
 
@@ -504,13 +504,13 @@ Subroutines / functions
 
 
     provides the integrand of Eq. (13) of Phys.Chem.Lett.2019, 10, 2931   2937
-    
+
     !!! WARNING !!! This is the total integrand of Eq. (13), which is e_cmd * n
-    
+
     such a function is based on the exact behaviour of the Ecmd at large mu
-    
+
     but with the exact on-top estimated with that of the UEG
-    
+
     You enter with r(3), you get out with eps_c_md_PBE(1:N_states)
 
     Needs:
@@ -531,7 +531,7 @@ Subroutines / functions
        * :c:func:`grad_rho_ab_to_grad_rho_oc`
        * :c:func:`rho_ab_to_rho_oc`
 
- 
+
 .. c:function:: void ecorrlr(void)
 
 
@@ -564,7 +564,7 @@ Subroutines / functions
 
        * :c:func:`ecpw`
 
- 
+
 .. c:function:: void ecpw(void)
 
 
@@ -599,7 +599,7 @@ Subroutines / functions
 
        * :c:func:`gpw`
 
- 
+
 .. c:function:: void eps_c_md_pbe_at_grid_pt(void)
 
 
@@ -611,15 +611,15 @@ Subroutines / functions
 
 
     provides the integrand of Eq. (13) of Phys.Chem.Lett.2019, 10, 2931   2937
-    
+
     !!! WARNING !!! This is the total integrand of Eq. (13), which is e_cmd * n
-    
+
     such a function is based on the exact behaviour of the Ecmd at large mu
-    
+
     but with the exact on-top estimated with that of the UEG
-    
+
     You enter with the alpha/beta density and density gradients
-    
+
     You get out with eps_c_md_PBE(1:N_states)
 
     Needs:
@@ -637,7 +637,7 @@ Subroutines / functions
 
        * :c:func:`ec_pbe_only`
 
- 
+
 .. c:function:: void eps_c_md_pbe_from_density(void)
 
 
@@ -649,15 +649,15 @@ Subroutines / functions
 
 
     provides the integrand of Eq. (13) of Phys.Chem.Lett.2019, 10, 2931   2937
-    
+
     !!! WARNING !!! This is the total integrand of Eq. (13), which is e_cmd * n
-    
+
     such a function is based on the exact behaviour of the Ecmd at large mu
-    
+
     but with the exact on-top estimated with that of the UEG
-    
+
     You enter with the alpha/beta density and density gradients
-    
+
     You get out with eps_c_md_PBE(1:N_states)
 
     Needs:
@@ -677,7 +677,7 @@ Subroutines / functions
        * :c:func:`grad_rho_ab_to_grad_rho_oc`
        * :c:func:`rho_ab_to_rho_oc`
 
- 
+
 .. c:function:: void esrc_md_ldaerf(void)
 
 
@@ -703,7 +703,7 @@ Subroutines / functions
        * :c:func:`delta_lrsr_ldaerf`
        * :c:func:`ec_only_lda_sr`
 
- 
+
 .. c:function:: void ex_lda(void)
 
 
@@ -727,7 +727,7 @@ Subroutines / functions
 
        * :c:data:`energy_x_lda`
 
- 
+
 .. c:function:: void ex_lda_sr(void)
 
 
@@ -758,7 +758,7 @@ Subroutines / functions
        * :c:func:`ex_pbe_sr`
        * :c:func:`ex_pbe_sr_only`
 
- 
+
 .. c:function:: void ex_pbe_sr(void)
 
 
@@ -770,27 +770,27 @@ Subroutines / functions
 
 
     mu    = range separation parameter
-    
+
     rho_a = density alpha
-    
+
     rho_b = density beta
-    
+
     grd_rho_a_2 = (gradient rho_a)^2
-    
+
     grd_rho_b_2 = (gradient rho_b)^2
-    
+
     grd_rho_a_b = (gradient rho_a).(gradient rho_b)
-    
+
     ex = exchange energy density at the density and corresponding gradients of the density
-    
+
     vx_rho_a = d ex / d rho_a
-    
+
     vx_rho_b = d ex / d rho_b
-    
+
     vx_grd_rho_a_2 = d ex / d grd_rho_a_2
-    
+
     vx_grd_rho_b_2 = d ex / d grd_rho_b_2
-    
+
     vx_grd_rho_a_b = d ex / d grd_rho_a_b
 
     Called by:
@@ -807,7 +807,7 @@ Subroutines / functions
 
        * :c:func:`ex_lda_sr`
 
- 
+
 .. c:function:: void ex_pbe_sr_only(void)
 
 
@@ -819,15 +819,15 @@ Subroutines / functions
 
 
     rho_a = density alpha
-    
+
     rho_b = density beta
-    
+
     grd_rho_a_2 = (gradient rho_a)^2
-    
+
     grd_rho_b_2 = (gradient rho_b)^2
-    
+
     grd_rho_a_b = (gradient rho_a).(gradient rho_b)
-    
+
     ex = exchange energy density at point r
 
     Calls:
@@ -837,7 +837,7 @@ Subroutines / functions
 
        * :c:func:`ex_lda_sr`
 
- 
+
 .. c:function:: void g0_dg0(void)
 
 
@@ -850,7 +850,7 @@ Subroutines / functions
 
     Give the on-top pair distribution function g0 and its derivative according to rho dg0drho
 
- 
+
 .. c:function:: void g0_dg0_d2g0(void)
 
 
@@ -863,7 +863,7 @@ Subroutines / functions
 
     Give the on-top pair distribution function g0 second derivative according to rho d2g0drho2
 
- 
+
 .. c:function:: void g0_ueg_mu(void)
 
 
@@ -875,10 +875,10 @@ Subroutines / functions
 
 
     Pair distribution function g0(n_alpha,n_beta) of the UEG interacting with the long range interaction erf(mu r12)/r12
-    
+
     Taken from P. Gori-Giorgi and A. Savin, Phys. Rev. A 73, 032506 (2006).
 
- 
+
 .. c:function:: void g0_ueg_mu_inf(void)
 
 
@@ -890,10 +890,10 @@ Subroutines / functions
 
 
     Pair distribution function g0(n_alpha,n_beta) of the Colombic UEG
-    
+
     Taken from Eq. (46)  P. Gori-Giorgi and A. Savin, Phys. Rev. A 73, 032506 (2006).
 
- 
+
 .. c:function:: void g0d(void)
 
 
@@ -905,7 +905,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void g0dd(void)
 
 
@@ -917,7 +917,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void g0f(void)
 
 
@@ -929,7 +929,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void g0s(void)
 
 
@@ -941,7 +941,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void gga_sr_type_functionals(void)
 
 
@@ -980,7 +980,7 @@ Subroutines / functions
        * :c:func:`v_grad_rho_oc_to_v_grad_rho_ab`
        * :c:func:`v_rho_oc_to_v_rho_ab`
 
- 
+
 .. c:function:: void give_all_stuffs_in_r_for_lyp_88(void)
 
 
@@ -1013,7 +1013,7 @@ Subroutines / functions
 
        * :c:func:`density_and_grad_alpha_beta_and_all_aos_and_grad_aos_at_r`
 
- 
+
 .. c:function:: void gpw(void)
 
 
@@ -1036,7 +1036,7 @@ Subroutines / functions
 
        * :c:func:`ecpw`
 
- 
+
 .. c:function:: void grad_rho_ab_to_grad_rho_oc(void)
 
 
@@ -1048,9 +1048,9 @@ Subroutines / functions
 
 
     convert (grad_rho_a_2, grad_rho_b_2, grad_rho_a.grad_rho_b, )
-    
+
     to      (grad_rho_c_2, grad_rho_o_2, grad_rho_o.grad_rho_c)
-    
+
     rho_c = total density, rho_o spin density
 
     Called by:
@@ -1064,7 +1064,7 @@ Subroutines / functions
        * :c:func:`eps_c_md_pbe_from_density`
        * :c:func:`gga_sr_type_functionals`
 
- 
+
 .. c:function:: void h_func(void)
 
 
@@ -1076,7 +1076,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void mu_correction_of_on_top(void)
 
 
@@ -1088,12 +1088,12 @@ Subroutines / functions
 
 
     mu-based correction to the on-top pair density provided by the assymptotic expansion of
-    
+
     P. Gori-Giorgi and A. Savin, Phys. Rev. A73, 032506 (2006)
-    
+
     This is used in J. Chem. Phys.150, 084103 (2019); Eq. (29).
 
- 
+
 .. c:function:: void mu_grad_rho_func(void)
 
 
@@ -1120,7 +1120,7 @@ Subroutines / functions
 
        * :c:func:`density_and_grad_alpha_beta`
 
- 
+
 .. c:function:: void mu_rs_c(void)
 
 
@@ -1132,7 +1132,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void qrpa(void)
 
 
@@ -1144,7 +1144,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void qrpad(void)
 
 
@@ -1156,7 +1156,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void qrpadd(void)
 
 
@@ -1168,7 +1168,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void rho_ab_to_rho_oc(void)
 
 
@@ -1180,7 +1180,7 @@ Subroutines / functions
 
 
     convert rho_alpha, rho_beta to rho_c, rho_o
-    
+
     rho_c = total density, rho_o spin density
 
     Called by:
@@ -1194,7 +1194,7 @@ Subroutines / functions
        * :c:func:`eps_c_md_pbe_from_density`
        * :c:func:`gga_sr_type_functionals`
 
- 
+
 .. c:function:: void rho_oc_to_rho_ab(void)
 
 
@@ -1206,10 +1206,10 @@ Subroutines / functions
 
 
     convert rho_c, rho_o to rho_alpha, rho_beta
-    
+
     rho_c = total density, rho_o spin density
 
- 
+
 .. c:function:: void step_f(void)
 
 
@@ -1221,7 +1221,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void v_grad_rho_ab_to_v_grad_rho_oc(void)
 
 
@@ -1233,12 +1233,12 @@ Subroutines / functions
 
 
     convert  (v_grad_rho_a_2, v_grad_rho_b_2, v_grad_rho_a.grad_rho_b)
-    
+
     to       (v_grad_rho_c_2, v_grad_rho_o_2, v_grad_rho_o.grad_rho_c)
-    
+
     rho_c = total density, rho_o spin density
 
- 
+
 .. c:function:: void v_grad_rho_oc_to_v_grad_rho_ab(void)
 
 
@@ -1250,9 +1250,9 @@ Subroutines / functions
 
 
     convert  (v_grad_rho_c_2, v_grad_rho_o_2, v_grad_rho_o.grad_rho_c)
-    
+
     to       (v_grad_rho_a_2, v_grad_rho_b_2, v_grad_rho_a.grad_rho_b)
-    
+
     rho_c = total density, rho_o spin density
 
     Called by:
@@ -1262,7 +1262,7 @@ Subroutines / functions
 
        * :c:func:`gga_sr_type_functionals`
 
- 
+
 .. c:function:: void v_rho_ab_to_v_rho_oc(void)
 
 
@@ -1274,10 +1274,10 @@ Subroutines / functions
 
 
     convert v_rho_alpha, v_rho_beta to v_rho_c, v_rho_o
-    
+
     rho_c = total density, rho_o spin density
 
- 
+
 .. c:function:: void v_rho_oc_to_v_rho_ab(void)
 
 
@@ -1289,7 +1289,7 @@ Subroutines / functions
 
 
     convert v_rho_alpha, v_rho_beta  to v_rho_c, v_rho_o
-    
+
     rho_c = total density, rho_o spin density
 
     Called by:
@@ -1299,7 +1299,7 @@ Subroutines / functions
 
        * :c:func:`gga_sr_type_functionals`
 
- 
+
 .. c:function:: void vcorrlr(void)
 
 

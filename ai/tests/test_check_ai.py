@@ -202,6 +202,16 @@ class CheckAiTest(unittest.TestCase):
         self.assertIn("`qp cosnusknow`", proc.stdout)
 
     # -- C6 ----------------------------------------------------------- #
+    def stamp_skill(self, references=("AGENTS.md",)):
+        sha = self.repo.commit()
+        stamp = "<!-- verified: 2026-12-02 @ %s by alice -->" % sha
+        skill = SKILL.replace("<!-- verified: draft @ 0000000 -->", stamp)
+        skill = skill.replace(
+            "- `AGENTS.md`",
+            "\n".join("- `%s`" % reference for reference in references))
+        self.repo.write(".claude/skills/demo/SKILL.md", skill)
+        self.repo.commit("stamp")
+
     def test_draft_stamp_warns_then_strict_fails(self):
         self.repo.commit()
         proc = self.repo.run("stale")
@@ -221,6 +231,35 @@ class CheckAiTest(unittest.TestCase):
         proc = self.repo.run("stale")
         self.assertEqual(proc.returncode, 2, proc.stdout)
         self.assertIn("AGENTS.md changed in 1 commit(s)", proc.stdout)
+
+    def test_unstaged_reference_change_fails_c6(self):
+        self.stamp_skill()
+        self.repo.write("AGENTS.md", "# changed\n")
+        proc = self.repo.run("stale", "--strict")
+        self.assert_fails("C6", proc)
+        self.assertIn("unstaged", proc.stdout)
+
+    def test_staged_reference_change_fails_c6(self):
+        self.stamp_skill()
+        self.repo.write("AGENTS.md", "# changed\n")
+        self.repo.git("add", "AGENTS.md")
+        proc = self.repo.run("stale", "--strict")
+        self.assert_fails("C6", proc)
+        self.assertIn("staged", proc.stdout)
+
+    def test_deleted_reference_fails_c6(self):
+        self.stamp_skill()
+        (self.repo.root / "AGENTS.md").unlink()
+        proc = self.repo.run("stale", "--strict")
+        self.assert_fails("C6", proc)
+        self.assertIn("deleted", proc.stdout)
+
+    def test_untracked_reference_replacement_fails_c6(self):
+        self.stamp_skill(("AGENTS.md", "docs/source/untracked.rst"))
+        self.repo.write("docs/source/untracked.rst", "New reference\n")
+        proc = self.repo.run("stale", "--strict")
+        self.assert_fails("C6", proc)
+        self.assertIn("untracked", proc.stdout)
 
     def test_release_passes_with_a_real_stamp(self):
         sha = self.repo.commit()

@@ -810,11 +810,17 @@ subroutine fill_buffer_$DOUBLE(i_generator, sp, h1, h2, bannedOrb, banned, fock_
         do k=1,N_int
           s = s + popcnt(ieor(det(k,1),det(k,2)))
         enddo
-        if ( mod(s,2)>0 ) stop 'For now, hierarchy CI is defined only for an even number of electrons'
+        if ( mod(s,2)>0 ) then
+          print *, 'For now, hierarchy CI is defined only for an even ' // &
+            'number of electrons'
+          stop -1
+        endif
         if (excitation_ref == 1) then
           call get_excitation_degree(HF_bitmask,det(1,1),degree,N_int)
         else if (excitation_ref == 2) then
-          stop 'For now, hierarchy CI is defined only for a single reference determinant'
+          print *, 'For now, hierarchy CI is defined only for a single ' // &
+            'reference determinant'
+          stop -1
 !         do k=1,N_dominant_dets_of_cfgs
 !           call get_excitation_degree(dominant_dets_of_cfgs(1,1,k),det(1,1),degree,N_int)
 !         enddo
@@ -1075,7 +1081,8 @@ subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_ca
 
   do i=1, N_sel
     if (interesting(i) < 0) then
-      stop 'prefetch interesting(i) and det(i)'
+      print *, 'prefetch interesting(i) and det(i)'
+      stop -1
     endif
 
     mobMask(1,1) = iand(negMask(1,1), det(1,1,i))

@@ -1,9 +1,9 @@
-.. _module_ao_basis_product: 
- 
-.. program:: ao_basis_product 
- 
-.. default-role:: option 
- 
+.. _module_ao_basis_product:
+
+.. program:: ao_basis_product
+
+.. default-role:: option
+
 ================
 ao_basis_product
 ================
@@ -23,12 +23,12 @@ basis and :c:data:`basis_prod_overlap_inv` its inverse. The overlap of
 two products is computed by :c:func:`basis_prod_overlap_func`, which
 reduces it to :c:func:`general_overlap_integral`, a general expression
 for the overlap of two products of primitives.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double ao_basis_prod_threshold
 
 
@@ -36,7 +36,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ao_basis_prod_threshold	
+        double precision	:: ao_basis_prod_threshold
 
 
     Threshold to select a product of basis functions
@@ -56,7 +56,7 @@ Providers
        * :c:data:`basis_prod_idx`
        * :c:data:`basis_prod_overlap`
 
- 
+
 .. c:var:: int basis_prod_idx
 
 
@@ -87,7 +87,7 @@ Providers
        * :c:data:`basis_prod_overlap`
        * :c:data:`mu_of_r_projector_ao_prod`
 
- 
+
 .. c:var:: int basis_prod_num
 
 
@@ -95,7 +95,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: basis_prod_num	
+        integer(size_t)	:: basis_prod_num
 
 
     Maximum number of basis functions for the projector
@@ -116,7 +116,7 @@ Providers
        * :c:data:`basis_prod_overlap`
        * :c:data:`mu_of_r_projector_ao_prod`
 
- 
+
 .. c:var:: double basis_prod_overlap
 
 
@@ -147,7 +147,7 @@ Providers
 
        * :c:data:`mu_of_r_projector_ao_prod`
 
- 
+
 .. c:var:: double basis_prod_overlap_inv
 
 
@@ -178,11 +178,11 @@ Providers
 
        * :c:data:`mu_of_r_projector_ao_prod`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void basis_prod_overlap_func(void)
 
 
@@ -204,7 +204,7 @@ Subroutines / functions
        * :c:data:`ao_overlap_abs`
        * :c:data:`basis_prod_idx`
 
- 
+
 .. c:function:: void general_overlap_integral(void)
 
 

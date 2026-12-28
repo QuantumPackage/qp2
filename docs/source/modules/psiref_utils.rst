@@ -1,9 +1,9 @@
-.. _module_psiref_utils: 
- 
-.. program:: psiref_utils 
- 
-.. default-role:: option 
- 
+.. _module_psiref_utils:
+
+.. program:: psiref_utils
+
+.. default-role:: option
+
 ============
 psiref_utils
 ============
@@ -17,4 +17,4 @@ reference in the wave function, `psi_non_ref`, is provided with its
 transposed coefficients, and the hole and particle operators that
 connect the reference to its complement are
 `holes_operators` and `particles_operators`.
- 
+

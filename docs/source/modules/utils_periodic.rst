@@ -1,25 +1,25 @@
-.. _module_utils_periodic: 
- 
-.. program:: utils_periodic 
- 
-.. default-role:: option 
- 
+.. _module_utils_periodic:
+
+.. program:: utils_periodic
+
+.. default-role:: option
+
 utils_periodic
 ==============
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-Programs 
--------- 
- 
- * :ref:`import_integrals_ao_periodic` 
- * :ref:`import_mo_coef_periodic` 
- 
-Subroutines / functions 
------------------------ 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+Programs
+--------
+
+ * :ref:`import_integrals_ao_periodic`
+ * :ref:`import_mo_coef_periodic`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void run(void)
 
 

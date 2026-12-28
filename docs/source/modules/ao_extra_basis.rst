@@ -1,139 +1,139 @@
-.. _module_ao_extra_basis: 
- 
-.. program:: ao_extra_basis 
- 
-.. default-role:: option 
- 
+.. _module_ao_extra_basis:
+
+.. program:: ao_extra_basis
+
+.. default-role:: option
+
 ===========
 extra_basis
 ===========
 
 Plugin to handle an extra basis, which is attached to the extra_nuclei.
-It is essentially a duplication of all important quantities (coefficients, exponents and so on) of the usual |AO| basis. 
+It is essentially a duplication of all important quantities (coefficients, exponents and so on) of the usual |AO| basis.
 
 Check in the directory "tuto" for a simple example of how to create a fictious system "B" attached independently to a system "A"
 
-Another interesting feature is the possibility to fit any basis made at most with "p" functions onto a purely "s" basis. 
-This is done with the various scripts here: 
- 
+Another interesting feature is the possibility to fit any basis made at most with "p" functions onto a purely "s" basis.
+This is done with the various scripts here:
+
  - qp_fit_1s_basis : script that creates an |EZFIO| folder corresponding to an .xyz file and a basis fitted with only "s" functions
  - qp_add_extra_fit_system : script that takes as input an |EZFIO| folder and an .xyz file and add an extra_basis and extra_nuclei with a 1s fitted basis
- 
-Ex: 
-qp_add_extra_fit_system LiH.ezfio/ h2o.xyz # takes the EZFIO folder "LiH.ezfio" and creates all necessary additional basis and nuclei based on h2o.xyz, but only with 1s functions. 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+Ex:
+qp_add_extra_fit_system LiH.ezfio/ h2o.xyz # takes the EZFIO folder "LiH.ezfio" and creates all necessary additional basis and nuclei based on h2o.xyz, but only with 1s functions.
+
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: ao_extra_basis
- 
+
     Name of the |ao_extra| basis set
- 
- 
+
+
 .. option:: ao_extra_only_1s
- 
+
     If |true|, you know that the additional AO basis is built only with 1s functions
- 
+
     Default: true
- 
+
 .. option:: ao_extra_num
- 
+
     Number of |ao_extras|
- 
- 
+
+
 .. option:: ao_extra_prim_num
- 
+
     Number of primitives per |ao_extra|
- 
- 
+
+
 .. option:: ao_extra_prim_num_max
- 
+
     Maximum number of primitives
- 
+
     Default: =maxval(ao_extra_basis.ao_extra_prim_num)
- 
+
 .. option:: ao_extra_nucl
- 
+
     Index of the nucleus on which the |ao_extra| is centered
- 
- 
+
+
 .. option:: ao_extra_power
- 
+
     Powers of x, y and z for each |ao_extra|
- 
- 
+
+
 .. option:: ao_extra_coef
- 
+
     Primitive coefficients, read from input. Those should not be used directly, as the MOs are expressed on the basis of **normalized** ao_extras.
- 
- 
+
+
 .. option:: ao_extra_expo
- 
+
     Exponents for each primitive of each |ao_extra|
- 
- 
+
+
 .. option:: ao_extra_md5
- 
+
     MD5 key, specific of the |ao_extra| basis
- 
- 
+
+
 .. option:: ao_extra_cartesian
- 
+
     If |true|, use |ao_extras| in Cartesian coordinates (6d,10f,...)
- 
+
     Default: false
- 
+
 .. option:: ao_extra_normalized
- 
+
     Use normalized basis functions
- 
+
     Default: true
- 
+
 .. option:: primitives_normalized_extra
- 
+
     Use normalized primitive functions
- 
+
     Default: true
- 
+
 .. option:: ao_extra_expo_im
- 
+
     imag part for Exponents for each primitive of each cGTOs |ao_extra|
- 
- 
+
+
 .. option:: ao_extra_expo_pw
- 
+
     plane wave part for each primitive GTOs |ao_extra|
- 
- 
+
+
 .. option:: ao_extra_expo_phase
- 
+
     phase shift for each primitive GTOs |ao_extra|
- 
- 
+
+
 .. option:: ao_extra_one_e_dm
- 
+
     reduced density matrix on the ao extra basis
- 
- 
+
+
 .. option:: ao_extra_center
- 
+
     shift with which the atoms are shifted to mimick p functions
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`extra_basis` 
- * :ref:`fit_1s_basis` 
- * :ref:`write_extra_grid` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`extra_basis`
+ * :ref:`fit_1s_basis`
+ * :ref:`write_extra_grid`
+
+Providers
+---------
+
 .. c:var:: double ao_extra_center
 
 
@@ -141,7 +141,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: ao_extra_center	
+        double precision	:: ao_extra_center
 
 
     ao_extra_center :: shift used when a p function is fitted:
@@ -159,7 +159,7 @@ Providers
 
        * :c:data:`new_nucl_coord_1s_transp`
 
- 
+
 .. c:var:: double ao_extra_center_1s
 
 
@@ -188,7 +188,7 @@ Providers
 
        * :c:data:`ao_extra_center_1s_dist`
 
- 
+
 .. c:var:: double ao_extra_center_1s_dist
 
 
@@ -220,7 +220,7 @@ Providers
 
        * :c:data:`e_pq_ao_extra`
 
- 
+
 .. c:var:: double ao_extra_coef_normalization_factor
 
 
@@ -256,7 +256,7 @@ Providers
        * :c:data:`ao_extra_coef_normalized_ordered`
        * :c:data:`effective_ao_extra_dm`
 
- 
+
 .. c:var:: double ao_extra_coef_normalized
 
 
@@ -292,7 +292,7 @@ Providers
        * :c:data:`ao_extra_coef_normalized_ordered`
        * :c:data:`effective_ao_extra_dm`
 
- 
+
 .. c:var:: double ao_extra_coef_normalized_ordered
 
 
@@ -325,7 +325,7 @@ Providers
        * :c:data:`ao_extra_coef_normalized_ordered_transp`
        * :c:data:`ao_extra_expo_ordered_transp`
 
- 
+
 .. c:var:: double ao_extra_coef_normalized_ordered_transp
 
 
@@ -354,7 +354,7 @@ Providers
 
        * :c:data:`ao_extra_coef_normalized_ordered_transp_per_nucl`
 
- 
+
 .. c:var:: double ao_extra_coef_normalized_ordered_transp_per_nucl
 
 
@@ -385,7 +385,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double ao_extra_expo_ordered
 
 
@@ -418,7 +418,7 @@ Providers
        * :c:data:`ao_extra_coef_normalized_ordered_transp`
        * :c:data:`ao_extra_expo_ordered_transp`
 
- 
+
 .. c:var:: double ao_extra_expo_ordered_transp
 
 
@@ -447,7 +447,7 @@ Providers
 
        * :c:data:`ao_extra_expo_ordered_transp_per_nucl`
 
- 
+
 .. c:var:: double ao_extra_expo_ordered_transp_per_nucl
 
 
@@ -478,7 +478,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int ao_extra_first_of_shell
 
 
@@ -500,7 +500,7 @@ Providers
        * :c:data:`shell_num`
 
 
- 
+
 .. c:var:: int ao_extra_l
 
 
@@ -509,7 +509,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ao_extra_l	(ao_extra_num)
-        integer	:: ao_extra_l_max	
+        integer	:: ao_extra_l_max
         character*(128), allocatable	:: ao_extra_l_char	(ao_extra_num)
 
 
@@ -532,7 +532,7 @@ Providers
        * :c:data:`ao_extra_l_char_space`
        * :c:data:`nucl_list_shell_ao_extras`
 
- 
+
 .. c:var:: char ao_extra_l_char
 
 
@@ -541,7 +541,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ao_extra_l	(ao_extra_num)
-        integer	:: ao_extra_l_max	
+        integer	:: ao_extra_l_max
         character*(128), allocatable	:: ao_extra_l_char	(ao_extra_num)
 
 
@@ -564,7 +564,7 @@ Providers
        * :c:data:`ao_extra_l_char_space`
        * :c:data:`nucl_list_shell_ao_extras`
 
- 
+
 .. c:var:: char ao_extra_l_char_space
 
 
@@ -587,7 +587,7 @@ Providers
        * :c:data:`ao_extra_power`
 
 
- 
+
 .. c:var:: int ao_extra_l_max
 
 
@@ -596,7 +596,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ao_extra_l	(ao_extra_num)
-        integer	:: ao_extra_l_max	
+        integer	:: ao_extra_l_max
         character*(128), allocatable	:: ao_extra_l_char	(ao_extra_num)
 
 
@@ -619,7 +619,7 @@ Providers
        * :c:data:`ao_extra_l_char_space`
        * :c:data:`nucl_list_shell_ao_extras`
 
- 
+
 .. c:var:: double ao_extra_one_e_dm_at_extra_r
 
 
@@ -643,7 +643,7 @@ Providers
        * :c:data:`n_points_extra_final_grid`
 
 
- 
+
 .. c:var:: int ao_extra_power_ordered_transp_per_nucl
 
 
@@ -672,7 +672,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int ao_extra_prim_num_max
 
 
@@ -680,7 +680,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_extra_prim_num_max	
+        integer	:: ao_extra_prim_num_max
 
 
     Max number of primitives.
@@ -709,7 +709,7 @@ Providers
        * :c:data:`ao_extra_expo_phase`
        * :c:data:`ao_extra_expo_pw`
 
- 
+
 .. c:var:: int ao_extra_shell
 
 
@@ -732,7 +732,7 @@ Providers
        * :c:data:`shell_num`
 
 
- 
+
 .. c:var:: double e_pq_ao_extra
 
 
@@ -762,7 +762,7 @@ Providers
 
        * :c:data:`effective_ao_extra_dm`
 
- 
+
 .. c:var:: double effective_ao_extra_dm
 
 
@@ -774,13 +774,13 @@ Providers
 
 
     effective density matrix : rho_pq x N_p x N_q x E_pq x (pi/gamma_pq)^3/2
-    
+
     where rho_pq is the usual density matrix
-    
+
     N_p and N_q are the normalization factors associated with the two Gaussians
-    
+
     E_pq is the prefactor resulting from the Gaussian product
-    
+
     gamma_pq = gamma_p + gamm_q
 
     Needs:
@@ -795,7 +795,7 @@ Providers
        * :c:data:`gamma_pq_ao_extra`
 
 
- 
+
 .. c:var:: int extra_fictious_nucl
 
 
@@ -803,7 +803,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: extra_fictious_nucl	
+        integer	:: extra_fictious_nucl
 
 
     extra_fictious_nucl :: number of fictitious nuclei added by
@@ -827,7 +827,7 @@ Providers
        * :c:data:`new_nucl_coord_1s_transp`
        * :c:data:`new_nucl_label_1s`
 
- 
+
 .. c:var:: int extra_nucl_real_fictious_list_prov
 
 
@@ -841,7 +841,7 @@ Providers
 
 
     the real atoms are located in the first nucl_num entries
-    
+
     then the fictious atoms are located after
 
     Needs:
@@ -868,7 +868,7 @@ Providers
 
        * :c:data:`new_nucl_coord_1s`
 
- 
+
 .. c:var:: double gamma_pq_ao_extra
 
 
@@ -883,11 +883,11 @@ Providers
 
 
     gamma_pq_ao_extra = gamma_p + gamma_q
-    
+
     inv_gamma_pq_ao_extra = 1/(gamma_p + gamma_q)
-    
+
     sqrt_gamma_pq_ao_extra = sqrt(gamma_p + gamma_q)
-    
+
     WARNING :: VALID ONLY IN THE CASE OF A PURELY 1S BASIS
 
     Needs:
@@ -906,7 +906,7 @@ Providers
        * :c:data:`e_pq_ao_extra`
        * :c:data:`effective_ao_extra_dm`
 
- 
+
 .. c:var:: double inv_gamma_pq_ao_extra
 
 
@@ -921,11 +921,11 @@ Providers
 
 
     gamma_pq_ao_extra = gamma_p + gamma_q
-    
+
     inv_gamma_pq_ao_extra = 1/(gamma_p + gamma_q)
-    
+
     sqrt_gamma_pq_ao_extra = sqrt(gamma_p + gamma_q)
-    
+
     WARNING :: VALID ONLY IN THE CASE OF A PURELY 1S BASIS
 
     Needs:
@@ -944,7 +944,7 @@ Providers
        * :c:data:`e_pq_ao_extra`
        * :c:data:`effective_ao_extra_dm`
 
- 
+
 .. c:var:: double inv_pi_gamma_pq_3_2_ao_extra
 
 
@@ -959,11 +959,11 @@ Providers
 
 
     gamma_pq_ao_extra = gamma_p + gamma_q
-    
+
     inv_gamma_pq_ao_extra = 1/(gamma_p + gamma_q)
-    
+
     sqrt_gamma_pq_ao_extra = sqrt(gamma_p + gamma_q)
-    
+
     WARNING :: VALID ONLY IN THE CASE OF A PURELY 1S BASIS
 
     Needs:
@@ -982,7 +982,7 @@ Providers
        * :c:data:`e_pq_ao_extra`
        * :c:data:`effective_ao_extra_dm`
 
- 
+
 .. c:var:: int list_2p_functions
 
 
@@ -1005,7 +1005,7 @@ Providers
        * :c:data:`n_2p_func_orig`
 
 
- 
+
 .. c:var:: int list_fict_nucl
 
 
@@ -1033,7 +1033,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int list_real_nucl
 
 
@@ -1061,7 +1061,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: bool lmax_too_big
 
 
@@ -1069,12 +1069,12 @@ Providers
 
     .. code:: fortran
 
-        logical	:: lmax_too_big	
+        logical	:: lmax_too_big
 
 
     lmax_too_big :: true when the original basis contains
     functions with l > 1 (ao_l_max > 1).
-    
+
     The fit onto s functions is implemented for l <= 1 only, so
     this provider prints a message and stops when lmax_too_big.
 
@@ -1086,7 +1086,7 @@ Providers
        * :c:data:`ao_l`
 
 
- 
+
 .. c:var:: int n_2p_func_orig
 
 
@@ -1094,12 +1094,12 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_2p_func_orig	
-        integer	:: n_2p_func_tot	
+        integer	:: n_2p_func_orig
+        integer	:: n_2p_func_tot
 
 
     n_2p_func_orig :: number of 2p functions in the original basis
-    
+
     n_2p_func_tot :: total number of p functions in the fitted basis
 
     Needs:
@@ -1120,7 +1120,7 @@ Providers
        * :c:data:`list_2p_functions`
        * :c:data:`new_nucl_num`
 
- 
+
 .. c:var:: int n_2p_func_tot
 
 
@@ -1128,12 +1128,12 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_2p_func_orig	
-        integer	:: n_2p_func_tot	
+        integer	:: n_2p_func_orig
+        integer	:: n_2p_func_tot
 
 
     n_2p_func_orig :: number of 2p functions in the original basis
-    
+
     n_2p_func_tot :: total number of p functions in the fitted basis
 
     Needs:
@@ -1154,7 +1154,7 @@ Providers
        * :c:data:`list_2p_functions`
        * :c:data:`new_nucl_num`
 
- 
+
 .. c:var:: int n_ao_extras_max
 
 
@@ -1163,7 +1163,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: nucl_n_ao_extras	(extra_nucl_num)
-        integer	:: n_ao_extras_max	
+        integer	:: n_ao_extras_max
 
 
     Number of |ao_extras| per atom
@@ -1189,7 +1189,7 @@ Providers
        * :c:data:`nucl_ao_extras_transposed`
        * :c:data:`nucl_list_shell_ao_extras`
 
- 
+
 .. c:var:: int n_func_tot
 
 
@@ -1197,11 +1197,11 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_func_tot	
+        integer	:: n_func_tot
 
 
     n_func_tot :: total number of functions in the fitted basis set
-    
+
     returned in an uncontracted way
 
     Needs:
@@ -1223,7 +1223,7 @@ Providers
        * :c:data:`new_ao_prim_num_1s`
        * :c:data:`new_nucl_n_aos`
 
- 
+
 .. c:var:: int n_prim_tot_orig
 
 
@@ -1231,7 +1231,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_prim_tot_orig	
+        integer	:: n_prim_tot_orig
 
 
     n_prim_tot_orig :: total number of primitives of the
@@ -1246,7 +1246,7 @@ Providers
        * :c:data:`ao_prim_num`
 
 
- 
+
 .. c:var:: int n_pt_max_extra_basis_i_x
 
 
@@ -1254,8 +1254,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pt_max_extra_basis_integrals	
-        integer	:: n_pt_max_extra_basis_i_x	
+        integer	:: n_pt_max_extra_basis_integrals
+        integer	:: n_pt_max_extra_basis_i_x
 
 
     Number of points used in the numerical integrations.
@@ -1268,7 +1268,7 @@ Providers
        * :c:data:`ao_extra_power`
 
 
- 
+
 .. c:var:: int n_pt_max_extra_basis_integrals
 
 
@@ -1276,8 +1276,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pt_max_extra_basis_integrals	
-        integer	:: n_pt_max_extra_basis_i_x	
+        integer	:: n_pt_max_extra_basis_integrals
+        integer	:: n_pt_max_extra_basis_i_x
 
 
     Number of points used in the numerical integrations.
@@ -1290,7 +1290,7 @@ Providers
        * :c:data:`ao_extra_power`
 
 
- 
+
 .. c:var:: double new_ao_coef_1s
 
 
@@ -1311,7 +1311,7 @@ Providers
        * :c:data:`n_func_tot`
 
 
- 
+
 .. c:var:: double new_ao_expo_1s
 
 
@@ -1346,7 +1346,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int new_ao_nucl_1s
 
 
@@ -1381,7 +1381,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int new_ao_power_1s
 
 
@@ -1404,7 +1404,7 @@ Providers
        * :c:data:`n_func_tot`
 
 
- 
+
 .. c:var:: int new_ao_prim_num_1s
 
 
@@ -1426,7 +1426,7 @@ Providers
        * :c:data:`n_func_tot`
 
 
- 
+
 .. c:var:: int new_n_aos_max
 
 
@@ -1434,7 +1434,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: new_n_aos_max	
+        integer	:: new_n_aos_max
 
 
     new_n_AOs_max :: upper bound on the number of fitted s
@@ -1457,7 +1457,7 @@ Providers
 
        * :c:data:`new_nucl_n_aos`
 
- 
+
 .. c:var:: int new_nucl_aos_transposed
 
 
@@ -1492,7 +1492,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double new_nucl_charge_1s
 
 
@@ -1506,7 +1506,7 @@ Providers
 
 
     the real atoms are located in the first nucl_num entries
-    
+
     then the fictious atoms are located after
 
     Needs:
@@ -1533,7 +1533,7 @@ Providers
 
        * :c:data:`new_nucl_coord_1s`
 
- 
+
 .. c:var:: double new_nucl_coord_1s
 
 
@@ -1558,7 +1558,7 @@ Providers
        * :c:data:`new_nucl_num`
 
 
- 
+
 .. c:var:: double new_nucl_coord_1s_transp
 
 
@@ -1572,7 +1572,7 @@ Providers
 
 
     the real atoms are located in the first nucl_num entries
-    
+
     then the fictious atoms are located after
 
     Needs:
@@ -1599,7 +1599,7 @@ Providers
 
        * :c:data:`new_nucl_coord_1s`
 
- 
+
 .. c:var:: char new_nucl_label_1s
 
 
@@ -1627,7 +1627,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int new_nucl_n_aos
 
 
@@ -1662,7 +1662,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int new_nucl_num
 
 
@@ -1670,7 +1670,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: new_nucl_num	
+        integer	:: new_nucl_num
 
 
     new_nucl_num :: number of nuclei of the fitted system: the
@@ -1695,7 +1695,7 @@ Providers
        * :c:data:`new_nucl_label_1s`
        * :c:data:`new_nucl_n_aos`
 
- 
+
 .. c:var:: int nucl_ao_extras
 
 
@@ -1726,7 +1726,7 @@ Providers
 
        * :c:data:`nucl_list_shell_ao_extras`
 
- 
+
 .. c:var:: int nucl_ao_extras_transposed
 
 
@@ -1758,7 +1758,7 @@ Providers
        * :c:data:`ao_extra_expo_ordered_transp_per_nucl`
        * :c:data:`ao_extra_power_ordered_transp_per_nucl`
 
- 
+
 .. c:var:: int nucl_list_shell_ao_extras
 
 
@@ -1787,7 +1787,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int nucl_n_ao_extras
 
 
@@ -1796,7 +1796,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: nucl_n_ao_extras	(extra_nucl_num)
-        integer	:: n_ao_extras_max	
+        integer	:: n_ao_extras_max
 
 
     Number of |ao_extras| per atom
@@ -1822,7 +1822,7 @@ Providers
        * :c:data:`nucl_ao_extras_transposed`
        * :c:data:`nucl_list_shell_ao_extras`
 
- 
+
 .. c:var:: int nucl_num_shell_ao_extras
 
 
@@ -1851,7 +1851,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double sqrt_gamma_pq_ao_extra
 
 
@@ -1866,11 +1866,11 @@ Providers
 
 
     gamma_pq_ao_extra = gamma_p + gamma_q
-    
+
     inv_gamma_pq_ao_extra = 1/(gamma_p + gamma_q)
-    
+
     sqrt_gamma_pq_ao_extra = sqrt(gamma_p + gamma_q)
-    
+
     WARNING :: VALID ONLY IN THE CASE OF A PURELY 1S BASIS
 
     Needs:
@@ -1889,11 +1889,11 @@ Providers
        * :c:data:`e_pq_ao_extra`
        * :c:data:`effective_ao_extra_dm`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void ao_extra_power_index(void)
 
 
@@ -1905,10 +1905,10 @@ Subroutines / functions
 
 
     Unique index given to a triplet of powers:
-    
+
     :math:`\frac{1}{2} (l-n_x) (l-n_x+1) + n_z + 1`
 
- 
+
 .. c:function:: void ao_extra_value(void)
 
 
@@ -1933,7 +1933,7 @@ Subroutines / functions
        * :c:data:`ao_extra_prim_num`
        * :c:data:`extra_nucl_coord`
 
- 
+
 .. c:function:: void extra_density_at_r(void)
 
 
@@ -1944,11 +1944,11 @@ Subroutines / functions
         double precision function extra_density_at_r(r)
 
 
-    
+
     input  : r == r(1) = x and so on
-    
+
     output : density corresponding to the extra system at r
-    
+
 
     Needs:
 
@@ -1965,7 +1965,7 @@ Subroutines / functions
 
        * :c:func:`give_all_aos_extra_at_r`
 
- 
+
 .. c:function:: void give_all_aos_extra_at_r(void)
 
 
@@ -1976,11 +1976,11 @@ Subroutines / functions
         subroutine give_all_aos_extra_at_r(r, tmp_array)
 
 
-    
+
     input  : r == r(1) = x and so on
-    
+
     output : tmp_array(i) = EXTRA aos(i) evaluated in $\textbf{r}$
-    
+
 
     Needs:
 
@@ -1996,7 +1996,7 @@ Subroutines / functions
 
        * :c:func:`extra_density_at_r`
 
- 
+
 .. c:function:: void r_phi_theta_psi_matrix(void)
 
 
@@ -2008,7 +2008,7 @@ Subroutines / functions
 
 
     routine that creates the rotation matrix corresponding to phi,theta,psi
-    
+
     according to conventions in MDFT code
 
     Called by:
@@ -2018,7 +2018,7 @@ Subroutines / functions
 
        * :c:func:`rotate_nuclei`
 
- 
+
 .. c:function:: void return_xyz_int(void)
 
 
@@ -2034,7 +2034,7 @@ Subroutines / functions
     (1,0,0), 2 for y (0,1,0), 3 for z (0,0,1); returns -1000
     for any other power.
 
- 
+
 .. c:function:: void rotate_nuclei(void)
 
 
@@ -2055,7 +2055,7 @@ Subroutines / functions
        * :c:func:`get_ab_prod`
        * :c:func:`r_phi_theta_psi_matrix`
 
- 
+
 .. c:function:: void routine(void)
 
 

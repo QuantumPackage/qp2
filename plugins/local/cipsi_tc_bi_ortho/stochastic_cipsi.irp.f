@@ -27,7 +27,7 @@ subroutine run_pouet
   double precision, external    :: memory_of_double
 
   PROVIDE mo_l_coef mo_r_coef
-  PROVIDE H_apply_buffer_allocated distributed_davidson 
+  PROVIDE H_apply_buffer_allocated
 
   print*, ' Diagonal elements of the Fock matrix '
   do i = 1, mo_num
@@ -36,7 +36,7 @@ subroutine run_pouet
 end
 ! ---
 
-subroutine run_stochastic_cipsi_tc_bi_ortho
+subroutine run_stochastic_cipsi_tc_bi_ortho_status(status, reason)
   use sizet
 
   BEGIN_DOC
@@ -45,7 +45,11 @@ subroutine run_stochastic_cipsi_tc_bi_ortho
 
   use selection_types
   implicit none
+  character(len=*), intent(out) :: status, reason
   integer                       :: j, k
+  integer                       :: json_status
+  logical                       :: stop_requested, converged, json_error
+  character(len=32)             :: final_status, final_reason
   integer(size_t)                 :: i, ndet
   integer(size_t)                 :: to_select
   logical                       :: has
@@ -60,7 +64,13 @@ subroutine run_stochastic_cipsi_tc_bi_ortho
   double precision, external    :: memory_of_double
 
   PROVIDE mo_l_coef mo_r_coef
-  PROVIDE H_apply_buffer_allocated distributed_davidson 
+  PROVIDE H_apply_buffer_allocated
+
+  status = 'failed'
+  reason = 'cipsi_not_finished'
+  stop_requested = .false.
+  converged = .false.
+  json_error = .false.
 
   print*, ' Diagonal elements of the Fock matrix and Left/Right angles'
   do i = 1, mo_num
@@ -132,17 +142,25 @@ subroutine run_stochastic_cipsi_tc_bi_ortho
     call pt2_stochastic(E_tc, pt2_data, pt2_data_err, relative_error,to_select) ! Stochastic PT2 and selection
 !    stop
 
-    call print_summary_tc(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
+    ! E_tc = TC eigenvalue (with the nuclear repulsion) of the current
+    ! wave function. psi_energy_with_nucl_rep is not used: psi_energy may
+    ! be re-provided (non-TC expectation value) after diagonalize_CI_tc.
+    call print_summary_tc(E_tc, pt2_data, pt2_data_err, &
          int(N_det,4), int(N_configuration,4), N_states, psi_s2)
 
-    call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
+    call save_energy(E_tc, pt2_data % pt2)
 
-    call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
-    call print_extrapolated_energy(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, int(N_det,4))
+    call increment_n_iter(E_tc, pt2_data)
+    call print_extrapolated_energy()
 !    call print_mol_properties()
-    call write_cipsi_json_tc_bi_ortho(pt2_data,pt2_data_err)
+    converged = maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max
+    call cipsi_tc_json_iteration('stochastic', pt2_data, pt2_data_err, converged, json_status)
+    if (json_status /= 0) json_error = .true.
 
-    if (qp_stop()) exit
+    if (qp_stop()) then
+      stop_requested = .true.
+      exit
+    endif
 
     ! Add selected determinants
     call copy_H_apply_buffer_to_wf_tc()
@@ -153,9 +171,15 @@ subroutine run_stochastic_cipsi_tc_bi_ortho
 
     call diagonalize_CI_tc_bi_ortho(ndet, E_tc, norm)
 !    stop
-    if (qp_stop()) exit
+    if (qp_stop()) then
+      stop_requested = .true.
+      exit
+    endif
   enddo
 
+  if (.not. stop_requested) stop_requested = qp_stop()
+
+  if (.not. stop_requested) then
   call pt2_dealloc(pt2_data)
   call pt2_dealloc(pt2_data_err)
   call pt2_alloc(pt2_data, N_states)
@@ -163,11 +187,49 @@ subroutine run_stochastic_cipsi_tc_bi_ortho
   call provide_for_tc_pt2
   call pt2_stochastic(E_tc, pt2_data, pt2_data_err, &
        relative_error, int(0, size_t)) ! Stochastic PT2 and selection
-  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
-  call print_summary_tc(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
+  ! E_tc = TC eigenvalue (with the nuclear repulsion) of the current
+  ! wave function: psi_energy_with_nucl_rep may be re-provided (non-TC
+  ! expectation value) after diagonalize_CI_tc.
+  call print_summary_tc(E_tc, pt2_data, pt2_data_err, &
        int(N_det,4), int(N_configuration,4), N_states, psi_s2)
+  call increment_n_iter(E_tc, pt2_data)
+  call print_extrapolated_energy()
+  converged = maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max
+  call cipsi_tc_json_iteration('stochastic', pt2_data, pt2_data_err, converged, json_status)
+  if (json_status /= 0) json_error = .true.
+  if (.not. stop_requested) stop_requested = qp_stop()
+  call diagonalize_CI_tc_bi_ortho(ndet, E_tc,norm)
+  endif
+
+  converged = maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max
+  final_status = 'failed'
+  final_reason = 'cipsi_not_converged'
+  if (stop_requested) then
+    final_status = 'stopped'
+    final_reason = 'qp_stop'
+  else if (json_error) then
+    final_reason = 'json_transaction'
+  else if (converged) then
+    final_status = 'completed'
+    final_reason = ''
+  else if (N_det >= N_det_max) then
+    final_reason = 'n_det_max'
+  endif
+  status = trim(final_status)
+  reason = trim(final_reason)
+
   call pt2_dealloc(pt2_data)
   call pt2_dealloc(pt2_data_err)
 
-end
+end subroutine run_stochastic_cipsi_tc_bi_ortho_status
+
+
+subroutine run_stochastic_cipsi_tc_bi_ortho
+  implicit none
+  BEGIN_DOC
+! Legacy entry point; status is available through the TC status routine.
+  END_DOC
+  character(len=32) :: status, reason
+  call run_stochastic_cipsi_tc_bi_ortho_status(status, reason)
+end subroutine run_stochastic_cipsi_tc_bi_ortho
 

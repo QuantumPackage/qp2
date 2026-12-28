@@ -1,73 +1,73 @@
-.. _module_tc_scf: 
- 
-.. program:: tc_scf 
- 
-.. default-role:: option 
- 
+.. _module_tc_scf:
+
+.. program:: tc_scf
+
+.. default-role:: option
+
 tc_scf
 ======
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-EZFIO parameters 
----------------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+EZFIO parameters
+----------------
+
 .. option:: tcscf_energy
- 
+
     TC-SCF ENERGY
- 
- 
+
+
 .. option:: converged_tcscf
- 
+
     If |true|, tc-scf has converged
- 
+
     Default: False
- 
+
 .. option:: max_dim_diis_tcscf
- 
+
     Maximum size of the DIIS extrapolation procedure
- 
+
     Default: 15
- 
+
 .. option:: level_shift_tcscf
- 
+
     Energy shift on the virtual MOs to improve TCSCF convergence
- 
+
     Default: 0.
- 
+
 .. option:: thresh_tcscf
- 
-    Threshold on the convergence of the Hartree Fock energy.
- 
+
+    TC-SCF converges when the largest singular value of the residual in orthonormal AO coordinates is below the square root of this value.
+
     Default: 1.e-8
- 
+
 .. option:: n_it_tcscf_max
- 
+
     Maximum number of SCF iterations
- 
+
     Default: 50
- 
+
 .. option:: tc_Brillouin_Right
- 
+
     If |true|, impose only right-Brillouin condition
- 
+
     Default: False
- 
- 
-Programs 
--------- 
- 
- * :ref:`minimize_tc_angles` 
- * :ref:`molden_lr_mos` 
- * :ref:`print_overlap_bi_ort` 
- * :ref:`tc_scf` 
- * :ref:`write_ao_2e_tc_integ` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`minimize_tc_angles`
+ * :ref:`molden_lr_mos`
+ * :ref:`print_overlap_bi_ort`
+ * :ref:`tc_scf`
+ * :ref:`write_ao_2e_tc_integ`
+
+Providers
+---------
+
 .. c:var:: double ao_two_e_core_integral
 
 
@@ -79,7 +79,7 @@ Providers
 
 
     Fock matrices in AO basis set for only the core orbitals
-    
+
     WARNING : use the TCSCF_bi_ort_core_dm_ao matrix
 
     Needs:
@@ -100,7 +100,7 @@ Providers
        * :c:data:`fock_matrix_tc_mo_core_eri`
        * :c:data:`tc_hf_energy`
 
- 
+
 .. c:var:: double ao_two_e_core_integral_chol
 
 
@@ -112,7 +112,7 @@ Providers
 
 
     Fock matrices in AO basis set for only the core orbitals
-    
+
     WARNING : use the TCSCF_bi_ort_core_dm_ao matrix
 
     Needs:
@@ -126,7 +126,7 @@ Providers
        * :c:data:`tcscf_bi_ort_core_dm_ao`
 
 
- 
+
 .. c:var:: double ao_two_e_valence_integral_alpha
 
 
@@ -139,7 +139,7 @@ Providers
 
 
     Fock matrices in AO basis set for only the core orbitals
-    
+
     WARNING : use the TCSCF_bi_ort_core_dm_ao matrix
 
     Needs:
@@ -162,7 +162,7 @@ Providers
        * :c:data:`fock_matrix_beta_tc_mo_valence_eri`
        * :c:data:`tc_hf_energy`
 
- 
+
 .. c:var:: double ao_two_e_valence_integral_alpha_chol
 
 
@@ -191,7 +191,7 @@ Providers
        * :c:data:`tcscf_bi_ort_valence_dm_ao_full`
 
 
- 
+
 .. c:var:: double ao_two_e_valence_integral_beta
 
 
@@ -204,7 +204,7 @@ Providers
 
 
     Fock matrices in AO basis set for only the core orbitals
-    
+
     WARNING : use the TCSCF_bi_ort_core_dm_ao matrix
 
     Needs:
@@ -227,7 +227,7 @@ Providers
        * :c:data:`fock_matrix_beta_tc_mo_valence_eri`
        * :c:data:`tc_hf_energy`
 
- 
+
 .. c:var:: double ao_two_e_valence_integral_beta_chol
 
 
@@ -256,7 +256,7 @@ Providers
        * :c:data:`tcscf_bi_ort_valence_dm_ao_full`
 
 
- 
+
 .. c:var:: double eigval_fock_tc_mo
 
 
@@ -294,7 +294,7 @@ Providers
 
        * :c:data:`fock_tc_reigvec_ao`
 
- 
+
 .. c:var:: double fock_3e_mo_a
 
 
@@ -305,11 +305,11 @@ Providers
         double precision, allocatable	:: fock_3e_mo_a	(mo_num,mo_num)
 
 
-    
+
     Fock matrix alpha from three-electron terms
-    
+
     WARNING :: non hermitian if bi-ortho MOS used
-    
+
 
     Needs:
 
@@ -331,7 +331,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_alpha`
 
- 
+
 .. c:var:: double fock_3e_mo_a_os
 
 
@@ -343,11 +343,11 @@ Providers
         double precision, allocatable	:: fock_3e_mo_b_os	(mo_num,mo_num)
 
 
-    
+
     Open Shell part of the Fock matrix from three-electron terms
-    
+
     WARNING :: non hermitian if bi-ortho MOS used
-    
+
 
     Needs:
 
@@ -374,7 +374,7 @@ Providers
        * :c:data:`fock_3e_mo_a`
        * :c:data:`fock_3e_mo_b`
 
- 
+
 .. c:var:: double fock_3e_mo_b
 
 
@@ -385,11 +385,11 @@ Providers
         double precision, allocatable	:: fock_3e_mo_b	(mo_num,mo_num)
 
 
-    
+
     Fock matrix beta from three-electron terms
-    
+
     WARNING :: non hermitian if bi-ortho MOS used
-    
+
 
     Needs:
 
@@ -412,7 +412,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_beta`
 
- 
+
 .. c:var:: double fock_3e_mo_b_os
 
 
@@ -424,11 +424,11 @@ Providers
         double precision, allocatable	:: fock_3e_mo_b_os	(mo_num,mo_num)
 
 
-    
+
     Open Shell part of the Fock matrix from three-electron terms
-    
+
     WARNING :: non hermitian if bi-ortho MOS used
-    
+
 
     Needs:
 
@@ -455,7 +455,7 @@ Providers
        * :c:data:`fock_3e_mo_a`
        * :c:data:`fock_3e_mo_b`
 
- 
+
 .. c:var:: double fock_3e_mo_cs
 
 
@@ -466,11 +466,11 @@ Providers
         double precision, allocatable	:: fock_3e_mo_cs	(mo_num,mo_num)
 
 
-    
+
     Closed Shell part of the Fock matrix from three-electron terms
-    
+
     WARNING: if core_tc_op then only the valence electrons are considered
-    
+
 
     Needs:
 
@@ -497,7 +497,7 @@ Providers
        * :c:data:`fock_3e_mo_a`
        * :c:data:`fock_3e_mo_b`
 
- 
+
 .. c:var:: double fock_a_tmp1_bi_ortho
 
 
@@ -531,7 +531,7 @@ Providers
 
        * :c:data:`fock_a_tot_3e_bi_orth`
 
- 
+
 .. c:var:: double fock_a_tmp2_bi_ortho
 
 
@@ -561,7 +561,7 @@ Providers
 
        * :c:data:`fock_a_tot_3e_bi_orth`
 
- 
+
 .. c:var:: double fock_a_tot_3e_bi_orth
 
 
@@ -572,13 +572,13 @@ Providers
         double precision, allocatable	:: fock_a_tot_3e_bi_orth	(mo_num,mo_num)
 
 
-    
+
     Alpha part of the Fock matrix from three-electron terms
-    
+
     WARNING :: non hermitian if bi-ortho MOS used
-    
+
     This calculation becomes the dominant part one the integrals are provided
-    
+
 
     Needs:
 
@@ -592,14 +592,8 @@ Providers
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
 
-    Needed by:
 
-    .. hlist::
-       :columns: 3
 
-       * :c:data:`fock_matrix_tc_mo_tot`
-
- 
 .. c:var:: double fock_b_tmp1_bi_ortho
 
 
@@ -633,7 +627,7 @@ Providers
 
        * :c:data:`fock_b_tot_3e_bi_orth`
 
- 
+
 .. c:var:: double fock_b_tmp2_bi_ortho
 
 
@@ -663,7 +657,7 @@ Providers
 
        * :c:data:`fock_b_tot_3e_bi_orth`
 
- 
+
 .. c:var:: double fock_b_tot_3e_bi_orth
 
 
@@ -674,13 +668,13 @@ Providers
         double precision, allocatable	:: fock_b_tot_3e_bi_orth	(mo_num,mo_num)
 
 
-    
+
     Beta part of the Fock matrix from three-electron terms
-    
+
     WARNING :: non hermitian if bi-ortho MOS used
-    
+
     This calculation becomes the dominant part one the integrals are provided
-    
+
 
     Needs:
 
@@ -694,14 +688,8 @@ Providers
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
 
-    Needed by:
 
-    .. hlist::
-       :columns: 3
 
-       * :c:data:`fock_matrix_tc_mo_tot`
-
- 
 .. c:var:: double fock_cs_3e_bi_orth
 
 
@@ -735,7 +723,7 @@ Providers
        * :c:data:`fock_a_tot_3e_bi_orth`
        * :c:data:`fock_b_tot_3e_bi_orth`
 
- 
+
 .. c:var:: double fock_matrix_alpha_tc_mo_valence_eri
 
 
@@ -747,7 +735,7 @@ Providers
 
 
     Two-electron part with BARE COULOMB interaction of the Fock matrix
-    
+
     with contributions coming only from the VALENCE ELECTRONS
 
     Needs:
@@ -768,7 +756,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_eri_mo_valence`
 
- 
+
 .. c:var:: double fock_matrix_beta_tc_mo_valence_eri
 
 
@@ -780,7 +768,7 @@ Providers
 
 
     Two-electron part with BARE COULOMB interaction of the Fock matrix
-    
+
     with contributions coming only from the VALENCE ELECTRONS
 
     Needs:
@@ -801,7 +789,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_eri_mo_valence`
 
- 
+
 .. c:var:: double fock_matrix_tc_ao_alpha
 
 
@@ -830,7 +818,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_alpha`
 
- 
+
 .. c:var:: double fock_matrix_tc_ao_beta
 
 
@@ -859,7 +847,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_beta`
 
- 
+
 .. c:var:: double fock_matrix_tc_ao_tot
 
 
@@ -890,7 +878,7 @@ Providers
 
        * :c:data:`fqs_sqf_ao`
 
- 
+
 .. c:var:: double fock_matrix_tc_diag_mo_tot
 
 
@@ -904,18 +892,18 @@ Providers
 
     TC-Fock matrix on the MO basis. WARNING !!! NON HERMITIAN !!!
     For open shells, the ROHF Fock Matrix is ::
-    
+
           |   F-K    |  F + K/2  |    F     |
           |---------------------------------|
           | F + K/2  |     F     |  F - K/2 |
           |---------------------------------|
           |    F     |  F - K/2  |  F + K   |
-    
-    
+
+
     F = 1/2 (Fa + Fb)
-    
+
     K = Fb - Fa
-    
+
 
     Needs:
 
@@ -926,8 +914,6 @@ Providers
        * :c:data:`core_tc_op`
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
-       * :c:data:`fock_a_tot_3e_bi_orth`
-       * :c:data:`fock_b_tot_3e_bi_orth`
        * :c:data:`fock_matrix_param`
        * :c:data:`fock_matrix_tc_eri_mo_valence`
        * :c:data:`fock_matrix_tc_mo_alpha`
@@ -946,7 +932,6 @@ Providers
        * :c:data:`n_virt_orb`
        * :c:data:`no_oa_or_av_opt`
        * :c:data:`tc_brillouin_right`
-       * :c:data:`three_body_h_tc`
 
     Needed by:
 
@@ -957,7 +942,7 @@ Providers
        * :c:data:`fock_tc_reigvec_mo`
        * :c:data:`grad_non_hermit_left`
 
- 
+
 .. c:var:: double fock_matrix_tc_eri_mo_valence
 
 
@@ -990,7 +975,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_tot`
 
- 
+
 .. c:var:: double fock_matrix_tc_mo_alpha
 
 
@@ -1001,7 +986,8 @@ Providers
         double precision, allocatable	:: fock_matrix_tc_mo_alpha	(mo_num,mo_num)
 
 
-    Total alpha TC Fock matrix : h_c + Two-e^TC terms on the MO basis
+    Total alpha TC Fock matrix on the MO basis: h_c + Two-e^TC terms,
+    and the three-e^TC term if tc_scf_three_e
 
     Needs:
 
@@ -1014,7 +1000,7 @@ Providers
        * :c:data:`mo_l_coef`
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
-       * :c:data:`three_body_h_tc`
+       * :c:data:`tc_scf_three_e`
 
     Needed by:
 
@@ -1023,7 +1009,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_tot`
 
- 
+
 .. c:var:: double fock_matrix_tc_mo_beta
 
 
@@ -1034,7 +1020,8 @@ Providers
         double precision, allocatable	:: fock_matrix_tc_mo_beta	(mo_num,mo_num)
 
 
-    Total beta TC Fock matrix : h_c + Two-e^TC terms on the MO basis
+    Total beta TC Fock matrix on the MO basis: h_c + Two-e^TC terms,
+    and the three-e^TC term if tc_scf_three_e
 
     Needs:
 
@@ -1047,7 +1034,7 @@ Providers
        * :c:data:`mo_l_coef`
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
-       * :c:data:`three_body_h_tc`
+       * :c:data:`tc_scf_three_e`
 
     Needed by:
 
@@ -1056,7 +1043,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_tot`
 
- 
+
 .. c:var:: double fock_matrix_tc_mo_core_eri
 
 
@@ -1068,7 +1055,7 @@ Providers
 
 
     Two-electron part with BARE COULOMB interaction of the Fock matrix
-    
+
     with contributions coming only from the CORE ELECTRONS
 
     Needs:
@@ -1089,7 +1076,7 @@ Providers
 
        * :c:data:`fock_matrix_tc_mo_tot`
 
- 
+
 .. c:var:: double fock_matrix_tc_mo_tot
 
 
@@ -1103,18 +1090,18 @@ Providers
 
     TC-Fock matrix on the MO basis. WARNING !!! NON HERMITIAN !!!
     For open shells, the ROHF Fock Matrix is ::
-    
+
           |   F-K    |  F + K/2  |    F     |
           |---------------------------------|
           | F + K/2  |     F     |  F - K/2 |
           |---------------------------------|
           |    F     |  F - K/2  |  F + K   |
-    
-    
+
+
     F = 1/2 (Fa + Fb)
-    
+
     K = Fb - Fa
-    
+
 
     Needs:
 
@@ -1125,8 +1112,6 @@ Providers
        * :c:data:`core_tc_op`
        * :c:data:`elec_alpha_num`
        * :c:data:`elec_beta_num`
-       * :c:data:`fock_a_tot_3e_bi_orth`
-       * :c:data:`fock_b_tot_3e_bi_orth`
        * :c:data:`fock_matrix_param`
        * :c:data:`fock_matrix_tc_eri_mo_valence`
        * :c:data:`fock_matrix_tc_mo_alpha`
@@ -1145,7 +1130,6 @@ Providers
        * :c:data:`n_virt_orb`
        * :c:data:`no_oa_or_av_opt`
        * :c:data:`tc_brillouin_right`
-       * :c:data:`three_body_h_tc`
 
     Needed by:
 
@@ -1156,7 +1140,7 @@ Providers
        * :c:data:`fock_tc_reigvec_mo`
        * :c:data:`grad_non_hermit_left`
 
- 
+
 .. c:var:: double fock_tc_leigvec_ao
 
 
@@ -1170,7 +1154,7 @@ Providers
 
 
     EIGENVECTORS OF FOCK MATRIX ON THE AO BASIS and their OVERLAP
-    
+
     THE OVERLAP SHOULD BE THE SAME AS overlap_fock_tc_eigvec_mo
 
     Needs:
@@ -1185,8 +1169,39 @@ Providers
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
 
+    Needed by:
 
- 
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`fock_tc_reigvec_ao_balanced`
+
+
+.. c:var:: double fock_tc_leigvec_ao_balanced
+
+
+    File : :file:`biorthogonal_scaling_provider.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: fock_tc_reigvec_ao_balanced	(ao_num,mo_num)
+        double precision, allocatable	:: fock_tc_leigvec_ao_balanced	(ao_num,mo_num)
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_overlap`
+       * :c:data:`fock_tc_reigvec_ao`
+       * :c:data:`fock_tc_reigvec_ao`
+       * :c:data:`mo_num`
+
+
+
 .. c:var:: double fock_tc_leigvec_mo
 
 
@@ -1224,7 +1239,7 @@ Providers
 
        * :c:data:`fock_tc_reigvec_ao`
 
- 
+
 .. c:var:: double fock_tc_reigvec_ao
 
 
@@ -1238,7 +1253,7 @@ Providers
 
 
     EIGENVECTORS OF FOCK MATRIX ON THE AO BASIS and their OVERLAP
-    
+
     THE OVERLAP SHOULD BE THE SAME AS overlap_fock_tc_eigvec_mo
 
     Needs:
@@ -1253,8 +1268,39 @@ Providers
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
 
+    Needed by:
 
- 
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`fock_tc_reigvec_ao_balanced`
+
+
+.. c:var:: double fock_tc_reigvec_ao_balanced
+
+
+    File : :file:`biorthogonal_scaling_provider.irp.f`
+
+    .. code:: fortran
+
+        double precision, allocatable	:: fock_tc_reigvec_ao_balanced	(ao_num,mo_num)
+        double precision, allocatable	:: fock_tc_leigvec_ao_balanced	(ao_num,mo_num)
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_overlap`
+       * :c:data:`fock_tc_reigvec_ao`
+       * :c:data:`fock_tc_reigvec_ao`
+       * :c:data:`mo_num`
+
+
+
 .. c:var:: double fock_tc_reigvec_mo
 
 
@@ -1292,7 +1338,7 @@ Providers
 
        * :c:data:`fock_tc_reigvec_ao`
 
- 
+
 .. c:var:: double fqs_sqf_ao
 
 
@@ -1321,7 +1367,7 @@ Providers
 
        * :c:data:`fqs_sqf_mo`
 
- 
+
 .. c:var:: double fqs_sqf_mo
 
 
@@ -1345,7 +1391,7 @@ Providers
        * :c:data:`mo_r_coef`
 
 
- 
+
 .. c:var:: double grad_non_hermit
 
 
@@ -1353,9 +1399,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: grad_non_hermit_left	
-        double precision	:: grad_non_hermit_right	
-        double precision	:: grad_non_hermit	
+        double precision	:: grad_non_hermit_left
+        double precision	:: grad_non_hermit_right
+        double precision	:: grad_non_hermit
 
 
 
@@ -1370,7 +1416,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double grad_non_hermit_left
 
 
@@ -1378,9 +1424,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: grad_non_hermit_left	
-        double precision	:: grad_non_hermit_right	
-        double precision	:: grad_non_hermit	
+        double precision	:: grad_non_hermit_left
+        double precision	:: grad_non_hermit_right
+        double precision	:: grad_non_hermit
 
 
 
@@ -1395,7 +1441,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double grad_non_hermit_right
 
 
@@ -1403,9 +1449,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: grad_non_hermit_left	
-        double precision	:: grad_non_hermit_right	
-        double precision	:: grad_non_hermit	
+        double precision	:: grad_non_hermit_left
+        double precision	:: grad_non_hermit_right
+        double precision	:: grad_non_hermit
 
 
 
@@ -1420,7 +1466,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double overlap_fock_tc_eigvec_ao
 
 
@@ -1434,7 +1480,7 @@ Providers
 
 
     EIGENVECTORS OF FOCK MATRIX ON THE AO BASIS and their OVERLAP
-    
+
     THE OVERLAP SHOULD BE THE SAME AS overlap_fock_tc_eigvec_mo
 
     Needs:
@@ -1449,8 +1495,14 @@ Providers
        * :c:data:`mo_num`
        * :c:data:`mo_r_coef`
 
+    Needed by:
 
- 
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`fock_tc_reigvec_ao_balanced`
+
+
 .. c:var:: double overlap_fock_tc_eigvec_mo
 
 
@@ -1488,7 +1540,7 @@ Providers
 
        * :c:data:`fock_tc_reigvec_ao`
 
- 
+
 .. c:var:: double q_alpha
 
 
@@ -1499,11 +1551,11 @@ Providers
         double precision, allocatable	:: q_alpha	(ao_num,ao_num)
 
 
-    
+
     Q_alpha = mo_r_coef x eta_occ_alpha x mo_l_coef.T
-    
+
     [Q_alpha]_ij = \sum_{k=1}^{elec_alpha_num} [mo_r_coef]_ik [mo_l_coef]_jk
-    
+
 
     Needs:
 
@@ -1522,7 +1574,7 @@ Providers
 
        * :c:data:`q_matrix`
 
- 
+
 .. c:var:: double q_beta
 
 
@@ -1533,11 +1585,11 @@ Providers
         double precision, allocatable	:: q_beta	(ao_num,ao_num)
 
 
-    
+
     Q_beta = mo_r_coef x eta_occ_beta x mo_l_coef.T
-    
+
     [Q_beta]_ij = \sum_{k=1}^{elec_beta_num} [mo_r_coef]_ik [mo_l_coef]_jk
-    
+
 
     Needs:
 
@@ -1556,7 +1608,7 @@ Providers
 
        * :c:data:`q_matrix`
 
- 
+
 .. c:var:: double q_matrix
 
 
@@ -1567,29 +1619,29 @@ Providers
         double precision, allocatable	:: q_matrix	(ao_num,ao_num)
 
 
-    
+
     Q_matrix = 2 mo_r_coef x eta_occ x mo_l_coef.T
-    
+
     with:
                            | 1   if i = j = 1, ..., nb of occ orbitals
            [eta_occ]_ij =  |
                            | 0   otherwise
-    
+
     the diis error is defines as:
                             e = F_ao x Q x ao_overlap - ao_overlap x Q x F_ao
     with:
           mo_l_coef.T x ao_overlap x mo_r_coef = I
           F_mo = mo_l_coef.T x F_ao x mo_r_coef
           F_ao = (ao_overlap x mo_r_coef) x F_mo x (ao_overlap x mo_l_coef).T
-    
+
     ==> e = 2 ao_overlap x mo_r_coef x [ F_mo x eta_occ - eta_occ x F_mo ] x (ao_overlap x mo_l_coef).T
-    
+
          at convergence:
                                          F_mo x eta_occ - eta_occ x F_mo = 0
                                      ==> [F_mo]_ij ([eta_occ]_ii - [eta_occ]_jj) = 0
                                      ==> [F_mo]_ia = [F_mo]_ai = 0 where: i = occ and a = vir
                                      ==> Brillouin conditions
-    
+
 
     Needs:
 
@@ -1609,7 +1661,7 @@ Providers
 
        * :c:data:`fqs_sqf_ao`
 
- 
+
 .. c:var:: double tc_hf_energy
 
 
@@ -1617,10 +1669,10 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: tc_hf_energy	
-        double precision	:: tc_hf_one_e_energy	
-        double precision	:: tc_hf_two_e_energy	
-        double precision	:: tc_hf_three_e_energy	
+        double precision	:: tc_hf_energy
+        double precision	:: tc_hf_one_e_energy
+        double precision	:: tc_hf_two_e_energy
+        double precision	:: tc_hf_three_e_energy
 
 
     TC Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -1638,17 +1690,16 @@ Providers
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
        * :c:data:`nol_0e`
-       * :c:data:`nol_standard`
        * :c:data:`nuclear_repulsion`
+       * :c:data:`tc_scf_three_e`
        * :c:data:`tcscf_bi_ort_core_dm_ao`
        * :c:data:`tcscf_density_matrix_ao_alpha`
        * :c:data:`tcscf_density_matrix_ao_beta`
-       * :c:data:`three_body_h_tc`
        * :c:data:`two_e_tc_integral_alpha`
        * :c:data:`two_e_tc_integral_alpha`
 
 
- 
+
 .. c:var:: double tc_hf_one_e_energy
 
 
@@ -1656,10 +1707,10 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: tc_hf_energy	
-        double precision	:: tc_hf_one_e_energy	
-        double precision	:: tc_hf_two_e_energy	
-        double precision	:: tc_hf_three_e_energy	
+        double precision	:: tc_hf_energy
+        double precision	:: tc_hf_one_e_energy
+        double precision	:: tc_hf_two_e_energy
+        double precision	:: tc_hf_three_e_energy
 
 
     TC Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -1677,17 +1728,16 @@ Providers
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
        * :c:data:`nol_0e`
-       * :c:data:`nol_standard`
        * :c:data:`nuclear_repulsion`
+       * :c:data:`tc_scf_three_e`
        * :c:data:`tcscf_bi_ort_core_dm_ao`
        * :c:data:`tcscf_density_matrix_ao_alpha`
        * :c:data:`tcscf_density_matrix_ao_beta`
-       * :c:data:`three_body_h_tc`
        * :c:data:`two_e_tc_integral_alpha`
        * :c:data:`two_e_tc_integral_alpha`
 
 
- 
+
 .. c:var:: double tc_hf_three_e_energy
 
 
@@ -1695,10 +1745,10 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: tc_hf_energy	
-        double precision	:: tc_hf_one_e_energy	
-        double precision	:: tc_hf_two_e_energy	
-        double precision	:: tc_hf_three_e_energy	
+        double precision	:: tc_hf_energy
+        double precision	:: tc_hf_one_e_energy
+        double precision	:: tc_hf_two_e_energy
+        double precision	:: tc_hf_three_e_energy
 
 
     TC Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -1716,17 +1766,16 @@ Providers
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
        * :c:data:`nol_0e`
-       * :c:data:`nol_standard`
        * :c:data:`nuclear_repulsion`
+       * :c:data:`tc_scf_three_e`
        * :c:data:`tcscf_bi_ort_core_dm_ao`
        * :c:data:`tcscf_density_matrix_ao_alpha`
        * :c:data:`tcscf_density_matrix_ao_beta`
-       * :c:data:`three_body_h_tc`
        * :c:data:`two_e_tc_integral_alpha`
        * :c:data:`two_e_tc_integral_alpha`
 
 
- 
+
 .. c:var:: double tc_hf_two_e_energy
 
 
@@ -1734,10 +1783,10 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: tc_hf_energy	
-        double precision	:: tc_hf_one_e_energy	
-        double precision	:: tc_hf_two_e_energy	
-        double precision	:: tc_hf_three_e_energy	
+        double precision	:: tc_hf_energy
+        double precision	:: tc_hf_one_e_energy
+        double precision	:: tc_hf_two_e_energy
+        double precision	:: tc_hf_three_e_energy
 
 
     TC Hartree-Fock energy containing the nuclear repulsion, and its one- and two-body components.
@@ -1755,17 +1804,53 @@ Providers
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
        * :c:data:`nol_0e`
-       * :c:data:`nol_standard`
        * :c:data:`nuclear_repulsion`
+       * :c:data:`tc_scf_three_e`
        * :c:data:`tcscf_bi_ort_core_dm_ao`
        * :c:data:`tcscf_density_matrix_ao_alpha`
        * :c:data:`tcscf_density_matrix_ao_beta`
+       * :c:data:`two_e_tc_integral_alpha`
+       * :c:data:`two_e_tc_integral_alpha`
+
+
+
+.. c:var:: bool tc_scf_three_e
+
+
+    File : :file:`tc_scf_energy.irp.f`
+
+    .. code:: fortran
+
+        logical	:: tc_scf_three_e
+
+
+    If |true|, the three-electron term of the TC Hamiltonian is part of
+    the functional made stationary by TC-SCF, i.e. both of the energy
+    (TC_HF_three_e_energy = noL_0e) and of the Fock matrix (fock_3e_mo).
+
+    It is the case whenever the Hamiltonian used afterwards contains it,
+    explicitly (three_body_h_tc) or through normal ordering
+    (noL_standard): for a single determinant both give the same energy,
+    so the same orbitals.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`nol_standard`
        * :c:data:`three_body_h_tc`
-       * :c:data:`two_e_tc_integral_alpha`
-       * :c:data:`two_e_tc_integral_alpha`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`fock_matrix_tc_mo_alpha`
+       * :c:data:`fock_matrix_tc_mo_beta`
+       * :c:data:`tc_hf_energy`
 
 
- 
 .. c:var:: double tcscf_density_matrix_ao_alpha
 
 
@@ -1776,9 +1861,9 @@ Providers
         double precision, allocatable	:: tcscf_density_matrix_ao_alpha	(ao_num,ao_num)
 
 
-    
+
     TC-SCF transition density matrix on the AO basis for ALPHA electrons
-    
+
 
     Needs:
 
@@ -1799,7 +1884,7 @@ Providers
        * :c:data:`tcscf_density_matrix_ao_tot`
        * :c:data:`two_e_tc_integral_alpha`
 
- 
+
 .. c:var:: double tcscf_density_matrix_ao_beta
 
 
@@ -1810,9 +1895,9 @@ Providers
         double precision, allocatable	:: tcscf_density_matrix_ao_beta	(ao_num,ao_num)
 
 
-    
+
     TC-SCF transition density matrix on the AO basis for BETA electrons
-    
+
 
     Needs:
 
@@ -1833,7 +1918,7 @@ Providers
        * :c:data:`tcscf_density_matrix_ao_tot`
        * :c:data:`two_e_tc_integral_alpha`
 
- 
+
 .. c:var:: double tcscf_density_matrix_ao_tot
 
 
@@ -1844,9 +1929,9 @@ Providers
         double precision, allocatable	:: tcscf_density_matrix_ao_tot	(ao_num,ao_num)
 
 
-    
+
     TC-SCF transition density matrix on the AO basis for ALPHA+BETA electrons
-    
+
 
     Needs:
 
@@ -1858,7 +1943,7 @@ Providers
        * :c:data:`tcscf_density_matrix_ao_beta`
 
 
- 
+
 .. c:var:: double two_e_tc_integral_alpha
 
 
@@ -1870,13 +1955,13 @@ Providers
         double precision, allocatable	:: two_e_tc_integral_beta	(ao_num,ao_num)
 
 
-    
+
     two_e_tc_integral_alpha(k,i) = <k| F^tc_2e_alpha |i> ON THE AO BASIS
-    
+
     where F^tc_2e is the TWO-BODY part of the TC Fock matrix and k,i are AO basis functions
-    
+
     WARNING: if core_tc_op then only the valence electrons are considered
-    
+
 
     Needs:
 
@@ -1899,7 +1984,7 @@ Providers
        * :c:data:`fock_matrix_tc_ao_beta`
        * :c:data:`tc_hf_energy`
 
- 
+
 .. c:var:: double two_e_tc_integral_beta
 
 
@@ -1911,13 +1996,13 @@ Providers
         double precision, allocatable	:: two_e_tc_integral_beta	(ao_num,ao_num)
 
 
-    
+
     two_e_tc_integral_alpha(k,i) = <k| F^tc_2e_alpha |i> ON THE AO BASIS
-    
+
     where F^tc_2e is the TWO-BODY part of the TC Fock matrix and k,i are AO basis functions
-    
+
     WARNING: if core_tc_op then only the valence electrons are considered
-    
+
 
     Needs:
 
@@ -1940,11 +2025,11 @@ Providers
        * :c:data:`fock_matrix_tc_ao_beta`
        * :c:data:`tc_hf_energy`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void build_s_matrix(void)
 
 
@@ -1971,7 +2056,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void contrib_3e_soo(void)
 
 
@@ -2006,7 +2091,7 @@ Subroutines / functions
 
        * :c:func:`give_integrals_3_body_bi_ort`
 
- 
+
 .. c:function:: void contrib_3e_sos(void)
 
 
@@ -2034,7 +2119,7 @@ Subroutines / functions
 
        * :c:func:`give_integrals_3_body_bi_ort`
 
- 
+
 .. c:function:: void contrib_3e_sss(void)
 
 
@@ -2069,7 +2154,7 @@ Subroutines / functions
 
        * :c:func:`give_integrals_3_body_bi_ort`
 
- 
+
 .. c:function:: void create_guess(void)
 
 
@@ -2121,49 +2206,29 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_label`
 
- 
-.. c:function:: void extrapolate_tc_fock_matrix(void)
+
+.. c:function:: void diis_history_qp_test(void)
 
 
-    File : :file:`rh_tcscf_diis.irp.f`
+    File : :file:`diis_history_qp_test.irp.f`
 
     .. code:: fortran
 
-        subroutine extrapolate_TC_Fock_matrix(E_DIIS, F_DIIS, F_ao, size_F_ao, it, dim_DIIS)
+        subroutine diis_history_qp_test
 
 
-    
-    Compute the extrapolated Fock matrix using the DIIS procedure
-    
-    e = \sum_i c_i e_i and \sum_i c_i = 1
-    ==> lagrange multiplier with L = |e|^2 - \lambda (\sum_i c_i = 1)
-    
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`ao_num`
-       * :c:data:`max_dim_diis_tcscf`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`rh_tcscf_diis`
 
     Calls:
 
     .. hlist::
        :columns: 3
 
-       * :c:func:`dgecon`
-       * :c:func:`dgesv`
-       * :c:func:`dgetrf`
+       * :c:func:`diis_get_entry`
+       * :c:func:`diis_initialize`
+       * :c:func:`diis_push`
+       * :c:func:`diis_reset`
 
- 
+
 .. c:function:: void ltxsxr(void)
 
 
@@ -2182,7 +2247,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void main(void)
 
 
@@ -2210,7 +2275,7 @@ Subroutines / functions
        * :c:func:`tc_scf`
        * :c:func:`write_ao_2e_tc_integ`
 
- 
+
 .. c:function:: void minimize_tc_orb_angles(void)
 
 
@@ -2254,7 +2319,7 @@ Subroutines / functions
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
 
- 
+
 .. c:function:: void molden_l(void)
 
 
@@ -2303,7 +2368,7 @@ Subroutines / functions
 
        * :c:func:`isort`
 
- 
+
 .. c:function:: void molden_lr(void)
 
 
@@ -2346,7 +2411,7 @@ Subroutines / functions
 
        * :c:func:`isort`
 
- 
+
 .. c:function:: void molden_r(void)
 
 
@@ -2395,7 +2460,7 @@ Subroutines / functions
 
        * :c:func:`isort`
 
- 
+
 .. c:function:: void orthog_functions(void)
 
 
@@ -2422,7 +2487,7 @@ Subroutines / functions
        * :c:func:`build_s_matrix`
        * :c:func:`impose_orthog_svd_overlap`
 
- 
+
 .. c:function:: void print_angles_tc(void)
 
 
@@ -2451,7 +2516,7 @@ Subroutines / functions
        * :c:func:`minimize_tc_orb_angles`
        * :c:func:`print_energy_and_mos`
 
- 
+
 .. c:function:: void print_energy_and_mos(void)
 
 
@@ -2487,7 +2552,7 @@ Subroutines / functions
 
        * :c:func:`print_angles_tc`
 
- 
+
 .. c:function:: void print_strong_overlap(void)
 
 
@@ -2513,7 +2578,7 @@ Subroutines / functions
 
        * :c:func:`routine_save_rotated_mos`
 
- 
+
 .. c:function:: void rh_tcscf_diis(void)
 
 
@@ -2521,7 +2586,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine rh_tcscf_diis()
+        subroutine rh_tcscf_diis(status, reason)
 
 
 
@@ -2531,14 +2596,13 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`ao_num`
+       * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`fock_matrix_tc_ao_tot`
        * :c:data:`fock_matrix_tc_mo_tot`
        * :c:data:`fock_matrix_tc_mo_tot`
-       * :c:data:`fock_tc_reigvec_ao`
+       * :c:data:`fock_tc_reigvec_ao_balanced`
        * :c:data:`fqs_sqf_ao`
        * :c:data:`fqs_sqf_mo`
-       * :c:data:`json_int_fmt`
-       * :c:data:`json_unit`
        * :c:data:`level_shift_tcscf`
        * :c:data:`max_dim_diis_tcscf`
        * :c:data:`mo_l_coef`
@@ -2554,12 +2618,21 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`ao_to_mo_bi_ortho`
-       * :c:func:`extrapolate_tc_fock_matrix`
+       * :c:func:`diis_extrapolate`
+       * :c:func:`diis_initialize`
+       * :c:func:`diis_push`
+       * :c:func:`diis_reset`
        * :c:func:`ezfio_set_bi_ortho_mos_mo_l_coef`
        * :c:func:`ezfio_set_bi_ortho_mos_mo_r_coef`
        * :c:func:`ezfio_set_tc_scf_converged_tcscf`
        * :c:func:`ezfio_set_tc_scf_tcscf_energy`
+       * :c:func:`json_add`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
        * :c:func:`lock_io`
+       * :c:func:`tc_ao_residual_norm`
+       * :c:func:`tc_orthogonalize_span`
        * :c:func:`unlock_io`
        * :c:func:`wall_time`
        * :c:func:`write_time`
@@ -2575,7 +2648,7 @@ Subroutines / functions
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
 
- 
+
 .. c:function:: void routine_save_rotated_mos(void)
 
 
@@ -2639,7 +2712,7 @@ Subroutines / functions
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
 
- 
+
 .. c:function:: void sort_by_tc_fock(void)
 
 
@@ -2676,4 +2749,75 @@ Subroutines / functions
 
        * :c:data:`mo_l_coef`
        * :c:data:`mo_r_coef`
+
+
+.. c:function:: void tc_ao_residual_norm(void)
+
+
+    File : :file:`diis_tcscf.irp.f`
+
+    .. code:: fortran
+
+        subroutine tc_ao_residual_norm(x_left, x_right, residual)
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`fqs_sqf_ao`
+       * :c:data:`mo_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`rh_tcscf_diis`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dgesvd`
+
+
+.. c:function:: void tc_orthogonalize_span(void)
+
+
+    File : :file:`diis_tcscf.irp.f`
+
+    .. code:: fortran
+
+        subroutine tc_orthogonalize_span(coef, x)
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`ao_overlap`
+       * :c:data:`mo_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`rh_tcscf_diis`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dpotrf`
+       * :c:func:`dtrsm`
 

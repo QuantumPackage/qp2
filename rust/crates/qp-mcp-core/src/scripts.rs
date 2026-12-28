@@ -196,8 +196,24 @@ fn body(params: &PlanParams, guard: &str) -> String {
     ));
     text.push_str("# work/ holds the memory-mapped integrals: keep it on local disk, and\n");
     text.push_str("# give the run a private TMPDIR so two runs never share tmpfile.\n");
-    text.push_str("SCRATCH=${QP_MCP_SCRATCH:-${SLURM_TMPDIR:-${TMPDIR:-/tmp}}/qp_mcp.$$}\n");
-    text.push_str("mkdir -p \"${SCRATCH}/tmp\"\n");
+    text.push_str("SCRATCH_PARENT=${QP_MCP_SCRATCH:-${SLURM_TMPDIR:-${TMPDIR:-/tmp}}}\n");
+    text.push_str("if [ -n \"${QP_MCP_SCRATCH:-}\" ]; then\n");
+    text.push_str("  SCRATCH=${QP_MCP_SCRATCH}\n");
+    text.push_str("  if [ -e \"${SCRATCH}\" ]; then\n");
+    text.push_str("    echo \"qp_mcp: scratch path already exists: ${SCRATCH}\" >&2\n");
+    text.push_str("    exit 1\n");
+    text.push_str("  fi\n");
+    text.push_str("  mkdir -m 700 \"${SCRATCH}\"\n");
+    text.push_str("else\n");
+    text.push_str("  SCRATCH=$(mktemp -d \"${SCRATCH_PARENT}/qp_mcp.XXXXXX\")\n");
+    text.push_str("fi\n");
+    text.push_str("TEMP=\n");
+    text.push_str("cleanup() {\n");
+    text.push_str("  if [ -n \"${TEMP:-}\" ]; then rm -f -- \"${TEMP}\"; fi\n");
+    text.push_str("  rm -rf -- \"${SCRATCH}\"\n");
+    text.push_str("}\n");
+    text.push_str("trap cleanup EXIT HUP INT TERM\n");
+    text.push_str("mkdir -m 700 \"${SCRATCH}/tmp\"\n");
     text.push_str("cp -a \"${SRC_EZFIO}\" \"${SCRATCH}/\"\n");
     text.push_str("export EZFIO_FILE=\"${SCRATCH}/$(basename \"${SRC_EZFIO}\")\"\n");
     text.push_str("export TMPDIR=\"${SCRATCH}/tmp\"\n");
@@ -224,40 +240,57 @@ fn body(params: &PlanParams, guard: &str) -> String {
         text.push_str(&format!("export QP_MAXMEM={maxmem}\n"));
     }
     text.push('\n');
+    text.push_str("# Snapshot old result names before starting the program.\n");
+    text.push_str("JSON_DIR=\"${EZFIO_FILE}/json\"\n");
+    text.push_str("mkdir -p \"${JSON_DIR}\"\n");
+    text.push_str("JSON_BEFORE=\"${SCRATCH}/json-before\"\n");
+    text.push_str(": > \"${JSON_BEFORE}\"\n");
+    text.push_str("for OLD in \"${JSON_DIR}\"/[0-9][0-9][0-9][0-9][0-9].json; do\n");
+    text.push_str("  if [ -e \"${OLD}\" ]; then basename \"${OLD}\" >> \"${JSON_BEFORE}\"; fi\n");
+    text.push_str("done\n");
+    text.push('\n');
     text.push_str("# qp_run, never the bare binary: it runs qp_edit -c first and installs\n");
     text.push_str("# the stop handler the scheduler signals.\n");
     text.push_str(&format!("qp_run {} \"${{EZFIO_FILE}}\"\n", params.program));
     text.push('\n');
-    text.push_str("# Success is a result document. Never parse stdout.\n");
-    text.push_str("JSON_DIR=\"${EZFIO_FILE}/json\"\n");
-    text.push_str(
-        "LATEST=$(ls -1 \"${JSON_DIR}\"/[0-9][0-9][0-9][0-9][0-9].json 2>/dev/null | tail -n 1 || true)\n",
-    );
-    text.push_str("if [ -z \"${LATEST}\" ]; then\n");
-    text.push_str(&format!(
-        "  echo \"qp_mcp: ${{EZFIO_FILE}} has no result document after {}\" >&2\n",
-        params.program
-    ));
-    text.push_str("  echo \"qp_mcp: the run failed, or the program writes no JSON record\" >&2\n");
+    text.push_str("# Select only a newly appearing name, then validate the complete file.\n");
+    text.push_str("RESULT=\n");
+    text.push_str("for CANDIDATE in \"${JSON_DIR}\"/[0-9][0-9][0-9][0-9][0-9].json; do\n");
+    text.push_str("  if [ -e \"${CANDIDATE}\" ]; then\n");
+    text.push_str("    NAME=$(basename \"${CANDIDATE}\")\n");
+    text.push_str("    if ! grep -Fxq \"${NAME}\" \"${JSON_BEFORE}\"; then RESULT=${CANDIDATE}; fi\n");
+    text.push_str("  fi\n");
+    text.push_str("done\n");
+    text.push_str("if [ -z \"${RESULT}\" ]; then\n");
+    text.push_str("  echo \"qp_mcp: the run wrote no new result document\" >&2\n");
     text.push_str("  exit 1\n");
     text.push_str("fi\n");
-    text.push_str("SCHEMA_LINE='\"schema\"[[:space:]]*:[[:space:]]*\"qp3/1\"'\n");
-    text.push_str("if ! grep -Eq \"${SCHEMA_LINE}\" \"${LATEST}\"; then\n");
-    text.push_str("  echo \"qp_mcp: ${LATEST} is not a qp3/1 document\" >&2\n");
-    text.push_str("  exit 1\n");
-    text.push_str("fi\n");
-    text.push_str("echo \"qp_mcp: result ${LATEST}\"\n");
+    text.push_str("python3 \"${QP_ROOT}/scripts/utility/qp_json.py\" --check \"${RESULT}\"\n");
+    text.push_str("echo \"qp_mcp: result ${RESULT}\"\n");
     text.push('\n');
-    text.push_str("# Copy the record back next to the source database under the next free\n");
-    text.push_str("# number: an earlier run is never overwritten.\n");
-    text.push_str("mkdir -p \"${SRC_EZFIO}/json\"\n");
+    text.push_str("# Publish without replacing an existing record; ln is the atomic claim.\n");
+    text.push_str("DEST_DIR=\"${SRC_EZFIO}/json\"\n");
+    text.push_str("mkdir -p \"${DEST_DIR}\"\n");
     text.push_str("N=1\n");
-    text.push_str("while [ -e \"$(printf '%s/json/%05d.json' \"${SRC_EZFIO}\" \"${N}\")\" ]; do\n");
+    text.push_str("while true; do\n");
+    text.push_str("  DEST=$(printf '%s/%05d.json' \"${DEST_DIR}\" \"${N}\")\n");
+    text.push_str("  if [ -e \"${DEST}\" ]; then N=$((N + 1)); continue; fi\n");
+    text.push_str("  TEMP=$(mktemp \"${DEST_DIR}/.qp_mcp_result.XXXXXX\")\n");
+    text.push_str("  cp \"${RESULT}\" \"${TEMP}\"\n");
+    text.push_str("  if ln \"${TEMP}\" \"${DEST}\" 2>/dev/null; then\n");
+    text.push_str("    rm -f -- \"${TEMP}\"\n");
+    text.push_str("    TEMP=\n");
+    text.push_str("    echo \"qp_mcp: copied the record to ${DEST}\"\n");
+    text.push_str("    break\n");
+    text.push_str("  fi\n");
+    text.push_str("  rm -f -- \"${TEMP}\"\n");
+    text.push_str("  TEMP=\n");
+    text.push_str("  if [ ! -e \"${DEST}\" ]; then\n");
+    text.push_str("    echo \"qp_mcp: cannot publish ${DEST}\" >&2\n");
+    text.push_str("    exit 1\n");
+    text.push_str("  fi\n");
     text.push_str("  N=$((N + 1))\n");
     text.push_str("done\n");
-    text.push_str("DEST=$(printf '%s/json/%05d.json' \"${SRC_EZFIO}\" \"${N}\")\n");
-    text.push_str("cp \"${LATEST}\" \"${DEST}\"\n");
-    text.push_str("echo \"qp_mcp: copied the record to ${DEST}\"\n");
     text
 }
 
@@ -415,14 +448,31 @@ pub fn fingerprint(ezfio: &Path) -> Result<String> {
 
 /// Recursively collect the relative paths of the files of `directory`.
 fn collect(base: &Path, directory: &Path, files: &mut Vec<String>) -> Result<()> {
+    let metadata = std::fs::symlink_metadata(directory)
+        .map_err(|source| Error::io(directory, source))?;
+    if metadata.file_type().is_symlink() {
+        return Err(Error::bad_request(format!(
+            "refusing to fingerprint symbolic link {}",
+            directory.display()
+        )));
+    }
     let entries = std::fs::read_dir(directory).map_err(|source| Error::io(directory, source))?;
     for entry in entries {
         let entry = entry.map_err(|source| Error::io(directory, source))?;
         let path = entry.path();
+        let file_type = entry
+            .file_type()
+            .map_err(|source| Error::io(&path, source))?;
+        if file_type.is_symlink() {
+            return Err(Error::bad_request(format!(
+                "refusing to fingerprint symbolic link {}",
+                path.display()
+            )));
+        }
         let Ok(name) = entry.file_name().into_string() else {
             continue;
         };
-        if path.is_dir() {
+        if file_type.is_dir() {
             let at_top = directory == base;
             if at_top && (name == "work" || name == "json") {
                 continue;
@@ -430,7 +480,7 @@ fn collect(base: &Path, directory: &Path, files: &mut Vec<String>) -> Result<()>
             collect(base, &path, files)?;
             continue;
         }
-        if !path.is_file() {
+        if !file_type.is_file() {
             continue;
         }
         let relative = path
@@ -557,6 +607,26 @@ mod tests {
         assert!(bash_syntax_ok(&text), "not valid bash:\n{text}");
     }
 
+    #[test]
+    fn generated_script_snapshots_and_publishes_atomically() {
+        let dir = database();
+        let ezfio = dir.path().join("h2.ezfio");
+        let (_root, env) = tree(&ezfio);
+        let text = render_local(&params(&env, &ezfio));
+        let snapshot = text.find("JSON_BEFORE").expect("snapshot");
+        let run = text.find("qp_run fci").expect("run");
+        assert!(snapshot < run, "old names must be captured before qp_run");
+        for needle in [
+            "mktemp -d",
+            "trap cleanup",
+            "qp_json.py\" --check",
+            "ln \"${TEMP}\" \"${DEST}\"",
+        ] {
+            assert!(text.contains(needle), "missing {needle:?} in\n{text}");
+        }
+        assert!(bash_syntax_ok(&text), "not valid bash:\n{text}");
+    }
+
     /// Same inputs, same bytes; a changed input changes them.
     #[test]
     fn rendering_is_deterministic() {
@@ -610,6 +680,26 @@ mod tests {
 
         std::fs::write(ezfio.join("nuclei/nucl_num"), "            3\n").expect("key");
         assert_ne!(before, fingerprint(&ezfio).expect("hash"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn fingerprint_rejects_symbolic_links() {
+        use std::os::unix::fs::symlink;
+
+        let dir = database();
+        let ezfio = dir.path().join("h2.ezfio");
+        let outside = tempfile::tempdir().expect("outside");
+        std::fs::write(outside.path().join("input"), "outside").expect("outside file");
+        let link = ezfio.join("external-link");
+        symlink(outside.path(), &link).expect("directory link");
+        assert!(fingerprint(&ezfio).is_err());
+        std::fs::remove_file(&link).expect("remove link");
+        assert!(fingerprint(&ezfio).is_ok());
+
+        let root_link = dir.path().join("root-link");
+        symlink(&ezfio, &root_link).expect("root link");
+        assert!(fingerprint(&root_link).is_err());
     }
 
     /// A document of another schema is refused, and a valid one with its

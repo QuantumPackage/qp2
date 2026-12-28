@@ -1,17 +1,25 @@
 name: AI layer
 
-# The existing workflows trigger on master/dev-stable only, so this file
-# carries no branch filter: every AI-layer change is checked, on any branch.
+# Rust-only pushes and AI-layer pull requests run on every branch.  The
+# existing Rust test and Clippy steps are the qp3 per-change gate.
 on:
+  push:
+    paths:
+      - 'rust/**'
+      - 'scripts/rag/**'
   pull_request:
     paths:
       - 'ai/**'
+      - 'rust/**'
       - '.claude/**'
       - 'AGENTS.md'
       - 'CLAUDE.md'
       - '.aider.conf.yml'
       - '.github/copilot-instructions.md'
       - 'docs/source/**'
+      - 'rust/**'
+      - 'scripts/**'
+      - 'tests/json/**'
       - 'VERSION'
       - 'configure'
       - 'Makefile'
@@ -42,6 +50,8 @@ jobs:
         run: python3 ai/bin/check_ai.py stale --strict
       - name: Unit tests
         run: python3 -m unittest discover -s ai/tests -t .
+      - name: RAG unit tests
+        run: python3 -m unittest discover -s scripts/rag/tests -v
 
       # The MCP server is an opt-in workspace target (ai/mcp.md §2): a bare
       # `cargo build --release` over default-members does not see it, so the

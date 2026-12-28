@@ -1,9 +1,9 @@
-.. _module_dft_utils_in_r: 
- 
-.. program:: dft_utils_in_r 
- 
-.. default-role:: option 
- 
+.. _module_dft_utils_in_r:
+
+.. program:: dft_utils_in_r
+
+.. default-role:: option
+
 ==============
 dft_utils_in_r
 ==============
@@ -29,12 +29,12 @@ The main providers for this module are:
   densities (`kin_dens.irp.f`)
 * the dipole moments on the grid (`dipole_becke.irp.f`) and the
   gradient integrals (`ints_grad.irp.f`)
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double alpha_dens_kin_in_r
 
 
@@ -49,7 +49,7 @@ Providers
     alpha_dens_kin_in_r(i) = alpha kinetic energy density at the ith
     grid point: 0.5 * sum over j = 1, elec_alpha_num of the squared
     norm of the gradient of the jth MO
-    
+
     beta_dens_kin_in_r(i) = same for j = 1, elec_beta_num
 
     Needs:
@@ -63,7 +63,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double ao_abs_int_grid
 
 
@@ -87,7 +87,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double ao_overlap_abs_grid
 
 
@@ -118,7 +118,7 @@ Providers
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_sigma`
 
- 
+
 .. c:var:: double ao_prod_abs_r
 
 
@@ -130,7 +130,7 @@ Providers
 
 
     ao_prod_abs_r(i,j) = \int \|phi_i(r) phi_j(r)\| dsqrt((x - <\|i\|x\|j\|>)^2 + (y - <\|i\|y\|j\|>)^2 +(z - <\|i\|z\|j\|>)^2) / \int \|phi_i(r) phi_j(r)\|
-    
+
 
     Needs:
 
@@ -150,7 +150,7 @@ Providers
 
        * :c:data:`ao_prod_sigma`
 
- 
+
 .. c:var:: double ao_prod_center
 
 
@@ -162,7 +162,7 @@ Providers
 
 
     ao_prod_center(1:3,j,i) = \int dr \|phi_i(r) phi_j(r)\| x/y/z / \int \|phi_i(r) phi_j(r)\|
-    
+
     if \int \|phi_i(r) phi_j(r)\| < 1.d-10 then ao_prod_center = 10000.
 
     Needs:
@@ -184,7 +184,7 @@ Providers
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_dist_grid`
 
- 
+
 .. c:var:: double ao_prod_dist_grid
 
 
@@ -208,7 +208,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double ao_prod_sigma
 
 
@@ -220,7 +220,7 @@ Providers
 
 
     Gaussian exponent reproducing the product \|chi_i(r) chi_j(r)\|
-    
+
     Therefore \|chi_i(r) chi_j(r)\|  \approx e^{-ao_prod_sigma(j,i) (r - ao_prod_center(1:3,j,i))**2}
 
     Needs:
@@ -233,7 +233,7 @@ Providers
        * :c:data:`ao_prod_abs_r`
 
 
- 
+
 .. c:var:: double aos_grad_in_r_array
 
 
@@ -244,11 +244,11 @@ Providers
         double precision, allocatable	:: aos_grad_in_r_array	(ao_num,n_points_final_grid,3)
 
 
-    
+
     aos_grad_in_r_array(i,j,k) = value of the kth component of the gradient of ith ao on the jth grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
-    
+
 
     Needs:
 
@@ -278,7 +278,7 @@ Providers
        * :c:data:`aos_grad_in_r_array_transp_bis`
        * :c:data:`mos_grad_in_r_array`
 
- 
+
 .. c:var:: double aos_grad_in_r_array_extra
 
 
@@ -291,7 +291,7 @@ Providers
 
     aos_grad_in_r_array_extra(i,j,k) = value of the kth component of the
     gradient of the ith ao on the jth grid point of the EXTRA grid
-    
+
     k = 1 : x, k = 2 : y, k = 3 : z
 
     Needs:
@@ -313,7 +313,7 @@ Providers
        * :c:data:`use_cgtos`
 
 
- 
+
 .. c:var:: double aos_grad_in_r_array_transp
 
 
@@ -325,7 +325,7 @@ Providers
 
 
     aos_grad_in_r_array_transp(k,i,j)   = value of the kth component of the gradient of jth ao on the ith grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
 
     Needs:
@@ -338,7 +338,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double aos_grad_in_r_array_transp_3
 
 
@@ -350,7 +350,7 @@ Providers
 
 
     Transposed gradients
-    
+
 
     Needs:
 
@@ -362,7 +362,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double aos_grad_in_r_array_transp_bis
 
 
@@ -374,7 +374,7 @@ Providers
 
 
     Transposed gradients
-    
+
 
     Needs:
 
@@ -386,7 +386,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double aos_in_r_array
 
 
@@ -428,7 +428,7 @@ Providers
        * :c:data:`ao_prod_center`
        * :c:data:`aos_in_r_array_transp`
 
- 
+
 .. c:var:: double aos_in_r_array_extra
 
 
@@ -466,7 +466,7 @@ Providers
 
        * :c:data:`aos_in_r_array_extra_transp`
 
- 
+
 .. c:var:: double aos_in_r_array_extra_transp
 
 
@@ -489,7 +489,7 @@ Providers
        * :c:data:`n_points_extra_final_grid`
 
 
- 
+
 .. c:var:: double aos_in_r_array_transp
 
 
@@ -512,7 +512,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double aos_lapl_in_r_array
 
 
@@ -524,7 +524,7 @@ Providers
 
 
     aos_lapl_in_r_array(i,j,k)   = value of the kth component of the laplacian of jth ao on the ith grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
 
     Needs:
@@ -552,7 +552,7 @@ Providers
 
        * :c:data:`aos_lapl_in_r_array_transp`
 
- 
+
 .. c:var:: double aos_lapl_in_r_array_transp
 
 
@@ -565,7 +565,7 @@ Providers
 
     aos_lapl_in_r_array_transp(i,j,k) = value of the kth component of the
     laplacian of the ith ao on the jth grid point
-    
+
     k = 1 : x, k = 2 : y, k = 3 : z
 
     Needs:
@@ -584,7 +584,7 @@ Providers
 
        * :c:data:`mos_lapl_in_r_array`
 
- 
+
 .. c:var:: double beta_dens_kin_in_r
 
 
@@ -599,7 +599,7 @@ Providers
     alpha_dens_kin_in_r(i) = alpha kinetic energy density at the ith
     grid point: 0.5 * sum over j = 1, elec_alpha_num of the squared
     norm of the gradient of the jth MO
-    
+
     beta_dens_kin_in_r(i) = same for j = 1, elec_beta_num
 
     Needs:
@@ -613,7 +613,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double elec_alpha_num_grid_becke
 
 
@@ -627,7 +627,7 @@ Providers
 
 
     number of electrons when the one-e alpha/beta densities are numerically integrated on the DFT grid
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -641,7 +641,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double elec_beta_num_grid_becke
 
 
@@ -655,7 +655,7 @@ Providers
 
 
     number of electrons when the one-e alpha/beta densities are numerically integrated on the DFT grid
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -669,7 +669,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double elec_num_grid_becke
 
 
@@ -683,7 +683,7 @@ Providers
 
 
     number of electrons when the one-e alpha/beta densities are numerically integrated on the DFT grid
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -697,7 +697,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double kinetic_density_generalized
 
 
@@ -724,7 +724,7 @@ Providers
        * :c:data:`one_e_dm_mo_for_dft`
 
 
- 
+
 .. c:var:: double mo_dipole_x_becke
 
 
@@ -740,7 +740,7 @@ Providers
     mo_dipole_x_becke(i,j) = the x-component of the MO dipole matrix
     element between MO i and MO j, evaluated by quadrature on the
     Becke grid as sum over grid points of x * weight * MO_i * MO_j
-    
+
     mo_dipole_y_becke and mo_dipole_z_becke are the y and z components
 
     Needs:
@@ -760,7 +760,7 @@ Providers
 
        * :c:data:`mo_prop_dipole_x`
 
- 
+
 .. c:var:: double mo_dipole_y_becke
 
 
@@ -776,7 +776,7 @@ Providers
     mo_dipole_x_becke(i,j) = the x-component of the MO dipole matrix
     element between MO i and MO j, evaluated by quadrature on the
     Becke grid as sum over grid points of x * weight * MO_i * MO_j
-    
+
     mo_dipole_y_becke and mo_dipole_z_becke are the y and z components
 
     Needs:
@@ -796,7 +796,7 @@ Providers
 
        * :c:data:`mo_prop_dipole_x`
 
- 
+
 .. c:var:: double mo_dipole_z_becke
 
 
@@ -812,7 +812,7 @@ Providers
     mo_dipole_x_becke(i,j) = the x-component of the MO dipole matrix
     element between MO i and MO j, evaluated by quadrature on the
     Becke grid as sum over grid points of x * weight * MO_i * MO_j
-    
+
     mo_dipole_y_becke and mo_dipole_z_becke are the y and z components
 
     Needs:
@@ -832,7 +832,7 @@ Providers
 
        * :c:data:`mo_prop_dipole_x`
 
- 
+
 .. c:var:: double mo_grad_ints
 
 
@@ -863,7 +863,7 @@ Providers
 
        * :c:data:`mo_grad_ints_transp`
 
- 
+
 .. c:var:: double mo_grad_ints_transp
 
 
@@ -885,7 +885,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mos_grad_in_r_array
 
 
@@ -897,9 +897,9 @@ Providers
 
 
     mos_grad_in_r_array(i,j,k)          = value of the kth component of the gradient of ith mo on the jth grid point
-    
+
     mos_grad_in_r_array_transp(i,j,k)   = value of the kth component of the gradient of jth mo on the ith grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
 
     Needs:
@@ -923,7 +923,7 @@ Providers
        * :c:data:`mos_grad_in_r_array_transp_3`
        * :c:data:`mos_grad_in_r_array_transp_bis`
 
- 
+
 .. c:var:: double mos_grad_in_r_array_tranp
 
 
@@ -935,7 +935,7 @@ Providers
 
 
     mos_grad_in_r_array_transp(i,j,k)   = value of the kth component of the gradient of jth mo on the ith grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
 
     Needs:
@@ -955,7 +955,7 @@ Providers
        * :c:data:`alpha_dens_kin_in_r`
        * :c:data:`kinetic_density_generalized`
 
- 
+
 .. c:var:: double mos_grad_in_r_array_transp_3
 
 
@@ -967,7 +967,7 @@ Providers
 
 
     Transposed gradients
-    
+
 
     Needs:
 
@@ -979,7 +979,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double mos_grad_in_r_array_transp_bis
 
 
@@ -991,7 +991,7 @@ Providers
 
 
     Transposed gradients
-    
+
 
     Needs:
 
@@ -1003,7 +1003,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double mos_in_r_array
 
 
@@ -1034,7 +1034,7 @@ Providers
 
        * :c:data:`mo_grad_ints`
 
- 
+
 .. c:var:: double mos_in_r_array_extra_omp
 
 
@@ -1065,7 +1065,7 @@ Providers
 
        * :c:data:`mos_in_r_array_extra_transp`
 
- 
+
 .. c:var:: double mos_in_r_array_extra_transp
 
 
@@ -1088,7 +1088,7 @@ Providers
        * :c:data:`n_points_extra_final_grid`
 
 
- 
+
 .. c:var:: double mos_in_r_array_omp
 
 
@@ -1119,7 +1119,7 @@ Providers
 
        * :c:data:`mos_in_r_array_transp`
 
- 
+
 .. c:var:: double mos_in_r_array_transp
 
 
@@ -1148,7 +1148,7 @@ Providers
 
        * :c:data:`mo_dipole_x_becke`
 
- 
+
 .. c:var:: double mos_lapl_in_r_array
 
 
@@ -1160,7 +1160,7 @@ Providers
 
 
     mos_lapl_in_r_array(i,j,k)          = value of the kth component of the laplacian of ith mo on the jth grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
 
     Needs:
@@ -1181,7 +1181,7 @@ Providers
 
        * :c:data:`mos_lapl_in_r_array_tranp`
 
- 
+
 .. c:var:: double mos_lapl_in_r_array_tranp
 
 
@@ -1193,7 +1193,7 @@ Providers
 
 
     mos_lapl_in_r_array_transp(i,j,k)   = value of the kth component of the laplient of jth mo on the ith grid point
-    
+
     k = 1 : x, k= 2, y, k  3, z
 
     Needs:
@@ -1206,7 +1206,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double one_e_dm_and_grad_alpha_in_r
 
 
@@ -1223,19 +1223,19 @@ Providers
 
 
     one_e_dm_and_grad_alpha_in_r(1,i,i_state) = d\dx n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(2,i,i_state) = d\dy n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(3,i,i_state) = d\dz n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(4,i,i_state) = n_alpha(r_i,istate)
-    
+
     one_e_grad_2_dm_alpha_at_r(i,istate)      = (d\dx n_alpha(r_i,istate))^2 + (d\dy n_alpha(r_i,istate))^2 + (d\dz n_alpha(r_i,istate))^2
-    
+
     scal_prod_grad_one_e_dm_ab(i,istate)      = grad n_alpha(r_i) . grad n_beta(r_i)
-    
+
     where r_i is the ith point of the grid and istate is the state number
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -1256,7 +1256,7 @@ Providers
 
        * :c:data:`elec_beta_num_grid_becke`
 
- 
+
 .. c:var:: double one_e_dm_and_grad_beta_in_r
 
 
@@ -1273,19 +1273,19 @@ Providers
 
 
     one_e_dm_and_grad_alpha_in_r(1,i,i_state) = d\dx n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(2,i,i_state) = d\dy n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(3,i,i_state) = d\dz n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(4,i,i_state) = n_alpha(r_i,istate)
-    
+
     one_e_grad_2_dm_alpha_at_r(i,istate)      = (d\dx n_alpha(r_i,istate))^2 + (d\dy n_alpha(r_i,istate))^2 + (d\dz n_alpha(r_i,istate))^2
-    
+
     scal_prod_grad_one_e_dm_ab(i,istate)      = grad n_alpha(r_i) . grad n_beta(r_i)
-    
+
     where r_i is the ith point of the grid and istate is the state number
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -1306,7 +1306,7 @@ Providers
 
        * :c:data:`elec_beta_num_grid_becke`
 
- 
+
 .. c:var:: double one_e_grad_2_dm_alpha_at_r
 
 
@@ -1323,19 +1323,19 @@ Providers
 
 
     one_e_dm_and_grad_alpha_in_r(1,i,i_state) = d\dx n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(2,i,i_state) = d\dy n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(3,i,i_state) = d\dz n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(4,i,i_state) = n_alpha(r_i,istate)
-    
+
     one_e_grad_2_dm_alpha_at_r(i,istate)      = (d\dx n_alpha(r_i,istate))^2 + (d\dy n_alpha(r_i,istate))^2 + (d\dz n_alpha(r_i,istate))^2
-    
+
     scal_prod_grad_one_e_dm_ab(i,istate)      = grad n_alpha(r_i) . grad n_beta(r_i)
-    
+
     where r_i is the ith point of the grid and istate is the state number
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -1356,7 +1356,7 @@ Providers
 
        * :c:data:`elec_beta_num_grid_becke`
 
- 
+
 .. c:var:: double one_e_grad_2_dm_beta_at_r
 
 
@@ -1373,19 +1373,19 @@ Providers
 
 
     one_e_dm_and_grad_alpha_in_r(1,i,i_state) = d\dx n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(2,i,i_state) = d\dy n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(3,i,i_state) = d\dz n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(4,i,i_state) = n_alpha(r_i,istate)
-    
+
     one_e_grad_2_dm_alpha_at_r(i,istate)      = (d\dx n_alpha(r_i,istate))^2 + (d\dy n_alpha(r_i,istate))^2 + (d\dz n_alpha(r_i,istate))^2
-    
+
     scal_prod_grad_one_e_dm_ab(i,istate)      = grad n_alpha(r_i) . grad n_beta(r_i)
-    
+
     where r_i is the ith point of the grid and istate is the state number
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -1406,7 +1406,7 @@ Providers
 
        * :c:data:`elec_beta_num_grid_becke`
 
- 
+
 .. c:var:: double one_e_stuff_for_pbe
 
 
@@ -1423,19 +1423,19 @@ Providers
 
 
     one_e_dm_and_grad_alpha_in_r(1,i,i_state) = d\dx n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(2,i,i_state) = d\dy n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(3,i,i_state) = d\dz n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(4,i,i_state) = n_alpha(r_i,istate)
-    
+
     one_e_grad_2_dm_alpha_at_r(i,istate)      = (d\dx n_alpha(r_i,istate))^2 + (d\dy n_alpha(r_i,istate))^2 + (d\dz n_alpha(r_i,istate))^2
-    
+
     scal_prod_grad_one_e_dm_ab(i,istate)      = grad n_alpha(r_i) . grad n_beta(r_i)
-    
+
     where r_i is the ith point of the grid and istate is the state number
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -1456,7 +1456,7 @@ Providers
 
        * :c:data:`elec_beta_num_grid_becke`
 
- 
+
 .. c:var:: double scal_prod_grad_one_e_dm_ab
 
 
@@ -1473,19 +1473,19 @@ Providers
 
 
     one_e_dm_and_grad_alpha_in_r(1,i,i_state) = d\dx n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(2,i,i_state) = d\dy n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(3,i,i_state) = d\dz n_alpha(r_i,istate)
-    
+
     one_e_dm_and_grad_alpha_in_r(4,i,i_state) = n_alpha(r_i,istate)
-    
+
     one_e_grad_2_dm_alpha_at_r(i,istate)      = (d\dx n_alpha(r_i,istate))^2 + (d\dy n_alpha(r_i,istate))^2 + (d\dz n_alpha(r_i,istate))^2
-    
+
     scal_prod_grad_one_e_dm_ab(i,istate)      = grad n_alpha(r_i) . grad n_beta(r_i)
-    
+
     where r_i is the ith point of the grid and istate is the state number
-    
+
     !!!!! WARNING !!!! if no_core_density = .True. then all core electrons are removed
 
     Needs:
@@ -1506,11 +1506,11 @@ Providers
 
        * :c:data:`elec_beta_num_grid_becke`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void dens_grad_a_b_no_core_and_aos_grad_aos_at_r(void)
 
 
@@ -1522,18 +1522,18 @@ Subroutines / functions
 
 
     input:
-    
+
     * r(1) ==> r(1) = x, r(2) = y, r(3) = z
-    
+
     output:
-    
+
     * dm_a = alpha density evaluated at r without the core orbitals
     * dm_b = beta  density evaluated at r without the core orbitals
     * aos_array(i) = ao(i) evaluated at r without the core orbitals
     * grad_dm_a(1) = X gradient of the alpha density evaluated in r without the core orbitals
     * grad_dm_a(1) = X gradient of the beta  density evaluated in r without the core orbitals
     * grad_aos_array(1) = X gradient of the aos(i) evaluated at r
-    
+
 
     Needs:
 
@@ -1552,7 +1552,7 @@ Subroutines / functions
        * :c:func:`dsymv`
        * :c:func:`give_all_aos_and_grad_at_r`
 
- 
+
 .. c:function:: void density_and_grad_alpha_beta(void)
 
 
@@ -1564,16 +1564,16 @@ Subroutines / functions
 
 
     input:
-    
+
     * r(1) ==> r(1) = x, r(2) = y, r(3) = z
-    
+
     output:
-    
+
     * dm_a = alpha density evaluated at r
     * dm_b = beta  density evaluated at r
     * grad_dm_a(1) = X gradient of the alpha density evaluated in r
     * grad_dm_a(1) = X gradient of the beta  density evaluated in r
-    
+
 
     Needs:
 
@@ -1592,7 +1592,7 @@ Subroutines / functions
        * :c:func:`dsymv`
        * :c:func:`give_all_aos_and_grad_at_r`
 
- 
+
 .. c:function:: void density_and_grad_alpha_beta_and_all_aos_and_grad_aos_at_r(void)
 
 
@@ -1604,18 +1604,18 @@ Subroutines / functions
 
 
     input:
-    
+
     * r(1) ==> r(1) = x, r(2) = y, r(3) = z
-    
+
     output:
-    
+
     * dm_a = alpha density evaluated at r
     * dm_b = beta  density evaluated at r
     * aos_array(i) = ao(i) evaluated at r
     * grad_dm_a(1) = X gradient of the alpha density evaluated in r
     * grad_dm_a(1) = X gradient of the beta  density evaluated in r
     * grad_aos_array(1) = X gradient of the aos(i) evaluated at r
-    
+
 
     Needs:
 
@@ -1641,7 +1641,7 @@ Subroutines / functions
        * :c:func:`dsymv`
        * :c:func:`give_all_aos_and_grad_at_r`
 
- 
+
 .. c:function:: void density_and_grad_lapl_alpha_beta_and_all_aos_and_grad_aos_at_r(void)
 
 
@@ -1653,18 +1653,18 @@ Subroutines / functions
 
 
     input:
-    
+
     * r(1) ==> r(1) = x, r(2) = y, r(3) = z
-    
+
     output:
-    
+
     * dm_a = alpha density evaluated at r
     * dm_b = beta  density evaluated at r
     * aos_array(i) = ao(i) evaluated at r
     * grad_dm_a(1) = X gradient of the alpha density evaluated in r
     * grad_dm_a(1) = X gradient of the beta  density evaluated in r
     * grad_aos_array(1) = X gradient of the aos(i) evaluated at r
-    
+
 
     Needs:
 
@@ -1683,7 +1683,7 @@ Subroutines / functions
        * :c:func:`dsymv`
        * :c:func:`give_all_aos_and_grad_and_lapl_at_r`
 
- 
+
 .. c:function:: void dm_dft_alpha_beta_and_all_aos_at_r(void)
 
 
@@ -1716,7 +1716,7 @@ Subroutines / functions
        * :c:func:`dsymv`
        * :c:func:`give_all_aos_at_r`
 
- 
+
 .. c:function:: void dm_dft_alpha_beta_at_r(void)
 
 
@@ -1748,7 +1748,7 @@ Subroutines / functions
        * :c:func:`dgemv`
        * :c:func:`give_all_aos_at_r`
 
- 
+
 .. c:function:: void dm_dft_alpha_beta_no_core_at_r(void)
 
 

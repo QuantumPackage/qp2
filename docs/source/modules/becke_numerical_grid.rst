@@ -1,9 +1,9 @@
-.. _module_becke_numerical_grid: 
- 
-.. program:: becke_numerical_grid 
- 
-.. default-role:: option 
- 
+.. _module_becke_numerical_grid:
+
+.. program:: becke_numerical_grid
+
+.. default-role:: option
+
 ====================
 becke_numerical_grid
 ====================
@@ -76,114 +76,114 @@ See next section for explanations and citation policies.
            1975, pp. 44-51.
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: grid_type_sgn
- 
+
     Type of grid used for the Becke's numerical grid. Can be, by increasing accuracy: [ 0 | 1 | 2 | 3 ]
- 
+
     Default: 2
- 
+
 .. option:: n_points_final_grid
- 
+
     Total number of grid points
- 
- 
+
+
 .. option:: thresh_grid
- 
+
     threshold on the weight of a given grid point
- 
+
     Default: 1.e-20
- 
+
 .. option:: my_grid_becke
- 
+
     if True, the number of angular and radial grid points are read from EZFIO
- 
+
     Default: False
- 
+
 .. option:: my_n_pt_r_grid
- 
+
     Number of radial grid points given from input
- 
+
     Default: 300
- 
+
 .. option:: my_n_pt_a_grid
- 
+
     Number of angular grid points given from input. Warning, this number cannot be any integer. See file list_angular_grid
- 
+
     Default: 1202
- 
+
 .. option:: n_points_extra_final_grid
- 
+
     Total number of extra_grid points
- 
- 
+
+
 .. option:: final_grid_points_extra
- 
+
     Grid points on the extra grid
- 
- 
+
+
 .. option:: final_weight_at_r_vector_extra
- 
+
     Weights of the points on the extra grid
- 
- 
+
+
 .. option:: extra_grid_type_sgn
- 
+
     Type of extra_grid used for the Becke's numerical extra_grid. Can be, by increasing accuracy: [ 0 | 1 | 2 | 3 ]
- 
+
     Default: 0
- 
+
 .. option:: thresh_extra_grid
- 
+
     threshold on the weight of a given extra_grid point
- 
+
     Default: 1.e-20
- 
+
 .. option:: my_extra_grid_becke
- 
+
     if True, the number of angular and radial extra_grid points are read from EZFIO
- 
+
     Default: False
- 
+
 .. option:: my_n_pt_r_extra_grid
- 
+
     Number of radial extra_grid points given from input
- 
+
     Default: 300
- 
+
 .. option:: my_n_pt_a_extra_grid
- 
+
     Number of angular extra_grid points given from input. Warning, this number cannot be any integer. See file list_angular_extra_grid
- 
+
     Default: 1202
- 
+
 .. option:: rad_grid_type
- 
+
     method used to sample the radial space. Possible choices are [KNOWLES | GILL]
- 
+
     Default: KNOWLES
- 
+
 .. option:: extra_rad_grid_type
- 
+
     method used to sample the radial space. Possible choices are [KNOWLES | GILL]
- 
+
     Default: KNOWLES
- 
+
 .. option:: io_extra_grid
- 
+
     Read/Write the extra grid from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: double alpha_knowles
 
 
@@ -207,7 +207,7 @@ Providers
        * :c:data:`grid_points_extra_per_atom`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: double angular_quadrature_points
 
 
@@ -238,7 +238,7 @@ Providers
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: double angular_quadrature_points_extra
 
 
@@ -269,7 +269,7 @@ Providers
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
 
- 
+
 .. c:var:: double dr_radial_extra_integral
 
 
@@ -278,7 +278,7 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: grid_points_extra_radial	(n_points_extra_radial_grid)
-        double precision	:: dr_radial_extra_integral	
+        double precision	:: dr_radial_extra_integral
 
 
     points_extra in [0,1] to map the radial integral [0,\infty]
@@ -298,7 +298,7 @@ Providers
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
 
- 
+
 .. c:var:: double dr_radial_integral
 
 
@@ -307,7 +307,7 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: grid_points_radial	(n_points_radial_grid)
-        double precision	:: dr_radial_integral	
+        double precision	:: dr_radial_integral
 
 
     points in [0,1] to map the radial integral [0,\infty]
@@ -327,7 +327,7 @@ Providers
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: double final_grid_points
 
 
@@ -342,11 +342,11 @@ Providers
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -356,7 +356,6 @@ Providers
 
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_final_grid`
        * :c:data:`n_points_radial_grid`
        * :c:data:`nucl_num`
@@ -383,7 +382,7 @@ Providers
        * :c:data:`mos_in_r_array_omp`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
- 
+
 .. c:var:: double final_grid_points_extra
 
 
@@ -398,11 +397,11 @@ Providers
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector_extra(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points_extra(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_extra_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -412,7 +411,6 @@ Providers
 
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_extra_radial_grid`
        * :c:data:`nucl_num`
@@ -428,7 +426,7 @@ Providers
        * :c:data:`aos_in_r_array_extra`
        * :c:data:`mos_in_r_array_extra_omp`
 
- 
+
 .. c:var:: double final_grid_points_per_atom
 
 
@@ -448,14 +446,14 @@ Providers
      order (radial index, then angular index); only the first
      n_pts_per_atom(j) entries of the second dimension are set, whose
      length is n_pts_max_per_atom.
-    
+
     final_weight_at_r_vector_per_atom(i,j) = total weight at the i-th
     kept grid point of atom j (the value of final_weight_at_r at that
     point)
-    
+
     index_final_points_per_atom(1:3,i,j) = angular, radial and atomic
     indices of the i-th kept grid point of atom j
-    
+
     index_final_points_per_atom_reverse(k,i,j) = position in the
     per-atom list of kept points of the point with angular index k
     and radial index i around atom j (assigned only for kept points)
@@ -473,7 +471,7 @@ Providers
        * :c:data:`thresh_grid`
 
 
- 
+
 .. c:var:: double final_grid_points_transp
 
 
@@ -495,7 +493,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double final_weight_at_r
 
 
@@ -534,7 +532,7 @@ Providers
        * :c:data:`n_points_final_grid`
        * :c:data:`n_pts_per_atom`
 
- 
+
 .. c:var:: double final_weight_at_r_extra
 
 
@@ -571,7 +569,7 @@ Providers
        * :c:data:`final_grid_points_extra`
        * :c:data:`n_points_extra_final_grid`
 
- 
+
 .. c:var:: double final_weight_at_r_per_atom
 
 
@@ -591,14 +589,14 @@ Providers
      order (radial index, then angular index); only the first
      n_pts_per_atom(j) entries of the second dimension are set, whose
      length is n_pts_max_per_atom.
-    
+
     final_weight_at_r_vector_per_atom(i,j) = total weight at the i-th
     kept grid point of atom j (the value of final_weight_at_r at that
     point)
-    
+
     index_final_points_per_atom(1:3,i,j) = angular, radial and atomic
     indices of the i-th kept grid point of atom j
-    
+
     index_final_points_per_atom_reverse(k,i,j) = position in the
     per-atom list of kept points of the point with angular index k
     and radial index i around atom j (assigned only for kept points)
@@ -616,7 +614,7 @@ Providers
        * :c:data:`thresh_grid`
 
 
- 
+
 .. c:var:: double final_weight_at_r_vector
 
 
@@ -631,11 +629,11 @@ Providers
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -645,7 +643,6 @@ Providers
 
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_final_grid`
        * :c:data:`n_points_radial_grid`
        * :c:data:`nucl_num`
@@ -672,7 +669,7 @@ Providers
        * :c:data:`mos_in_r_array_omp`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
- 
+
 .. c:var:: double final_weight_at_r_vector_extra
 
 
@@ -687,11 +684,11 @@ Providers
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector_extra(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points_extra(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_extra_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -701,7 +698,6 @@ Providers
 
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_extra_radial_grid`
        * :c:data:`nucl_num`
@@ -717,7 +713,7 @@ Providers
        * :c:data:`aos_in_r_array_extra`
        * :c:data:`mos_in_r_array_extra_omp`
 
- 
+
 .. c:var:: int grid_atomic_number
 
 
@@ -748,7 +744,7 @@ Providers
        * :c:data:`grid_points_extra_per_atom`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: double grid_points_extra_per_atom
 
 
@@ -785,7 +781,7 @@ Providers
        * :c:data:`final_grid_points_extra`
        * :c:data:`weight_at_r_extra`
 
- 
+
 .. c:var:: double grid_points_extra_radial
 
 
@@ -794,7 +790,7 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: grid_points_extra_radial	(n_points_extra_radial_grid)
-        double precision	:: dr_radial_extra_integral	
+        double precision	:: dr_radial_extra_integral
 
 
     points_extra in [0,1] to map the radial integral [0,\infty]
@@ -814,7 +810,7 @@ Providers
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
 
- 
+
 .. c:var:: double grid_points_per_atom
 
 
@@ -852,7 +848,7 @@ Providers
        * :c:data:`final_grid_points_per_atom`
        * :c:data:`weight_at_r`
 
- 
+
 .. c:var:: double grid_points_radial
 
 
@@ -861,7 +857,7 @@ Providers
     .. code:: fortran
 
         double precision, allocatable	:: grid_points_radial	(n_points_radial_grid)
-        double precision	:: dr_radial_integral	
+        double precision	:: dr_radial_integral
 
 
     points in [0,1] to map the radial integral [0,\infty]
@@ -881,7 +877,7 @@ Providers
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: int index_final_points
 
 
@@ -896,11 +892,11 @@ Providers
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -910,7 +906,6 @@ Providers
 
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_final_grid`
        * :c:data:`n_points_radial_grid`
        * :c:data:`nucl_num`
@@ -937,7 +932,7 @@ Providers
        * :c:data:`mos_in_r_array_omp`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
- 
+
 .. c:var:: int index_final_points_extra
 
 
@@ -952,11 +947,11 @@ Providers
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector_extra(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points_extra(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_extra_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -966,7 +961,6 @@ Providers
 
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_extra_radial_grid`
        * :c:data:`nucl_num`
@@ -982,7 +976,7 @@ Providers
        * :c:data:`aos_in_r_array_extra`
        * :c:data:`mos_in_r_array_extra_omp`
 
- 
+
 .. c:var:: int index_final_points_extra_reverse
 
 
@@ -997,11 +991,11 @@ Providers
 
 
      final_grid_points_extra(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector_extra(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points_extra(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_extra_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -1011,7 +1005,6 @@ Providers
 
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_extra_radial_grid`
        * :c:data:`nucl_num`
@@ -1027,7 +1020,7 @@ Providers
        * :c:data:`aos_in_r_array_extra`
        * :c:data:`mos_in_r_array_extra_omp`
 
- 
+
 .. c:var:: int index_final_points_per_atom
 
 
@@ -1047,14 +1040,14 @@ Providers
      order (radial index, then angular index); only the first
      n_pts_per_atom(j) entries of the second dimension are set, whose
      length is n_pts_max_per_atom.
-    
+
     final_weight_at_r_vector_per_atom(i,j) = total weight at the i-th
     kept grid point of atom j (the value of final_weight_at_r at that
     point)
-    
+
     index_final_points_per_atom(1:3,i,j) = angular, radial and atomic
     indices of the i-th kept grid point of atom j
-    
+
     index_final_points_per_atom_reverse(k,i,j) = position in the
     per-atom list of kept points of the point with angular index k
     and radial index i around atom j (assigned only for kept points)
@@ -1072,7 +1065,7 @@ Providers
        * :c:data:`thresh_grid`
 
 
- 
+
 .. c:var:: int index_final_points_reverse
 
 
@@ -1087,11 +1080,11 @@ Providers
 
 
      final_grid_points(1:3,j) = (/ x, y, z /) of the jth grid point
-    
+
     final_weight_at_r_vector(i) = Total weight function of the ith grid point which contains the Lebedev, Voronoi and radial weights contributions
-    
+
     index_final_points(1:3,i) = gives the angular, radial and atomic indices associated to the ith grid point
-    
+
     index_final_points_reverse(i,j,k) = index of the grid point having i as angular, j as radial and l as atomic indices
 
     Needs:
@@ -1101,7 +1094,6 @@ Providers
 
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
-       * :c:data:`human_quiet`
        * :c:data:`n_points_final_grid`
        * :c:data:`n_points_radial_grid`
        * :c:data:`nucl_num`
@@ -1128,7 +1120,7 @@ Providers
        * :c:data:`mos_in_r_array_omp`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
- 
+
 .. c:var:: int index_final_pts_per_atom_rev
 
 
@@ -1148,14 +1140,14 @@ Providers
      order (radial index, then angular index); only the first
      n_pts_per_atom(j) entries of the second dimension are set, whose
      length is n_pts_max_per_atom.
-    
+
     final_weight_at_r_vector_per_atom(i,j) = total weight at the i-th
     kept grid point of atom j (the value of final_weight_at_r at that
     point)
-    
+
     index_final_points_per_atom(1:3,i,j) = angular, radial and atomic
     indices of the i-th kept grid point of atom j
-    
+
     index_final_points_per_atom_reverse(k,i,j) = position in the
     per-atom list of kept points of the point with angular index k
     and radial index i around atom j (assigned only for kept points)
@@ -1173,7 +1165,7 @@ Providers
        * :c:data:`thresh_grid`
 
 
- 
+
 .. c:var:: int m_knowles
 
 
@@ -1181,7 +1173,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: m_knowles	
+        integer	:: m_knowles
 
 
     value of the "m" parameter in the equation (7) of the paper of Knowles (JCP, 104, 1996)
@@ -1196,7 +1188,7 @@ Providers
        * :c:data:`grid_points_extra_per_atom`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: int n_points_extra_final_grid
 
 
@@ -1204,7 +1196,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_points_extra_final_grid	
+        integer(size_t)	:: n_points_extra_final_grid
 
 
     Number of points_extra which are non zero
@@ -1232,7 +1224,7 @@ Providers
        * :c:data:`mos_in_r_array_extra_omp`
        * :c:data:`mos_in_r_array_extra_transp`
 
- 
+
 .. c:var:: int n_points_extra_grid_per_atom
 
 
@@ -1240,7 +1232,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_extra_grid_per_atom	
+        integer	:: n_points_extra_grid_per_atom
 
 
     Number of grid points_extra per atom
@@ -1253,7 +1245,7 @@ Providers
        * :c:data:`n_points_extra_radial_grid`
 
 
- 
+
 .. c:var:: int n_points_extra_integration_angular
 
 
@@ -1261,14 +1253,14 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_extra_radial_grid	
-        integer	:: n_points_extra_integration_angular	
+        integer	:: n_points_extra_radial_grid
+        integer	:: n_points_extra_integration_angular
 
 
     n_points_extra_radial_grid = number of radial grid points_extra per atom
-    
+
     n_points_extra_integration_angular = number of angular grid points_extra per atom
-    
+
     These numbers are automatically set by setting the grid_type_sgn parameter
 
     Needs:
@@ -1295,7 +1287,7 @@ Providers
        * :c:data:`n_points_extra_grid_per_atom`
        * :c:data:`weight_at_r_extra`
 
- 
+
 .. c:var:: int n_points_extra_radial_grid
 
 
@@ -1303,14 +1295,14 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_extra_radial_grid	
-        integer	:: n_points_extra_integration_angular	
+        integer	:: n_points_extra_radial_grid
+        integer	:: n_points_extra_integration_angular
 
 
     n_points_extra_radial_grid = number of radial grid points_extra per atom
-    
+
     n_points_extra_integration_angular = number of angular grid points_extra per atom
-    
+
     These numbers are automatically set by setting the grid_type_sgn parameter
 
     Needs:
@@ -1337,7 +1329,7 @@ Providers
        * :c:data:`n_points_extra_grid_per_atom`
        * :c:data:`weight_at_r_extra`
 
- 
+
 .. c:var:: int n_points_final_grid
 
 
@@ -1345,7 +1337,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_points_final_grid	
+        integer(size_t)	:: n_points_final_grid
 
 
     Number of points which are non zero
@@ -1396,7 +1388,7 @@ Providers
        * :c:data:`mos_lapl_in_r_array_tranp`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
- 
+
 .. c:var:: int n_points_grid_per_atom
 
 
@@ -1404,7 +1396,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_grid_per_atom	
+        integer	:: n_points_grid_per_atom
 
 
     Number of grid points per atom
@@ -1417,7 +1409,7 @@ Providers
        * :c:data:`n_points_radial_grid`
 
 
- 
+
 .. c:var:: int n_points_integration_angular
 
 
@@ -1425,14 +1417,14 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_radial_grid	
-        integer	:: n_points_integration_angular	
+        integer	:: n_points_radial_grid
+        integer	:: n_points_integration_angular
 
 
     n_points_radial_grid = number of radial grid points per atom
-    
+
     n_points_integration_angular = number of angular grid points per atom
-    
+
     These numbers are automatically set by setting the grid_type_sgn parameter
 
     Needs:
@@ -1461,7 +1453,7 @@ Providers
        * :c:data:`n_pts_per_atom`
        * :c:data:`weight_at_r`
 
- 
+
 .. c:var:: int n_points_radial_grid
 
 
@@ -1469,14 +1461,14 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_points_radial_grid	
-        integer	:: n_points_integration_angular	
+        integer	:: n_points_radial_grid
+        integer	:: n_points_integration_angular
 
 
     n_points_radial_grid = number of radial grid points per atom
-    
+
     n_points_integration_angular = number of angular grid points per atom
-    
+
     These numbers are automatically set by setting the grid_type_sgn parameter
 
     Needs:
@@ -1505,7 +1497,7 @@ Providers
        * :c:data:`n_pts_per_atom`
        * :c:data:`weight_at_r`
 
- 
+
 .. c:var:: int n_pts_max_per_atom
 
 
@@ -1514,7 +1506,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: n_pts_per_atom	(nucl_num)
-        integer	:: n_pts_max_per_atom	
+        integer	:: n_pts_max_per_atom
 
 
     Number of points which are non zero
@@ -1536,7 +1528,7 @@ Providers
 
        * :c:data:`final_grid_points_per_atom`
 
- 
+
 .. c:var:: int n_pts_per_atom
 
 
@@ -1545,7 +1537,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: n_pts_per_atom	(nucl_num)
-        integer	:: n_pts_max_per_atom	
+        integer	:: n_pts_max_per_atom
 
 
     Number of points which are non zero
@@ -1567,7 +1559,7 @@ Providers
 
        * :c:data:`final_grid_points_per_atom`
 
- 
+
 .. c:var:: double r_gill
 
 
@@ -1575,19 +1567,19 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: r_gill	
+        double precision	:: r_gill
 
 
     R_gill = scaling parameter of the radial coordinates of the GILL
     radial grid (rad_grid_type = "GILL"), set to 3.0
-    
+
     The radial distance of the j-th point around a nucleus is
-    :math:`r = R_{gill} (j-1)^2 / (N_r - j + 1)^2` 
+    :math:`r = R_{gill} (j-1)^2 / (N_r - j + 1)^2`
     with :math:`j = 1, \ldots, N_r-1`  and :math:`N_r`  the number of radial
     points per atom. The same parameter scales the GILL radial
     integration weight (factor :math:`2 R_{gill}^3 N_r` ) and is also used
     by the GILL branch of the extra grid (extra_grid.irp.f).
-    
+
     No paper prescribes R = 3.0; it is an in-tree implementation
     choice (author, 2026-10-31). Checked Gill and
     Chien, J. Comput. Chem. 24 (2003) 732, DOI 10.1002/jcc.10211,
@@ -1611,7 +1603,7 @@ Providers
        * :c:data:`grid_points_extra_per_atom`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: double weight_at_r
 
 
@@ -1624,7 +1616,7 @@ Providers
 
     Weight function at grid points : w_n(r) according to the equation (22)
     of Becke original paper (JCP, 88, 1988)
-    
+
     The "n" discrete variable represents the nucleis which in this array is
     represented by the last dimension and the points are labelled by the
     other dimensions.
@@ -1648,7 +1640,7 @@ Providers
 
        * :c:data:`final_weight_at_r`
 
- 
+
 .. c:var:: double weight_at_r_extra
 
 
@@ -1661,7 +1653,7 @@ Providers
 
     Weight function at grid points_extra : w_n(r) according to the equation (22)
     of Becke original paper (JCP, 88, 1988)
-    
+
     The "n" discrete variable represents the nucleis which in this array is
     represented by the last dimension and the points_extra are labelled by the
     other dimensions.
@@ -1685,7 +1677,7 @@ Providers
 
        * :c:data:`final_weight_at_r_extra`
 
- 
+
 .. c:var:: double weights_angular_points
 
 
@@ -1716,7 +1708,7 @@ Providers
        * :c:data:`final_weight_at_r`
        * :c:data:`grid_points_per_atom`
 
- 
+
 .. c:var:: double weights_angular_points_extra
 
 
@@ -1747,11 +1739,11 @@ Providers
        * :c:data:`final_weight_at_r_extra`
        * :c:data:`grid_points_extra_per_atom`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void cell_function_becke(void)
 
 
@@ -1775,7 +1767,7 @@ Subroutines / functions
        * :c:data:`nucl_num`
        * :c:data:`slater_bragg_type_inter_distance_ua`
 
- 
+
 .. c:function:: void derivative_knowles_function(void)
 
 
@@ -1788,7 +1780,7 @@ Subroutines / functions
 
     Derivative of the function proposed by Knowles (JCP, 104, 1996) for distributing the radial points
 
- 
+
 .. c:function:: void example_becke_numerical_grid(void)
 
 
@@ -1814,7 +1806,7 @@ Subroutines / functions
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
 
- 
+
 .. c:function:: void f_function_becke(void)
 
 
@@ -1826,7 +1818,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void knowles_function(void)
 
 
@@ -1840,7 +1832,7 @@ Subroutines / functions
     Function proposed by Knowles (JCP, 104, 1996) for distributing the radial points :
     the Log "m" function ( equation (7) in the paper )
 
- 
+
 .. c:function:: void step_function_becke(void)
 
 

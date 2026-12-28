@@ -4,8 +4,8 @@
 # key was `bitc_energy`, which exists in no EZFIO group anywhere in the tree;
 # the real scalar is `tc_scf/tcscf_energy` (plugins/local/tc_scf/EZFIO.cfg).
 # This file is the *producer* of Ne/C/O/ch2_tc_scf for 31 and 13: it is run
-# first in the spec A2 order and keeps that role. The four references below
-# are unchanged -- their physics already reproduces to 2e-6..1e-5.
+# first in the spec A2 order and keeps that role. The upstream reference
+# refresh is integrated with the local extraction repair.
 source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
@@ -24,7 +24,7 @@ function run_Ne() {
   qp set jastrow env_expo "[1.5]"
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-128.552134
+  eref=-128.552172718688
   energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
@@ -48,7 +48,7 @@ function run_C() {
   qp set jastrow env_expo "[1.5]"
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-37.691254356408791
+  eref=-37.691251454597
   energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
@@ -73,7 +73,7 @@ function run_O() {
   qp set hamiltonian mu_erf 0.87
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-74.814687229354590
+  eref=-74.814695221100
   energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }
@@ -99,7 +99,7 @@ function run_ch2() {
   qp set hamiltonian mu_erf 0.87
 
   qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out
-  eref=-38.903247818077737
+  eref=-38.903238089847
   energy="$(qp get tc_scf tcscf_energy)"
   eq $energy $eref 2e-4
 }

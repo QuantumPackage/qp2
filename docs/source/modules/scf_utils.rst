@@ -1,9 +1,9 @@
-.. _module_scf_utils: 
- 
-.. program:: scf_utils 
- 
-.. default-role:: option 
- 
+.. _module_scf_utils:
+
+.. program:: scf_utils
+
+.. default-role:: option
+
 =========
 scf_utils
 =========
@@ -44,93 +44,93 @@ To start a calculation from scratch, the simplest way is to remove the
 .. _DIIS: https://en.wikipedia.org/w/index.php?title=DIIS
 .. _level-shifting: https://doi.org/10.1002/qua.560070407
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: max_dim_diis
- 
+
     Maximum size of the DIIS extrapolation procedure
- 
+
     Default: 15
- 
+
 .. option:: threshold_diis
- 
+
     Threshold on the convergence of the DIIS error vector during a Hartree-Fock calculation. If 0. is chosen, the square root of thresh_scf will be used.
- 
+
     Default: 0.
- 
+
 .. option:: thresh_scf
- 
+
     Threshold on the convergence of the Hartree Fock energy.
- 
+
     Default: 1.e-10
- 
+
 .. option:: n_it_scf_max
- 
+
     Maximum number of SCF iterations
- 
+
     Default: 500
- 
+
 .. option:: level_shift
- 
+
     Energy shift on the virtual MOs to improve SCF convergence
- 
+
     Default: 0.
- 
+
 .. option:: scf_algorithm
- 
+
     Type of SCF algorithm used. Possible choices are [ Simple | DIIS]
- 
+
     Default: DIIS
- 
+
 .. option:: mo_guess_type
- 
+
     Initial MO guess. Can be [ Huckel | HCore ]
- 
+
     Default: Huckel
- 
+
 .. option:: energy
- 
+
     Calculated HF energy
- 
- 
+
+
 .. option:: do_mom
- 
+
     If true, this will run a MOM calculation. The overlap will be computed at each step with respect to the initial MOs. After an initial Hartree-Fock calculation, the guess can be created by swapping molecular orbitals through the qp run swap_mos command.
- 
+
     Default: False
- 
+
 .. option:: frozen_orb_scf
- 
+
     If true, leave untouched all the orbitals defined as core and optimize all the orbitals defined as active with qp_set_mo_class
- 
+
     Default: False
- 
+
 .. option:: no_oa_or_av_opt
- 
+
     If true, you set to zero all Fock elements between the orbital set to active and all the other orbitals
- 
+
     Default: False
- 
+
 .. option:: rohf_parameters
- 
+
     Parameterization used for the ROHF Fock matrix: Roothaan|McWeeny|Davidson|Guest|Binkley|Faegri|Euler|Canonical
- 
+
     Default: Roothaan
- 
+
 .. option:: use_optimal_damping
- 
+
     If true, use optimal damping algorithm
- 
+
     Default: False
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: bool all_shells_closed
 
 
@@ -138,10 +138,10 @@ Providers
 
     .. code:: fortran
 
-        logical	:: all_shells_closed	
+        logical	:: all_shells_closed
 
 
-    
+
 
     Needs:
 
@@ -160,7 +160,7 @@ Providers
        * :c:data:`fock_matrix_mo`
        * :c:data:`scf_density_matrix_ao`
 
- 
+
 .. c:var:: double eigenvalues_fock_matrix_ao
 
 
@@ -184,7 +184,7 @@ Providers
        * :c:data:`s_half_inv`
 
 
- 
+
 .. c:var:: double eigenvectors_fock_matrix_ao
 
 
@@ -208,7 +208,7 @@ Providers
        * :c:data:`s_half_inv`
 
 
- 
+
 .. c:var:: double eigenvectors_fock_matrix_mo
 
 
@@ -245,7 +245,7 @@ Providers
        * :c:data:`no_oa_or_av_opt`
 
 
- 
+
 .. c:var:: double fock_matrix_ao
 
 
@@ -280,7 +280,7 @@ Providers
        * :c:data:`eigenvalues_fock_matrix_ao`
        * :c:data:`fps_spf_matrix_ao`
 
- 
+
 .. c:var:: double fock_matrix_diag_mo
 
 
@@ -303,7 +303,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double fock_matrix_mo
 
 
@@ -316,32 +316,32 @@ Providers
 
     Fock matrix on the MO basis.
     For open shells, the ROHF Fock Matrix is ::
-    
+
           |  Rcc  |  F^b  |  Fcv  |
           |-----------------------|
           |  F^b  |  Roo  |  F^a  |
           |-----------------------|
           |  Fcv  |  F^a  |  Rvv  |
-    
+
     C: Core, O: Open, V: Virtual
-    
+
     Rcc = Acc Fcc^a + Bcc Fcc^b
     Roo = Aoo Foo^a + Boo Foo^b
     Rvv = Avv Fvv^a + Bvv Fvv^b
     Fcv = (F^a + F^b)/2
-    
+
     F^a: Fock matrix alpha (MO), F^b: Fock matrix beta (MO)
     A,B: Coupling parameters
-    
+
     J. Chem. Phys. 133, 141102 (2010), https://doi.org/10.1063/1.3503173
     Coupling parameters from J. Chem. Phys. 125, 204110 (2006); https://doi.org/10.1063/1.2393223.
-    
+
     ::
-    
+
      cc   oo   vv
      A  -0.5  0.5  1.5
      B   1.5  0.5 -0.5
-    
+
 
     Needs:
 
@@ -375,7 +375,7 @@ Providers
        * :c:data:`fock_matrix_ao`
        * :c:data:`fock_matrix_diag_mo`
 
- 
+
 .. c:var:: double fock_matrix_mo_alpha
 
 
@@ -405,7 +405,7 @@ Providers
 
        * :c:data:`fock_matrix_mo`
 
- 
+
 .. c:var:: double fock_matrix_mo_beta
 
 
@@ -435,7 +435,7 @@ Providers
 
        * :c:data:`fock_matrix_mo`
 
- 
+
 .. c:var:: double fock_matrix_param
 
 
@@ -465,7 +465,7 @@ Providers
 
        * :c:data:`fock_matrix_mo`
 
- 
+
 .. c:var:: double fps_spf_matrix_ao
 
 
@@ -495,7 +495,7 @@ Providers
 
        * :c:data:`fps_spf_matrix_mo`
 
- 
+
 .. c:var:: double fps_spf_matrix_mo
 
 
@@ -519,7 +519,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double scf_density_matrix_ao
 
 
@@ -550,7 +550,7 @@ Providers
        * :c:data:`ao_two_e_integral_alpha_chol`
        * :c:data:`fps_spf_matrix_ao`
 
- 
+
 .. c:var:: double scf_density_matrix_ao_alpha
 
 
@@ -587,7 +587,7 @@ Providers
        * :c:data:`scf_density_matrix_ao`
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double scf_density_matrix_ao_beta
 
 
@@ -624,7 +624,7 @@ Providers
        * :c:data:`scf_density_matrix_ao`
        * :c:data:`scf_energy`
 
- 
+
 .. c:var:: double scf_energy
 
 
@@ -632,7 +632,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: scf_energy	
+        double precision	:: scf_energy
 
 
     Hartree-Fock energy
@@ -651,7 +651,7 @@ Providers
        * :c:data:`scf_density_matrix_ao_beta`
 
 
- 
+
 .. c:var:: double threshold_diis_nonzero
 
 
@@ -659,7 +659,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: threshold_diis_nonzero	
+        double precision	:: threshold_diis_nonzero
 
 
     If threshold_DIIS is zero, choose sqrt(thresh_scf)
@@ -673,11 +673,11 @@ Providers
        * :c:data:`threshold_diis`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void damping_scf(void)
 
 
@@ -739,7 +739,7 @@ Subroutines / functions
        * :c:data:`scf_density_matrix_ao_beta`
        * :c:data:`mo_coef`
 
- 
+
 .. c:function:: void extrapolate_fock_matrix(void)
 
 
@@ -755,7 +755,7 @@ Subroutines / functions
 
 
     Compute the extrapolated Fock matrix using the DIIS procedure.
-    
+
     The `dim_DIIS` stored pairs live in a ring buffer of size `max_dim_diis`
     whose most recent slot is `index_dim_DIIS`. On return `ok_DIIS` is true and
     `Fock_matrix_AO_` holds the extrapolated Fock matrix, or `ok_DIIS` is false
@@ -786,7 +786,7 @@ Subroutines / functions
        * :c:func:`dgesv`
        * :c:func:`dgetrf`
 
- 
+
 .. c:function:: void huckel_guess(void)
 
 
@@ -839,7 +839,7 @@ Subroutines / functions
        * :c:data:`fock_matrix_ao_alpha`
        * :c:data:`mo_coef`
 
- 
+
 .. c:function:: void reorder_mo_max_overlap(void)
 
 
@@ -880,7 +880,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`dsort`
 
- 
+
 .. c:function:: void roothaan_hall_scf(void)
 
 
@@ -888,7 +888,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine Roothaan_Hall_SCF
+        subroutine Roothaan_Hall_SCF(status, reason)
 
 
     Roothaan-Hall algorithm for SCF Hartree-Fock calculation
@@ -909,7 +909,7 @@ Subroutines / functions
        * :c:data:`fps_spf_matrix_ao`
        * :c:data:`fps_spf_matrix_mo`
        * :c:data:`frozen_orb_scf`
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`level_shift`
        * :c:data:`max_dim_diis`
        * :c:data:`mo_coef`
@@ -939,6 +939,9 @@ Subroutines / functions
        * :c:func:`ezfio_set_mo_basis_mo_energy`
        * :c:func:`initialize_mo_coef_begin_iteration`
        * :c:func:`json_add`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
        * :c:func:`orthonormalize_mos`
        * :c:func:`pivoted_cholesky`
        * :c:func:`reorder_core_orb`

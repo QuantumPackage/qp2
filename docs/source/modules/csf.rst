@@ -1,19 +1,19 @@
-.. _module_csf: 
- 
-.. program:: csf 
- 
-.. default-role:: option 
- 
+.. _module_csf:
+
+.. program:: csf
+
+.. default-role:: option
+
 csf
 ===
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-Providers 
---------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+Providers
+---------
+
 .. c:var:: int cfg_nsomo_max
 
 
@@ -22,12 +22,12 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: cfg_seniority_index	(0:elec_num)
-        integer	:: cfg_nsomo_max	
+        integer	:: cfg_nsomo_max
 
 
     Returns the index in psi_configuration of the first cfg with
     the requested seniority
-    
+
     cfg_nsomo_max : Max number of SOMO in the current wave function
 
     Needs:
@@ -40,7 +40,7 @@ Providers
        * :c:data:`psi_configuration`
 
 
- 
+
 .. c:var:: int cfg_seniority_index
 
 
@@ -49,12 +49,12 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: cfg_seniority_index	(0:elec_num)
-        integer	:: cfg_nsomo_max	
+        integer	:: cfg_nsomo_max
 
 
     Returns the index in psi_configuration of the first cfg with
     the requested seniority
-    
+
     cfg_nsomo_max : Max number of SOMO in the current wave function
 
     Needs:
@@ -67,7 +67,7 @@ Providers
        * :c:data:`psi_configuration`
 
 
- 
+
 .. c:var:: int csf_unique_vector_index
 
 
@@ -75,7 +75,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_csf	
+        integer(size_t)	:: n_csf
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
@@ -105,7 +105,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: double csf_unique_vector_value
 
 
@@ -113,7 +113,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_csf	
+        integer(size_t)	:: n_csf
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
@@ -143,7 +143,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int csf_unique_vector_value_size
 
 
@@ -151,7 +151,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: csf_unique_vector_value_size	
+        integer(size_t)	:: csf_unique_vector_value_size
 
 
     Is reset in the provider of csf_unique_vector_value
@@ -163,7 +163,7 @@ Providers
 
        * :c:data:`n_csf`
 
- 
+
 .. c:var:: int det_to_configuration
 
 
@@ -198,7 +198,7 @@ Providers
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
- 
+
 .. c:var:: int dominant_cfg
 
 
@@ -229,7 +229,7 @@ Providers
        * :c:data:`dominant_dets_of_cfgs`
        * :c:data:`n_dominant_dets_of_cfgs`
 
- 
+
 .. c:var:: int dominant_dets_of_cfgs
 
 
@@ -256,7 +256,7 @@ Providers
        * :c:data:`psi_configuration`
 
 
- 
+
 .. c:var:: int n_configuration
 
 
@@ -265,15 +265,15 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_configuration	(N_int,2,psi_det_size)
-        integer(size_t)	:: n_configuration	
+        integer(size_t)	:: n_configuration
 
 
     Array of the configurations present in the wave function.
-    
+
     psi_configuration(:,1,j) = j-th configuration of the wave function : represents all the single occupations
-    
+
     psi_configuration(:,2,j) = j-th configuration of the wave function : represents all the double occupations
-    
+
     The occ patterns are sorted by :c:func:`configuration_search_key`
 
     Needs:
@@ -305,7 +305,7 @@ Providers
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
- 
+
 .. c:var:: int n_csf
 
 
@@ -313,7 +313,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_csf	
+        integer(size_t)	:: n_csf
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
@@ -343,7 +343,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int n_det_per_config_max
 
 
@@ -354,15 +354,15 @@ Providers
         integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
         integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
-        integer	:: n_det_per_config_max	
+        integer	:: n_det_per_config_max
 
 
     psi_configuration_to_psi_det_data(k) -> i : i is the index of the
     determinant in psi_det.
-    
+
     psi_configuration_to_psi_det(1:2,k) gives the first and last index of the
     determinants of configuration k in array psi_configuration_to_psi_det_data.
-    
+
     n_det_per_config_max: Maximum number of determinants per configuration
 
     Needs:
@@ -388,7 +388,7 @@ Providers
        * :c:data:`n_elec_alpha_for_psi_configuration`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int n_dominant_dets_of_cfgs
 
 
@@ -396,7 +396,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_dominant_dets_of_cfgs	
+        integer	:: n_dominant_dets_of_cfgs
 
 
     Number of determinants in all dominant determinants
@@ -420,7 +420,7 @@ Providers
 
        * :c:data:`dominant_dets_of_cfgs`
 
- 
+
 .. c:var:: int n_elec_alpha_for_psi_configuration
 
 
@@ -451,7 +451,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: int psi_configuration
 
 
@@ -460,15 +460,15 @@ Providers
     .. code:: fortran
 
         integer(bit_kind), allocatable	:: psi_configuration	(N_int,2,psi_det_size)
-        integer(size_t)	:: n_configuration	
+        integer(size_t)	:: n_configuration
 
 
     Array of the configurations present in the wave function.
-    
+
     psi_configuration(:,1,j) = j-th configuration of the wave function : represents all the single occupations
-    
+
     psi_configuration(:,2,j) = j-th configuration of the wave function : represents all the double occupations
-    
+
     The occ patterns are sorted by :c:func:`configuration_search_key`
 
     Needs:
@@ -500,7 +500,7 @@ Providers
        * :c:data:`weight_configuration`
        * :c:data:`weight_configuration_average`
 
- 
+
 .. c:var:: double psi_configuration_hii
 
 
@@ -526,7 +526,7 @@ Providers
        * :c:data:`psi_det_hii`
 
 
- 
+
 .. c:var:: int psi_configuration_n_csf
 
 
@@ -534,7 +534,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_csf	
+        integer(size_t)	:: n_csf
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
@@ -564,7 +564,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int psi_configuration_n_det
 
 
@@ -575,15 +575,15 @@ Providers
         integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
         integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
-        integer	:: n_det_per_config_max	
+        integer	:: n_det_per_config_max
 
 
     psi_configuration_to_psi_det_data(k) -> i : i is the index of the
     determinant in psi_det.
-    
+
     psi_configuration_to_psi_det(1:2,k) gives the first and last index of the
     determinants of configuration k in array psi_configuration_to_psi_det_data.
-    
+
     n_det_per_config_max: Maximum number of determinants per configuration
 
     Needs:
@@ -609,7 +609,7 @@ Providers
        * :c:data:`n_elec_alpha_for_psi_configuration`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int psi_configuration_sorted
 
 
@@ -635,7 +635,7 @@ Providers
        * :c:data:`weight_configuration_average`
 
 
- 
+
 .. c:var:: int psi_configuration_sorted_order
 
 
@@ -661,7 +661,7 @@ Providers
        * :c:data:`weight_configuration_average`
 
 
- 
+
 .. c:var:: int psi_configuration_sorted_order_reverse
 
 
@@ -687,7 +687,7 @@ Providers
        * :c:data:`weight_configuration_average`
 
 
- 
+
 .. c:var:: int psi_configuration_to_psi_csf
 
 
@@ -695,7 +695,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_csf	
+        integer(size_t)	:: n_csf
         integer(size_t), allocatable	:: psi_configuration_to_psi_csf	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_csf	(N_configuration)
         integer(size_t), allocatable	:: csf_unique_vector_index	(N_det)
@@ -725,7 +725,7 @@ Providers
        * :c:data:`ci_electronic_energy`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int psi_configuration_to_psi_det
 
 
@@ -736,15 +736,15 @@ Providers
         integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
         integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
-        integer	:: n_det_per_config_max	
+        integer	:: n_det_per_config_max
 
 
     psi_configuration_to_psi_det_data(k) -> i : i is the index of the
     determinant in psi_det.
-    
+
     psi_configuration_to_psi_det(1:2,k) gives the first and last index of the
     determinants of configuration k in array psi_configuration_to_psi_det_data.
-    
+
     n_det_per_config_max: Maximum number of determinants per configuration
 
     Needs:
@@ -770,7 +770,7 @@ Providers
        * :c:data:`n_elec_alpha_for_psi_configuration`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: int psi_configuration_to_psi_det_data
 
 
@@ -781,15 +781,15 @@ Providers
         integer(size_t), allocatable	:: psi_configuration_to_psi_det	(2,N_configuration)
         integer(size_t), allocatable	:: psi_configuration_n_det	(N_configuration)
         integer(size_t), allocatable	:: psi_configuration_to_psi_det_data	(N_det)
-        integer	:: n_det_per_config_max	
+        integer	:: n_det_per_config_max
 
 
     psi_configuration_to_psi_det_data(k) -> i : i is the index of the
     determinant in psi_det.
-    
+
     psi_configuration_to_psi_det(1:2,k) gives the first and last index of the
     determinants of configuration k in array psi_configuration_to_psi_det_data.
-    
+
     n_det_per_config_max: Maximum number of determinants per configuration
 
     Needs:
@@ -815,7 +815,7 @@ Providers
        * :c:data:`n_elec_alpha_for_psi_configuration`
        * :c:data:`psi_csf_coef`
 
- 
+
 .. c:var:: double psi_csf_coef
 
 
@@ -841,7 +841,7 @@ Providers
        * :c:data:`psi_configuration_to_psi_det`
 
 
- 
+
 .. c:var:: int spin_multiplicity
 
 
@@ -849,7 +849,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: spin_multiplicity	
+        integer	:: spin_multiplicity
 
 
     n_alpha - n_beta + 1
@@ -863,7 +863,7 @@ Providers
        * :c:data:`elec_beta_num`
 
 
- 
+
 .. c:var:: double weight_configuration
 
 
@@ -888,7 +888,7 @@ Providers
        * :c:data:`psi_configuration`
 
 
- 
+
 .. c:var:: double weight_configuration_average
 
 
@@ -920,7 +920,7 @@ Providers
 
        * :c:data:`psi_configuration_sorted`
 
- 
+
 .. c:var:: double weight_configuration_average_sorted
 
 
@@ -946,11 +946,11 @@ Providers
        * :c:data:`weight_configuration_average`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void binary_search_cfg(void)
 
 
@@ -962,7 +962,7 @@ Subroutines / functions
 
 
     Documentation for binary_search
-    
+
     Does a binary search to find
     the address of a configuration in a list of
     configurations.
@@ -975,7 +975,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`psi_configuration`
 
- 
+
 .. c:function:: void configuration_of_det(void)
 
 
@@ -987,13 +987,13 @@ Subroutines / functions
 
 
     Transforms a determinant to a configuration
-    
-    occ(:,1) : Single occupations
-    
-    occ(:,2) : Double occupations
-    
 
- 
+    occ(:,1) : Single occupations
+
+    occ(:,2) : Double occupations
+
+
+
 .. c:function:: void configuration_search_key(void)
 
 
@@ -1015,7 +1015,7 @@ Subroutines / functions
 
        * :c:data:`elec_alpha_num`
 
- 
+
 .. c:function:: void configuration_to_dets(void)
 
 
@@ -1027,16 +1027,16 @@ Subroutines / functions
 
 
     Generate all possible determinants for a given configuration
-    
+
     Input :
        o   : configuration : (doubly occupied, singly occupied)
        sze : Number of produced determinants, computed by `configuration_to_dets_size`
        n_alpha : Number of $\alpha$ electrons
        Nint    : N_int
-    
+
     Output:
        d : determinants
-    
+
 
     Needs:
 
@@ -1054,7 +1054,7 @@ Subroutines / functions
        * :c:func:`make_s2_eigenfunction`
        * :c:data:`psi_configuration_to_psi_det`
 
- 
+
 .. c:function:: void configuration_to_dets_size(void)
 
 
@@ -1082,7 +1082,7 @@ Subroutines / functions
        * :c:func:`make_s2_eigenfunction`
        * :c:data:`n_dominant_dets_of_cfgs`
 
- 
+
 .. c:function:: void convertwffromcsftodet(void)
 
 
@@ -1120,7 +1120,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`get_det_csf_transformation`
 
- 
+
 .. c:function:: void convertwffromdettocsf(void)
 
 
@@ -1159,7 +1159,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`get_det_csf_transformation`
 
- 
+
 .. c:function:: void get_det_csf_transformation(void)
 
 
@@ -1200,7 +1200,7 @@ Subroutines / functions
 
        * :c:func:`qp_bug`
 
- 
+
 .. c:function:: void make_s2_eigenfunction(void)
 
 

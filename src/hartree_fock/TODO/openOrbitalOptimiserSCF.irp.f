@@ -102,7 +102,8 @@ subroutine c_fock_builder(Norb, C, n, F, Etot)
 
 
   if (Norb /= mo_num) then
-    stop 'In c_fock_builder, Norb /= mo_num'
+    print *, 'In c_fock_builder, Norb /= mo_num'
+    stop -1
   endif
 
   integer :: i

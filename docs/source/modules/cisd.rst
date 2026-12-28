@@ -1,9 +1,9 @@
-.. _module_cisd: 
- 
-.. program:: cisd 
- 
-.. default-role:: option 
- 
+.. _module_cisd:
+
+.. program:: cisd
+
+.. default-role:: option
+
 ====
 cisd
 ====
@@ -51,32 +51,32 @@ This module has been built by setting the following rules:
   perturbative selection)
 
 These rules are set in the ``H_apply.irp.f`` file.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Variational |CISD| energy
- 
- 
+
+
 .. option:: lcc_energy
- 
+
     lccsd energy
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`cisd` 
- * :ref:`lccsd` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`cisd`
+ * :ref:`lccsd`
+
+Providers
+---------
+
 .. c:var:: double lccsd_coef
 
 
@@ -118,7 +118,7 @@ Providers
        * :c:data:`threshold_davidson`
 
 
- 
+
 .. c:var:: double lccsd_energies
 
 
@@ -160,11 +160,11 @@ Providers
        * :c:data:`threshold_davidson`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void get_lccsd_2(void)
 
 
@@ -215,7 +215,7 @@ Subroutines / functions
 
        * :c:data:`psi_coef`
 
- 
+
 .. c:function:: void h_apply_cisd(void)
 
 
@@ -285,7 +285,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void h_apply_cisd_diexc(void)
 
 
@@ -326,7 +326,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cisd_diexcp`
 
- 
+
 .. c:function:: void h_apply_cisd_diexcorg(void)
 
 
@@ -365,7 +365,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void h_apply_cisd_diexcp(void)
 
 
@@ -406,7 +406,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cisd_diexcorg`
 
- 
+
 .. c:function:: void h_apply_cisd_monoexc(void)
 
 
@@ -445,7 +445,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void h_apply_cisd_sym(void)
 
 
@@ -515,7 +515,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void h_apply_cisd_sym_diexc(void)
 
 
@@ -556,7 +556,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cisd_sym_diexcp`
 
- 
+
 .. c:function:: void h_apply_cisd_sym_diexcorg(void)
 
 
@@ -596,7 +596,7 @@ Subroutines / functions
        * :c:func:`connected_to_hf`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void h_apply_cisd_sym_diexcp(void)
 
 
@@ -637,7 +637,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cisd_sym_diexcorg`
 
- 
+
 .. c:function:: void h_apply_cisd_sym_monoexc(void)
 
 
@@ -677,7 +677,7 @@ Subroutines / functions
        * :c:func:`connected_to_hf`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void run(void)
 
 
@@ -733,7 +733,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void run_cisd(void)
 
 

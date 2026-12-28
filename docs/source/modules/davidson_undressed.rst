@@ -1,9 +1,9 @@
-.. _module_davidson_undressed: 
- 
-.. program:: davidson_undressed 
- 
-.. default-role:: option 
- 
+.. _module_davidson_undressed:
+
+.. program:: davidson_undressed
+
+.. default-role:: option
+
 ==================
 davidson_undressed
 ==================
@@ -16,12 +16,12 @@ module provides the dressing machinery with null dressing vectors:
 :c:data:`dressing_delta` are all zero, so that the Davidson algorithm
 of the :ref:`module_davidson_dressed` module applies to the bare
 Hamiltonian.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double dressing_column_h
 
 
@@ -51,7 +51,7 @@ Providers
 
        * :c:data:`ci_electronic_energy`
 
- 
+
 .. c:var:: double dressing_column_s
 
 
@@ -81,7 +81,7 @@ Providers
 
        * :c:data:`ci_electronic_energy`
 
- 
+
 .. c:var:: double dressing_delta
 
 

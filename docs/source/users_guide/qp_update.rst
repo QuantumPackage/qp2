@@ -6,8 +6,8 @@ qp_update
 
 .. program:: qp_update
 
-This command makes an update of the |QP| to the latest version of the
-``master`` branch.
+This command updates the |QP| checkout from the current branch's configured
+upstream. It does not assume a ``master`` branch or a particular remote name.
 
 Usage
 -----
@@ -25,14 +25,17 @@ After asking for confirmation, the command runs the following steps in
 
 .. code:: bash
 
-    ninja clean
-    git pull origin master
-    ninja
+    git pull --ff-only
+    git submodule sync --recursive
+    git submodule update --init --recursive
+    make clean       # or: ninja clean
+    make             # or: ninja
 
-The update therefore requires :file:`$QP_ROOT` to be a git clone with a
-``master`` branch, and it rebuilds the whole code from scratch. Local
-changes that conflict with the upstream version make ``git pull`` fail;
-the rebuild still runs, on the unchanged tree. As with any update, the
-|EZFIO| files
-created by a previous version should be checked with :ref:`qp_edit`
-with ``--check``, or simply re-created.
+The pull uses the current branch's upstream and permits fast-forwards only.
+The recursive submodule synchronization and update happen before the selected
+Make or Ninja build. Every step is checked: a failed pull, submodule update,
+clean, or build stops the command with a nonzero status, including when it is
+invoked as ``qp update``. Local changes that conflict with the upstream version
+therefore prevent the rebuild instead of being hidden by a later successful
+command. As with any update, the |EZFIO| files created by a previous version
+should be checked with :ref:`qp_edit` with ``--check``, or simply re-created.

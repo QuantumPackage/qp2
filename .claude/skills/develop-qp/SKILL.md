@@ -6,7 +6,7 @@ description: >-
   to change QP's Fortran/IRPF90 code, its module graph, its CLI or its
   build.
 ---
-<!-- verified: 2026-12-02 @ eb18cf76 by scemama -->
+<!-- verified: 2026-12-27 @ fb820b3b460c56ef9ef6356f8619db62672a1f69 by scemama -->
 
 ## Version check
 This skill targets the QP3 development tree (branch `qp3`).
@@ -178,7 +178,9 @@ cd "$QP_ROOT"/tests && qp_test -a
   run. Helpers: `tests/bats/common.bats.sh` (`eq` for float comparisons,
   `test_exe`). Modules may carry their own `NN.<module>.bats`.
 - The Rust tool layer tests without a Fortran build:
-  `cd "$QP_ROOT"/rust && cargo test --workspace -j4`.
+  `cd "$QP_ROOT"/rust && cargo test --workspace --exclude qp_edit -j4`.
+  Exclude `qp_edit` on a bare clone: its integration tests require the
+  generated `data/qp_edit_config/` directory.
 - CI: `.github/workflows/compilation.yml` (a make job and a ninja job, both
   run `qp_test -a`) and `.github/workflows/configuration.yml` (exercises the
   dependency installer). The existing workflows trigger on `master` and

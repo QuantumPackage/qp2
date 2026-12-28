@@ -729,7 +729,8 @@ end subroutine
  nmax = 1000
  allocate(dets(N_int,2,nmax), old_order(nmax), stat=alloc_stat)
  if (alloc_stat /= 0) then
-   stop 'Not enough memory'
+   print *, 'Not enough memory'
+   stop -1
  endif
 
  do k=1,N_configuration
@@ -745,7 +746,8 @@ end subroutine
       call check_mem(gb,irp_here)
       allocate(dets(N_int,2,nmax),old_order(nmax),stat=alloc_stat)
       if (alloc_stat /= 0) then
-        stop 'Not enough memory'
+        print *, 'Not enough memory'
+        stop -1
       endif
    endif
 

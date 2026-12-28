@@ -11,6 +11,17 @@ unset CCXX
 
 TREXIO_VERSION=2.6.1
 QMCKL_VERSION=1.2.0
+CMAKE_VERSION=3.31.10
+ZLIB_VERSION=1.2.11
+DOCOPT_VERSION=0.6.2
+RESULTSFILE_VERSION=2.3
+BATS_VERSION=1.7.0
+SIMPLE_GPU_VERSION=1.0.3
+BSE_VERSION=0.8.11
+
+# Installer receipts live outside the submodules and are cached alongside
+# the dependency prefix. They reject artifacts restored from an older pin.
+RECEIPT_DIR="${QP_ROOT}/external/.qp-dependency-receipts"
 
 # Force GCC instead of ICC for dependencies
 export CC=gcc
@@ -20,9 +31,9 @@ export CC=gcc
 # checkout whose submodule URL changed upstream (or whose submodules were
 # cloned before a `mv` of the tree) keeps the stale URL and fails to fetch
 # the pinned commit. `sync` refreshes it from .gitmodules first.
-git submodule init
-git submodule sync --recursive
-git submodule update --init --recursive
+git submodule init || exit $?
+git submodule sync --recursive || exit $?
+git submodule update --init --recursive || exit $?
 
 # Update ARM or x86 dependencies
 SYSTEM=$(uname -s)
@@ -30,11 +41,11 @@ if [[ $SYSTEM = "Linux" ]] ; then
   SYSTEM=""
 fi
 ARCHITECTURE=$(uname -m)$SYSTEM
-cd ${QP_ROOT}/external/qp2-dependencies
-git checkout master
-git pull
+cd ${QP_ROOT}/external/qp2-dependencies || exit $?
+git checkout master || exit $?
+git pull || exit $?
 echo "Architecture: $ARCHITECTURE"
-cd ${QP_ROOT}
+cd ${QP_ROOT} || exit $?
 
 
 function help()
@@ -116,8 +127,7 @@ while getopts "d:c:i:g:b:h" c ; do
                 *) PACKAGES="${PACKAGES} $OPTARG"
             esac;;
         g)
-            GPU=$OPTARG;
-            break;;
+            GPU=$OPTARG;;
         b)
             case "$OPTARG" in
                 "") help ; break;;
@@ -218,6 +228,276 @@ function find_dir() {
         fi
 }
 
+# Return the superproject gitlink for a submodule.  The installer receipts
+# use this value for dependencies whose archive is selected by a submodule.
+function submodule_pin() {
+        git ls-tree HEAD "external/$1" 2> /dev/null |
+                awk '$2 == "commit" { print $3; exit }'
+}
+
+function package_expectation() {
+        EXPECTED_VERSION=""
+        EXPECTED_PIN=""
+        case "$1" in
+                cmake) EXPECTED_VERSION=$CMAKE_VERSION ;;
+                zlib) EXPECTED_VERSION=$ZLIB_VERSION ;;
+                ninja) EXPECTED_PIN=$(submodule_pin qp2-dependencies) ;;
+                docopt) EXPECTED_VERSION=$DOCOPT_VERSION ;;
+                resultsFile) EXPECTED_VERSION=$RESULTSFILE_VERSION ;;
+                bats) EXPECTED_VERSION=$BATS_VERSION ;;
+                trexio|trexio-nohdf5) EXPECTED_VERSION=$TREXIO_VERSION ;;
+                qmckl|qmckl-intel) EXPECTED_VERSION=$QMCKL_VERSION ;;
+                bse) EXPECTED_VERSION=$BSE_VERSION ;;
+                simple_gpu) EXPECTED_VERSION=$SIMPLE_GPU_VERSION ;;
+                libcint) EXPECTED_PIN=$(submodule_pin libcint) ;;
+                openorb) EXPECTED_PIN=$(submodule_pin OpenOrbitalOptimizer) ;;
+        esac
+}
+
+function record_package() {
+        local package=$1
+        local receipt
+        # OpenOrbitalOptimizer is still a TODO in the installer and has no
+        # artifact to verify yet.
+        [[ $package = openorb ]] && return 0
+        package_expectation "$package"
+        receipt="${RECEIPT_DIR}/${package}"
+        mkdir -p "${RECEIPT_DIR}" || return 1
+        printf 'version=%s\npin=%s\n' "$EXPECTED_VERSION" "$EXPECTED_PIN" \
+                > "${receipt}" || return 1
+}
+
+function receipt_matches() {
+        local package=$1
+        local receipt="${RECEIPT_DIR}/${package}"
+        [[ -f $receipt ]] || return 1
+        package_expectation "$package"
+        if [[ -n $EXPECTED_VERSION ]] &&
+           ! grep -Fxq "version=${EXPECTED_VERSION}" "$receipt" ; then
+                return 1
+        fi
+        if [[ -n $EXPECTED_PIN ]] &&
+           ! grep -Fxq "pin=${EXPECTED_PIN}" "$receipt" ; then
+                return 1
+        fi
+        case $package in
+                ninja|libcint) [[ -n $EXPECTED_PIN ]] || return 1 ;;
+        esac
+        return 0
+}
+
+function remove_package_artifact() {
+        case "$1" in
+                cmake) rm -f "${QP_ROOT}/bin/cmake" ;;
+                ninja) rm -f "${QP_ROOT}/bin/ninja" ;;
+                bats) rm -f "${QP_ROOT}/bin/bats" ;;
+                docopt) rm -f "${QP_ROOT}/external/Python/docopt.py" ;;
+                resultsFile) rm -rf "${QP_ROOT}/external/Python/resultsFile" ;;
+                bse|openorb) return 0 ;;
+                trexio|trexio-nohdf5)
+                        rm -f "${QP_ROOT}"/lib/libtrexio.* \
+                              "${QP_ROOT}"/lib64/libtrexio.* ;;
+                qmckl|qmckl-intel)
+                        rm -f "${QP_ROOT}"/lib/libqmckl.* \
+                              "${QP_ROOT}"/lib64/libqmckl.* ;;
+                simple_gpu)
+                        rm -f "${QP_ROOT}"/lib/libsimple_gpu-cpu.* \
+                              "${QP_ROOT}"/lib64/libsimple_gpu-cpu.* ;;
+                libcint)
+                        rm -f "${QP_ROOT}"/lib/libcint.* \
+                              "${QP_ROOT}"/lib64/libcint.* ;;
+                zlib)
+                        rm -f "${QP_ROOT}"/lib/libz.* \
+                              "${QP_ROOT}"/lib64/libz.* ;;
+                *) return 1 ;;
+        esac
+}
+
+function prepare_package() {
+        local package=$1
+        local receipt="${RECEIPT_DIR}/${package}"
+        # A stale cached artifact must not survive a no-op installer.  Remove
+        # it only when its existing receipt proves the version or pin changed.
+        if [[ -f $receipt ]] && ! receipt_matches "$package" ; then
+                remove_package_artifact "$package" || return 1
+        fi
+        rm -f "$receipt" || return 1
+}
+
+function local_lib_present() {
+        local name=$1
+        ls "${QP_ROOT}"/lib/"${name}".* > /dev/null 2>&1 ||
+                ls "${QP_ROOT}"/lib64/"${name}".* > /dev/null 2>&1
+}
+
+function package_artifact_present() {
+        case "$1" in
+                cmake) [[ -x "${QP_ROOT}/bin/cmake" ]] ;;
+                ninja) [[ -x "${QP_ROOT}/bin/ninja" ]] ;;
+                bats) [[ -x "${QP_ROOT}/bin/bats" ]] ;;
+                docopt)
+                        [[ -f "${QP_ROOT}/external/Python/docopt.py" ]] &&
+                                [[ $(find_python_lib docopt) != not_found ]] ;;
+                resultsFile)
+                        [[ -e "${QP_ROOT}/external/Python/resultsFile" ]] &&
+                                [[ $(find_python_lib resultsFile) != not_found ]] ;;
+                bse) [[ $(find_python_lib basis_set_exchange) != not_found ]] ;;
+                trexio|trexio-nohdf5)
+                        local_lib_present libtrexio &&
+                                [[ $(find_lib -ltrexio) != not_found ]] ;;
+                qmckl|qmckl-intel)
+                        local_lib_present libqmckl &&
+                                [[ $(find_lib -lqmckl) != not_found ]] ;;
+                simple_gpu)
+                        local_lib_present libsimple_gpu-cpu &&
+                                [[ $(find_lib -lsimple_gpu-cpu) != not_found ]] ;;
+                libcint)
+                        local_lib_present libcint &&
+                                [[ $(find_lib -L"${QP_ROOT}"/lib -lcint -lm) != not_found ]] ;;
+                zlib)
+                        local_lib_present libz &&
+                                [[ $(find_lib -lz) != not_found ]] ;;
+                openorb) return 0 ;;
+                *) return 1 ;;
+        esac
+}
+
+# Where package metadata is available, check the artifact itself as well as
+# its installer receipt.  If a package has no queryable metadata, the receipt
+# and artifact presence check still rejects missing/stale installations.
+function package_actual_version() {
+        local package=$1
+        local actual
+        case $package in
+                cmake)
+                        actual=$("${QP_ROOT}/bin/cmake" --version 2> /dev/null |
+                                awk 'NR == 1 { print $3 }')
+                        [[ -n $actual ]] && printf '%s\n' "$actual"
+                        ;;
+                bats)
+                        actual=$("${QP_ROOT}/bin/bats" --version 2> /dev/null |
+                                awk '{ print $NF }')
+                        [[ -n $actual ]] && printf '%s\n' "$actual"
+                        ;;
+                trexio|trexio-nohdf5)
+                        if [[ -f "${QP_ROOT}/lib/pkgconfig/trexio.pc" ]] &&
+                           command -v pkg-config > /dev/null 2>&1 ; then
+                                PKG_CONFIG_PATH="${QP_ROOT}/lib/pkgconfig:${PKG_CONFIG_PATH:-}" \
+                                        pkg-config --modversion trexio 2> /dev/null
+                        fi
+                        ;;
+                qmckl|qmckl-intel)
+                        if [[ -f "${QP_ROOT}/lib/pkgconfig/qmckl.pc" ]] &&
+                           command -v pkg-config > /dev/null 2>&1 ; then
+                                PKG_CONFIG_PATH="${QP_ROOT}/lib/pkgconfig:${PKG_CONFIG_PATH:-}" \
+                                        pkg-config --modversion qmckl 2> /dev/null
+                        fi
+                        ;;
+                zlib)
+                        if [[ -f "${QP_ROOT}/lib/pkgconfig/zlib.pc" ]] &&
+                           command -v pkg-config > /dev/null 2>&1 ; then
+                                PKG_CONFIG_PATH="${QP_ROOT}/lib/pkgconfig:${PKG_CONFIG_PATH:-}" \
+                                        pkg-config --modversion zlib 2> /dev/null
+                        fi
+                        ;;
+                simple_gpu)
+                        if [[ -f "${QP_ROOT}/lib/pkgconfig/simple_gpu.pc" ]] &&
+                           command -v pkg-config > /dev/null 2>&1 ; then
+                                PKG_CONFIG_PATH="${QP_ROOT}/lib/pkgconfig:${PKG_CONFIG_PATH:-}" \
+                                        pkg-config --modversion simple_gpu 2> /dev/null
+                        fi
+                        ;;
+                docopt)
+                        python3 -c 'import docopt; print(getattr(docopt, "__version__", ""))' \
+                                2> /dev/null
+                        ;;
+                resultsFile)
+                        python3 -c 'import resultsFile; print(getattr(resultsFile, "__version__", ""))' \
+                                2> /dev/null
+                        ;;
+                bse)
+                        python3 -c 'import basis_set_exchange; print(getattr(basis_set_exchange, "__version__", ""))' \
+                                2> /dev/null
+                        ;;
+        esac
+}
+
+function package_actual_pin() {
+        # libcint is built directly from its submodule.  qp2-dependencies is
+        # deliberately pulled separately by configure, so its checkout HEAD
+        # is not the superproject gitlink and must not be compared here.
+        if [[ $1 = libcint && -e "${QP_ROOT}/external/libcint/.git" ]] ; then
+                git -C "${QP_ROOT}/external/libcint" rev-parse HEAD 2> /dev/null
+        fi
+}
+
+function version_matches() {
+        local actual=${1#v}
+        local expected=${2#v}
+        [[ $actual = "$expected" || $actual = "${expected}.0" ||
+           "${actual}.0" = "$expected" ]]
+}
+
+function verify_package() {
+        local package=$1
+        local receipt
+        local actual
+        [[ $package = openorb ]] && return 0
+        package_expectation "$package"
+        if ! package_artifact_present "$package" ; then
+                echo "ERROR: ${package}: requested artifact is missing." >&2
+                return 1
+        fi
+        receipt="${RECEIPT_DIR}/${package}"
+        if [[ ! -f $receipt ]] ; then
+                echo "ERROR: ${package}: installer receipt is missing." >&2
+                return 1
+        fi
+        if [[ -n $EXPECTED_VERSION ]] &&
+           ! grep -Fxq "version=${EXPECTED_VERSION}" "$receipt" ; then
+                echo "ERROR: ${package}: expected version ${EXPECTED_VERSION}." >&2
+                return 1
+        fi
+        if [[ -n $EXPECTED_PIN ]] &&
+           ! grep -Fxq "pin=${EXPECTED_PIN}" "$receipt" ; then
+                echo "ERROR: ${package}: expected submodule pin ${EXPECTED_PIN}." >&2
+                return 1
+        fi
+        case $package in
+                ninja|libcint)
+                        if [[ -z $EXPECTED_PIN ]] ; then
+                                echo "ERROR: ${package}: cannot determine submodule pin." >&2
+                                return 1
+                        fi
+                        ;;
+        esac
+        actual=$(package_actual_version "$package")
+        if [[ -n $EXPECTED_VERSION && -n $actual ]] &&
+           ! version_matches "$actual" "$EXPECTED_VERSION" ; then
+                echo "ERROR: ${package}: found version ${actual}, expected ${EXPECTED_VERSION}." >&2
+                return 1
+        fi
+        actual=$(package_actual_pin "$package")
+        if [[ -n $EXPECTED_PIN && -n $actual && $actual != "$EXPECTED_PIN" ]] ; then
+                echo "ERROR: ${package}: found pin ${actual}, expected ${EXPECTED_PIN}." >&2
+                return 1
+        fi
+        return 0
+}
+
+function verify_cached_receipt() {
+        local package=$1
+        local receipt="${RECEIPT_DIR}/${package}"
+        [[ -f $receipt ]] || return 0
+        if ! receipt_matches "$package" ; then
+                echo "ERROR: cached ${package} receipt does not match the requested version or pin." >&2
+                return 1
+        fi
+        # A matching receipt is not proof that the cached artifact itself is
+        # the requested version or pin.  Validate the artifact as well.
+        verify_package "$package"
+}
+
 # Make program believe stdin is a tty
 function faketty() {
   script -qfc "$(printf "%q " "$@")" /dev/null
@@ -257,6 +537,8 @@ fi
 
 for PACKAGE in ${PACKAGES} ; do
 
+    prepare_package "${PACKAGE}" || exit $?
+    package_expectation "${PACKAGE}"
     if [[ ${PACKAGE} = ninja ]] ; then
 
             execute << EOF
@@ -267,7 +549,7 @@ EOF
 
     elif [[ ${PACKAGE} = cmake ]] ; then
 
-            VERSION=3.31.10
+            VERSION=$CMAKE_VERSION
             execute << EOF
               cd "\${QP_ROOT}"/external
               rm -f cmake-${VERSION}-linux-${ARCHITECTURE}.sh
@@ -307,7 +589,7 @@ EOF
             VERSION=$QMCKL_VERSION
             # Apple/Homebrew clang has no OpenMP, and QMCkl's configure refuses
             # to guess: it asks explicitly for --without-openmp.
-            QMCKL_OPENMP=""
+            QMCKL_OPENMP="--with-openmp"
             [[ "$(uname -s)" = "Darwin" ]] && QMCKL_OPENMP="--without-openmp"
             execute << EOF
               cd "\${QP_ROOT}"/external
@@ -335,7 +617,7 @@ EOF
               rm -rf qmckl-${VERSION}
               tar -zxf qmckl-${VERSION}.tar.gz && rm qmckl-${VERSION}.tar.gz
               cd qmckl-${VERSION}
-              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc --with-icc --with-ifort CFLAGS='-g'
+              ./configure --prefix=\${QP_ROOT} --enable-hpc --disable-doc --with-icc --with-ifort CFLAGS='-g' --with-openmp
               (make -j 8 || make) && make check && make install
 EOF
  
@@ -344,7 +626,7 @@ EOF
 
             execute << EOF
               cd "\${QP_ROOT}"/external
-              tar --gunzip --extract --file qp2-dependencies/bse-v0.8.11.tar.gz
+              tar --gunzip --extract --file qp2-dependencies/bse-v${BSE_VERSION}.tar.gz
               python3 -m pip install -e basis_set_exchange-*
 EOF
 
@@ -352,7 +634,7 @@ EOF
 
             execute << EOF
               cd "\${QP_ROOT}"/external
-              tar --gunzip --extract --file qp2-dependencies/zlib-1.2.11.tar.gz
+              tar --gunzip --extract --file qp2-dependencies/zlib-${ZLIB_VERSION}.tar.gz
               cd zlib-*/
               ./configure --prefix=${QP_ROOT} && \
               make && make install
@@ -363,7 +645,7 @@ EOF
 
             execute << EOF
               cd "\${QP_ROOT}"/external
-              tar --gunzip --extract --file qp2-dependencies/docopt-0.6.2.tar.gz
+              tar --gunzip --extract --file qp2-dependencies/docopt-${DOCOPT_VERSION}.tar.gz
               mv docopt-*/docopt.py "\${QP_ROOT}/external/Python"
 EOF
 
@@ -372,7 +654,7 @@ EOF
 
             execute << EOF
               cd "\${QP_ROOT}"/external
-              tar --gunzip --extract --file qp2-dependencies/resultsFile-v2.3.tar.gz
+              tar --gunzip --extract --file qp2-dependencies/resultsFile-v${RESULTSFILE_VERSION}.tar.gz
               mv resultsFile-*/resultsFile "\${QP_ROOT}/external/Python/"
 EOF
 
@@ -380,8 +662,8 @@ EOF
 
             execute << EOF
               cd "\${QP_ROOT}"/external
-              tar -zxf qp2-dependencies/bats-v1.7.0.tar.gz
-              ( cd bats-core-1.7.0/ ; ./install.sh \${QP_ROOT})
+              tar -zxf qp2-dependencies/bats-v${BATS_VERSION}.tar.gz
+              ( cd bats-core-${BATS_VERSION}/ ; ./install.sh \${QP_ROOT})
 EOF
 
     elif [[ ${PACKAGE} = openorb ]] ; then
@@ -393,7 +675,7 @@ EOF
 EOF
     elif [[ ${PACKAGE} = simple_gpu ]] ; then
 
-            VERSION=1.0.3
+            VERSION=$SIMPLE_GPU_VERSION
             execute << EOF
               cd "\${QP_ROOT}"/external
               wget https://github.com/scemama/simple_gpu/releases/download/v${VERSION}/simple_gpu-${VERSION}.tar.gz
@@ -417,10 +699,32 @@ EOF
         fail
     fi
 
+    record_package "${PACKAGE}" || exit $?
 
 done
 
 source ${QP_ROOT}/quantum_package.rc
+
+# Check every requested artifact after its installer has run.  Install-only
+# invocations can then be chained by CI without requiring unrelated packages.
+for PACKAGE in ${PACKAGES} ; do
+        verify_package "${PACKAGE}"
+        status=$?
+        if [[ $status -ne 0 ]] ; then
+                rm -f "${RECEIPT_DIR}/${PACKAGE}"
+                exit "$status"
+        fi
+done
+if [[ -z ${CONFIG} && ${PACKAGES}.x != .x ]] ; then
+        exit 0
+fi
+
+# A final configure also validates receipts restored from a cache.  This
+# catches an old linkable library even when no installer is requested.
+for PACKAGE in cmake zlib ninja docopt resultsFile bats trexio \
+               trexio-nohdf5 qmckl qmckl-intel bse simple_gpu libcint ; do
+        verify_cached_receipt "${PACKAGE}" || exit $?
+done
 
 CMAKE=$(find_exe cmake)
 if [[ ${CMAKE} = $(not_found) ]] ; then
@@ -512,22 +816,8 @@ echo ""
 printf "\e[m\n"
 
 
-# Detect a build-system switch before the manifests are regenerated
-SWITCHED=""
-if [[ ${BUILD_SYSTEM} = make ]] ; then
-        [[ -f ${QP_ROOT}/build.ninja || -f ${QP_ROOT}/config/build.ninja ]] && SWITCHED=1
-else
-        [[ -f ${QP_ROOT}/config/Makefile ]] && SWITCHED=1
-fi
-
-if [[ -n $CONFIG ]] ; then
-        if [[ ${BUILD_SYSTEM} = make ]] ; then
-                "${QP_ROOT}"/scripts/compilation/qp_create_ninja create --development "${CONFIG}" --make
-        else
-                "${QP_ROOT}"/scripts/compilation/qp_create_ninja create --development "${CONFIG}"
-        fi
-fi
-
+# Select the manifest before generation.  In particular, an old manifest
+# must not make a failed or no-op generator look successful.
 if [[ ${BUILD_SYSTEM} = make ]] ; then
         MANIFEST="${QP_ROOT}/config/Makefile"
         BUILD_CMD="make"
@@ -536,26 +826,75 @@ else
         BUILD_CMD="ninja"
 fi
 
-if [[ -f ${MANIFEST} ]] ; then
-  [[ -z ${TRAVIS} ]] && echo "You can now run ./bin/qpsh to enter in the QP shell mode :)"
-  echo ""
-  echo "The build command for this tree is: ${BUILD_CMD}"
+# Detect a build-system switch before the manifests are regenerated.  The
+# old manifest is needed to clean its artifacts, so keep it until that clean
+# has finished.
+SWITCHED=""
+OLD_MANIFEST=""
+if [[ ${BUILD_SYSTEM} = make ]] ; then
+        if [[ -f ${QP_ROOT}/build.ninja ]] ; then
+                SWITCHED=1
+                OLD_MANIFEST="${QP_ROOT}/build.ninja"
+        elif [[ -f ${QP_ROOT}/config/build.ninja ]] ; then
+                SWITCHED=1
+                OLD_MANIFEST="${QP_ROOT}/config/build.ninja"
+        fi
 else
-      echo ""
-      echo "${MANIFEST} does not exist,"
-      echo "you need to specify the COMPILATION configuration file."
-      echo "See  ./configure -h  for more details."
-      echo ""
+        if [[ -f ${QP_ROOT}/config/Makefile ]] ; then
+                SWITCHED=1
+                OLD_MANIFEST="${QP_ROOT}/config/Makefile"
+        fi
 fi
 
-if [[ -n ${SWITCHED} ]] ; then
-        if [[ ${BUILD_SYSTEM} = make ]] ; then
-                OTHER_CMD="ninja"
-        else
-                OTHER_CMD="make"
+GENERATION_FAILED=0
+if [[ -n $CONFIG ]] ; then
+        if [[ -n ${SWITCHED} ]] ; then
+                if [[ ${BUILD_SYSTEM} = make ]] ; then
+                        OLD_CMD="ninja"
+                else
+                        OLD_CMD="make"
+                fi
+                echo "Switching build system: cleaning with ${OLD_CMD} before regeneration."
+                if ! (cd "${QP_ROOT}" && "${OLD_CMD}" -f "${OLD_MANIFEST}" clean) ; then
+                        error "could not clean the previous ${OLD_CMD} build system."
+                fi
         fi
+
+        # A stale selected manifest is not evidence of a successful create.
+        # The generator recreates it; bare dependency-check mode never gets
+        # here and therefore keeps its historic behavior.
+        rm -f "${MANIFEST}" || error "could not remove stale ${MANIFEST}."
+        if [[ ${BUILD_SYSTEM} = make ]] ; then
+                if ! "${QP_ROOT}"/scripts/compilation/qp_create_ninja create --development "${CONFIG}" --make ; then
+                        GENERATION_FAILED=1
+                fi
+        else
+                if ! "${QP_ROOT}"/scripts/compilation/qp_create_ninja create --development "${CONFIG}" ; then
+                        GENERATION_FAILED=1
+                fi
+        fi
+fi
+
+if [[ -f ${MANIFEST} ]] ; then
+        if [[ ${GENERATION_FAILED} -ne 0 ]] ; then
+                error "build graph generation failed for ${MANIFEST}."
+        fi
+        [[ -z ${TRAVIS} ]] && echo "You can now run ./bin/qpsh to enter in the QP shell mode :)"
         echo ""
-        echo "Switching build system: run \`${OTHER_CMD} clean\` to remove the other system's build artifacts."
+        echo "The build command for this tree is: ${BUILD_CMD}"
+else
+        echo ""
+        echo "${MANIFEST} does not exist,"
+        echo "you need to specify the COMPILATION configuration file."
+        echo "See  ./configure -h  for more details."
+        echo ""
+        if [[ -n $CONFIG ]] ; then
+                if [[ ${GENERATION_FAILED} -ne 0 ]] ; then
+                        error "build graph generation failed; ${MANIFEST} does not exist."
+                else
+                        error "${MANIFEST} does not exist after requested generation."
+                fi
+        fi
 fi
 
 exit 0

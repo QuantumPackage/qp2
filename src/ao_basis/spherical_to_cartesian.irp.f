@@ -865,7 +865,8 @@ END_PROVIDER
           9;;
         END_TEMPLATE
         case default
-          stop 'Error in ao_cart_to_sphe : angular momentum too high'
+          print *, 'Error in ao_cart_to_sphe : angular momentum too high'
+          stop -1
       end select
     enddo
 

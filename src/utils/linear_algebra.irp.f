@@ -660,12 +660,14 @@ subroutine get_inverse_complex(A,LDA,m,C,LDC)
   call zgetrf(int(m,4),int(m,4),C,size(C,1),ipiv,info)
   if (info /= 0) then
     print *,  info
-    stop 'error in inverse (zgetrf)'
+    print *, 'error in inverse (zgetrf)'
+    stop -1
   endif
   call zgetri(int(m,4),C,size(C,1),ipiv,work,lwork,info)
   if (info /= 0) then
     print *,  info
-    stop 'error in inverse (zgetri)'
+    print *, 'error in inverse (zgetri)'
+    stop -1
   endif
   deallocate(ipiv,work)
 end
@@ -1376,12 +1378,14 @@ subroutine get_inverse(A,LDA,m,C,LDC)
   call dgetrf(int(m,4),int(m,4),C,int(size(C,1),4),ipiv,info)
   if (info /= 0) then
     print *,  info
-    stop 'error in inverse (dgetrf)'
+    print *, 'error in inverse (dgetrf)'
+    stop -1
   endif
   call dgetri(int(m,4),C,int(size(C,1),4),ipiv,work,lwork,info)
   if (info /= 0) then
     print *,  info
-    stop 'error in inverse (dgetri)'
+    print *, 'error in inverse (dgetri)'
+    stop -1
   endif
   deallocate(ipiv,work)
 end

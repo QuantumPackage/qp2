@@ -1,9 +1,9 @@
-.. _module_cis: 
- 
-.. program:: cis 
- 
-.. default-role:: option 
- 
+.. _module_cis:
+
+.. program:: cis
+
+.. default-role:: option
+
 ===
 cis
 ===
@@ -49,26 +49,26 @@ This module was built by setting the following rules:
 These rules are set in the ``H_apply.irp.f`` file.
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Variational |CIS| energy
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`cis` 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`cis`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void h_apply_cis(void)
 
 
@@ -130,7 +130,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void h_apply_cis_diexc(void)
 
 
@@ -171,7 +171,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cis_diexcp`
 
- 
+
 .. c:function:: void h_apply_cis_diexcorg(void)
 
 
@@ -210,7 +210,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void h_apply_cis_diexcp(void)
 
 
@@ -251,7 +251,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cis_diexcorg`
 
- 
+
 .. c:function:: void h_apply_cis_monoexc(void)
 
 
@@ -290,7 +290,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void h_apply_cis_sym(void)
 
 
@@ -352,7 +352,7 @@ Subroutines / functions
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
 
- 
+
 .. c:function:: void h_apply_cis_sym_diexc(void)
 
 
@@ -393,7 +393,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cis_sym_diexcp`
 
- 
+
 .. c:function:: void h_apply_cis_sym_diexcorg(void)
 
 
@@ -433,7 +433,7 @@ Subroutines / functions
        * :c:func:`connected_to_hf`
        * :c:func:`fill_h_apply_buffer_no_selection`
 
- 
+
 .. c:function:: void h_apply_cis_sym_diexcp(void)
 
 
@@ -474,7 +474,7 @@ Subroutines / functions
 
        * :c:func:`h_apply_cis_sym_diexcorg`
 
- 
+
 .. c:function:: void h_apply_cis_sym_monoexc(void)
 
 

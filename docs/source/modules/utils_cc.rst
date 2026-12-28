@@ -1,106 +1,106 @@
-.. _module_utils_cc: 
- 
-.. program:: utils_cc 
- 
-.. default-role:: option 
- 
+.. _module_utils_cc:
+
+.. program:: utils_cc
+
+.. default-role:: option
+
 utils_cc
 ========
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-EZFIO parameters 
----------------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+EZFIO parameters
+----------------
+
 .. option:: cc_thresh_conv
- 
+
     Threshold for the convergence of the residual equations.
- 
+
     Default: 1e-6
- 
+
 .. option:: cc_max_iter
- 
+
     Maximum number of iterations.
- 
+
     Default: 100
- 
+
 .. option:: cc_diis_depth
- 
+
     Maximum depth of the DIIS, i.e., maximum number of iterations that the DIIS keeps in memory. Warning, we allocate matrices with the diis depth at the beginning without update. If you don't have enough memory it should crash in memory.
- 
+
     Default: 8
- 
+
 .. option:: cc_level_shift
- 
+
     Level shift for the CC
- 
+
     Default: 0.0
- 
+
 .. option:: cc_level_shift_guess
- 
+
     Level shift for the guess of the CC amplitudes
- 
+
     Default: 0.0
- 
+
 .. option:: cc_update_method
- 
+
     Method used to update the CC amplitudes. none -> normal, diis -> with diis.
- 
+
     Default: diis
- 
+
 .. option:: cc_guess_t1
- 
+
     Guess used to initialize the T1 amplitudes. none -> 0, MP -> perturbation theory, read -> read from disk.
- 
+
     Default: MP
- 
+
 .. option:: cc_guess_t2
- 
+
     Guess used to initialize the T2 amplitudes. none -> 0, MP -> perturbation theory, read -> read from disk.
- 
+
     Default: MP
- 
+
 .. option:: io_amplitudes
- 
+
     Read/Write |CCSD| amplitudes from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
+
 .. option:: cc_par_t
- 
+
     If true, the CCSD(T) will be computed.
- 
+
     Default: False
- 
+
 .. option:: cc_par_t_stop
- 
+
     Stops the calculation when the statistical error bar is below the given value.
- 
+
     Default: 1.e-5
- 
+
 .. option:: cc_dev
- 
+
     Only for dev purposes.
- 
+
     Default: False
- 
+
 .. option:: cc_ref
- 
+
     Index of the reference determinant in psi_det for CC calculation.
- 
+
     Default: 1
- 
- 
-Programs 
--------- 
- 
- * :ref:`print_wf_qp_edit` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`print_wf_qp_edit`
+
+Providers
+---------
+
 .. c:var:: int cc_list_gen
 
 
@@ -132,7 +132,7 @@ Providers
 
        * :c:data:`cc_space_v_ppqq`
 
- 
+
 .. c:var:: int cc_list_occ
 
 
@@ -191,7 +191,7 @@ Providers
        * :c:data:`cc_space_w_oovv`
        * :c:data:`cc_space_w_vvoo`
 
- 
+
 .. c:var:: int cc_list_occ_spin
 
 
@@ -201,7 +201,7 @@ Providers
 
         integer, allocatable	:: cc_list_occ_spin	(cc_nO_m,2)
         integer, allocatable	:: cc_list_vir_spin	(cc_nV_m,2)
-        logical	:: cc_ref_is_open_shell	
+        logical	:: cc_ref_is_open_shell
 
 
     List of occupied and virtual spin orbitals without core and deleted ones
@@ -235,7 +235,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_list_vir
 
 
@@ -294,7 +294,7 @@ Providers
        * :c:data:`cc_space_w_oovv`
        * :c:data:`cc_space_w_vvoo`
 
- 
+
 .. c:var:: int cc_list_vir_spin
 
 
@@ -304,7 +304,7 @@ Providers
 
         integer, allocatable	:: cc_list_occ_spin	(cc_nO_m,2)
         integer, allocatable	:: cc_list_vir_spin	(cc_nV_m,2)
-        logical	:: cc_ref_is_open_shell	
+        logical	:: cc_ref_is_open_shell
 
 
     List of occupied and virtual spin orbitals without core and deleted ones
@@ -338,7 +338,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_n_mo
 
 
@@ -346,15 +346,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -437,7 +437,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_no_m
 
 
@@ -445,15 +445,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -536,7 +536,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_no_s
 
 
@@ -544,15 +544,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -635,7 +635,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_noa
 
 
@@ -643,15 +643,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -734,7 +734,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_noab
 
 
@@ -742,15 +742,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -833,7 +833,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_nob
 
 
@@ -841,15 +841,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -932,7 +932,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_nv_m
 
 
@@ -940,15 +940,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -1031,7 +1031,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_nv_s
 
 
@@ -1039,15 +1039,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -1130,7 +1130,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_nva
 
 
@@ -1138,15 +1138,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -1229,7 +1229,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_nvab
 
 
@@ -1237,15 +1237,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -1328,7 +1328,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: int cc_nvb
 
 
@@ -1336,15 +1336,15 @@ Providers
 
     .. code:: fortran
 
-        integer	:: cc_no_m	
-        integer	:: cc_noa	
-        integer	:: cc_nob	
-        integer	:: cc_noab	
-        integer	:: cc_nv_m	
-        integer	:: cc_nva	
-        integer	:: cc_nvb	
-        integer	:: cc_nvab	
-        integer	:: cc_n_mo	
+        integer	:: cc_no_m
+        integer	:: cc_noa
+        integer	:: cc_nob
+        integer	:: cc_noab
+        integer	:: cc_nv_m
+        integer	:: cc_nva
+        integer	:: cc_nvb
+        integer	:: cc_nvab
+        integer	:: cc_n_mo
         integer, allocatable	:: cc_no_s	(2)
         integer, allocatable	:: cc_nv_s	(2)
 
@@ -1427,7 +1427,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: bool cc_ref_is_open_shell
 
 
@@ -1437,7 +1437,7 @@ Providers
 
         integer, allocatable	:: cc_list_occ_spin	(cc_nO_m,2)
         integer, allocatable	:: cc_list_vir_spin	(cc_nV_m,2)
-        logical	:: cc_ref_is_open_shell	
+        logical	:: cc_ref_is_open_shell
 
 
     List of occupied and virtual spin orbitals without core and deleted ones
@@ -1471,7 +1471,7 @@ Providers
        * :c:data:`cc_spin_v_ovvo`
        * :c:data:`cc_spin_v_vvoo`
 
- 
+
 .. c:var:: double cc_space_f_o
 
 
@@ -1496,7 +1496,7 @@ Providers
        * :c:data:`cc_space_f_oo`
 
 
- 
+
 .. c:var:: double cc_space_f_oo
 
 
@@ -1531,7 +1531,7 @@ Providers
 
        * :c:data:`cc_space_f_o`
 
- 
+
 .. c:var:: double cc_space_f_ov
 
 
@@ -1560,7 +1560,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double cc_space_f_v
 
 
@@ -1585,7 +1585,7 @@ Providers
        * :c:data:`cc_space_f_vv`
 
 
- 
+
 .. c:var:: double cc_space_f_vo
 
 
@@ -1614,7 +1614,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double cc_space_f_vv
 
 
@@ -1649,7 +1649,7 @@ Providers
 
        * :c:data:`cc_space_f_v`
 
- 
+
 .. c:var:: double cc_space_v
 
 
@@ -1687,7 +1687,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
 
 
- 
+
 .. c:var:: double cc_space_v_aabb
 
 
@@ -1710,7 +1710,7 @@ Providers
        * :c:data:`cc_space_v_vvvv`
 
 
- 
+
 .. c:var:: double cc_space_v_aaii
 
 
@@ -1734,7 +1734,7 @@ Providers
        * :c:data:`cc_space_v_vvoo`
 
 
- 
+
 .. c:var:: double cc_space_v_aiia
 
 
@@ -1758,7 +1758,7 @@ Providers
        * :c:data:`cc_space_v_voov`
 
 
- 
+
 .. c:var:: double cc_space_v_iaai
 
 
@@ -1782,7 +1782,7 @@ Providers
        * :c:data:`cc_space_v_ovvo`
 
 
- 
+
 .. c:var:: double cc_space_v_iaia
 
 
@@ -1806,7 +1806,7 @@ Providers
        * :c:data:`cc_space_v_ovov`
 
 
- 
+
 .. c:var:: double cc_space_v_iiaa
 
 
@@ -1830,7 +1830,7 @@ Providers
        * :c:data:`cc_space_v_oovv`
 
 
- 
+
 .. c:var:: double cc_space_v_iijj
 
 
@@ -1853,7 +1853,7 @@ Providers
        * :c:data:`cc_space_v_oooo`
 
 
- 
+
 .. c:var:: double cc_space_v_oo_chol
 
 
@@ -1888,7 +1888,7 @@ Providers
        * :c:data:`cc_space_v_vooo`
        * :c:data:`cc_space_v_vovo`
 
- 
+
 .. c:var:: double cc_space_v_oooo
 
 
@@ -1925,7 +1925,7 @@ Providers
 
        * :c:data:`cc_space_v_iijj`
 
- 
+
 .. c:var:: double cc_space_v_ooov
 
 
@@ -1958,7 +1958,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_oovo
 
 
@@ -1989,7 +1989,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_oovv
 
 
@@ -2027,7 +2027,7 @@ Providers
 
        * :c:data:`cc_space_v_iiaa`
 
- 
+
 .. c:var:: double cc_space_v_ov_chol
 
 
@@ -2054,7 +2054,7 @@ Providers
        * :c:data:`cholesky_mo_transp`
 
 
- 
+
 .. c:var:: double cc_space_v_ovoo
 
 
@@ -2091,7 +2091,7 @@ Providers
 
        * :c:data:`cc_space_v_ooov`
 
- 
+
 .. c:var:: double cc_space_v_ovov
 
 
@@ -2129,7 +2129,7 @@ Providers
 
        * :c:data:`cc_space_v_iaia`
 
- 
+
 .. c:var:: double cc_space_v_ovvo
 
 
@@ -2172,7 +2172,7 @@ Providers
 
        * :c:data:`cc_space_v_iaai`
 
- 
+
 .. c:var:: double cc_space_v_ovvv
 
 
@@ -2201,7 +2201,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_ppqq
 
 
@@ -2227,7 +2227,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_vo_chol
 
 
@@ -2261,7 +2261,7 @@ Providers
        * :c:data:`cc_space_v_vooo`
        * :c:data:`cc_space_v_vvoo`
 
- 
+
 .. c:var:: double cc_space_v_vooo
 
 
@@ -2300,7 +2300,7 @@ Providers
        * :c:data:`cc_space_v_oovo`
        * :c:data:`cc_space_v_ovoo`
 
- 
+
 .. c:var:: double cc_space_v_voov
 
 
@@ -2343,7 +2343,7 @@ Providers
 
        * :c:data:`cc_space_v_aiia`
 
- 
+
 .. c:var:: double cc_space_v_vovo
 
 
@@ -2388,7 +2388,7 @@ Providers
 
        * :c:data:`cc_space_v_ovov`
 
- 
+
 .. c:var:: double cc_space_v_vovv
 
 
@@ -2417,7 +2417,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_vv_chol
 
 
@@ -2450,7 +2450,7 @@ Providers
 
        * :c:data:`cc_space_v_vovo`
 
- 
+
 .. c:var:: double cc_space_v_vvoo
 
 
@@ -2490,7 +2490,7 @@ Providers
        * :c:data:`cc_space_v_ovvo`
        * :c:data:`cc_space_v_voov`
 
- 
+
 .. c:var:: double cc_space_v_vvov
 
 
@@ -2519,7 +2519,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_vvvo
 
 
@@ -2548,7 +2548,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_v_vvvv
 
 
@@ -2582,7 +2582,7 @@ Providers
 
        * :c:data:`cc_space_v_aabb`
 
- 
+
 .. c:var:: double cc_space_w_oovv
 
 
@@ -2611,7 +2611,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_space_w_vvoo
 
 
@@ -2640,7 +2640,7 @@ Providers
        * :c:data:`mo_integrals_map`
 
 
- 
+
 .. c:var:: double cc_spin_f_oo
 
 
@@ -2671,7 +2671,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double cc_spin_f_ov
 
 
@@ -2702,7 +2702,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double cc_spin_f_vv
 
 
@@ -2733,7 +2733,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double cc_spin_v_oo_chol
 
 
@@ -2761,7 +2761,7 @@ Providers
        * :c:data:`cholesky_mo_transp`
 
 
- 
+
 .. c:var:: double cc_spin_v_oooo
 
 
@@ -2794,7 +2794,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_ooov
 
 
@@ -2826,7 +2826,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_oovo
 
 
@@ -2858,7 +2858,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_oovv
 
 
@@ -2890,7 +2890,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_ovoo
 
 
@@ -2922,7 +2922,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_ovov
 
 
@@ -2954,7 +2954,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_ovvo
 
 
@@ -2986,7 +2986,7 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
+
 .. c:var:: double cc_spin_v_vvoo
 
 
@@ -3018,11 +3018,11 @@ Providers
        * :c:data:`do_mo_cholesky`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void compute_err1(void)
 
 
@@ -3050,7 +3050,7 @@ Subroutines / functions
        * :c:func:`update_t_ccsd_diis`
        * :c:func:`update_t_ccsd_diis_v3`
 
- 
+
 .. c:function:: void compute_err2(void)
 
 
@@ -3079,7 +3079,7 @@ Subroutines / functions
        * :c:func:`update_t_ccsd_diis`
        * :c:func:`update_t_ccsd_diis_v3`
 
- 
+
 .. c:function:: void det_energy(void)
 
 
@@ -3101,7 +3101,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`nuclear_repulsion`
 
- 
+
 .. c:function:: void diis_cc(void)
 
 
@@ -3132,7 +3132,7 @@ Subroutines / functions
        * :c:func:`abort`
        * :c:func:`dgesv`
 
- 
+
 .. c:function:: void extract_list_orb_space(void)
 
 
@@ -3170,7 +3170,7 @@ Subroutines / functions
        * :c:func:`abort`
        * :c:func:`apply_hole`
 
- 
+
 .. c:function:: void extract_list_orb_spin(void)
 
 
@@ -3206,7 +3206,7 @@ Subroutines / functions
 
        * :c:func:`apply_hole`
 
- 
+
 .. c:function:: void extract_n_spin(void)
 
 
@@ -3242,7 +3242,7 @@ Subroutines / functions
 
        * :c:func:`apply_hole`
 
- 
+
 .. c:function:: void gen_f_space(void)
 
 
@@ -3283,7 +3283,7 @@ Subroutines / functions
 
        * :c:func:`get_fock_matrix_spin`
 
- 
+
 .. c:function:: void gen_f_spin(void)
 
 
@@ -3324,7 +3324,7 @@ Subroutines / functions
        * :c:func:`get_fock_matrix_spin`
        * :c:func:`shift_idx_spin`
 
- 
+
 .. c:function:: void gen_v_space(void)
 
 
@@ -3385,7 +3385,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`gen_v_space_chol`
 
- 
+
 .. c:function:: void gen_v_space_chol(void)
 
 
@@ -3426,7 +3426,7 @@ Subroutines / functions
        * :c:func:`gen_v_spin_3idx_i_kl`
        * :c:func:`gen_v_spin_3idx_ij_l`
 
- 
+
 .. c:function:: void gen_v_spin(void)
 
 
@@ -3471,7 +3471,7 @@ Subroutines / functions
        * :c:func:`gen_v_space_chol`
        * :c:func:`shift_idx_spin`
 
- 
+
 .. c:function:: void gen_v_spin_3idx(void)
 
 
@@ -3503,7 +3503,7 @@ Subroutines / functions
        * :c:func:`gen_v_space_chol`
        * :c:func:`shift_idx_spin`
 
- 
+
 .. c:function:: void gen_v_spin_3idx_i_kl(void)
 
 
@@ -3535,7 +3535,7 @@ Subroutines / functions
        * :c:func:`gen_v_space_chol`
        * :c:func:`shift_idx_spin`
 
- 
+
 .. c:function:: void gen_v_spin_3idx_ij_l(void)
 
 
@@ -3567,7 +3567,7 @@ Subroutines / functions
        * :c:func:`gen_v_space_chol`
        * :c:func:`shift_idx_spin`
 
- 
+
 .. c:function:: void get_excitation_general(void)
 
 
@@ -3600,7 +3600,7 @@ Subroutines / functions
        * :c:func:`abort`
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void get_fock_matrix_spin(void)
 
 
@@ -3639,7 +3639,7 @@ Subroutines / functions
 
        * :c:func:`apply_hole`
 
- 
+
 .. c:function:: void get_phase_general(void)
 
 
@@ -3670,7 +3670,7 @@ Subroutines / functions
 
        * :c:func:`get_excitation_general`
 
- 
+
 .. c:function:: void guess_t1(void)
 
 
@@ -3699,7 +3699,7 @@ Subroutines / functions
        * :c:func:`abort`
        * :c:func:`read_t1`
 
- 
+
 .. c:function:: void guess_t2(void)
 
 
@@ -3728,7 +3728,7 @@ Subroutines / functions
        * :c:func:`abort`
        * :c:func:`read_t2`
 
- 
+
 .. c:function:: void is_core(void)
 
 
@@ -3749,7 +3749,7 @@ Subroutines / functions
        * :c:data:`dim_list_core_orb`
        * :c:data:`list_core`
 
- 
+
 .. c:function:: void is_del(void)
 
 
@@ -3770,7 +3770,7 @@ Subroutines / functions
        * :c:data:`dim_list_del_orb`
        * :c:data:`list_del`
 
- 
+
 .. c:function:: void print_wf_qp_edit_subroutine(void)
 
 
@@ -3810,7 +3810,7 @@ Subroutines / functions
 
        * :c:func:`print_det`
 
- 
+
 .. c:function:: void read_t1(void)
 
 
@@ -3838,7 +3838,7 @@ Subroutines / functions
 
        * :c:func:`guess_t1`
 
- 
+
 .. c:function:: void read_t2(void)
 
 
@@ -3866,7 +3866,7 @@ Subroutines / functions
 
        * :c:func:`guess_t2`
 
- 
+
 .. c:function:: void shift_idx_spin(void)
 
 
@@ -3892,7 +3892,7 @@ Subroutines / functions
        * :c:func:`gen_v_spin_3idx_i_kl`
        * :c:func:`gen_v_spin_3idx_ij_l`
 
- 
+
 .. c:function:: void update_all_err(void)
 
 
@@ -3916,7 +3916,7 @@ Subroutines / functions
        * :c:func:`update_t_ccsd_diis`
        * :c:func:`update_t_ccsd_diis_v3`
 
- 
+
 .. c:function:: void update_all_t(void)
 
 
@@ -3940,7 +3940,7 @@ Subroutines / functions
        * :c:func:`update_t_ccsd_diis`
        * :c:func:`update_t_ccsd_diis_v3`
 
- 
+
 .. c:function:: void update_t1(void)
 
 
@@ -3967,7 +3967,7 @@ Subroutines / functions
 
        * :c:func:`update_t_ccsd`
 
- 
+
 .. c:function:: void update_t2(void)
 
 
@@ -3994,7 +3994,7 @@ Subroutines / functions
 
        * :c:func:`update_t_ccsd`
 
- 
+
 .. c:function:: void update_t_ccsd(void)
 
 
@@ -4031,7 +4031,7 @@ Subroutines / functions
        * :c:func:`update_t1`
        * :c:func:`update_t2`
 
- 
+
 .. c:function:: void update_t_ccsd_diis(void)
 
 
@@ -4067,7 +4067,7 @@ Subroutines / functions
        * :c:func:`update_all_err`
        * :c:func:`update_all_t`
 
- 
+
 .. c:function:: void update_t_ccsd_diis_v3(void)
 
 
@@ -4102,7 +4102,7 @@ Subroutines / functions
        * :c:func:`update_all_err`
        * :c:func:`update_all_t`
 
- 
+
 .. c:function:: void write_t1(void)
 
 
@@ -4123,7 +4123,7 @@ Subroutines / functions
        * :c:data:`ezfio_filename`
        * :c:data:`read_amplitudes`
 
- 
+
 .. c:function:: void write_t2(void)
 
 

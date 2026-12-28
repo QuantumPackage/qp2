@@ -1,9 +1,9 @@
-.. _module_generators_full_tc: 
- 
-.. program:: generators_full_tc 
- 
-.. default-role:: option 
- 
+.. _module_generators_full_tc:
+
+.. program:: generators_full_tc
+
+.. default-role:: option
+
 ==================
 generators_full_tc
 ==================
@@ -21,4 +21,4 @@ expansion.
 
 This module is intended to be included in the :file:`NEED` file to
 define a full set of generators for transcorrelated calculations.
- 
+

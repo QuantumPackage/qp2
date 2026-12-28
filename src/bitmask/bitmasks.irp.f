@@ -10,7 +10,8 @@ BEGIN_PROVIDER [ integer(size_t), N_int ]
   N_int = (mo_num-1)/bit_kind_size + 1
   call write_int(6,int(N_int,4), 'N_int')
   if (N_int > N_int_max) then
-    stop 'N_int > N_int_max'
+    print *, 'N_int > N_int_max'
+    stop -1
   endif
   
 END_PROVIDER

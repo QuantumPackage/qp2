@@ -12,6 +12,7 @@ program diagonalize_h
  END_DOC
  read_wf = .True.
  touch read_wf
+ call json_init('diagonalize_h')
  call routine
 end
 

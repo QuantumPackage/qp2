@@ -20,6 +20,9 @@
 //! [`crate::signal`]).
 
 use std::fmt;
+use std::fs::File;
+use std::io;
+use std::os::fd::AsRawFd;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// A failed OS call (`Unix.Unix_error` in the reference).
@@ -54,6 +57,42 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// An OS advisory lock owning a stable lock file.
+///
+/// The file is never unlinked by this type: closing the descriptor releases
+/// the lock, while the pathname remains available to the next acquirer.
+#[derive(Debug)]
+pub struct FileLock {
+    file: File,
+}
+
+impl FileLock {
+    /// Take an exclusive lock, optionally without blocking.
+    pub fn acquire(file: File, nonblocking: bool) -> io::Result<Self> {
+        let operation = libc::LOCK_EX | if nonblocking { libc::LOCK_NB } else { 0 };
+        // SAFETY: `file` owns a live descriptor for the whole call and the
+        // lock is released by `Drop` or by closing that descriptor.
+        let result = unsafe { libc::flock(file.as_raw_fd(), operation) };
+        if result != 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(Self { file })
+    }
+
+    /// The locked file, for writing holder metadata without replacing it.
+    pub fn file_mut(&mut self) -> &mut File {
+        &mut self.file
+    }
+}
+
+impl Drop for FileLock {
+    fn drop(&mut self) {
+        // SAFETY: the descriptor is still owned by `self`; unlock errors are
+        // intentionally ignored because closing it also releases the lock.
+        let _ = unsafe { libc::flock(self.file.as_raw_fd(), libc::LOCK_UN) };
+    }
+}
 
 /// Broken-down local time (`Unix.tm`), with the fields `qp_run` prints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

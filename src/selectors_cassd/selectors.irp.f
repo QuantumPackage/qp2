@@ -50,7 +50,8 @@ END_PROVIDER
   enddo
   if (N_det /= m) then
     print *,  N_det, m
-    stop 'Selectors_CASSD : N_det /= m'
+    print *, 'Selectors_CASSD : N_det /= m'
+    stop -1
   endif
 END_PROVIDER
 

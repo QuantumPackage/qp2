@@ -2,117 +2,150 @@ subroutine print_summary(e_,pt2_data,pt2_data_err,n_det_,n_configuration_,n_st,s
   use selection_types
   implicit none
   BEGIN_DOC
-  ! One row per state of the CIPSI table of the summary stream.
-  !
-  ! The header and the rule are printed on the first call; each call then
-  ! prints one row per state. The per-iteration record (Ndet, E, E+PT2,
-  ! E+RPT2, |PT2|) is written to the JSON document by
-  ! :c:func:`write_cipsi_json`; this table is for the human reader.
-  !
-  ! `it` counts the calls, so the iteration number stays right in the
-  ! extra-iteration block, which runs after the rolling window `N_iter` is
-  ! full (N_iter stops at N_iter_max = 8).
-  !
-  ! E_var is the variational energy of the state, the E term of E+PT2.
-  ! dE+PT2 is the difference with the same state at the previous call, `--`
-  ! when there is none. t(s) is the elapsed wall time of the run, printed on
-  ! the state-1 row only.
-  !
-  ! With several states a blank line separates the blocks of consecutive
-  ! iterations, so one iteration reads as one group; single-state runs have
-  ! one row per iteration and stay packed.
+! Print the full CIPSI summary for one valid iteration.
   END_DOC
 
   integer, intent(in)            :: n_det_, n_configuration_, n_st
   double precision, intent(in)   :: e_(n_st), s2_(n_st)
   type(pt2_type)  , intent(in)   :: pt2_data, pt2_data_err
+  integer                        :: i, k
+  integer                        :: N_states_p
+  integer, allocatable           :: irlab(:), irdom(:)
+  double precision, allocatable  :: irpur(:)
+  logical                        :: have_irr, impure
+  logical, external              :: pg_state_irreps_psi
+  character*(9)                  :: pt2_string
+  character*(512)                :: fmt
+  character*(13)                 :: raw13
+  character*(14)                 :: clab
 
-  integer                        :: k, N_states_p
-  integer, save                  :: it = 0
-  integer, save                  :: prev_n = -1
-  double precision, allocatable, save :: ept2_prev(:)
-  logical, allocatable, save     :: prev_ok(:)
-  double precision               :: ept2, wt
-  character*(14)                 :: de14
-  character*(9)                  :: t9
+  if (do_pt2) then
+    pt2_string = '        '
+  else
+    pt2_string = '(approx)'
+  endif
 
-  N_states_p = min(n_det_,n_st)
+  N_states_p = min(N_det_,n_st)
   if (N_states_p < 1) return
 
-  it = it + 1
-
-  if (prev_n /= n_st) then
-    if (allocated(ept2_prev)) deallocate(ept2_prev)
-    if (allocated(prev_ok)) deallocate(prev_ok)
-    allocate(ept2_prev(max(n_st,1)), prev_ok(max(n_st,1)))
-    ept2_prev = 0.d0
-    prev_ok = .false.
-    prev_n = n_st
+  allocate(irlab(N_states_p), irdom(N_states_p), irpur(N_states_p))
+  have_irr = pg_state_irreps_psi(N_states_p, irlab, irdom, irpur)
+  impure = .false.
+  if (have_irr) then
+    do k = 1, N_states_p
+      if (irlab(k) == 0) impure = .true.
+    enddo
   endif
 
-  if (it == 1) then
-    if (n_st > 1) write(6,'(A)') ''
-    write(6,'(A)') '  CIPSI'
-    if (n_st > 1) then
-      write(6,'(A)') '    it  S    N_det           E_var' //      &
-                     '           E+PT2        dE+PT2     t(s)'
-    else
-      write(6,'(A)') '    it    N_det           E_var' //      &
-                     '           E+PT2        dE+PT2     t(s)'
+  print *, ''
+  print '(A,I12)',  'Summary at N_det = ', N_det_
+  print '(A)',      '-----------------------------------'
+  print *, ''
+
+  write(fmt,*) '(''# ============'',', N_states_p, '(1X,''=============================''))'
+  write(*,fmt)
+  write(fmt,*) '(13X,', N_states_p, '(6X,A7,1X,I6,10X))'
+  write(*,fmt) ('State',k, k=1,N_states_p)
+  write(fmt,*) '(''# ============'',', N_states_p, '(1X,''=============================''))'
+  write(*,fmt)
+  if (have_irr) then
+    ! One 30-wide field per state, the width of the numeric columns above
+    ! and below it. Both strings go through a full-length buffer: an Aw
+    ! edit descriptor right-justifies a shorter literal, and the label
+    ! must sit on the left edge of its field.
+    raw13 = '# Irrep'
+    write(*,'(A13)',advance='no') raw13
+    do k = 1, N_states_p
+      clab = ' '
+      if (irlab(k) > 0) then
+        clab = trim(adjustl(pg_irrep_name(irlab(k))))
+      else if (irdom(k) > 0) then
+        clab = trim(adjustl(pg_irrep_name(irdom(k))))
+      endif
+      write(*,'(1X,A14,15X)',advance='no') clab
+    enddo
+    write(*,*)
+    ! When a state has no definite irrep, name its dominant one above and
+    ! say here how much weight it carries. Pure states keep the historical
+    ! single row.
+    if (impure) then
+      raw13 = '# Purity'
+      write(*,'(A13)',advance='no') raw13
+      do k = 1, N_states_p
+        write(clab,'(F14.4)') irpur(k)
+        write(*,'(1X,A14,15X)',advance='no') clab
+      enddo
+      write(*,*)
     endif
-    call print_cipsi_rule(n_st)
-  else
-    ! One blank line between the state blocks of consecutive iterations,
-    ! so a multi-state table reads as groups. Single-state runs stay packed.
-    if (n_st > 1) write(6,'(A)') ''
   endif
+  write(fmt,*) '(A13,', N_states_p, '(1X,F14.8,15X))'
+  write(*,fmt) '# E          ', e_(1:N_states_p)
+  if (N_states_p > 1) then
+    write(*,fmt) '# Excit. (au)', e_(1:N_states_p)-e_(1)
+    write(*,fmt) '# Excit. (eV)', (e_(1:N_states_p)-e_(1))*27.211396641308d0
+  endif
+  write(fmt,*) '(A13,', 2*N_states_p, '(1X,F14.8))'
+  write(*,fmt) '# PT2 '//pt2_string, (pt2_data % pt2(k), pt2_data_err % pt2(k), k=1,N_states_p)
+  write(*,fmt) '# rPT2'//pt2_string, (pt2_data % rpt2(k), pt2_data_err % rpt2(k), k=1,N_states_p)
+  write(*,'(A)') '#'
+  write(*,fmt) '# E+PT2      ', (e_(k)+pt2_data % pt2(k),pt2_data_err % pt2(k), k=1,N_states_p)
+  write(*,fmt) '# E+rPT2     ', (e_(k)+pt2_data % rpt2(k),pt2_data_err % rpt2(k), k=1,N_states_p)
+  if (N_states_p > 1) then
+    write(*,fmt) '# Excit. (au)', ( (e_(k)+pt2_data % pt2(k)-e_(1)-pt2_data % pt2(1)), &
+      dsqrt(pt2_data_err % pt2(k)*pt2_data_err % pt2(k)+pt2_data_err % pt2(1)*pt2_data_err % pt2(1)), k=1,N_states_p)
+    write(*,fmt) '# Excit. (eV)', ( (e_(k)+pt2_data % pt2(k)-e_(1)-pt2_data % pt2(1))*27.211396641308d0, &
+      dsqrt(pt2_data_err % pt2(k)*pt2_data_err % pt2(k)+pt2_data_err % pt2(1)*pt2_data_err % pt2(1))*27.211396641308d0, k=1,N_states_p)
+  endif
+  write(fmt,*) '(''# ============'',', N_states_p, '(1X,''=============================''))'
+  write(*,fmt)
+  print *,  ''
 
-  call wall_time(wt)
-
-  do k = 1, N_states_p
-    ept2 = e_(k) + pt2_data % pt2(k)
-
-    if (prev_ok(k)) then
-      write(de14,'(SP,F14.8)') ept2 - ept2_prev(k)
-    else
-      de14 = '            --'
+  print *,  'N_det             = ', N_det_
+  print *,  'N_states          = ', n_st
+  if (s2_eig) then
+    print *,  'N_cfg             = ', N_configuration_
+    if (csf_based) then
+      print *,  'N_csf             = ', N_csf
     endif
+  endif
+  print *,  ''
 
-    if (k == 1) then
-      write(t9,'(F9.1)') wt - human_t0
-    else
-      t9 = '         '
+  do k=1, N_states_p
+    print*,'* State ',k
+    print *,  '< S^2 >         = ', s2_(k)
+    print *,  'E               = ', e_(k)
+    print *,  'Variance        = ', pt2_data % variance(k), ' +/- ', pt2_data_err % variance(k)
+    if(dabs(pt2_data % overlap(k,k)).gt.0.d0)then
+     print *,  'PT norm         = ', dsqrt(pt2_data % overlap(k,k)), ' +/- ', 0.5d0*dsqrt(pt2_data % overlap(k,k)) * pt2_data_err % overlap(k,k) / (pt2_data % overlap(k,k))
     endif
-
-    if (n_st > 1) then
-      write(6,'(1X,I5,I3,I9,F16.8,F16.8,A,A)') it, k, n_det_, e_(k), &
-        ept2, de14, t9
-    else
-      write(6,'(1X,I5,I9,F16.8,F16.8,A,A)') it, n_det_, e_(k), ept2, &
-        de14, t9
-    endif
-
-    ept2_prev(k) = ept2
-    prev_ok(k) = .true.
+    print *,  'PT2             = ', pt2_data % pt2(k), ' +/- ', pt2_data_err % pt2(k)
+    print *,  'rPT2            = ', pt2_data % rpt2(k), ' +/- ', pt2_data_err % rpt2(k)
+    print *,  'E+PT2 '//pt2_string//' = ', e_(k)+pt2_data % pt2(k), ' +/- ', pt2_data_err % pt2(k)
+    print *,  'E+rPT2'//pt2_string//' = ', e_(k)+pt2_data % rpt2(k), ' +/- ', pt2_data_err % rpt2(k)
+    print *,  ''
   enddo
 
-end subroutine
-
-subroutine print_cipsi_rule(n_st)
-  implicit none
-  BEGIN_DOC
-  ! Rule of the CIPSI table of the summary stream.
-  !
-  ! The header rule and the rule that closes the table have the width of one
-  ! row of :c:func:`print_summary`, so the two cannot drift apart.
-  END_DOC
-  integer, intent(in) :: n_st
-  integer, parameter :: w_multi = 73, w_single = 70
-
-  if (n_st > 1) then
-    write(6,'(A)') repeat('-',w_multi)
-  else
-    write(6,'(A)') repeat('-',w_single)
+  print *,  '-----'
+  if(n_st.gt.1)then
+    print *, 'Variational Energy difference (au | eV)'
+    do i=2, N_states_p
+      print*,'Delta E = ', (e_(i) - e_(1)), &
+        (e_(i) - e_(1)) * 27.211396641308d0
+    enddo
+    print *,  '-----'
+    print*, 'Variational + perturbative Energy difference (au | eV)'
+    do i=2, N_states_p
+      print*,'Delta E = ', (e_(i)+ pt2_data % pt2(i) - (e_(1) + pt2_data % pt2(1))), &
+        (e_(i)+ pt2_data % pt2(i) - (e_(1) + pt2_data % pt2(1))) * 27.211396641308d0
+    enddo
+    print *,  '-----'
+    print*, 'Variational + renormalized perturbative Energy difference (au | eV)'
+    do i=2, N_states_p
+      print*,'Delta E = ', (e_(i)+ pt2_data % rpt2(i) - (e_(1) + pt2_data % rpt2(1))), &
+        (e_(i)+ pt2_data % rpt2(i) - (e_(1) + pt2_data % rpt2(1))) * 27.211396641308d0
+    enddo
   endif
+
+  deallocate(irlab, irdom, irpur)
 
 end subroutine

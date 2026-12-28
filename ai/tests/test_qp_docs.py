@@ -1,6 +1,7 @@
 """Tests for ai/bin/qp_docs.py (stdlib unittest, temp corpus built from
 ai/tests/testdata/*.rst)."""
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -16,6 +17,13 @@ TESTDATA = HERE.parent / "testdata"
 ALPHA = (TESTDATA / "alpha.rst").read_text(encoding="utf-8")
 BETA = (TESTDATA / "beta.rst").read_text(encoding="utf-8")
 GAMMA = (TESTDATA / "gamma.rst").read_text(encoding="utf-8")
+
+
+def load_qp_docs(name, path=QP_DOCS):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class QpDocsTest(unittest.TestCase):
@@ -147,6 +155,100 @@ class QpDocsTest(unittest.TestCase):
         db = self.root / "share" / "ai" / "qp_docs.db"
         self.assertTrue(db.is_file())
         self.assertIn(str(db), proc.stdout)
+
+
+class QpDocsInternalsTest(unittest.TestCase):
+    def test_tool_and_schema_changes_invalidate_the_index(self):
+        original = load_qp_docs("qp_docs_original_test")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            doc = root / "docs" / "source" / "alpha.rst"
+            doc.parent.mkdir(parents=True)
+            doc.write_text(
+                "Alpha\n=====\n\nA zebra crossing appears here.\n",
+                encoding="utf-8")
+            db = root / "share" / "ai" / "qp_docs.db"
+            files = original.corpus_files(root)
+            original.rebuild(root, db, files)
+
+            # An unchanged tool and corpus reuse the existing database.
+            con = original.connect(db)
+            con.execute("INSERT INTO meta(key, value) VALUES ('sentinel', 'keep')")
+            con.commit()
+            con.close()
+            con, _ = original.open_index(root, db, False)
+            self.assertIsNotNone(con.execute(
+                "SELECT value FROM meta WHERE key='sentinel'").fetchone())
+            con.close()
+
+            tool = root / "tool" / "qp_docs.py"
+            tool.parent.mkdir()
+            source = QP_DOCS.read_text(encoding="utf-8")
+            changed = source.replace(
+                "len(text.split()) >= 4", "len(text.split()) >= 100")
+            self.assertNotEqual(changed, source)
+            tool.write_text(changed, encoding="utf-8")
+            updated = load_qp_docs("qp_docs_updated_test", tool)
+            con, _ = updated.open_index(root, db, False)
+            self.assertEqual(con.execute(
+                "SELECT COUNT(*) FROM chunks").fetchone()[0], 0)
+            con.close()
+
+            # A schema-only mismatch also forces reconstruction.
+            con = updated.connect(db)
+            con.execute("UPDATE meta SET value='old' WHERE key='schema'")
+            con.commit()
+            con.close()
+            con, _ = updated.open_index(root, db, False)
+            self.assertEqual(con.execute(
+                "SELECT value FROM meta WHERE key='schema'").fetchone()[0],
+                str(updated.INDEX_SCHEMA_VERSION))
+            con.close()
+
+            self.assertNotEqual(
+                original.fingerprint(files),
+                original.fingerprint([(doc, "module-readme")]))
+
+    def test_overlined_titles_and_adornment_controls(self):
+        qp_docs = load_qp_docs("qp_docs_rst_test")
+        text = """=====
+Title
+=====
+
+Intro words are here.
+
+Section
+-------
+
+Section words are here.
+"""
+        sections = qp_docs.split_sections_rst(text)
+        self.assertEqual([section[0] for section in sections],
+                         ["Title", "Title > Section"])
+
+        mismatched = """=====
+Title
+-----
+
+Body words are here.
+"""
+        self.assertEqual(
+            {section[0] for section in qp_docs.split_sections_rst(mismatched)},
+            {"(introduction)"})
+        underline_only = "Title\n=====\n\nBody words are here.\n"
+        self.assertEqual(
+            [section[0] for section in
+             qp_docs.split_sections_rst(underline_only)], ["Title"])
+
+        for relative, document_title in (
+                ("programmers_guide/ezfio.rst", "EZFIO"),
+                ("programmers_guide/rust_tooling.rst", "The Rust tool layer")):
+            text = (REPO / "docs" / "source" / relative).read_text(
+                encoding="utf-8")
+            titles = {section[0] for section in qp_docs.split_sections_rst(text)}
+            self.assertIn(document_title, titles)
+            self.assertTrue(any(title.startswith(document_title + " >")
+                                for title in titles), relative)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,39 @@ import configparser
 from module_handler import get_binaries
 
 
+def plugin_inventory(qp_root):
+  """Return plugin-owned module and program page basenames.
+
+  Installed plugins are symlinks under src/, which the core generator skips.
+  Inspect the plugin sources directly so their tracked pages are not mistaken
+  for orphaned core pages during pruning.
+  """
+  modules = set()
+  programs = set()
+  plugin_root = os.path.join(qp_root, 'plugins')
+  if not os.path.isdir(plugin_root):
+    return modules, programs
+  for root, dirs, files in os.walk(plugin_root):
+    dirs[:] = sorted(d for d in dirs
+                     if d not in ('IRPF90_temp', 'IRPF90_man'))
+    if 'NEED' in files:
+      modules.add(os.path.basename(root).lower())
+    if any(name.endswith('.irp.f') for name in files):
+      programs.update(os.path.basename(binary)
+                      for binary, _program in get_binaries(root))
+  return modules, programs
+
+
+def write_rst(path, lines):
+  """Write RST without generator-introduced trailing whitespace."""
+  text = "\n".join(lines)
+  cleaned = "\n".join(line.rstrip() for line in text.splitlines())
+  if text.endswith("\n"):
+    cleaned += "\n"
+  with open(path, 'w') as f:
+    f.write(cleaned)
+
+
 def generate_modules(abs_module, entities, local_entities=None):
   """Generates the doc for modules. local_entities is the entity dict read
      from the module's own IRPF90_man (built modules); when it is None the
@@ -16,8 +49,9 @@ def generate_modules(abs_module, entities, local_entities=None):
   MODULE = os.path.split(abs_module)[-1]
   module = MODULE.lower()
   if module == "dummy":
-    return
+    return set()
 
+  generated_programs = set()
   readme_file = os.path.join(abs_module, 'README.rst')
   if os.path.exists(readme_file):
     with open(readme_file, 'r') as f:
@@ -64,10 +98,8 @@ def generate_modules(abs_module, entities, local_entities=None):
             elif e["type"] == 'p':
                 providers.append(e)
 
-  # Sorted: get_binaries greps the module directory, so its order is the
-  # filesystem's (APFS and ext4 differ), and the Programs list is emitted
-  # in this order -- an unsorted list makes the generated pages depend on
-  # the machine that ran the generator.
+  # Sort explicitly: directory iteration order differs between filesystems,
+  # and the Programs list must not depend on the machine that ran the generator.
   progs = sorted(get_binaries(abs_module),
                  key=lambda p: os.path.basename(p[0]))
   binaries = [os.path.basename(p[0]) for p in progs]
@@ -102,8 +134,7 @@ you probably did not run ninja at the root."%
         rst += [p["rst"]]
 
   rst_file = os.path.join('modules', module+".rst")
-  with open(rst_file,'w') as f: 
-      f.write(" \n".join(rst))
+  write_rst(rst_file, rst)
 
   for binary, prog in progs:
     p = subroutines.get(prog.lower())
@@ -112,11 +143,13 @@ you probably did not run ninja at the root."%
     b = os.path.basename(binary)
     rst = [".. _%s:"%(b), "", 
            ".. program:: %s"%(b), "", 
-           "="*len(b), b, "="*len(b), "", ""]
+           "="*max(len(b)+1, 8), b, "="*max(len(b)+1, 8), "", ""]
     rst += [line[3:] for line in p["rst"].splitlines()[8:]]
     rst_file = os.path.join('programs', b+".rst")
-    with open(rst_file,'w') as f: 
-        f.write(" \n".join(rst))
+    write_rst(rst_file, rst)
+    generated_programs.add(b)
+
+  return generated_programs
 
 
 
@@ -211,39 +244,38 @@ def generate_index(entities):
 
   rst_file = os.path.join('programmers_guide','index_providers.rst')
 
-  with open(rst_file,'w') as f: 
-    rst = [ "Index of Providers", 
-            "------------------", 
-            "",
-            ".. hlist::",
-            ""]
+  rst = [ "Index of Providers",
+          "------------------",
+          "",
+          ".. hlist::",
+          ""]
 
-    for e in sorted(entities.keys()):
-        e = entities[e]
-        # Entities declared in the auto-generated ezfio_interface.irp.f are
-        # not documented here: they are the EZFIO parameters of their module
-        # and are rendered from EZFIO.cfg in the module page.
-        if e.get("file") == "ezfio_interface.irp.f":
-            continue
-        if e["type"] == 'p':
-            rst.append("    * :c:data:`%s`" % (e["name"]))
+  for e in sorted(entities.keys()):
+      e = entities[e]
+      # Entities declared in the auto-generated ezfio_interface.irp.f are
+      # not documented here: they are the EZFIO parameters of their module
+      # and are rendered from EZFIO.cfg in the module page.
+      if e.get("file") == "ezfio_interface.irp.f":
+          continue
+      if e["type"] == 'p':
+          rst.append("    * :c:data:`%s`" % (e["name"]))
 
-    rst += [ "","",
-             "Index of Subroutines/Functions", 
-             "------------------------------", 
-             "",
-             ".. hlist::",
-             "" ]
+  rst += [ "","",
+           "Index of Subroutines/Functions",
+           "------------------------------",
+           "",
+           ".. hlist::",
+           "" ]
 
-    for e in sorted(entities.keys()):
-        e = entities[e]
-        if e.get("file") == "ezfio_interface.irp.f":
-            continue
-        if e["type"] == 's':
-            rst.append("    * :c:func:`%s`" % (e["name"]))
+  for e in sorted(entities.keys()):
+      e = entities[e]
+      if e.get("file") == "ezfio_interface.irp.f":
+          continue
+      if e["type"] == 's':
+          rst.append("    * :c:func:`%s`" % (e["name"]))
 
-    rst.append("\n")
-    f.write(" \n".join(rst))
+  rst.append("\n")
+  write_rst(rst_file, rst)
 
 
 
@@ -277,6 +309,7 @@ def main():
               if isinstance(e.get("module"), str))
 
   generated_modules = set()
+  generated_programs = set()
   # Pages that must survive the prune even though this run did not
   # regenerate them. Two cases, both legitimate:
   #   * a module directory that is a symlink (an installed plugin) is
@@ -297,7 +330,8 @@ def main():
     base = os.path.basename(abs_module).lower()
     if os.path.exists( os.path.join(abs_module, "README.rst") ) \
        or base in owned:
-        generate_modules(abs_module,entities,local_entities.get(base))
+        generated_programs.update(
+            generate_modules(abs_module,entities,local_entities.get(base)))
         generated_modules.add(base)
 
   plugins_dir = os.path.join(QP_ROOT, "plugins", "local")
@@ -306,17 +340,28 @@ def main():
       if os.path.isdir(os.path.join(plugins_dir, name)):
         protected_modules.add(name.lower())
 
+  plugin_modules, plugin_programs = plugin_inventory(QP_ROOT)
+
   # Prune module pages for modules that no longer exist in src/ (renamed or
   # merged). generate_modules only overwrites the pages it generates, so a
   # page for a vanished module would otherwise persist forever and keep
   # emitting its stale C-domain declarations. Pages listed in
-  # protected_modules belong to modules that exist but were not examined.
+  # protected_modules belong to modules that exist but were not examined;
+  # plugin_modules are inventoried recursively below plugins/.
   moddir = os.path.join('modules')
   if os.path.isdir(moddir):
     for page in sorted(os.listdir(moddir)):
-      if page.endswith('.rst') and page[:-4] not in generated_modules \
-         and page[:-4] not in protected_modules:
+      if (page.endswith('.rst') and page[:-4] not in generated_modules
+          and page[:-4] not in protected_modules
+          and page[:-4] not in plugin_modules):
         os.remove(os.path.join(moddir, page))
+
+  progdir = os.path.join('programs')
+  if os.path.isdir(progdir):
+    for page in sorted(os.listdir(progdir)):
+      if (page.endswith('.rst') and page[:-4] not in generated_programs
+          and page[:-4] not in plugin_programs):
+        os.remove(os.path.join(progdir, page))
 
   generate_index(entities)
 

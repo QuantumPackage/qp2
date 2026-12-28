@@ -1,9 +1,9 @@
-.. _module_libcint_ao_integrals: 
- 
-.. program:: libcint_ao_integrals 
- 
-.. default-role:: option 
- 
+.. _module_libcint_ao_integrals:
+
+.. program:: libcint_ao_integrals
+
+.. default-role:: option
+
 ====================
 libcint_ao_integrals
 ====================
@@ -78,12 +78,12 @@ compared: the two must agree to :math:`10^{-10}` absolute for the
 overlaps (QP's built-in overlap has a hard-coded :math:`10^{-10}` floor
 when a primitive pair underflows) and :math:`10^{-11}` for the other
 operators.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: int libcint_atm
 
 
@@ -97,7 +97,7 @@ Providers
 
 
     libcint description of the |AO| basis.
-    
+
     - `atm` has one point-charge entry per nucleus;
     - `bas` has one shell per |QP| shell, with `NCTR_OF = 1`;
     - `env` holds the coordinates, the exponents and the contraction
@@ -132,7 +132,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`libcint_env_lr`
 
- 
+
 .. c:var:: bool libcint_available
 
 
@@ -140,7 +140,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: libcint_available	
+        logical	:: libcint_available
 
 
     True if the |AO| basis and the operators it is used with can be
@@ -185,7 +185,7 @@ Providers
        * :c:data:`libcint_nuc_available`
        * :c:data:`use_libcint_effective`
 
- 
+
 .. c:var:: int libcint_bas
 
 
@@ -199,7 +199,7 @@ Providers
 
 
     libcint description of the |AO| basis.
-    
+
     - `atm` has one point-charge entry per nucleus;
     - `bas` has one shell per |QP| shell, with `NCTR_OF = 1`;
     - `env` holds the coordinates, the exponents and the contraction
@@ -234,7 +234,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`libcint_env_lr`
 
- 
+
 .. c:var:: double libcint_env
 
 
@@ -248,7 +248,7 @@ Providers
 
 
     libcint description of the |AO| basis.
-    
+
     - `atm` has one point-charge entry per nucleus;
     - `bas` has one shell per |QP| shell, with `NCTR_OF = 1`;
     - `env` holds the coordinates, the exponents and the contraction
@@ -283,7 +283,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`libcint_env_lr`
 
- 
+
 .. c:var:: double libcint_env_lr
 
 
@@ -313,7 +313,7 @@ Providers
 
        * :c:data:`libcint_available`
 
- 
+
 .. c:var:: int libcint_natm
 
 
@@ -321,7 +321,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: libcint_natm	
+        integer	:: libcint_natm
 
 
     Number of entries in the :c:data:`libcint_atm` table, i.e. the number
@@ -335,7 +335,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int libcint_nbas
 
 
@@ -343,7 +343,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: libcint_nbas	
+        integer	:: libcint_nbas
 
 
     Number of entries in the :c:data:`libcint_bas` table, i.e. the number
@@ -357,7 +357,7 @@ Providers
        * :c:data:`shell_num`
 
 
- 
+
 .. c:var:: int libcint_nenv
 
 
@@ -365,7 +365,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: libcint_nenv	
+        integer	:: libcint_nenv
 
 
     Size of the :c:data:`env` array passed to libcint: 20 header slots,
@@ -388,7 +388,7 @@ Providers
        * :c:data:`libcint_atm`
        * :c:data:`libcint_env_lr`
 
- 
+
 .. c:var:: bool libcint_nuc_available
 
 
@@ -396,7 +396,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: libcint_nuc_available	
+        logical	:: libcint_nuc_available
 
 
 
@@ -418,7 +418,7 @@ Providers
 
        * :c:data:`ao_integrals_n_e`
 
- 
+
 .. c:var:: double libcint_scale
 
 
@@ -450,7 +450,7 @@ Providers
 
        * :c:data:`libcint_available`
 
- 
+
 .. c:var:: bool use_libcint_effective
 
 
@@ -458,7 +458,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: use_libcint_effective	
+        logical	:: use_libcint_effective
 
 
     :c:data:`use_libcint` restricted to the cases libcint can handle.
@@ -484,11 +484,11 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`cholesky_ao_num`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void libcint_ao_kinetic(void)
 
 
@@ -522,7 +522,7 @@ Subroutines / functions
 
        * :c:func:`libcint_ao_one_e`
 
- 
+
 .. c:function:: void libcint_ao_nuc(void)
 
 
@@ -556,7 +556,7 @@ Subroutines / functions
 
        * :c:func:`libcint_ao_one_e`
 
- 
+
 .. c:function:: void libcint_ao_one_e(void)
 
 
@@ -598,7 +598,7 @@ Subroutines / functions
        * :c:func:`libcint_ao_nuc`
        * :c:func:`libcint_ao_overlap`
 
- 
+
 .. c:function:: void libcint_ao_overlap(void)
 
 
@@ -632,7 +632,7 @@ Subroutines / functions
 
        * :c:func:`libcint_ao_one_e`
 
- 
+
 .. c:function:: void libcint_ao_two_e_integral(void)
 
 

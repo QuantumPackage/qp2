@@ -4,6 +4,11 @@
 
 ** Changes
 
+  - TC numeric integrals: lower memory peak (grid arrays no longer duplicated,
+    second grid treated by blocks, AO to MO transformation in place,
+    normal-ordered two-body term by batches, buffers of at most 4 GB)
+  - AO Cholesky decomposition: no endless loop when more than half of
+    qp_max_mem is already used
   - The build system is now GNU make by default: ~./configure -c <cfg>~
     generates the Makefiles (~config/Makefile~ and one ~Makefile~ per
     module) and the build command is ~make~.  The previous ninja build
@@ -43,18 +48,15 @@
     are read at run time (the ~QP_GIT_MESSAGE~, ~QP_GIT_DATE~ and
     ~QP_GIT_SHA1~ variables override them). A tree that is not a git
     checkout prints ~unknown~.
-  - The standard output of the programs launched by ~qp_run~ is now a
-    short human summary: a one-line banner, the SCF table, the CIPSI
-    table, the extrapolation tables and a final box with the energies.
-    The CIPSI table gained a ~E_var~ column (the variational energy of
-    the row's ~E+PT2~) and, when several states are computed, a blank
-    line between the blocks of consecutive iterations.  Single-state
-    runs keep the compact table.
-    The legacy provenance dump (time stamps, memory figures, integral
-    and Davidson traces) is suppressed by a single ~human_quiet~ gate
-    and restored by ~QP_VERBOSE=1~.  A machine-readable line
-    (~# Ndet,E,E+PT2,E+RPT2,absPT2=~, or ~# S,Ndet,...~ with several
-    states) follows each CIPSI row for the analysis scripts.
+  - Program standard output again provides the full QP2-style SCF, CIPSI
+    and Davidson traces, including per-iteration CIPSI extrapolation tables.
+    Compact final boxes and the ~human_quiet~ / ~QP_VERBOSE~ suppression
+    gates are retired.
+  - JSON result iterations are committed as atomic generations with run
+    status, stop reason and commit metadata.  The new ~qp_summary~ command
+    reads complete snapshots in text, JSON or JSONL form; its ~-o~ output
+    option atomically publishes a new file without replacing an existing
+    destination.
   - The CIPSI/MRCI selected spaces at the default threshold may differ
     from the pre-removal release: the old distributed selection merged
     the worker contributions in arrival order, so its result was
@@ -73,6 +75,14 @@
     with casts at the boundary.  Energies are unchanged on the
     verification suite: bit-identical on the deterministic replay,
     within the statistical error bar on the stochastic PT2.
+  - ~scf_utils/max_dim_diis~ now rejects non-positive values before DIIS ring
+    allocation (#464).
+  - Davidson gained an opt-in stored-Hamiltonian cache through
+    ~davidson_keywords/store_h~, ~store_h_file~ and ~store_h_io~.
+    It supports both integral representations and buffered, mmap and
+    direct replay, with reuse restricted to the current Davidson call.
+    The experimental ~distributed_davidson~ keyword and its chunked
+    dispatchers were removed.
 
 * Version 2.3
 
@@ -82,6 +92,13 @@
     code; the engine is selected by the new ~use_libcint~ EZFIO keyword
     of the ~ao_basis~ group, which defaults to ~True~ (install the library
     with ~./configure -i libcint~)
+  - TC-SCF: the three-electron term enters both the energy and the Fock
+    matrix whenever it is in the Hamiltonian (also with normal ordering)
+  - TC numeric integrals: correct path for position-dependent mu(r) and
+    one-body Jastrow factors
+  - TC-SCF: rounding errors no longer prevent the balancing of the norms of the
+    left and right orbitals ("balancing skipped, status = 6")
+  - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml
   - Configure adapted for ARM

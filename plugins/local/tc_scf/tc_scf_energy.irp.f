@@ -1,3 +1,24 @@
+! ---
+
+BEGIN_PROVIDER [logical, tc_scf_three_e]
+
+  BEGIN_DOC
+  ! If |true|, the three-electron term of the TC Hamiltonian is part of
+  ! the functional made stationary by TC-SCF, i.e. both of the energy
+  ! (TC_HF_three_e_energy = noL_0e) and of the Fock matrix (fock_3e_mo).
+  !
+  ! It is the case whenever the Hamiltonian used afterwards contains it,
+  ! explicitly (three_body_h_tc) or through normal ordering
+  ! (noL_standard): for a single determinant both give the same energy,
+  ! so the same orbitals.
+  END_DOC
+
+  implicit none
+
+  tc_scf_three_e = three_body_h_tc .or. noL_standard
+
+END_PROVIDER
+
 
  BEGIN_PROVIDER [double precision, TC_HF_energy        ]
 &BEGIN_PROVIDER [double precision, TC_HF_one_e_energy  ]
@@ -40,10 +61,10 @@
    enddo
   endif
 
-  if((three_body_h_tc .eqv. .False.) .and. (.not. noL_standard)) then
-    TC_HF_three_e_energy = 0.d0
-  else
+  if(tc_scf_three_e) then
     TC_HF_three_e_energy = noL_0e
+  else
+    TC_HF_three_e_energy = 0.d0
   endif
 
   TC_HF_energy += TC_HF_one_e_energy + TC_HF_two_e_energy + TC_HF_three_e_energy

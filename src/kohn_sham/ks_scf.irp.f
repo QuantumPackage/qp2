@@ -87,9 +87,12 @@ subroutine run
 
   use bitmasks
   use sizet
+  use qp_json, only: json_add, json_finalize
   implicit none
 
   double precision               :: EHF
+  integer                        :: json_status
+  character(len=16)              :: scf_status, scf_reason
 
   call json_init('ks_scf')
 
@@ -99,10 +102,16 @@ subroutine run
 
 ! Choose SCF algorithm
 
-  call Roothaan_Hall_SCF
+  call Roothaan_Hall_SCF(scf_status, scf_reason)
+
+  call json_add('/results/ks/one_e_energy', one_e_energy)
+  call json_add('/results/ks/two_e_energy', two_e_energy)
+  call json_add('/results/ks/exchange_dft', e_exchange_dft)
+  call json_add('/results/ks/correlation_dft', e_correlation_dft)
 
   call pg_print_mo_energies(Fock_matrix_diag_mo, int(mo_num, size_t))
   call pg_report_mo_symmetry()
+  call json_finalize(scf_status, scf_reason, json_status)
 end
 
 

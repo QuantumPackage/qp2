@@ -51,6 +51,7 @@ program cisd
 end
 
 subroutine run
+  use qp_json, only: json_finalize
   implicit none
   BEGIN_DOC
   ! Builds the CISD space (H_apply_cisd, or H_apply_cisd_sym when
@@ -65,6 +66,10 @@ subroutine run
   ! Computational Chemistry, 2nd ed., sec. 4.10, eq. (4.70)).
   END_DOC
   integer                        :: i,k
+  integer                        :: json_status
+  logical                        :: ci_ok
+  logical, external              :: qp_stop
+  character(len=32)              :: cisd_status, cisd_reason
   double precision               :: cisdq(N_states), delta_e
   double precision,external      :: diag_h_mat_elem
 
@@ -75,6 +80,7 @@ subroutine run
   else
    call H_apply_cisd
   endif
+  ci_ok = CI_converged
   psi_coef = ci_eigenvectors
   SOFT_TOUCH psi_coef
   call save_wavefunction_truncated(save_threshold)
@@ -141,5 +147,17 @@ subroutine run
   endif
 
   call pg_print_state_irreps(CI_energy, CI_s2)
+
+  if (qp_stop()) then
+    cisd_status = 'stopped'
+    cisd_reason = 'qp_stop'
+  else if (ci_ok) then
+    cisd_status = 'completed'
+    cisd_reason = ''
+  else
+    cisd_status = 'failed'
+    cisd_reason = 'cisd_not_converged'
+  endif
+  call json_finalize(cisd_status, cisd_reason, json_status)
 
 end

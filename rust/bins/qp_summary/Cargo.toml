@@ -1,0 +1,13 @@
+[package]
+name = "qp_summary"
+description = "Compact on-demand summaries of QP3 JSON result documents"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap = { workspace = true }
+qp-json = { path = "../../crates/qp-json" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -132,9 +132,7 @@ Debug build (MODE: DEBUG)                                   gfortran_debug.cfg
 Pinned to gfortran-10, debug build                          gfortran10.cfg
 macOS (Homebrew gfortran), alpha                            gfortran_macos.cfg
 ARM Linux with the ARMPL BLAS                               gfortran_armpl.cfg
-ThreadSanitizer data-race debugging                         gfortran_avx_thread_sanitizer.cfg
 LLVM flang                                                  flang_avx.cfg
-NVIDIA HPC SDK (not recommended)                            nvfortran.cfg
 Intel Fortran (ifort) clusters (not recommended)            ifort_2019_*.cfg, ifort_2021_*.cfg
 Cray, GNU compilers                                         cray_gfortran.cfg
 Cray, Intel compilers                                       cray_intel.cfg
@@ -168,16 +166,12 @@ choosing a configuration file:
 The default :file:`gfortran.cfg` configuration works on any machine,
 but the performance of the resulting binaries is poor. The recommended
 setup for x86-64 machines is gfortran with Intel MKL
-(:file:`gfortran_mkl.cfg`). The Intel Fortran (:command:`ifx`) and
-NVIDIA Fortran (:command:`nvfortran`) configurations are not
-recommended: :command:`ifx` gives poor performance, and
-:command:`nvfortran` gave a bad experience in 2021 and has not been
-tested since.
+(:file:`gfortran_mkl.cfg`). The Intel Fortran compiler (:command:`ifx`) is
+not recommended: it gives poor performance.
 
-MPI is not encouraged by default. The :samp:`_mpi` configurations only
-accelerate very large CIPSI runs: the memory is not distributed across the
-nodes, and single-node runs are fully OpenMP. MPI runs with |qp| are
-exceptional, and reserved for a few particular use cases.
+Parallelism is single-node and OpenMP-based. Set :envvar:`OMP_NUM_THREADS`
+and the QP-specific thread variables described in the parallelism guide to
+match the available cores.
 
 Do not modify the shipped configuration files
 =============================================

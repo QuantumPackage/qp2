@@ -1,9 +1,9 @@
-.. _module_casscf_cipsi: 
- 
-.. program:: casscf_cipsi 
- 
-.. default-role:: option 
- 
+.. _module_casscf_cipsi:
+
+.. program:: casscf_cipsi
+
+.. default-role:: option
+
 ======
 casscf
 ======
@@ -15,7 +15,7 @@ Example of inputs for GROUND STATE calculations
 -----------------------------------------------
 NOTICE :: FOR EXCITED STATES CALCULATIONS SEE THE FILE "example_casscf_multistate.sh"
 
-a) Small active space : standard CASSCF 
+a) Small active space : standard CASSCF
 ---------------------------------------
 Let's do O2 (triplet) in aug-cc-pvdz with the following geometry (xyz format, Bohr units)
 2
@@ -23,136 +23,136 @@ Let's do O2 (triplet) in aug-cc-pvdz with the following geometry (xyz format, Bo
  O           0.0000000000        0.0000000000       -1.1408000000
  O           0.0000000000        0.0000000000        1.1408000000
 
-# Create the ezfio folder 
+# Create the ezfio folder
 qp create_ezfio -b aug-cc-pvdz O2.xyz -m 3 -a -o O2_avdz
 
-# Start with an ROHF guess 
+# Start with an ROHF guess
 qp run scf | tee ${EZFIO_FILE}.rohf.out
 
-# Get the ROHF energy for check 
+# Get the ROHF energy for check
 qp get hartree_fock energy # should be -149.4684509
 
-# Define the full valence active space: the two 1s are doubly occupied, the other 8 valence orbitals are active 
-# CASSCF(12e,10orb) 
+# Define the full valence active space: the two 1s are doubly occupied, the other 8 valence orbitals are active
+# CASSCF(12e,10orb)
 qp set_mo_class -c "[1-2]" -a "[3-10]" -v "[11-46]"
 
 # Specify that you want an near exact CASSCF, i.e. the CIPSI selection will stop at pt2_max = 10^-10
-qp set casscf_cipsi small_active_space True 
-# RUN THE CASSCF 
+qp set casscf_cipsi small_active_space True
+# RUN THE CASSCF
 qp run casscf | tee ${EZFIO_FILE}.casscf.out
 # you should find around -149.7243542
 
 
-b) Large active space : Exploit the selected CI in the active space 
+b) Large active space : Exploit the selected CI in the active space
 -------------------------------------------------------------------
 #Let us start from the small active space calculation orbitals and add another 10 virtuals: CASSCF(12e,20orb)
 qp set_mo_class -c "[1-2]" -a "[3-20]" -v "[21-46]"
-# As this active space is larger, you unset the small_active_space feature 
+# As this active space is larger, you unset the small_active_space feature
 qp set casscf_cipsi small_active_space False
 # As it is a large active space, the energy convergence thereshold is set to be 0.0001
 qp run casscf | tee ${EZFIO_FILE}.casscf_large.out
 # you should find around -149.9046
 
 
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Calculated Selected |FCI| energy
- 
- 
+
+
 .. option:: energy_pt2
- 
+
     Calculated |FCI| energy + |PT2|
- 
- 
+
+
 .. option:: state_following_casscf
- 
+
     If |true|, the CASSCF will try to follow the guess CI vector and orbitals
- 
+
     Default: False
- 
+
 .. option:: diag_hess_cas
- 
+
     If |true|, only the DIAGONAL part of the hessian is retained for the CASSCF
- 
+
     Default: False
- 
+
 .. option:: hess_cv_cv
- 
+
     If |true|, the core-virtual - core-virtual part of the hessian is computed
- 
+
     Default: True
- 
+
 .. option:: level_shift_casscf
- 
+
     Energy shift on the virtual MOs to improve SCF convergence
- 
+
     Default: 0.005
- 
+
 .. option:: fast_2rdm
- 
+
     If true, the two-rdm are computed with a fast algo
- 
+
     Default: True
- 
+
 .. option:: criterion_casscf
- 
+
     choice of the criterion for the convergence of the casscf: can be  energy  or  gradients  or e_pt2
- 
+
     Default: e_pt2
- 
+
 .. option:: thresh_casscf
- 
+
     Threshold on the convergence of the CASCF energy.
- 
+
     Default: 1.e-06
- 
+
 .. option:: pt2_min_casscf
- 
+
     Minimum value of the pt2_max parameter for the CIPSI in the CASSCF iterations.
- 
+
     Default: 1.e-04
- 
+
 .. option:: n_big_act_orb
- 
+
     Number of active orbitals from which the active space is considered as large, and therefore pt2_min_casscf is activated.
- 
+
     Default: 16
- 
+
 .. option:: adaptive_pt2_max
- 
+
     If |true|, the pt2_max value in the CIPSI iterations will automatically adapt, otherwise it is fixed at the value given in the EZFIO folder
- 
+
     Default: True
- 
+
 .. option:: small_active_space
- 
+
     If |true|, the pt2_max value in the CIPSI is set to 10-10 and will not change
- 
+
     Default: False
- 
+
 .. option:: act_mos_opt
- 
+
     If |true|, the active orbitals are also optimized variationally
- 
+
     Default: False
- 
- 
-Programs 
--------- 
- 
- * :ref:`casscf` 
- * :ref:`get_energy` 
- * :ref:`test_chol` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`casscf`
+ * :ref:`get_energy`
+ * :ref:`test_chol`
+
+Providers
+---------
+
 .. c:var:: bool bavard
 
 
@@ -160,7 +160,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: bavard	
+        logical	:: bavard
 
 
     Verbose output flag of the casscf_cipsi module. When set to
@@ -187,7 +187,7 @@ Providers
        * :c:data:`sxmatrix`
        * :c:data:`umat`
 
- 
+
 .. c:var:: double best_overlap_casscf
 
 
@@ -195,8 +195,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: best_vector_ovrlp_casscf	
-        double precision	:: best_overlap_casscf	
+        integer	:: best_vector_ovrlp_casscf
+        double precision	:: best_overlap_casscf
 
 
     Index of the eigenvector of the single-excitation matrix used for
@@ -221,7 +221,7 @@ Providers
        * :c:data:`energy_improvement`
        * :c:data:`neworbs`
 
- 
+
 .. c:var:: int best_vector_ovrlp_casscf
 
 
@@ -229,8 +229,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: best_vector_ovrlp_casscf	
-        double precision	:: best_overlap_casscf	
+        integer	:: best_vector_ovrlp_casscf
+        double precision	:: best_overlap_casscf
 
 
     Index of the eigenvector of the single-excitation matrix used for
@@ -255,7 +255,7 @@ Providers
        * :c:data:`energy_improvement`
        * :c:data:`neworbs`
 
- 
+
 .. c:var:: double bielec_pqxx_array
 
 
@@ -267,9 +267,9 @@ Providers
 
 
     WARNING !!! Old version !!! NOT USED ANYMORE IN THE PROGRAM !!! TOO BIG TO BE STORED ON LARGE SYSTEMS !!!
-    
+
     Replaced by the Cholesky-based function bielec_PQxx
-    
+
     bielec_PQxx_array : integral (pq|xx) with p,q arbitrary, x core or active
     indices are unshifted orbital numbers
 
@@ -303,7 +303,7 @@ Providers
 
        * :c:data:`bielec_pqxx_no_array`
 
- 
+
 .. c:var:: double bielec_pqxx_no_array
 
 
@@ -315,12 +315,12 @@ Providers
 
 
     WARNING !!! Old version !!! NOT USED ANYMORE IN THE PROGRAM !!! TOO BIG TO BE STORED ON LARGE SYSTEMS !!!
-    
+
     Replaced by the Cholesky-based function bielec_PQxx_no
-    
+
     integral (pq|xx) in the basis of natural MOs
     indices are unshifted orbital numbers
-    
+
 
     Needs:
 
@@ -336,7 +336,7 @@ Providers
        * :c:data:`natorbsci`
 
 
- 
+
 .. c:var:: double bielec_pxxq_array
 
 
@@ -348,9 +348,9 @@ Providers
 
 
     WARNING !!! Old version !!! NOT USED ANYMORE IN THE PROGRAM !!! TOO BIG TO BE STORED ON LARGE SYSTEMS !!!
-    
+
     Replaced by the Cholesky-based function bielec_PxxQ
-    
+
     bielec_PxxQ_array : integral (px|xq) with p,q arbitrary, x core or active
     indices are unshifted orbital numbers
 
@@ -378,7 +378,7 @@ Providers
 
        * :c:data:`bielec_pxxq_no_array`
 
- 
+
 .. c:var:: double bielec_pxxq_no_array
 
 
@@ -390,9 +390,9 @@ Providers
 
 
     WARNING !!! Old version !!! NOT USED ANYMORE IN THE PROGRAM !!! TOO BIG TO BE STORED ON LARGE SYSTEMS !!!
-    
+
     Replaced by the Cholesky-based function bielec_PxxQ_no
-    
+
     integral (px|xq) in the basis of natural MOs
     indices are unshifted orbital numbers
 
@@ -410,7 +410,7 @@ Providers
        * :c:data:`natorbsci`
 
 
- 
+
 .. c:var:: double bielecci
 
 
@@ -423,7 +423,7 @@ Providers
 
     bielecCI : integrals (tu|vp) with p arbitrary, tuv active
     index p runs over the whole basis, t,u,v only over the active orbitals
-    
+
     This array can be stored anyway. Ex: 50 active orbitals, 1500 MOs ==> 8x50^3x1500 = 1.5 Gb
 
     Needs:
@@ -445,7 +445,7 @@ Providers
        * :c:data:`bielecci_no`
        * :c:data:`etwo`
 
- 
+
 .. c:var:: double bielecci_no
 
 
@@ -458,7 +458,7 @@ Providers
 
     integrals (tu|vp) in the basis of natural MOs
     index p runs over the whole basis, t,u,v only over the active orbitals
-    
+
     This array can be stored anyway. Ex: 50 active orbitals, 1500 MOs ==> 8x50^3x1500 = 1.5 Gb
 
     Needs:
@@ -481,7 +481,7 @@ Providers
        * :c:data:`hessmat`
        * :c:data:`hessmat_peter`
 
- 
+
 .. c:var:: double cholesky_no_1_idx_transp
 
 
@@ -514,7 +514,7 @@ Providers
        * :c:data:`cholesky_no_2_idx_transp`
        * :c:data:`cholesky_no_total_transp`
 
- 
+
 .. c:var:: double cholesky_no_2_idx_transp
 
 
@@ -545,7 +545,7 @@ Providers
 
        * :c:data:`cholesky_no_total_transp`
 
- 
+
 .. c:var:: double cholesky_no_total_transp
 
 
@@ -586,7 +586,7 @@ Providers
        * :c:data:`hessmat`
        * :c:data:`hessmat_peter`
 
- 
+
 .. c:var:: double d0tu
 
 
@@ -617,7 +617,7 @@ Providers
        * :c:data:`etwo`
        * :c:data:`natorbsci`
 
- 
+
 .. c:var:: double d0tu_alpha_ao
 
 
@@ -656,7 +656,7 @@ Providers
 
        * :c:data:`mcscf_fock_alpha_ao`
 
- 
+
 .. c:var:: double d0tu_beta_ao
 
 
@@ -695,7 +695,7 @@ Providers
 
        * :c:data:`mcscf_fock_alpha_ao`
 
- 
+
 .. c:var:: int dim_n_max_overlap
 
 
@@ -704,8 +704,8 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: max_overlap	(nMonoEx)
-        integer	:: n_max_overlap	
-        integer	:: dim_n_max_overlap	
+        integer	:: n_max_overlap
+        integer	:: dim_n_max_overlap
 
 
     Monoexcitations whose |SXvector_lowest| component is
@@ -729,7 +729,7 @@ Providers
 
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: bool do_ddci
 
 
@@ -737,15 +737,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the CAS case, all those are always false except do_only_cas
 
 
- 
+
 .. c:var:: bool do_only_1h1p
 
 
@@ -753,15 +753,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the CAS case, all those are always false except do_only_cas
 
 
- 
+
 .. c:var:: bool do_only_cas
 
 
@@ -769,15 +769,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the CAS case, all those are always false except do_only_cas
 
 
- 
+
 .. c:var:: double ecore
 
 
@@ -785,13 +785,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -818,7 +818,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: double ecore_bis
 
 
@@ -826,13 +826,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -859,7 +859,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: double energy_improvement
 
 
@@ -867,7 +867,7 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: energy_improvement	
+        real*8	:: energy_improvement
 
 
     Predicted energy improvement of the next orbital update, an
@@ -885,7 +885,7 @@ Providers
        * :c:data:`sxeigenvec`
 
 
- 
+
 .. c:var:: double eone
 
 
@@ -893,13 +893,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -926,7 +926,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: double eone_bis
 
 
@@ -934,13 +934,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -967,7 +967,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: double etwo
 
 
@@ -975,13 +975,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -1008,7 +1008,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: double etwo_bis
 
 
@@ -1016,13 +1016,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -1049,7 +1049,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: double etwo_ter
 
 
@@ -1057,13 +1057,13 @@ Providers
 
     .. code:: fortran
 
-        real*8	:: etwo	
-        real*8	:: eone	
-        real*8	:: eone_bis	
-        real*8	:: etwo_bis	
-        real*8	:: etwo_ter	
-        real*8	:: ecore	
-        real*8	:: ecore_bis	
+        real*8	:: etwo
+        real*8	:: eone
+        real*8	:: eone_bis
+        real*8	:: etwo_bis
+        real*8	:: etwo_ter
+        real*8	:: ecore
+        real*8	:: ecore_bis
 
 
     Active-space two-electron energy: sum over active t,u,v,x
@@ -1090,7 +1090,7 @@ Providers
        * :c:data:`p0tuvx`
 
 
- 
+
 .. c:var:: int excit
 
 
@@ -1136,7 +1136,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: char excit_class
 
 
@@ -1182,7 +1182,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: double fapq
 
 
@@ -1195,10 +1195,10 @@ Providers
 
     the active active Fock matrix, in molecular orbitals
     we create them in MOs, quite expensive
-    
+
     for an implementation in AOs we need first the natural orbitals
     for forming an active density matrix in AOs
-    
+
 
     Needs:
 
@@ -1223,7 +1223,7 @@ Providers
        * :c:data:`hessmat`
        * :c:data:`hessmat_peter`
 
- 
+
 .. c:var:: double fipq
 
 
@@ -1259,7 +1259,7 @@ Providers
        * :c:data:`hessmat`
        * :c:data:`hessmat_peter`
 
- 
+
 .. c:var:: double gradvec2
 
 
@@ -1268,7 +1268,7 @@ Providers
     .. code:: fortran
 
         real*8, allocatable	:: gradvec2	(nMonoEx)
-        real*8	:: norm_grad_vec2	
+        real*8	:: norm_grad_vec2
         real*8, allocatable	:: norm_grad_vec2_tab	(3)
 
 
@@ -1305,7 +1305,7 @@ Providers
        * :c:data:`sxmatrix`
        * :c:data:`sxvector`
 
- 
+
 .. c:var:: double gradvec_old
 
 
@@ -1338,7 +1338,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double hessdiag
 
 
@@ -1350,7 +1350,7 @@ Providers
 
 
     the diagonal of the Hessian, needed for the Davidson procedure
-    
+
     This is a view of hessmat, not a second evaluation of the same
     block formulas. Recomputing the diagonal through the block
     functions duplicated the physics, and IRPF90 cannot see the
@@ -1372,7 +1372,7 @@ Providers
 
        * :c:data:`sxmatrix`
 
- 
+
 .. c:var:: double hessmat
 
 
@@ -1424,7 +1424,7 @@ Providers
        * :c:data:`sxmatrix`
        * :c:data:`sxvector`
 
- 
+
 .. c:var:: double hessmat_old
 
 
@@ -1438,7 +1438,7 @@ Providers
     calculate the orbital hessian 2 <Psi\| E_pq H E_rs \|Psi>
     + <Psi\| E_pq E_rs H \|Psi> + <Psi\| E_rs E_pq H \|Psi> by hand,
     determinant per determinant, as for the gradient
-    
+
     we assume that we have natural active orbitals
 
     Needs:
@@ -1456,7 +1456,7 @@ Providers
        * :c:data:`psi_det`
 
 
- 
+
 .. c:var:: double hessmat_peter
 
 
@@ -1471,7 +1471,7 @@ Providers
     of course, this will be used for a direct Davidson procedure later
     we will not store the matrix in real life
     formulas are broken down as functions for the 6 classes of matrix elements
-    
+
 
     Needs:
 
@@ -1496,7 +1496,7 @@ Providers
        * :c:data:`p0tuvx_no`
 
 
- 
+
 .. c:var:: int index_orb_swap
 
 
@@ -1506,7 +1506,7 @@ Providers
 
         integer, allocatable	:: orb_swap	(2,dim_n_max_overlap)
         integer, allocatable	:: index_orb_swap	(dim_n_max_overlap)
-        integer	:: n_orb_swap	
+        integer	:: n_orb_swap
 
 
     Candidate orbital rotations, one per monoexcitation of
@@ -1534,7 +1534,7 @@ Providers
        * :c:data:`neworbs`
        * :c:data:`switch_mo_coef`
 
- 
+
 .. c:var:: int list_idx_a_v
 
 
@@ -1580,7 +1580,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: int list_idx_c_a
 
 
@@ -1626,7 +1626,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: int list_idx_c_v
 
 
@@ -1672,7 +1672,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: double lowest_super_ci_coef_mo
 
 
@@ -1715,7 +1715,7 @@ Providers
        * :c:data:`mat_tmp_dm_super_ci`
        * :c:data:`super_ci_dm`
 
- 
+
 .. c:var:: int mat_idx_a_v
 
 
@@ -1761,7 +1761,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: int mat_idx_c_a
 
 
@@ -1807,7 +1807,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: int mat_idx_c_v
 
 
@@ -1853,7 +1853,7 @@ Providers
        * :c:data:`lowest_super_ci_coef_mo`
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: double mat_tmp_dm_super_ci
 
 
@@ -1865,7 +1865,7 @@ Providers
 
 
     computation of the term in [ ] in the equation B3.d of Roos et. al. Chemical Physics 48 (1980) 157-173
-    
+
     !!!!! WARNING !!!!!! there is a TYPO: a MINUS SIGN SHOULD APPEAR in that term
 
     Needs:
@@ -1888,7 +1888,7 @@ Providers
 
        * :c:data:`super_ci_dm`
 
- 
+
 .. c:var:: int max_overlap
 
 
@@ -1897,8 +1897,8 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: max_overlap	(nMonoEx)
-        integer	:: n_max_overlap	
-        integer	:: dim_n_max_overlap	
+        integer	:: n_max_overlap
+        integer	:: dim_n_max_overlap
 
 
     Monoexcitations whose |SXvector_lowest| component is
@@ -1922,7 +1922,7 @@ Providers
 
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: double mcscf_fock_alpha_ao
 
 
@@ -1954,7 +1954,7 @@ Providers
 
        * :c:data:`mcscf_fock_alpha_mo`
 
- 
+
 .. c:var:: double mcscf_fock_alpha_mo
 
 
@@ -1985,7 +1985,7 @@ Providers
 
        * :c:data:`mcscf_fock_mo`
 
- 
+
 .. c:var:: double mcscf_fock_beta_ao
 
 
@@ -2017,7 +2017,7 @@ Providers
 
        * :c:data:`mcscf_fock_alpha_mo`
 
- 
+
 .. c:var:: double mcscf_fock_beta_mo
 
 
@@ -2048,7 +2048,7 @@ Providers
 
        * :c:data:`mcscf_fock_mo`
 
- 
+
 .. c:var:: double mcscf_fock_diag_mo
 
 
@@ -2062,32 +2062,32 @@ Providers
 
     MCSF Fock matrix on the MO basis.
     For open shells, the ROHF Fock Matrix is ::
-    
+
           |  Rcc  |  F^b  |  Fcv  |
           |-----------------------|
           |  F^b  |  Roo  |  F^a  |
           |-----------------------|
           |  Fcv  |  F^a  |  Rvv  |
-    
+
     C: Core, O: Open, V: Virtual
-    
+
     Rcc = Acc Fcc^a + Bcc Fcc^b
     Roo = Aoo Foo^a + Boo Foo^b
     Rvv = Avv Fvv^a + Bvv Fvv^b
     Fcv = (F^a + F^b)/2
-    
+
     F^a: Fock matrix alpha (MO), F^b: Fock matrix beta (MO)
     A,B: Coupling parameters
-    
+
     J. Chem. Phys. 133, 141102 (2010), https://doi.org/10.1063/1.3503173
     Coupling parameters from J. Chem. Phys. 125, 204110 (2006); https://doi.org/10.1063/1.2393223.
-    
+
     ::
-    
+
      cc   oo   vv
      A  -0.5  0.5  1.5
      B   1.5  0.5 -0.5
-    
+
 
     Needs:
 
@@ -2100,7 +2100,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mcscf_fock_mo
 
 
@@ -2114,32 +2114,32 @@ Providers
 
     MCSF Fock matrix on the MO basis.
     For open shells, the ROHF Fock Matrix is ::
-    
+
           |  Rcc  |  F^b  |  Fcv  |
           |-----------------------|
           |  F^b  |  Roo  |  F^a  |
           |-----------------------|
           |  Fcv  |  F^a  |  Rvv  |
-    
+
     C: Core, O: Open, V: Virtual
-    
+
     Rcc = Acc Fcc^a + Bcc Fcc^b
     Roo = Aoo Foo^a + Boo Foo^b
     Rvv = Avv Fvv^a + Bvv Fvv^b
     Fcv = (F^a + F^b)/2
-    
+
     F^a: Fock matrix alpha (MO), F^b: Fock matrix beta (MO)
     A,B: Coupling parameters
-    
+
     J. Chem. Phys. 133, 141102 (2010), https://doi.org/10.1063/1.3503173
     Coupling parameters from J. Chem. Phys. 125, 204110 (2006); https://doi.org/10.1063/1.2393223.
-    
+
     ::
-    
+
      cc   oo   vv
      A  -0.5  0.5  1.5
      B   1.5  0.5 -0.5
-    
+
 
     Needs:
 
@@ -2152,7 +2152,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: int n_a_v_prov
 
 
@@ -2160,9 +2160,9 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_c_a_prov	
-        integer	:: n_c_v_prov	
-        integer	:: n_a_v_prov	
+        integer	:: n_c_a_prov
+        integer	:: n_c_v_prov
+        integer	:: n_a_v_prov
 
 
     Numbers of the three classes of mono-excitations:
@@ -2186,7 +2186,7 @@ Providers
        * :c:data:`excit`
        * :c:data:`hessmat`
 
- 
+
 .. c:var:: int n_c_a_prov
 
 
@@ -2194,9 +2194,9 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_c_a_prov	
-        integer	:: n_c_v_prov	
-        integer	:: n_a_v_prov	
+        integer	:: n_c_a_prov
+        integer	:: n_c_v_prov
+        integer	:: n_a_v_prov
 
 
     Numbers of the three classes of mono-excitations:
@@ -2220,7 +2220,7 @@ Providers
        * :c:data:`excit`
        * :c:data:`hessmat`
 
- 
+
 .. c:var:: int n_c_v_prov
 
 
@@ -2228,9 +2228,9 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_c_a_prov	
-        integer	:: n_c_v_prov	
-        integer	:: n_a_v_prov	
+        integer	:: n_c_a_prov
+        integer	:: n_c_v_prov
+        integer	:: n_a_v_prov
 
 
     Numbers of the three classes of mono-excitations:
@@ -2254,7 +2254,7 @@ Providers
        * :c:data:`excit`
        * :c:data:`hessmat`
 
- 
+
 .. c:var:: int n_guess_sx_mat
 
 
@@ -2263,7 +2263,7 @@ Providers
     .. code:: fortran
 
         real*8, allocatable	:: sxmatrix	(nMonoEx+1,nMonoEx+1)
-        integer	:: n_guess_sx_mat	
+        integer	:: n_guess_sx_mat
 
 
     Single-excitation matrix
@@ -2288,7 +2288,7 @@ Providers
 
        * :c:data:`sxeigenvec`
 
- 
+
 .. c:var:: int n_max_overlap
 
 
@@ -2297,8 +2297,8 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: max_overlap	(nMonoEx)
-        integer	:: n_max_overlap	
-        integer	:: dim_n_max_overlap	
+        integer	:: n_max_overlap
+        integer	:: dim_n_max_overlap
 
 
     Monoexcitations whose |SXvector_lowest| component is
@@ -2322,7 +2322,7 @@ Providers
 
        * :c:data:`orb_swap`
 
- 
+
 .. c:var:: int n_orb_swap
 
 
@@ -2332,7 +2332,7 @@ Providers
 
         integer, allocatable	:: orb_swap	(2,dim_n_max_overlap)
         integer, allocatable	:: index_orb_swap	(dim_n_max_overlap)
-        integer	:: n_orb_swap	
+        integer	:: n_orb_swap
 
 
     Candidate orbital rotations, one per monoexcitation of
@@ -2360,7 +2360,7 @@ Providers
        * :c:data:`neworbs`
        * :c:data:`switch_mo_coef`
 
- 
+
 .. c:var:: double natorbsci
 
 
@@ -2400,7 +2400,7 @@ Providers
        * :c:data:`p0tuvx_no`
        * :c:data:`super_ci_dm`
 
- 
+
 .. c:var:: double natorbsci_mos
 
 
@@ -2430,7 +2430,7 @@ Providers
 
        * :c:data:`natorbsfci`
 
- 
+
 .. c:var:: double natorbsfci
 
 
@@ -2462,7 +2462,7 @@ Providers
        * :c:data:`superci_natorb`
        * :c:data:`switch_mo_coef`
 
- 
+
 .. c:var:: double neworbs
 
 
@@ -2491,7 +2491,7 @@ Providers
        * :c:data:`umat`
 
 
- 
+
 .. c:var:: int nmonoex
 
 
@@ -2499,7 +2499,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: nmonoex	
+        integer	:: nmonoex
 
 
     Number of single excitations
@@ -2533,7 +2533,7 @@ Providers
        * :c:data:`sxvector`
        * :c:data:`sxvector_lowest`
 
- 
+
 .. c:var:: double norm_grad_vec2
 
 
@@ -2542,7 +2542,7 @@ Providers
     .. code:: fortran
 
         real*8, allocatable	:: gradvec2	(nMonoEx)
-        real*8	:: norm_grad_vec2	
+        real*8	:: norm_grad_vec2
         real*8, allocatable	:: norm_grad_vec2_tab	(3)
 
 
@@ -2579,7 +2579,7 @@ Providers
        * :c:data:`sxmatrix`
        * :c:data:`sxvector`
 
- 
+
 .. c:var:: double norm_grad_vec2_tab
 
 
@@ -2588,7 +2588,7 @@ Providers
     .. code:: fortran
 
         real*8, allocatable	:: gradvec2	(nMonoEx)
-        real*8	:: norm_grad_vec2	
+        real*8	:: norm_grad_vec2
         real*8, allocatable	:: norm_grad_vec2_tab	(3)
 
 
@@ -2625,7 +2625,7 @@ Providers
        * :c:data:`sxmatrix`
        * :c:data:`sxvector`
 
- 
+
 .. c:var:: double occ_act
 
 
@@ -2665,7 +2665,7 @@ Providers
        * :c:data:`p0tuvx_no`
        * :c:data:`super_ci_dm`
 
- 
+
 .. c:var:: double occnum
 
 
@@ -2701,7 +2701,7 @@ Providers
        * :c:data:`hessmat`
        * :c:data:`hessmat_peter`
 
- 
+
 .. c:var:: double one_ints_no
 
 
@@ -2732,7 +2732,7 @@ Providers
 
        * :c:data:`fipq`
 
- 
+
 .. c:var:: int orb_swap
 
 
@@ -2742,7 +2742,7 @@ Providers
 
         integer, allocatable	:: orb_swap	(2,dim_n_max_overlap)
         integer, allocatable	:: index_orb_swap	(dim_n_max_overlap)
-        integer	:: n_orb_swap	
+        integer	:: n_orb_swap
 
 
     Candidate orbital rotations, one per monoexcitation of
@@ -2770,7 +2770,7 @@ Providers
        * :c:data:`neworbs`
        * :c:data:`switch_mo_coef`
 
- 
+
 .. c:var:: double p0tuvx
 
 
@@ -2783,12 +2783,12 @@ Providers
 
     The second-order density matrix in the basis of the starting MOs ONLY IN THE RANGE OF ACTIVE MOS
     The values are state averaged
-    
+
     We use the spin-free generators of mono-excitations
     E_pq destroys q and creates p
     D_pq   =     <0|E_pq|0> = D_qp
     P_pqrs = 1/2 <0|E_pq E_rs - delta_qr E_ps|0>
-    
+
     P0tuvx(p,q,r,s) = chemist notation : 1/2 <0|E_pq E_rs - delta_qr E_ps|0>
 
     Needs:
@@ -2812,7 +2812,7 @@ Providers
        * :c:data:`etwo`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:var:: double p0tuvx_no
 
 
@@ -2844,7 +2844,7 @@ Providers
        * :c:data:`hessmat_peter`
        * :c:data:`super_ci_dm`
 
- 
+
 .. c:var:: double p0tuvx_peter
 
 
@@ -2857,12 +2857,12 @@ Providers
 
     the second-order density matrix in the basis of the starting MOs
     matrices are state averaged
-    
+
     we use the spin-free generators of mono-excitations
     E_pq destroys q and creates p
     D_pq   =     <0|E_pq|0> = D_qp
     P_pqrs = 1/2 <0|E_pq E_rs - delta_qr E_ps|0>
-    
+
 
     Needs:
 
@@ -2885,7 +2885,7 @@ Providers
 
        * :c:data:`p0tuvx`
 
- 
+
 .. c:var:: double super_ci_dm
 
 
@@ -2897,9 +2897,9 @@ Providers
 
 
     density matrix of the super CI matrix, in the basis of NATURAL ORBITALS OF THE CASCI WF
-    
+
     This is obtained from annex B of Roos et. al. Chemical Physics 48 (1980) 157-173
-    
+
     WARNING ::: in the equation B3.d there is a TYPO with a forgotten MINUS SIGN (see variable mat_tmp_dm_super_ci )
 
     Needs:
@@ -2927,7 +2927,7 @@ Providers
 
        * :c:data:`superci_natorb`
 
- 
+
 .. c:var:: double superci_nat_occ
 
 
@@ -2951,7 +2951,7 @@ Providers
        * :c:data:`super_ci_dm`
 
 
- 
+
 .. c:var:: double superci_natorb
 
 
@@ -2975,7 +2975,7 @@ Providers
        * :c:data:`super_ci_dm`
 
 
- 
+
 .. c:var:: double switch_mo_coef
 
 
@@ -3008,7 +3008,7 @@ Providers
 
        * :c:data:`neworbs`
 
- 
+
 .. c:var:: double sxeigenval
 
 
@@ -3044,7 +3044,7 @@ Providers
        * :c:data:`super_ci_dm`
        * :c:data:`sxvector_lowest`
 
- 
+
 .. c:var:: double sxeigenvec
 
 
@@ -3080,7 +3080,7 @@ Providers
        * :c:data:`super_ci_dm`
        * :c:data:`sxvector_lowest`
 
- 
+
 .. c:var:: double sxmatrix
 
 
@@ -3089,7 +3089,7 @@ Providers
     .. code:: fortran
 
         real*8, allocatable	:: sxmatrix	(nMonoEx+1,nMonoEx+1)
-        integer	:: n_guess_sx_mat	
+        integer	:: n_guess_sx_mat
 
 
     Single-excitation matrix
@@ -3114,7 +3114,7 @@ Providers
 
        * :c:data:`sxeigenvec`
 
- 
+
 .. c:var:: double sxvector
 
 
@@ -3126,14 +3126,14 @@ Providers
 
 
     Orbital rotation applied by Umat.
-    
+
     It is the trust-region shifted Newton step: the solution s of
         (hessmat + mu I) s = -gradvec2
     for the smallest mu >= 0 such that hessmat + mu I is positive definite
     and ||s|| <= 0.25 rad. Positive definiteness gives g^T s < 0, so the
     step is a descent direction; the norm bound keeps it where the
     quadratic model can be trusted.
-    
+
     This replaces the super-CI eigenvector y/c0 of the bordered matrix
     [hessmat g ; g^T 0]. Both are the same family: the bordered eigenvector
     of eigenvalue lam satisfies (hessmat - lam I)(y/c0) = -g, that is the
@@ -3160,7 +3160,7 @@ Providers
 
        * :c:data:`umat`
 
- 
+
 .. c:var:: double sxvector_lowest
 
 
@@ -3191,7 +3191,7 @@ Providers
 
        * :c:data:`max_overlap`
 
- 
+
 .. c:var:: double thresh_overlap_switch
 
 
@@ -3199,7 +3199,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: thresh_overlap_switch	
+        double precision	:: thresh_overlap_switch
 
 
     Threshold on the absolute value of the components of
@@ -3220,7 +3220,7 @@ Providers
 
        * :c:data:`max_overlap`
 
- 
+
 .. c:var:: double tr_mu_casscf
 
 
@@ -3228,7 +3228,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: tr_mu_casscf	
+        double precision	:: tr_mu_casscf
 
 
     Level shift (Ha/rad^2) of the trust-region orbital step. Carried from
@@ -3242,7 +3242,7 @@ Providers
 
        * :c:data:`sxvector`
 
- 
+
 .. c:var:: double umat
 
 
@@ -3277,11 +3277,11 @@ Providers
 
        * :c:data:`neworbs`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void bielec_no_basis(void)
 
 
@@ -3293,7 +3293,7 @@ Subroutines / functions
 
 
     integral (i_1 j_1|i_2 j_2) in the mixed basis of both MOs and natural MOs
-    
+
 
     Needs:
 
@@ -3303,7 +3303,7 @@ Subroutines / functions
        * :c:data:`cholesky_mo_num`
        * :c:data:`cholesky_no_total_transp`
 
- 
+
 .. c:function:: void bielec_pqxx(void)
 
 
@@ -3315,9 +3315,9 @@ Subroutines / functions
 
 
     function that computes (i_mo j_mo \|i_ca j_ca) with Cholesky decomposition
-    
+
     indices are unshifted orbital numbers
-    
+
     where i_ca, j_ca are in [1:n_core_inact_act_orb]
 
     Needs:
@@ -3327,7 +3327,7 @@ Subroutines / functions
 
        * :c:data:`list_core_inact_act`
 
- 
+
 .. c:function:: void bielec_pqxx_no(void)
 
 
@@ -3339,7 +3339,7 @@ Subroutines / functions
 
 
     function that computes (i_mo j_mo| i_ca j_ca) with Cholesky decomposition  on the NO basis for active orbitals
-    
+
     where i_ca, j_ca are in [1:n_core_inact_act_orb]
 
     Needs:
@@ -3351,7 +3351,7 @@ Subroutines / functions
        * :c:data:`cholesky_no_total_transp`
        * :c:data:`list_core_inact_act`
 
- 
+
 .. c:function:: void bielec_pxxq(void)
 
 
@@ -3363,7 +3363,7 @@ Subroutines / functions
 
 
     function that computes (i_mo j_mo \|i_ca j_ca) with Cholesky decomposition
-    
+
     where i_ca, j_ca are in [1:n_core_inact_act_orb]
 
     Needs:
@@ -3373,7 +3373,7 @@ Subroutines / functions
 
        * :c:data:`list_core_inact_act`
 
- 
+
 .. c:function:: void bielec_pxxq_no(void)
 
 
@@ -3385,7 +3385,7 @@ Subroutines / functions
 
 
     function that computes (i_mo j_ca \|i_ca j_mo) with Cholesky decomposition  on the NO basis for active orbitals
-    
+
     where i_ca, j_ca are in [1:n_core_inact_act_orb]
 
     Needs:
@@ -3397,7 +3397,7 @@ Subroutines / functions
        * :c:data:`cholesky_no_total_transp`
        * :c:data:`list_core_inact_act`
 
- 
+
 .. c:function:: void calc_grad_elem(void)
 
 
@@ -3439,7 +3439,7 @@ Subroutines / functions
        * :c:func:`do_signed_mono_excitation`
        * :c:func:`i_h_psi`
 
- 
+
 .. c:function:: void calc_hess_elem(void)
 
 
@@ -3485,7 +3485,40 @@ Subroutines / functions
        * :c:func:`i_h_j`
        * :c:func:`i_h_psi`
 
- 
+
+.. c:function:: void casscf_json_iteration(void)
+
+
+    File : :file:`casscf.irp.f`
+
+    .. code:: fortran
+
+        subroutine casscf_json_iteration(iteration,e_av,Ev,E_PT2,PT2,norm_grad, &
+            converged,istat)
+
+
+    Publish one complete CASSCF iteration and its committed history in a
+    single outer transaction.  Uncommitted rows are rolled back without
+    changing the numerical iteration.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`json_add`
+       * :c:func:`json_txn_abort`
+       * :c:func:`json_txn_begin`
+       * :c:func:`json_txn_commit`
+
+
 .. c:function:: void davidson_diag_sx_mat(void)
 
 
@@ -3532,7 +3565,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void det_copy(void)
 
 
@@ -3555,7 +3588,7 @@ Subroutines / functions
        * :c:func:`do_signed_mono_excitation`
        * :c:data:`p0tuvx_peter`
 
- 
+
 .. c:function:: void det_extract(void)
 
 
@@ -3585,7 +3618,7 @@ Subroutines / functions
        * :c:func:`do_signed_mono_excitation`
        * :c:data:`p0tuvx_peter`
 
- 
+
 .. c:function:: void do_signed_mono_excitation(void)
 
 
@@ -3627,7 +3660,7 @@ Subroutines / functions
        * :c:func:`do_single_excitation`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void do_spinfree_mono_excitation(void)
 
 
@@ -3641,7 +3674,7 @@ Subroutines / functions
 
     we create the spin-free mono-excitation E_pq=(a^+_p a_q + a^+_P a_Q)
     we may create two determinants as result
-    
+
 
     Needs:
 
@@ -3664,7 +3697,7 @@ Subroutines / functions
 
        * :c:func:`do_signed_mono_excitation`
 
- 
+
 .. c:function:: void driver_optorb(void)
 
 
@@ -3677,7 +3710,7 @@ Subroutines / functions
 
     Empty subroutine. It is not called by any other routine.
 
- 
+
 .. c:function:: void gradvec_ia(void)
 
 
@@ -3700,7 +3733,7 @@ Subroutines / functions
        * :c:data:`list_core_inact`
        * :c:data:`list_virt`
 
- 
+
 .. c:function:: void gradvec_it(void)
 
 
@@ -3729,7 +3762,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void gradvec_ta(void)
 
 
@@ -3756,7 +3789,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void hessmat_iajb(void)
 
 
@@ -3779,7 +3812,7 @@ Subroutines / functions
        * :c:data:`list_core_inact`
        * :c:data:`list_virt`
 
- 
+
 .. c:function:: void hessmat_iatb(void)
 
 
@@ -3808,7 +3841,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void hessmat_itja(void)
 
 
@@ -3836,7 +3869,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void hessmat_itju(void)
 
 
@@ -3849,7 +3882,7 @@ Subroutines / functions
 
     the orbital hessian for core/inactive -> active, core/inactive -> active
     i, t, j, u are list indices, the corresponding orbitals are ii,tt,jj,uu
-    
+
     we assume natural orbitals
 
     Needs:
@@ -3866,7 +3899,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void hessmat_itua(void)
 
 
@@ -3894,7 +3927,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void hessmat_taub(void)
 
 
@@ -3923,7 +3956,7 @@ Subroutines / functions
        * :c:data:`occnum`
        * :c:data:`p0tuvx_no`
 
- 
+
 .. c:function:: void print_grad(void)
 
 
@@ -3954,7 +3987,7 @@ Subroutines / functions
 
        * :c:func:`get_energy`
 
- 
+
 .. c:function:: void reorder_orbitals_for_casscf(void)
 
 
@@ -4021,7 +4054,7 @@ Subroutines / functions
        * :c:data:`list_virt`
        * :c:data:`mo_coef`
 
- 
+
 .. c:function:: void routine(void)
 
 
@@ -4056,7 +4089,7 @@ Subroutines / functions
 
        * :c:func:`test_dav`
 
- 
+
 .. c:function:: void routine_bielec_pqxx_no(void)
 
 
@@ -4083,7 +4116,7 @@ Subroutines / functions
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_act_orb`
 
- 
+
 .. c:function:: void routine_bielec_pxxq_no_array(void)
 
 
@@ -4110,7 +4143,7 @@ Subroutines / functions
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_act_orb`
 
- 
+
 .. c:function:: void save_energy(void)
 
 
@@ -4135,8 +4168,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 
@@ -4146,7 +4179,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_casscf_cipsi_energy`
        * :c:func:`ezfio_set_casscf_cipsi_energy_pt2`
 
- 
+
 .. c:function:: void test_bielec_pqxx(void)
 
 
@@ -4173,7 +4206,7 @@ Subroutines / functions
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_act_orb`
 
- 
+
 .. c:function:: void test_bielec_pxxq_chol(void)
 
 
@@ -4200,7 +4233,7 @@ Subroutines / functions
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_act_orb`
 
- 
+
 .. c:function:: void tr_try_step(void)
 
 

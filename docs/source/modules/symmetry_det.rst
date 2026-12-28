@@ -1,9 +1,9 @@
-.. _module_symmetry_det: 
- 
-.. program:: symmetry_det 
- 
-.. default-role:: option 
- 
+.. _module_symmetry_det:
+
+.. program:: symmetry_det
+
+.. default-role:: option
+
 ============
 symmetry_det
 ============
@@ -413,17 +413,17 @@ The first two limits are unreachable on a symmetry-adapted basis: a block is
 then one irrep, with at most five MOs. They bound the mixed-basis path, where
 a block is a connected component of ``X_g`` and can be as wide as the number
 of MOs that mixing touches.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`symmetry_det` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`symmetry_det`
+
+Providers
+---------
+
 .. c:var:: int pg_block_cap
 
 
@@ -431,7 +431,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_block_cap	
+        integer	:: pg_block_cap
 
 
     Widest symmetry block the family enumeration can represent. The
@@ -447,7 +447,7 @@ Providers
 
        * :c:data:`pg_det_irrep`
 
- 
+
 .. c:var:: int pg_block_dim
 
 
@@ -462,7 +462,7 @@ Providers
 
     ``pg_block_mo(pg_block_start(b) : pg_block_start(b)+pg_block_dim(b)-1)``
     holds the MOs of symmetry block ``b`` in ascending MO order.
-    
+
     The MOs of one block are NOT contiguous in the MO list (the same
     irrep can appear at several energies: the A1g MOs of benzene are
     spread over the whole spectrum), which is why the family enumeration
@@ -486,7 +486,7 @@ Providers
        * :c:data:`pg_detfull`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_block_mo
 
 
@@ -501,7 +501,7 @@ Providers
 
     ``pg_block_mo(pg_block_start(b) : pg_block_start(b)+pg_block_dim(b)-1)``
     holds the MOs of symmetry block ``b`` in ascending MO order.
-    
+
     The MOs of one block are NOT contiguous in the MO list (the same
     irrep can appear at several energies: the A1g MOs of benzene are
     spread over the whole spectrum), which is why the family enumeration
@@ -525,7 +525,7 @@ Providers
        * :c:data:`pg_detfull`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_block_start
 
 
@@ -540,7 +540,7 @@ Providers
 
     ``pg_block_mo(pg_block_start(b) : pg_block_start(b)+pg_block_dim(b)-1)``
     holds the MOs of symmetry block ``b`` in ascending MO order.
-    
+
     The MOs of one block are NOT contiguous in the MO list (the same
     irrep can appear at several energies: the A1g MOs of benzene are
     spread over the whole spectrum), which is why the family enumeration
@@ -564,7 +564,7 @@ Providers
        * :c:data:`pg_detfull`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_det_block
 
 
@@ -576,7 +576,7 @@ Providers
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
         integer(size_t), allocatable	:: pg_det_family	(N_det)
-        integer(size_t)	:: pg_n_family	
+        integer(size_t)	:: pg_n_family
         integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
@@ -584,21 +584,21 @@ Providers
     1 - pg_thresh: a determinant with one electron in a degenerate block
     (:math:`|e_x>`, :math:`|e_y>`) is not an eigenfunction of the projectors and must not
     get a best-guess label.
-    
+
     ``pg_det_purity(D)`` = max_a T^a_{DD} = sum_{D'} :math:`(T^a_{D'D})^2` at the
     argmax, 1 for a pure determinant and 1/d_a for one member of an open
     degenerate shell.
-    
+
     ``pg_det_block(D)`` = :math:`|F|`, the dimension of the family of D;
     ``pg_det_family(D)`` = its family id, in order of first appearance;
     ``pg_family_first(f)`` = the psi_det index of the first member of
     family f, i.e. the representative the other modules enumerate.
-    
+
     A determinant is pure if and only if its family has size 1: a family
     of size > 1 exists only because a block has 1 <= n <= d_b-1, and then
     every member shares that partial occupation. The state weights use
     this to skip the projectors for pure determinants.
-    
+
     :c:data:`pg_n_family` <= N_det. A family is enumerated once, at
     ``pg_family_first(f)``, the smallest psi_det index of the family: the
     loop skips every determinant that this representative already
@@ -636,7 +636,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_det_family
 
 
@@ -648,7 +648,7 @@ Providers
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
         integer(size_t), allocatable	:: pg_det_family	(N_det)
-        integer(size_t)	:: pg_n_family	
+        integer(size_t)	:: pg_n_family
         integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
@@ -656,21 +656,21 @@ Providers
     1 - pg_thresh: a determinant with one electron in a degenerate block
     (:math:`|e_x>`, :math:`|e_y>`) is not an eigenfunction of the projectors and must not
     get a best-guess label.
-    
+
     ``pg_det_purity(D)`` = max_a T^a_{DD} = sum_{D'} :math:`(T^a_{D'D})^2` at the
     argmax, 1 for a pure determinant and 1/d_a for one member of an open
     degenerate shell.
-    
+
     ``pg_det_block(D)`` = :math:`|F|`, the dimension of the family of D;
     ``pg_det_family(D)`` = its family id, in order of first appearance;
     ``pg_family_first(f)`` = the psi_det index of the first member of
     family f, i.e. the representative the other modules enumerate.
-    
+
     A determinant is pure if and only if its family has size 1: a family
     of size > 1 exists only because a block has 1 <= n <= d_b-1, and then
     every member shares that partial occupation. The state weights use
     this to skip the projectors for pure determinants.
-    
+
     :c:data:`pg_n_family` <= N_det. A family is enumerated once, at
     ``pg_family_first(f)``, the smallest psi_det index of the family: the
     loop skips every determinant that this representative already
@@ -708,7 +708,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_det_irrep
 
 
@@ -720,7 +720,7 @@ Providers
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
         integer(size_t), allocatable	:: pg_det_family	(N_det)
-        integer(size_t)	:: pg_n_family	
+        integer(size_t)	:: pg_n_family
         integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
@@ -728,21 +728,21 @@ Providers
     1 - pg_thresh: a determinant with one electron in a degenerate block
     (:math:`|e_x>`, :math:`|e_y>`) is not an eigenfunction of the projectors and must not
     get a best-guess label.
-    
+
     ``pg_det_purity(D)`` = max_a T^a_{DD} = sum_{D'} :math:`(T^a_{D'D})^2` at the
     argmax, 1 for a pure determinant and 1/d_a for one member of an open
     degenerate shell.
-    
+
     ``pg_det_block(D)`` = :math:`|F|`, the dimension of the family of D;
     ``pg_det_family(D)`` = its family id, in order of first appearance;
     ``pg_family_first(f)`` = the psi_det index of the first member of
     family f, i.e. the representative the other modules enumerate.
-    
+
     A determinant is pure if and only if its family has size 1: a family
     of size > 1 exists only because a block has 1 <= n <= d_b-1, and then
     every member shares that partial occupation. The state weights use
     this to skip the projectors for pure determinants.
-    
+
     :c:data:`pg_n_family` <= N_det. A family is enumerated once, at
     ``pg_family_first(f)``, the smallest psi_det index of the family: the
     loop skips every determinant that this representative already
@@ -780,7 +780,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: double pg_det_mixed_frac
 
 
@@ -800,7 +800,7 @@ Providers
     state ``s``: the diagonal matrix element of the MO projector
     in the state, not an occupation-number guess. Computed by
     :c:func:`pg_state_weight_matrix`, which the irrep filter also calls.
-    
+
     ``pg_state_irrep(s)`` = argmax_a w_a(s), or 0 when the state has no
     definite irrep (spin contamination, an incomplete family, a broken
     MO basis): a best guess must not drive the filter or the zeroing.
@@ -810,11 +810,11 @@ Providers
     with its purity instead of saying "none"; nothing may constrain a state
     on it.
     ``pg_state_purity(s)`` = max_a w_a(s).
-    
+
     ``pg_det_mixed_frac(s)`` = sum of c_D(s)^2 over the determinants whose
     :c:data:`pg_det_irrep` is 0: the weight of the state carried by determinants
     that belong to no symmetry group on their own.
-    
+
     ``pg_state_norm(s)`` = sum_D c_D(s)^2, the exact value of
     sum_a w_a(s). A deficit means psi_coef is not
     normalized in the determinant basis; it never means that the CI space
@@ -849,7 +849,7 @@ Providers
        * :c:data:`psi_det_sorted_bit`
 
 
- 
+
 .. c:var:: double pg_det_purity
 
 
@@ -861,7 +861,7 @@ Providers
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
         integer(size_t), allocatable	:: pg_det_family	(N_det)
-        integer(size_t)	:: pg_n_family	
+        integer(size_t)	:: pg_n_family
         integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
@@ -869,21 +869,21 @@ Providers
     1 - pg_thresh: a determinant with one electron in a degenerate block
     (:math:`|e_x>`, :math:`|e_y>`) is not an eigenfunction of the projectors and must not
     get a best-guess label.
-    
+
     ``pg_det_purity(D)`` = max_a T^a_{DD} = sum_{D'} :math:`(T^a_{D'D})^2` at the
     argmax, 1 for a pure determinant and 1/d_a for one member of an open
     degenerate shell.
-    
+
     ``pg_det_block(D)`` = :math:`|F|`, the dimension of the family of D;
     ``pg_det_family(D)`` = its family id, in order of first appearance;
     ``pg_family_first(f)`` = the psi_det index of the first member of
     family f, i.e. the representative the other modules enumerate.
-    
+
     A determinant is pure if and only if its family has size 1: a family
     of size > 1 exists only because a block has 1 <= n <= d_b-1, and then
     every member shares that partial occupation. The state weights use
     this to skip the projectors for pure determinants.
-    
+
     :c:data:`pg_n_family` <= N_det. A family is enumerated once, at
     ``pg_family_first(f)``, the smallest psi_det index of the family: the
     loop skips every determinant that this representative already
@@ -921,7 +921,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: double pg_detfull
 
 
@@ -935,7 +935,7 @@ Providers
     ``pg_detfull(b,g)`` = det( X_g[occ_b, occ_b] ) for a block ``b`` that is
     entirely occupied: the block determinant of element ``g``, the factor
     every determinant of the family shares.
-    
+
     A sector that is full has a block determinant that does not depend on
     the determinant: it is read once per (block, element) here instead of
     being recomputed for every pair. The family descriptor of
@@ -943,7 +943,7 @@ Providers
     :c:data:`pg_det_nmax` occupied MOs to the overflow branch before any
     of this is read, so the 0.d0 written for such a block is never used:
     it keeps the array defined, nothing more.
-    
+
     Cost ``nblock*|G|`` small determinants, built once.
 
     Needs:
@@ -963,7 +963,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_elem_col
 
 
@@ -977,7 +977,7 @@ Providers
     Inverse of :c:data:`pg_col_member`: ``pg_elem_col(g)`` is the file column that
     element ``g`` belongs to. :c:data:`pg_char` is indexed by column and both
     projectors sum over elements, so this is the map between the two.
-    
+
     A column can stand for several geometric classes (T, Td, Oh, Ih have
     classes of 4, 6, 8, ... elements); the character is constant on the
     column, which is why the MO projectors sum over columns, not over
@@ -998,7 +998,7 @@ Providers
 
        * :c:data:`pg_proj_w`
 
- 
+
 .. c:var:: int pg_family_cap
 
 
@@ -1006,7 +1006,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_family_cap	
+        integer	:: pg_family_cap
 
 
     Largest family the module agrees to enumerate. A family has
@@ -1022,7 +1022,7 @@ Providers
 
        * :c:data:`pg_det_irrep`
 
- 
+
 .. c:var:: int pg_family_first
 
 
@@ -1034,7 +1034,7 @@ Providers
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
         integer(size_t), allocatable	:: pg_det_family	(N_det)
-        integer(size_t)	:: pg_n_family	
+        integer(size_t)	:: pg_n_family
         integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
@@ -1042,21 +1042,21 @@ Providers
     1 - pg_thresh: a determinant with one electron in a degenerate block
     (:math:`|e_x>`, :math:`|e_y>`) is not an eigenfunction of the projectors and must not
     get a best-guess label.
-    
+
     ``pg_det_purity(D)`` = max_a T^a_{DD} = sum_{D'} :math:`(T^a_{D'D})^2` at the
     argmax, 1 for a pure determinant and 1/d_a for one member of an open
     degenerate shell.
-    
+
     ``pg_det_block(D)`` = :math:`|F|`, the dimension of the family of D;
     ``pg_det_family(D)`` = its family id, in order of first appearance;
     ``pg_family_first(f)`` = the psi_det index of the first member of
     family f, i.e. the representative the other modules enumerate.
-    
+
     A determinant is pure if and only if its family has size 1: a family
     of size > 1 exists only because a block has 1 <= n <= d_b-1, and then
     every member shares that partial occupation. The state weights use
     this to skip the projectors for pure determinants.
-    
+
     :c:data:`pg_n_family` <= N_det. A family is enumerated once, at
     ``pg_family_first(f)``, the smallest psi_det index of the family: the
     loop skips every determinant that this representative already
@@ -1094,7 +1094,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_label_ierr
 
 
@@ -1102,35 +1102,35 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_label_ierr	
-        character*(512)	:: pg_label_msg	
+        integer	:: pg_label_ierr
+        character*(512)	:: pg_label_msg
 
 
     0 when the last labelling attempt succeeded; otherwise
-    
+
     ``1``
         there is no determinant to label
-    
+
     ``2``
         there is no MO or no symmetry block
-    
+
     ``3``
         one symmetry block is wider than :c:data:`pg_block_cap` MOs
-    
+
     ``4``
         a determinant family is larger than pg_family_cap
-    
+
     ``5``
         the family enumeration is inconsistent
-    
+
     ``6``
         one symmetry block holds more than 12 occupied MOs
-    
+
     ``7``
         the per-sector radices do not decompose the family (internal
         inconsistency between :c:func:`pg_fam_setup` and the odometer of
         :c:func:`pg_family_fill`)
-    
+
     :c:data:`pg_label_msg` is the one-sentence reason. Reporting is left to the
     caller: a provider that stops cannot be reported on.
 
@@ -1142,7 +1142,7 @@ Providers
        * :c:data:`pg_det_irrep`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: char pg_label_msg
 
 
@@ -1150,35 +1150,35 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_label_ierr	
-        character*(512)	:: pg_label_msg	
+        integer	:: pg_label_ierr
+        character*(512)	:: pg_label_msg
 
 
     0 when the last labelling attempt succeeded; otherwise
-    
+
     ``1``
         there is no determinant to label
-    
+
     ``2``
         there is no MO or no symmetry block
-    
+
     ``3``
         one symmetry block is wider than :c:data:`pg_block_cap` MOs
-    
+
     ``4``
         a determinant family is larger than pg_family_cap
-    
+
     ``5``
         the family enumeration is inconsistent
-    
+
     ``6``
         one symmetry block holds more than 12 occupied MOs
-    
+
     ``7``
         the per-sector radices do not decompose the family (internal
         inconsistency between :c:func:`pg_fam_setup` and the odometer of
         :c:func:`pg_family_fill`)
-    
+
     :c:data:`pg_label_msg` is the one-sentence reason. Reporting is left to the
     caller: a provider that stops cannot be reported on.
 
@@ -1190,7 +1190,7 @@ Providers
        * :c:data:`pg_det_irrep`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_n_family
 
 
@@ -1202,7 +1202,7 @@ Providers
         double precision, allocatable	:: pg_det_purity	(N_det)
         integer, allocatable	:: pg_det_block	(N_det)
         integer(size_t), allocatable	:: pg_det_family	(N_det)
-        integer(size_t)	:: pg_n_family	
+        integer(size_t)	:: pg_n_family
         integer(size_t), allocatable	:: pg_family_first	(N_det)
 
 
@@ -1210,21 +1210,21 @@ Providers
     1 - pg_thresh: a determinant with one electron in a degenerate block
     (:math:`|e_x>`, :math:`|e_y>`) is not an eigenfunction of the projectors and must not
     get a best-guess label.
-    
+
     ``pg_det_purity(D)`` = max_a T^a_{DD} = sum_{D'} :math:`(T^a_{D'D})^2` at the
     argmax, 1 for a pure determinant and 1/d_a for one member of an open
     degenerate shell.
-    
+
     ``pg_det_block(D)`` = :math:`|F|`, the dimension of the family of D;
     ``pg_det_family(D)`` = its family id, in order of first appearance;
     ``pg_family_first(f)`` = the psi_det index of the first member of
     family f, i.e. the representative the other modules enumerate.
-    
+
     A determinant is pure if and only if its family has size 1: a family
     of size > 1 exists only because a block has 1 <= n <= d_b-1, and then
     every member shares that partial occupation. The state weights use
     this to skip the projectors for pure determinants.
-    
+
     :c:data:`pg_n_family` <= N_det. A family is enumerated once, at
     ``pg_family_first(f)``, the smallest psi_det index of the family: the
     loop skips every determinant that this representative already
@@ -1262,7 +1262,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: double pg_proj_w
 
 
@@ -1275,7 +1275,7 @@ Providers
 
     ``pg_proj_w(a,g)`` = :math:`(d_a/(m_a |G|)) \chi_a(col(g))`, the weight
     of element ``g`` in the projector on irrep ``a``.
-    
+
     This is the ONLY character lookup of the determinant and state
     kernels: the pair loop of :c:func:`pg_family_labels`,
     :c:func:`pg_family_vg` and :c:func:`pg_family_wadd` reads it once per
@@ -1299,7 +1299,7 @@ Providers
 
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_state_dom
 
 
@@ -1319,7 +1319,7 @@ Providers
     state ``s``: the diagonal matrix element of the MO projector
     in the state, not an occupation-number guess. Computed by
     :c:func:`pg_state_weight_matrix`, which the irrep filter also calls.
-    
+
     ``pg_state_irrep(s)`` = argmax_a w_a(s), or 0 when the state has no
     definite irrep (spin contamination, an incomplete family, a broken
     MO basis): a best guess must not drive the filter or the zeroing.
@@ -1329,11 +1329,11 @@ Providers
     with its purity instead of saying "none"; nothing may constrain a state
     on it.
     ``pg_state_purity(s)`` = max_a w_a(s).
-    
+
     ``pg_det_mixed_frac(s)`` = sum of c_D(s)^2 over the determinants whose
     :c:data:`pg_det_irrep` is 0: the weight of the state carried by determinants
     that belong to no symmetry group on their own.
-    
+
     ``pg_state_norm(s)`` = sum_D c_D(s)^2, the exact value of
     sum_a w_a(s). A deficit means psi_coef is not
     normalized in the determinant basis; it never means that the CI space
@@ -1368,7 +1368,7 @@ Providers
        * :c:data:`psi_det_sorted_bit`
 
 
- 
+
 .. c:var:: int pg_state_irrep
 
 
@@ -1388,7 +1388,7 @@ Providers
     state ``s``: the diagonal matrix element of the MO projector
     in the state, not an occupation-number guess. Computed by
     :c:func:`pg_state_weight_matrix`, which the irrep filter also calls.
-    
+
     ``pg_state_irrep(s)`` = argmax_a w_a(s), or 0 when the state has no
     definite irrep (spin contamination, an incomplete family, a broken
     MO basis): a best guess must not drive the filter or the zeroing.
@@ -1398,11 +1398,11 @@ Providers
     with its purity instead of saying "none"; nothing may constrain a state
     on it.
     ``pg_state_purity(s)`` = max_a w_a(s).
-    
+
     ``pg_det_mixed_frac(s)`` = sum of c_D(s)^2 over the determinants whose
     :c:data:`pg_det_irrep` is 0: the weight of the state carried by determinants
     that belong to no symmetry group on their own.
-    
+
     ``pg_state_norm(s)`` = sum_D c_D(s)^2, the exact value of
     sum_a w_a(s). A deficit means psi_coef is not
     normalized in the determinant basis; it never means that the CI space
@@ -1437,7 +1437,7 @@ Providers
        * :c:data:`psi_det_sorted_bit`
 
 
- 
+
 .. c:var:: double pg_state_irrep_weight
 
 
@@ -1457,7 +1457,7 @@ Providers
     state ``s``: the diagonal matrix element of the MO projector
     in the state, not an occupation-number guess. Computed by
     :c:func:`pg_state_weight_matrix`, which the irrep filter also calls.
-    
+
     ``pg_state_irrep(s)`` = argmax_a w_a(s), or 0 when the state has no
     definite irrep (spin contamination, an incomplete family, a broken
     MO basis): a best guess must not drive the filter or the zeroing.
@@ -1467,11 +1467,11 @@ Providers
     with its purity instead of saying "none"; nothing may constrain a state
     on it.
     ``pg_state_purity(s)`` = max_a w_a(s).
-    
+
     ``pg_det_mixed_frac(s)`` = sum of c_D(s)^2 over the determinants whose
     :c:data:`pg_det_irrep` is 0: the weight of the state carried by determinants
     that belong to no symmetry group on their own.
-    
+
     ``pg_state_norm(s)`` = sum_D c_D(s)^2, the exact value of
     sum_a w_a(s). A deficit means psi_coef is not
     normalized in the determinant basis; it never means that the CI space
@@ -1506,7 +1506,7 @@ Providers
        * :c:data:`psi_det_sorted_bit`
 
 
- 
+
 .. c:var:: double pg_state_norm
 
 
@@ -1526,7 +1526,7 @@ Providers
     state ``s``: the diagonal matrix element of the MO projector
     in the state, not an occupation-number guess. Computed by
     :c:func:`pg_state_weight_matrix`, which the irrep filter also calls.
-    
+
     ``pg_state_irrep(s)`` = argmax_a w_a(s), or 0 when the state has no
     definite irrep (spin contamination, an incomplete family, a broken
     MO basis): a best guess must not drive the filter or the zeroing.
@@ -1536,11 +1536,11 @@ Providers
     with its purity instead of saying "none"; nothing may constrain a state
     on it.
     ``pg_state_purity(s)`` = max_a w_a(s).
-    
+
     ``pg_det_mixed_frac(s)`` = sum of c_D(s)^2 over the determinants whose
     :c:data:`pg_det_irrep` is 0: the weight of the state carried by determinants
     that belong to no symmetry group on their own.
-    
+
     ``pg_state_norm(s)`` = sum_D c_D(s)^2, the exact value of
     sum_a w_a(s). A deficit means psi_coef is not
     normalized in the determinant basis; it never means that the CI space
@@ -1575,7 +1575,7 @@ Providers
        * :c:data:`psi_det_sorted_bit`
 
 
- 
+
 .. c:var:: double pg_state_purity
 
 
@@ -1595,7 +1595,7 @@ Providers
     state ``s``: the diagonal matrix element of the MO projector
     in the state, not an occupation-number guess. Computed by
     :c:func:`pg_state_weight_matrix`, which the irrep filter also calls.
-    
+
     ``pg_state_irrep(s)`` = argmax_a w_a(s), or 0 when the state has no
     definite irrep (spin contamination, an incomplete family, a broken
     MO basis): a best guess must not drive the filter or the zeroing.
@@ -1605,11 +1605,11 @@ Providers
     with its purity instead of saying "none"; nothing may constrain a state
     on it.
     ``pg_state_purity(s)`` = max_a w_a(s).
-    
+
     ``pg_det_mixed_frac(s)`` = sum of c_D(s)^2 over the determinants whose
     :c:data:`pg_det_irrep` is 0: the weight of the state carried by determinants
     that belong to no symmetry group on their own.
-    
+
     ``pg_state_norm(s)`` = sum_D c_D(s)^2, the exact value of
     sum_a w_a(s). A deficit means psi_coef is not
     normalized in the determinant basis; it never means that the CI space
@@ -1644,7 +1644,7 @@ Providers
        * :c:data:`psi_det_sorted_bit`
 
 
- 
+
 .. c:var:: double pg_xg
 
 
@@ -1663,7 +1663,7 @@ Providers
     therefore address it flat, through the ``xrow``/``xcol`` tables of
     :c:func:`pg_fam_setup`; :c:func:`pg_elem_me` keeps the readable
     ``pg_xg(g,i,j)`` form it always had.
-    
+
     One scratch matrix at a time was the first plan, but the
     determinant projectors need every element for every family, and a
     rebuild is a full AO transform (three matmuls over ao_num). :math:`|G|` is at
@@ -1694,11 +1694,11 @@ Providers
        * :c:data:`pg_detfull`
        * :c:data:`pg_state_irrep_weight`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void pg_binom(void)
 
 
@@ -1714,7 +1714,7 @@ Subroutines / functions
     is what keeps C(5,2) = 10 and C(12,6) = 924 worth of exactness in a
     four-byte integer.
 
- 
+
 .. c:function:: void pg_det_counts(void)
 
 
@@ -1755,7 +1755,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void pg_det_gates(void)
 
 
@@ -1769,27 +1769,27 @@ Subroutines / functions
     ``D1``
         sum_a T^a = 1 on every family (validates chi, mult_a and the
         family structure at once).
-    
+
     ``D2``
         (T^a)^2 = T^a and T^a Hermitian, every family, every a.
-    
+
     D2b tests the production element kernel (:c:func:`pg_family_vg`, which
     computes the ordered pairs), while the diagonal used for labels and
     purity is independently cross-checked against :c:func:`pg_det_weights`
     -- which still runs on :c:func:`pg_elem_me` -- by the report's
     self-check.
-    
+
     ``D3``
         -1e-8 <= purity <= 1+1e-8 for every determinant.
-    
+
     ``D4``
         ``sum_a w_a(s) - sum_D c_D(s)^2`` <= 1e-8: the accumulation loop
         reproduces the sum rule of the state weights.
-    
+
     ``D5``
         every labelled state has w_max >= 1-1e-6, and the mixed
         determinant fraction is reported.
-    
+
     ``D6``
         the dominant determinant of state 1 has irrep 1 for a closed-shell
         Hartree-Fock wave function (the cross-check that the determinant
@@ -1798,10 +1798,10 @@ Subroutines / functions
         filled makes even a closed-shell occupation a mixture, so such a
         configuration has no one-determinant irrep to compare with. That
         case is printed, and the state weights carry the answer.
-    
+
     Families of size 1 are skipped by D1/D2: there T^a = delta is exact
     by construction, and the label already comes from that diagonal.
-    
+
     ``D7``
         the tensor contraction of :c:func:`pg_family_wadd` against the
         reference double sum ``sum_{ip,jp} c(ip,s) V_g(ip,jp) c(jp,s)``
@@ -1849,7 +1849,7 @@ Subroutines / functions
        * :c:func:`pg_family_vg`
        * :c:func:`pg_family_wadd`
 
- 
+
 .. c:function:: void pg_det_report(void)
 
 
@@ -1905,7 +1905,7 @@ Subroutines / functions
        * :c:func:`pg_det_weights`
        * :c:func:`pg_mo_top2`
 
- 
+
 .. c:function:: void pg_det_state_labels(void)
 
 
@@ -1917,21 +1917,21 @@ Subroutines / functions
 
 
     Fast irrep labels of ``nst`` CI vectors stored in ``coef``.
-    
+
     For each column k: ``purity(k)`` = wmax/tot, ``mixed(k)`` = wmix/tot and
     ``label(k)`` = argmax when wmax >= (1 - pg_thresh)*tot, else 0, where
     w(a) sums coef(i,k)**2 over the determinants of irrep a, and wmix sums
     the determinants whose :c:data:`pg_det_irrep` is 0 (mixed families).
-    
+
     Everything is a ratio: the callers hand in vectors that are not
     normalized (Davidson's in-loop ``u_in`` is W*y), so an absolute test
     would label nothing. A zero column gives label 0, purity 0, mixed 0.
-    
+
     The output arrays are intent(inout), not intent(out): they are
     assumed-size dummies, and an intent(out) dummy would leave the whole
     actual argument undefined whatever bounds the caller used. The per-k
     zeroing below defines them.
-    
+
     Fast path, not the exact formula: a state whose weight sits on
     multi-member determinant families gets label 0 and is not constrained.
     :c:data:`pg_state_irrep_weight` (stage 3) stays the exact value, off-diagonal
@@ -1947,7 +1947,7 @@ Subroutines / functions
        * :c:data:`pg_n_col`
        * :c:data:`pg_thresh`
 
- 
+
 .. c:function:: void pg_det_weights(void)
 
 
@@ -1962,14 +1962,14 @@ Subroutines / functions
     that D carries irrep ``a``. Sums to 1 over ``a`` (gate D1's identity on
     the diagonal), so a determinant with no definite irrep is described by
     a distribution, not by a label.
-    
+
     This is the diagonal of :c:func:`pg_family_projector` at one member, not
     the whole matrix: |G|*|F| element matrix elements instead of |G|*|F|^2,
     which is what makes it affordable to call once per printed row of the
     report. The coefficients are the ones of the projector; the caller can
     check ``max_a w(a)`` against :c:data:`pg_det_purity`, computed from the full
     matrix, and the driver does exactly that.
-    
+
     ``w`` is left at 0 when the determinant is outside 1:N_det, when the
     labelling failed, or when its family exceeds :c:data:`pg_family_cap`; the
     caller decides what to print. Call it only after :c:data:`pg_det_irrep` is
@@ -2006,7 +2006,7 @@ Subroutines / functions
        * :c:func:`pg_family_index`
        * :c:func:`pg_family_size`
 
- 
+
 .. c:function:: void pg_elem_me(void)
 
 
@@ -2018,16 +2018,16 @@ Subroutines / functions
 
 
     ``val`` = :math:`<D_ip|U(g_ig)|D_jp>` = prod_b det( X_g[A'_b,A_b] ) * prod_b det( X_g[B'_b,B_b] ).
-    
+
     Every block contributes a square submatrix because the family has
     the same count in every block. The counts are computed first and the
     submatrix filled afterwards: the two must not share a running index,
     or a block with a zero count inherits the previous block's value.
-    
+
     An over-full or inconsistent pair returns exactly 0 rather than a
     number, and an exact zero is propagated exactly, so the caller may
     skip the accumulation of that pair.
-    
+
     Kept as the independent reference used by :c:func:`pg_det_weights`;
     no hot path calls it (the labels use :c:func:`pg_family_labels`, the
     state weights :c:func:`pg_family_wadd`).
@@ -2049,7 +2049,7 @@ Subroutines / functions
 
        * :c:func:`pg_det_weights`
 
- 
+
 .. c:function:: void pg_fam_amat_size(void)
 
 
@@ -2073,7 +2073,7 @@ Subroutines / functions
 
        * :c:data:`pg_col_diag`
 
- 
+
 .. c:function:: void pg_fam_cfac(void)
 
 
@@ -2097,7 +2097,7 @@ Subroutines / functions
        * :c:data:`pg_col_diag`
        * :c:data:`pg_detfull`
 
- 
+
 .. c:function:: void pg_fam_setup(void)
 
 
@@ -2111,23 +2111,23 @@ Subroutines / functions
 
     Classifies the sectors of one family once, independently of the group
     element and of the determinant pair.
-    
+
     A sector is one (spin, block) pair. The family has the same count in
     every block, so a sector is either
-    
+
     * empty: nothing to multiply;
     * full: all its MOs are occupied, its block determinant is the same
       for every member and every pair, and it is folded into
       :c:data:`pg_detfull` (``fsec``);
     * partial: the only sectors the pair kernel has to look at (``psec``,
       with ``pn(p)`` the number of occupied MOs).
-    
+
     ``pos(k,ip,p)`` is the MO of the ``k``-th occupied orbital of the
     partial sector ``p`` for family member ``ip``, in ascending MO order:
     the precomputed occupied-MO table that replaces the per-(g,pair,sector)
     bit scans of :c:func:`pg_elem_me`. Ascending order is what makes the
     submatrix ordering identical to the reference kernel.
-    
+
     ``xrow(k,ip,p)`` and ``xcol(k,ip,p)`` are that same MO written as the
     two flat offsets of :c:data:`pg_xg`, which is
     ``(pg_n_elem,mo_num,mo_num)``: element ``(g,i,j)`` is at 1-based
@@ -2135,12 +2135,12 @@ Subroutines / functions
     depend only on the MO, so hoisting them here turns every access of
     :c:func:`pg_family_vg` and :c:func:`pg_fam_diag` into two integer adds
     and two loads instead of two multiplications.
-    
+
     The family enumeration (:c:func:`pg_family_fill`) is an odometer over
     the partial sectors: member ``ip`` carries one digit per sector, and
     the sector submatrix depends only on that digit. This routine also
     returns that mixed-radix description:
-    
+
     * ``mrad(p)`` = C(d_b, pn(p)), the number of occupations of the
       partial sector ``p``;
     * ``strd(p)`` = the stride of the sector in the odometer of
@@ -2158,14 +2158,14 @@ Subroutines / functions
     * ``aoff(p)`` = the 1-based offset of entry ``(1,1)`` of sector ``p``
       in the flat sector-matrix buffer of :c:func:`pg_family_vg`, whose
       length is :c:func:`pg_fam_amat_size`.
-    
+
     ``psec`` is ordered ``s`` outer / ``b`` inner while the odometer is
     ``b`` outer / ``s`` inner. ``psec`` is NOT reordered (the product over
     sectors in :c:func:`pg_family_vg` follows it, and the multiplication
     order is part of the result); the strides are looked up in the
     odometer order. ``prod_p mrad(p) == np`` is asserted here, the same
     invariant as the ``mtot /= np`` test of :c:func:`pg_family_fill`.
-    
+
     The tables are transient, one family at a time: ``12*np*2*nblock``
     integers each at the deepest call, plus ``np*2*nblock`` integers for
     each of ``si`` and ``rep``. ``npart = -1`` means the family was
@@ -2196,7 +2196,7 @@ Subroutines / functions
        * :c:func:`pg_family_projector`
        * :c:func:`pg_family_wadd`
 
- 
+
 .. c:function:: void pg_family_diag_acc(void)
 
 
@@ -2209,7 +2209,7 @@ Subroutines / functions
 
     Adds ``pg_proj_w(a,g) * <D_ip|U(g)|D_ip>`` to ``acc(ip,a)`` for every
     element ``g`` and every member ``ip`` of the family.
-    
+
     This is the diagonal-only kernel of :c:func:`pg_family_labels`. It
     computes exactly the per-pair product that :c:func:`pg_family_vg`
     obtained before the sector matrices were factored out, with
@@ -2221,11 +2221,11 @@ Subroutines / functions
     bit-identical to the pre-W2 reference. What changes is only the cost:
     one call per family instead of ``|G|*np`` calls, and the offsets stay
     in registers.
-    
+
     ``g`` is the outer loop and ``ip`` inner, i.e. the order in which the
     labels have always been accumulated, so each ``acc(ip,a)`` receives
     the same summands in the same order as before.
-    
+
     No ``pos``: the offsets carry all the addressing, and the occupied-MO
     table is not read here.
 
@@ -2246,7 +2246,7 @@ Subroutines / functions
 
        * :c:func:`pg_family_labels`
 
- 
+
 .. c:function:: void pg_family_fill(void)
 
 
@@ -2260,7 +2260,7 @@ Subroutines / functions
     ``mask(s,b,ip)`` is the bit mask of the MOs of block ``b`` occupied with
     spin ``s`` by family member ``ip``, bit ``k`` standing for the
     MO ``pg_block_mo(pg_block_start(b)+k)``.
-    
+
     An odometer over the per-(spin,block) combination ranks: ``scalar``
     index q in [0,np-1] decomposed in mixed radix, each digit unranked to
     a subset. Cost np * sum_b d_b, paid once per family.
@@ -2284,7 +2284,7 @@ Subroutines / functions
        * :c:func:`pg_det_weights`
        * :c:func:`pg_state_weight_matrix`
 
- 
+
 .. c:function:: void pg_family_index(void)
 
 
@@ -2299,7 +2299,7 @@ Subroutines / functions
     or 0 when that member is not in the wave function (a truncated CI
     space: the missing member simply has coefficient 0).
     ``imin`` is the smallest nonzero index.
-    
+
     The lookup is QP2's own binary search on :c:data:`psi_det_sorted_bit`, which
     is why the members are built as bit strings through :c:func:`list_to_bitstring`
     and not compared determinantal by determinantal.
@@ -2331,7 +2331,7 @@ Subroutines / functions
 
        * :c:func:`list_to_bitstring`
 
- 
+
 .. c:function:: void pg_family_labels(void)
 
 
@@ -2344,12 +2344,12 @@ Subroutines / functions
 
     ``pur(ip)`` = max_a T^a_{ip,ip} and ``lab(ip)`` = the argmax when it
     reaches 1 - :option:`symmetry pg_thresh`, else 0.
-    
+
     :math:`T^a_{DD}` needs only the DIAGONAL of the family: ``|G|*np``
     matrix elements instead of ``|G|*np^2``. ``pur`` is what
     :c:data:`pg_det_purity` was, and ``lab`` follows the same
     ``1 - pg_thresh`` rule as :c:data:`pg_det_irrep`.
-    
+
     The accumulation is per (member, irrep): the irrep loop is inside the
     element loop but outside the pair loop, and the (irrep, element)
     weight is read from :c:data:`pg_proj_w`. It is done by
@@ -2383,7 +2383,7 @@ Subroutines / functions
        * :c:func:`pg_fam_setup`
        * :c:func:`pg_family_diag_acc`
 
- 
+
 .. c:function:: void pg_family_projector(void)
 
 
@@ -2395,20 +2395,20 @@ Subroutines / functions
 
 
     ``t(ip,jp,a)`` = T^a_{ip,jp} = (d_a/(mult_a*:math:`|G|`)) sum_g chi_a(col(g)) :math:`<D_ip|U(g)|D_jp>`.
-    
+
     This is the determinant version of the MO projector: the same
     coefficients, the same characters, the same ``mult_a`` as
     :c:data:`pg_mo_weight`. T^a is a Hermitian
     projector on the family (gates D1/D2), and its diagonal gives the
     determinant labels.
-    
+
     The REFERENCE full matrix, kept for gates D1/D2 only: the labels read
     the diagonal through :c:func:`pg_family_labels` and the state weights
     the scalar :math:`q(g,s)` through :c:func:`pg_family_wadd`. Ordered
     pairs are summed, so gate D2b (symmetry of :math:`T^a`) stays
     meaningful. Skipping an exactly zero character is exact: it would add
     a product whose first factor is 0.
-    
+
     The mixed-radix tables and the sector-matrix buffer of
     :c:func:`pg_family_vg` are built once here, before the ``do g`` loop,
     exactly as in :c:func:`pg_family_wadd`.
@@ -2440,7 +2440,7 @@ Subroutines / functions
        * :c:func:`pg_fam_setup`
        * :c:func:`pg_family_vg`
 
- 
+
 .. c:function:: void pg_family_size(void)
 
 
@@ -2477,7 +2477,7 @@ Subroutines / functions
        * :c:data:`pg_det_irrep`
        * :c:func:`pg_det_weights`
 
- 
+
 .. c:function:: void pg_family_vg(void)
 
 
@@ -2492,27 +2492,27 @@ Subroutines / functions
     ``v(ip,jp)`` = :math:`<D_{ip}|U(g)|D_{jp}>` on the family, i.e. the
     N-electron matrix of ONE group element: the factor of the full sectors
     times the partial-sector product.
-    
+
     This is the reference element kernel, no longer on the production
     path: :c:func:`pg_family_projector` sums it over the elements for
     gates D1/D2, and gate D7 compares it with the tensor contraction of
     :c:func:`pg_family_wadd`. All ordered pairs are computed by both, and
     no caller assumes ``v`` symmetric, which is what keeps gate D2b
     meaningful.
-    
+
     FACTORISATION. The family enumeration is an odometer, so member ``ip``
     carries one digit ``si(ip,p)`` per partial sector and the sector
     submatrix depends only on the two digits:
-    
+
       :math:`V(ip,jp) = cfac * prod_p A_p(si(ip,p), si(jp,p))`,
       :math:`A_p(i,j) = det X_g[subset_i, subset_j]`.
-    
+
     ``A_p`` is built once per (family, g) into the caller-owned ``amat``:
     ``sum_p mrad(p)**2`` sector determinants instead of ``np**2`` for
     every element, and the pair loop is then one load and one multiply per
     (pair, sector). The four tables come from :c:func:`pg_fam_setup`, so
     the digit of a member is a load, not a division.
-    
+
     BIT-IDENTITY with the per-pair kernel of W1. Every ``A_p(i,j)`` is
     computed by the same expression, from the same ``xgf`` entries, as the
     pair ``(ip,jp)`` carrying those digits: ``rep(p,i)`` is a member that
@@ -2526,13 +2526,13 @@ Subroutines / functions
     entries, so no value moves. ``xgf`` holds finite representation
     matrices, so building an entry W1 would have skipped reads a finite
     number and computes nothing else.
-    
+
     ``xgf`` is :c:data:`pg_xg` seen as one flat array (a sequence
     association on ``pg_xg(1,1,1)``), and ``xrow``/``xcol`` are the flat
     offsets of the two MOs, precomputed per family by
     :c:func:`pg_fam_setup`. Each access is then ``xgf(g + row + col)``:
     the two multiplications of the address computation are gone.
-    
+
     ``amat`` is scratch: its first :c:func:`pg_fam_amat_size` entries are
     overwritten for the current ``g``. It is caller-owned and allocated
     once per family, next to ``v``, and never inside the ``do g`` loop:
@@ -2556,7 +2556,7 @@ Subroutines / functions
        * :c:func:`pg_det_gates`
        * :c:func:`pg_family_projector`
 
- 
+
 .. c:function:: void pg_family_wadd(void)
 
 
@@ -2571,19 +2571,19 @@ Subroutines / functions
     family. The irrep weight is NOT applied here: the caller sums
     ``qtot`` over the families and applies :c:data:`pg_proj_w` once per
     element,
-    
+
       sum_F sum_g pmw(a,g) q_F(g,s) = sum_g pmw(a,g) (sum_F q_F(g,s)),
-    
+
     so the number of additions to the weight vector drops from
     ``nst*n_irrep*n_family*|G|`` to ``nst*n_irrep*|G|``. The epilogue
     lives in :c:func:`pg_state_weight_matrix`.
-    
+
     CONTRACTION, not the element matrix. With
     :math:`V_g(ip,jp) = cfac * prod_p A_p(si(ip,p),si(jp,p))`, the ket
     digit of each partial sector is contracted in turn:
-    
+
       u <- c ;  for p:  u'(i,rest,s) = sum_q A_p(i,q) u(q,rest,s)
-    
+
     and :math:`q(s) = cfac * sum_ip c(ip,s) u(ip,s)`. The odometer is
     mixed radix, so the members that share the digits of every sector
     other than ``p`` form the block
@@ -2592,11 +2592,11 @@ Subroutines / functions
     ``nst*sum_p np*mrad(p)`` multiplies plus ``sum_p mrad(p)**2`` sector
     determinants and ``nst*np`` for the final dot, instead of
     ``nst*np**2*npart`` pair products on the full ``np**2`` matrix.
-    
+
     REASSOCIATIONS relative to the ``c^T V c`` double sum, all named here
     because this routine is allowed to differ from W1/W2 in the last
     bits and nowhere else:
-    
+
     * the ``jp`` sum is performed mode by mode instead of per pair. The
       exact sum is the same; rounding differs by O(npart*max_p mrad(p)*eps)
       relative, i.e. at most ~1e-12 for the largest sector the family
@@ -2610,19 +2610,19 @@ Subroutines / functions
       annihilates the family still contributes exactly 0; the old
       ``val == 0`` short circuit is not needed and would not change a
       value.
-    
+
     ``c`` is indexed by family member, not by determinant: the caller
     gathers it, and a missing member is a zero column contribution.
     ``c(ldc,nst)`` holds the family in its first ``np`` rows, ``ldc >= np``:
     the caller keeps one buffer per thread and reuses it for families of
     different size, which an exact ``c(np,nst)`` shape would forbid (the
     leading extent is the one that enters the address).
-    
+
     ``xgf`` is :c:data:`pg_xg` seen as one flat array (a sequence
     association on ``pg_xg(1,1,1)``, as in :c:func:`pg_family_vg`), so the
     sector build reads ``xgf(g + row + col)`` and pays no multiplication
     for the address.
-    
+
     The sector-matrix buffer is built ONCE per family, before the
     ``do g`` loop, and overwritten for every element; it is
     ``sum_p mrad(p)**2`` doubles (:c:func:`pg_fam_amat_size`), i.e. never
@@ -2631,10 +2631,10 @@ Subroutines / functions
     ``pos`` are still returned by :c:func:`pg_fam_setup` but the
     contraction addresses members by the odometer block structure and
     does not read them.
-    
+
     :c:func:`pg_family_vg` is no longer called here: it stays as the
     independent reference for gates D2b and D7.
-    
+
     ``gsel(g)`` selects the group elements to contract. It is a
     gate/instrumentation hook, not a physics switch: the production caller
     passes an all-true mask, so the result is unchanged, and the only other
@@ -2669,7 +2669,7 @@ Subroutines / functions
        * :c:func:`move_alloc`
        * :c:func:`pg_fam_setup`
 
- 
+
 .. c:function:: void pg_labels_usable(void)
 
 
@@ -2685,7 +2685,7 @@ Subroutines / functions
     irreps. Never stops and never builds the determinant labelling: it
     names ``N_det`` and the two stage-2 functions only, so a caller can test
     it before paying for anything.
-    
+
     It has no printing switch to test: the state table is always printed
     when the labels are usable, and a printing decision must not disable
     the irrep filter. :c:data:`auto_symmetry` stays the
@@ -2698,7 +2698,7 @@ Subroutines / functions
 
        * :c:data:`n_det`
 
- 
+
 .. c:function:: void pg_print_state_irreps(void)
 
 
@@ -2733,7 +2733,7 @@ Subroutines / functions
 
        * :c:func:`pg_state_irreps_label`
 
- 
+
 .. c:function:: void pg_print_state_irreps_work(void)
 
 
@@ -2778,7 +2778,7 @@ Subroutines / functions
 
        * :c:func:`json_add`
 
- 
+
 .. c:function:: void pg_small_det(void)
 
 
@@ -2792,7 +2792,7 @@ Subroutines / functions
     det(a(1:n,1:n)), ``a`` untouched. ``n`` <= :c:data:`pg_det_nmax` (a
     block never has more than d_a <= 5 occupied MOs; the guard is in
     :c:func:`pg_fam_setup`).
-    
+
     The function returns exactly 0 whenever the computed determinant is
     exactly 0. The ``n = 1`` and ``n = 2`` branches are explicit products
     (a 2x2 product detects the cancellation of ``ad - bc`` that the
@@ -2800,7 +2800,7 @@ Subroutines / functions
     elimination with partial pivoting. The two forms can differ by one
     ulp, never more.
 
- 
+
 .. c:function:: void pg_state_apply(void)
 
 
@@ -2812,15 +2812,15 @@ Subroutines / functions
 
 
     Narrow ``ok(1:n)`` to the states whose known irrep is in :c:data:`irrep_states`.
-    
+
     ``label(k)`` = 0 means "unknown": such a state is kept, because a filter
     must not drop a state it may not be subject to.
-    
+
     Called once, after the diagonalization, on the states that were actually
     computed: the filter reorders them, it does not steer the Davidson
     iteration (a swap inside the loop made the iteration wander and, for some
     fixtures, fail to converge).
-    
+
     :c:data:`pg_irrep_allowed` is provided here, not in the callers: IRPF90 hoists
     the explicit PROVIDE to the entry of this routine, so the mask and the
     detection chain are built at the first filtered call and by no
@@ -2833,7 +2833,7 @@ Subroutines / functions
 
        * :c:data:`pg_irrep_allowed`
 
- 
+
 .. c:function:: void pg_state_irrep_head(void)
 
 
@@ -2857,7 +2857,7 @@ Subroutines / functions
 
        * :c:data:`pg_n_col`
 
- 
+
 .. c:function:: void pg_state_irreps_label(void)
 
 
@@ -2895,7 +2895,7 @@ Subroutines / functions
 
        * :c:func:`pg_print_state_irreps_work`
 
- 
+
 .. c:function:: void pg_state_irreps_psi(void)
 
 
@@ -2920,7 +2920,7 @@ Subroutines / functions
 
        * :c:func:`pg_state_irreps_psi_work`
 
- 
+
 .. c:function:: void pg_state_irreps_psi_work(void)
 
 
@@ -2954,7 +2954,7 @@ Subroutines / functions
 
        * :c:func:`pg_state_irreps_psi`
 
- 
+
 .. c:function:: void pg_state_irreps_vec(void)
 
 
@@ -2971,7 +2971,7 @@ Subroutines / functions
     is none) and ``purity(k)`` its dominant weight fraction. Exact weight
     matrix, the same call the irrep filter makes: a state cannot be selected
     on one definition of its symmetry and printed on another.
-    
+
     Returns .false. -- and writes nothing -- when the symmetry is not
     usable.
 
@@ -2982,7 +2982,7 @@ Subroutines / functions
 
        * :c:func:`pg_state_irreps_vec_work`
 
- 
+
 .. c:function:: void pg_state_irreps_vec_work(void)
 
 
@@ -3016,7 +3016,7 @@ Subroutines / functions
 
        * :c:func:`pg_state_labels_exact`
 
- 
+
 .. c:function:: void pg_state_labels_exact(void)
 
 
@@ -3028,17 +3028,17 @@ Subroutines / functions
 
 
     Exact irrep labels of ``nst`` CI vectors, for the irrep filter.
-    
+
     ``label(k)`` = argmax_a w_a(k) when that maximum is at least
     1 - :c:data:`pg_thresh`, else 0 ("no definite irrep": the filter must
     not constrain such a state). Same rule as :c:data:`pg_state_irrep`,
     because it is the same weight matrix: the state that is selected and
     the state that is printed carry the same label.
-    
+
     ``dom(k)`` = the same argmax without the purity condition: the most
     probable irrep, for the report only (0 when every weight is below
     :c:data:`pg_thresh`). ``purity(k)`` = max_a w_a(k)/norm(k).
-    
+
     Not for the Davidson loop: this enumerates the families. The loop uses
     :c:func:`pg_det_state_labels`, which only sums coef^2 by determinant
     label and is deliberately allowed to answer 0.
@@ -3067,7 +3067,7 @@ Subroutines / functions
 
        * :c:func:`pg_state_weight_matrix`
 
- 
+
 .. c:function:: void pg_state_weight_matrix(void)
 
 
@@ -3079,35 +3079,35 @@ Subroutines / functions
 
 
     Exact irrep weights of ``nst`` CI vectors stored in ``coef(lda,*)``.
-    
+
     ``w(a,k)`` = weight of irrep ``a`` in column ``k``, ``norm(k)`` = sum_D
     coef_D^2 and ``dmix(k)`` = the part of ``norm(k)`` carried by
     determinants with :c:data:`pg_det_irrep` = 0.
-    
+
     A determinant with :c:data:`pg_det_block` = 1 is pure and its family is
     itself, so T^a_{DD} = delta_{a,pg_det_irrep(D)} exactly: those
     determinants are accumulated from the label, and the projectors are
     built only for the families of size > 1 (which are exactly the
     determinants with no definite irrep). The cost is
-    
+
       O( sum_F [ |G| * (nst*sum_p np*mrad(p) + sum_p mrad(p)^2 + nst*np) ]
          + nst*n_irrep*|G| )
-    
+
     instead of O(n_irrep nst sum_F np^2) or O(|G| nst sum_F np^2 npart):
     the matrix of one group element is never formed, the coefficient
     tensor is contracted mode by mode (:c:func:`pg_family_wadd`), one
     scalar per (element, state) is kept, and the irrep projector is
     applied once over the families, because
-    
+
       sum_F sum_g pmw(a,g) q_F(g,s) = sum_g pmw(a,g) (sum_F q_F(g,s)).
-    
+
     This is not the O(n_irrep nst ndet) diagonal-only approximation of
     :c:func:`pg_det_state_labels`.
-    
+
     The weights may differ from the previous implementation at the 1e-15
     relative level. Three reassociations, all below the ``1 - pg_thresh``
     rule (1-1e-6) by at least six orders of magnitude:
-    
+
     * the inner ``jp`` sum of ``c^T V_g c`` is done mode by mode inside
       :c:func:`pg_family_wadd` (see there);
     * ``q_F(g,s)`` is summed over the families BEFORE the projector
@@ -3119,12 +3119,12 @@ Subroutines / functions
       it as ONE grouped sum at the end, where it used to be interleaved
       with the pure term family by family. Same addends, one grouping
       change.
-    
+
     The printed precision and the label rule are unaffected.
-    
+
     ``coef`` is assumed-size: the caller passes ``psi_coef`` or
     ``CI_eigenvectors``, both stored as (ndet, nst).
-    
+
     The family loop is the part that parallelizes: each thread owns one
     contiguous block of :c:data:`pg_n_family` (``SCHEDULE(STATIC)``, so the
     partition is fixed by the family count and the thread count) and sums
@@ -3137,7 +3137,7 @@ Subroutines / functions
     orders of magnitude below the ``1 - pg_thresh`` label rule.
     ``reduction(+:)`` is not used: its association is not specified, so
     two runs would not agree.
-    
+
     ``qtot_c`` replaces the former weight slice ``wc``: it holds
     ``sum_F q_F(g,s)`` per element and state (``pg_n_elem*nst`` doubles
     per chunk, ~31 kB at |G| = 124, nst = 4, 8 chunks), not a weight. The
@@ -3186,7 +3186,7 @@ Subroutines / functions
        * :c:func:`pg_family_index`
        * :c:func:`pg_family_wadd`
 
- 
+
 .. c:function:: void pg_unrank(void)
 
 
@@ -3201,7 +3201,7 @@ Subroutines / functions
     (a symmetry block is an irrep space and has d_a <= 5 elements; the
     guard is in :c:func:`pg_fam_setup`).
 
- 
+
 .. c:function:: void pg_write_state_irrep(void)
 
 
@@ -3216,7 +3216,7 @@ Subroutines / functions
     by the :c:data:`CI_energy` provider after a diagonalization. Aligned on
     the ``A50`` label column of :c:func:`write_double`, so it sits under
     "Energy of state" and "S^2 of state".
-    
+
     ``label`` = 0 means no definite irrep: the line then names the most
     probable irrep ``dom`` and gives ``purity``, the dominant weight
     fraction, rather than inventing a definite label. It says ``none`` only
@@ -3228,11 +3228,10 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mpi_master`
        * :c:data:`pg_n_col`
 
- 
+
 .. c:function:: void pg_zero_state_irreps(void)
 
 
@@ -3244,18 +3243,18 @@ Subroutines / functions
 
 
     Zero the determinant coefficients that symmetry forbids.
-    
+
     ``psi_coef(i,s)`` is set to zero when the determinant ``i`` and the
     state ``s`` both carry a definite irrep and the two differ. A label 0
     means "unknown" (a determinant in a degenerate family, a state mixing
     irreps): such a row or column is never touched, because a best guess
     would destroy amplitude the labels do not justify.
-    
+
     Call it before the last save of the CI vector: the stored vector
     carries exact zeros instead of roundoff. Same projector and same
     threshold as :c:data:`pg_det_irrep` and :c:data:`pg_state_irrep`;
     no new |EZFIO| option.
-    
+
     The guard lives in this dispatcher because IRPF90 hoists the providers
     named in a body to the procedure entry: a guard in the body would run
     after the labelling.
@@ -3282,7 +3281,7 @@ Subroutines / functions
 
        * :c:data:`psi_coef`
 
- 
+
 .. c:function:: void pg_zero_state_irreps_work(void)
 
 
@@ -3295,7 +3294,7 @@ Subroutines / functions
 
     Worker of :c:func:`pg_zero_state_irreps`: names the providers, so it
     may only be called once the guard returned true.
-    
+
     ``TOUCH psi_coef`` runs only when something was actually zeroed, so a
     wave function that is already clean does not force a re-sort.
 

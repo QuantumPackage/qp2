@@ -55,7 +55,7 @@ END_PROVIDER
 ! a walk position < n (lemma 1 below).
 !
 ! Legacy tasks.  One task = (generator g, subset j), j = 1..pt2_F(g).
-! select_connected(g, pt2_e0_denominator, pt2_data, b, j, pt2_F(g))
+! select_connected(g, kernel_e0, pt2_data, b, j, pt2_F(g))
 ! processes the excitations with mod(maskInd,pt2_F(g)) == j-1, so the
 ! union over j covers each excitation exactly once and there is no 1/p
 ! rescaling.  The sum over subsets is the *exact* PT2 contribution of g;
@@ -440,9 +440,9 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     call write_double(6,mem,'Memory (Gb)')
 
     PROVIDE kernel_e0 kernel_is_hermitian
-    if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
-    if (.not.human_quiet) print '(A)', ' Samples           Energy             PT2            Variance          Norm^2       Convergence    Seconds'
-    if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
+    print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
+    print '(A)', ' Samples           Energy             PT2            Variance          Norm^2       Convergence    Seconds'
+    print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
 
     ! One worker buffer per member of the team.  Member t (OpenMP thread
     ! number t-1) owns slot t; slot 1 is also the serial warm-up slot:
@@ -485,7 +485,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     pt2_data_err % rpt2(pt2_stoch_istate) =  &
       pt2_data_err % pt2(pt2_stoch_istate)/(1.d0 + pt2_data % overlap(pt2_stoch_istate,pt2_stoch_istate))
 
-    if (.not.human_quiet) print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
+    print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
 
     do k=1,N_states
       pt2_overlap(pt2_stoch_istate,k) = pt2_data % overlap(k,pt2_stoch_istate)
@@ -523,13 +523,11 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
    enddo
   enddo
 
-  if (.not.human_quiet) then
   print *, 'Overlap of perturbed states:'
   do k=1,N_states
     print *, pt2_overlap(k,:)
   enddo
   print *, '-------'
-  endif
 
   if (N_in > 0) then
     b%cur = min(N_in,b%cur)
@@ -793,7 +791,7 @@ subroutine pt2_omp_walk(E, relative_error, pt2_data, pt2_data_err, b, b_workers,
 
           ! Only the printing is throttled to one second; the stopping
           ! criterion must not depend on the machine.
-          if (.not.human_quiet .and. ((time - time1 > 1.d0) .or. (n==N_det_generators))) then
+          if ((time - time1 > 1.d0) .or. (n==N_det_generators)) then
             time1 = time
 
             value1 =  pt2_data     % pt2(pt2_stoch_istate) + E
@@ -921,7 +919,8 @@ subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
   ! is stripped by this IRPF90 configuration, hence the explicit test.
   if (g < 1 .or. g > N_det_generators .or. pt2_F(g) < 1) then
     print *, irp_here, ': bug in selection: g, pt2_F(g) =', g, pt2_F(g)
-    stop 'bug in selection'
+    print *, 'bug in selection'
+    stop -1
   endif
 
   ! omp_get_thread_num() is -1 outside a parallel region (the serial

@@ -1,48 +1,48 @@
-.. _module_tc_bi_ortho: 
- 
-.. program:: tc_bi_ortho 
- 
-.. default-role:: option 
- 
+.. _module_tc_bi_ortho:
+
+.. program:: tc_bi_ortho
+
+.. default-role:: option
+
 tc_bi_ortho
 ===========
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-EZFIO parameters 
----------------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+EZFIO parameters
+----------------
+
 .. option:: psi_l_coef_bi_ortho
- 
+
     Coefficients for the left wave function
- 
- 
+
+
 .. option:: psi_r_coef_bi_ortho
- 
+
     Coefficients for the right wave function
- 
- 
+
+
 .. option:: tc_gs_energy
- 
+
     TC GS Energy
- 
- 
+
+
 .. option:: tc_gs_var
- 
+
     TC GS VAR
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`diagonalize_tc_h` 
- 
-Providers 
---------- 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`diagonalize_tc_h`
+
+Providers
+---------
+
 .. c:var:: double coef_pt1_bi_ortho
 
 
@@ -67,7 +67,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_bi_orth
 
 
@@ -75,13 +75,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -99,7 +99,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_bi_orth_proj
 
 
@@ -107,13 +107,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -131,7 +131,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_bi_orth_proj_abs
 
 
@@ -139,13 +139,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -163,7 +163,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_double_bi_orth
 
 
@@ -171,13 +171,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -195,7 +195,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_double_bi_orth_abs
 
 
@@ -203,13 +203,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -227,7 +227,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_single_bi_orth
 
 
@@ -235,13 +235,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -259,7 +259,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_corr_single_bi_orth_abs
 
 
@@ -267,13 +267,13 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_corr_bi_orth	
-        double precision	:: e_corr_bi_orth_proj	
-        double precision	:: e_corr_single_bi_orth	
-        double precision	:: e_corr_double_bi_orth	
-        double precision	:: e_corr_bi_orth_proj_abs	
-        double precision	:: e_corr_single_bi_orth_abs	
-        double precision	:: e_corr_double_bi_orth_abs	
+        double precision	:: e_corr_bi_orth
+        double precision	:: e_corr_bi_orth_proj
+        double precision	:: e_corr_single_bi_orth
+        double precision	:: e_corr_double_bi_orth
+        double precision	:: e_corr_bi_orth_proj_abs
+        double precision	:: e_corr_single_bi_orth_abs
+        double precision	:: e_corr_double_bi_orth_abs
 
 
 
@@ -291,7 +291,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_pt2_tc_bi_orth
 
 
@@ -299,9 +299,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_pt2_tc_bi_orth	
-        double precision	:: e_pt2_tc_bi_orth_single	
-        double precision	:: e_pt2_tc_bi_orth_double	
+        double precision	:: e_pt2_tc_bi_orth
+        double precision	:: e_pt2_tc_bi_orth_single
+        double precision	:: e_pt2_tc_bi_orth_double
 
 
 
@@ -318,7 +318,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_pt2_tc_bi_orth_double
 
 
@@ -326,9 +326,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_pt2_tc_bi_orth	
-        double precision	:: e_pt2_tc_bi_orth_single	
-        double precision	:: e_pt2_tc_bi_orth_double	
+        double precision	:: e_pt2_tc_bi_orth
+        double precision	:: e_pt2_tc_bi_orth_single
+        double precision	:: e_pt2_tc_bi_orth_double
 
 
 
@@ -345,7 +345,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_pt2_tc_bi_orth_single
 
 
@@ -353,9 +353,9 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_pt2_tc_bi_orth	
-        double precision	:: e_pt2_tc_bi_orth_single	
-        double precision	:: e_pt2_tc_bi_orth_double	
+        double precision	:: e_pt2_tc_bi_orth
+        double precision	:: e_pt2_tc_bi_orth_single
+        double precision	:: e_pt2_tc_bi_orth_double
 
 
 
@@ -372,7 +372,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_tc_left_right
 
 
@@ -380,7 +380,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_tc_left_right	
+        double precision	:: e_tc_left_right
 
 
 
@@ -397,7 +397,7 @@ Providers
        * :c:data:`pure_three_body_h_tc`
 
 
- 
+
 .. c:var:: double e_tilde_00
 
 
@@ -405,7 +405,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_tilde_00	
+        double precision	:: e_tilde_00
 
 
 
@@ -426,7 +426,7 @@ Providers
        * :c:data:`coef_pt1_bi_ortho`
        * :c:data:`e_pt2_tc_bi_orth`
 
- 
+
 .. c:var:: double e_tilde_bi_orth_00
 
 
@@ -434,7 +434,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: e_tilde_bi_orth_00	
+        double precision	:: e_tilde_bi_orth_00
 
 
 
@@ -455,7 +455,7 @@ Providers
 
        * :c:data:`e_corr_bi_orth`
 
- 
+
 .. c:var:: double eigval_left_tc_bi_orth
 
 
@@ -509,7 +509,7 @@ Providers
        * :c:data:`e_corr_bi_orth`
        * :c:data:`e_tc_left_right`
 
- 
+
 .. c:var:: double eigval_right_tc_bi_orth
 
 
@@ -563,7 +563,7 @@ Providers
        * :c:data:`e_corr_bi_orth`
        * :c:data:`e_tc_left_right`
 
- 
+
 .. c:var:: double fock_diag_sorted_l_natorb
 
 
@@ -593,7 +593,7 @@ Providers
 
        * :c:data:`natorb_tc_reigvec_ao`
 
- 
+
 .. c:var:: double fock_diag_sorted_r_natorb
 
 
@@ -623,7 +623,7 @@ Providers
 
        * :c:data:`natorb_tc_reigvec_ao`
 
- 
+
 .. c:var:: double fock_diag_sorted_v_natorb
 
 
@@ -653,7 +653,7 @@ Providers
 
        * :c:data:`natorb_tc_reigvec_ao`
 
- 
+
 .. c:var:: int index_hf_psi_det
 
 
@@ -661,7 +661,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: index_hf_psi_det	
+        integer	:: index_hf_psi_det
 
 
 
@@ -682,7 +682,7 @@ Providers
 
        * :c:data:`eigval_right_tc_bi_orth`
 
- 
+
 .. c:var:: double leigvec_tc_bi_orth
 
 
@@ -736,7 +736,7 @@ Providers
        * :c:data:`e_corr_bi_orth`
        * :c:data:`e_tc_left_right`
 
- 
+
 .. c:var:: double mo_r_coef_normalized
 
 
@@ -765,7 +765,7 @@ Providers
 
        * :c:data:`tc_spin_dens_right_only`
 
- 
+
 .. c:var:: double natorb_tc_eigval
 
 
@@ -778,11 +778,11 @@ Providers
         double precision, allocatable	:: natorb_tc_eigval	(mo_num)
 
 
-    
+
     natorb_tc_reigvec_mo : RIGHT eigenvectors of the ground state transition matrix (equivalent of natural orbitals)
     natorb_tc_leigvec_mo : LEFT  eigenvectors of the ground state transition matrix (equivalent of natural orbitals)
     natorb_tc_eigval     : eigenvalues of the ground state transition matrix (equivalent of the occupation numbers). WARNINING :: can be negative !!
-    
+
 
     Needs:
 
@@ -805,7 +805,7 @@ Providers
 
        * :c:data:`fock_diag_sorted_r_natorb`
 
- 
+
 .. c:var:: double natorb_tc_leigvec_ao
 
 
@@ -819,7 +819,7 @@ Providers
 
 
     EIGENVECTORS OF FOCK MATRIX ON THE AO BASIS and their OVERLAP
-    
+
     THE OVERLAP SHOULD BE THE SAME AS overlap_natorb_tc_eigvec_mo
 
     Needs:
@@ -835,7 +835,7 @@ Providers
        * :c:data:`mo_r_coef`
 
 
- 
+
 .. c:var:: double natorb_tc_leigvec_mo
 
 
@@ -848,11 +848,11 @@ Providers
         double precision, allocatable	:: natorb_tc_eigval	(mo_num)
 
 
-    
+
     natorb_tc_reigvec_mo : RIGHT eigenvectors of the ground state transition matrix (equivalent of natural orbitals)
     natorb_tc_leigvec_mo : LEFT  eigenvectors of the ground state transition matrix (equivalent of natural orbitals)
     natorb_tc_eigval     : eigenvalues of the ground state transition matrix (equivalent of the occupation numbers). WARNINING :: can be negative !!
-    
+
 
     Needs:
 
@@ -875,7 +875,7 @@ Providers
 
        * :c:data:`fock_diag_sorted_r_natorb`
 
- 
+
 .. c:var:: double natorb_tc_reigvec_ao
 
 
@@ -889,7 +889,7 @@ Providers
 
 
     EIGENVECTORS OF FOCK MATRIX ON THE AO BASIS and their OVERLAP
-    
+
     THE OVERLAP SHOULD BE THE SAME AS overlap_natorb_tc_eigvec_mo
 
     Needs:
@@ -905,7 +905,7 @@ Providers
        * :c:data:`mo_r_coef`
 
 
- 
+
 .. c:var:: double natorb_tc_reigvec_mo
 
 
@@ -918,11 +918,11 @@ Providers
         double precision, allocatable	:: natorb_tc_eigval	(mo_num)
 
 
-    
+
     natorb_tc_reigvec_mo : RIGHT eigenvectors of the ground state transition matrix (equivalent of natural orbitals)
     natorb_tc_leigvec_mo : LEFT  eigenvectors of the ground state transition matrix (equivalent of natural orbitals)
     natorb_tc_eigval     : eigenvalues of the ground state transition matrix (equivalent of the occupation numbers). WARNINING :: can be negative !!
-    
+
 
     Needs:
 
@@ -945,7 +945,7 @@ Providers
 
        * :c:data:`fock_diag_sorted_r_natorb`
 
- 
+
 .. c:var:: double norm_ground_left_right_bi_orth
 
 
@@ -999,7 +999,7 @@ Providers
        * :c:data:`e_corr_bi_orth`
        * :c:data:`e_tc_left_right`
 
- 
+
 .. c:var:: double overlap_natorb_tc_eigvec_ao
 
 
@@ -1013,7 +1013,7 @@ Providers
 
 
     EIGENVECTORS OF FOCK MATRIX ON THE AO BASIS and their OVERLAP
-    
+
     THE OVERLAP SHOULD BE THE SAME AS overlap_natorb_tc_eigvec_mo
 
     Needs:
@@ -1029,7 +1029,7 @@ Providers
        * :c:data:`mo_r_coef`
 
 
- 
+
 .. c:var:: double psi_average_norm_contrib_sorted_tc
 
 
@@ -1046,11 +1046,11 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_tc_order(i) -> k : index in psi_det
-    
+
     psi_r_coef_sorted_bi_ortho : right coefficients corresponding to psi_det_sorted_tc
-    
+
     psi_l_coef_sorted_bi_ortho : left  coefficients corresponding to psi_det_sorted_tc
 
     Needs:
@@ -1068,7 +1068,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_average_norm_contrib_tc
 
 
@@ -1100,7 +1100,7 @@ Providers
 
        * :c:data:`psi_det_sorted_tc`
 
- 
+
 .. c:var:: double psi_bitcleft_bilinear_matrix_values
 
 
@@ -1112,10 +1112,10 @@ Providers
 
 
     Sparse coefficient matrix if the wave function is expressed in a bilinear form :
-     :math:`D_\alpha^\dagger.C.D_\beta` 
-    
+     :math:`D_\alpha^\dagger.C.D_\beta`
+
     Rows are :math:`\alpha`  determinants and columns are :math:`\beta` .
-    
+
     Order refers to psi_det
 
     Needs:
@@ -1130,7 +1130,7 @@ Providers
        * :c:data:`psi_l_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_coef_sorted_tc
 
 
@@ -1147,11 +1147,11 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_tc_order(i) -> k : index in psi_det
-    
+
     psi_r_coef_sorted_bi_ortho : right coefficients corresponding to psi_det_sorted_tc
-    
+
     psi_l_coef_sorted_bi_ortho : left  coefficients corresponding to psi_det_sorted_tc
 
     Needs:
@@ -1169,7 +1169,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_coef_sorted_tc_bit
 
 
@@ -1199,7 +1199,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: int psi_det_sorted_tc
 
 
@@ -1216,11 +1216,11 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_tc_order(i) -> k : index in psi_det
-    
+
     psi_r_coef_sorted_bi_ortho : right coefficients corresponding to psi_det_sorted_tc
-    
+
     psi_l_coef_sorted_bi_ortho : left  coefficients corresponding to psi_det_sorted_tc
 
     Needs:
@@ -1238,7 +1238,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: int psi_det_sorted_tc_bit
 
 
@@ -1268,7 +1268,7 @@ Providers
        * :c:data:`psi_det_size`
 
 
- 
+
 .. c:var:: int psi_det_sorted_tc_left
 
 
@@ -1281,7 +1281,7 @@ Providers
 
 
     psi_det_sorted_tc_left : Slater determinants sorted by decreasing value of |LEFTt- coefficients|
-    
+
     psi_r_coef_sorted_bi_ortho_left : LEFT wave function according to psi_det_sorted_tc_left
 
     Needs:
@@ -1296,7 +1296,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: int psi_det_sorted_tc_order
 
 
@@ -1313,11 +1313,11 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_tc_order(i) -> k : index in psi_det
-    
+
     psi_r_coef_sorted_bi_ortho : right coefficients corresponding to psi_det_sorted_tc
-    
+
     psi_l_coef_sorted_bi_ortho : left  coefficients corresponding to psi_det_sorted_tc
 
     Needs:
@@ -1335,7 +1335,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: int psi_det_sorted_tc_right
 
 
@@ -1348,7 +1348,7 @@ Providers
 
 
     psi_det_sorted_tc_right : Slater determinants sorted by decreasing value of |right- coefficients|
-    
+
     psi_r_coef_sorted_bi_ortho_right : right wave function according to psi_det_sorted_tc_right
 
     Needs:
@@ -1362,7 +1362,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_l_coef_bi_ortho
 
 
@@ -1403,7 +1403,7 @@ Providers
        * :c:data:`tc_transition_matrix_mo_beta`
        * :c:data:`tc_two_rdm_chemist`
 
- 
+
 .. c:var:: double psi_l_coef_sorted_bi_ortho
 
 
@@ -1420,11 +1420,11 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_tc_order(i) -> k : index in psi_det
-    
+
     psi_r_coef_sorted_bi_ortho : right coefficients corresponding to psi_det_sorted_tc
-    
+
     psi_l_coef_sorted_bi_ortho : left  coefficients corresponding to psi_det_sorted_tc
 
     Needs:
@@ -1442,7 +1442,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_l_coef_sorted_bi_ortho_left
 
 
@@ -1455,7 +1455,7 @@ Providers
 
 
     psi_det_sorted_tc_left : Slater determinants sorted by decreasing value of |LEFTt- coefficients|
-    
+
     psi_r_coef_sorted_bi_ortho_left : LEFT wave function according to psi_det_sorted_tc_left
 
     Needs:
@@ -1470,7 +1470,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_r_coef_bi_ortho
 
 
@@ -1511,7 +1511,7 @@ Providers
        * :c:data:`tc_transition_matrix_mo_beta`
        * :c:data:`tc_two_rdm_chemist`
 
- 
+
 .. c:var:: double psi_r_coef_sorted_bi_ortho
 
 
@@ -1528,11 +1528,11 @@ Providers
 
 
     Wave function sorted by determinants contribution to the norm (state-averaged)
-    
+
     psi_det_sorted_tc_order(i) -> k : index in psi_det
-    
+
     psi_r_coef_sorted_bi_ortho : right coefficients corresponding to psi_det_sorted_tc
-    
+
     psi_l_coef_sorted_bi_ortho : left  coefficients corresponding to psi_det_sorted_tc
 
     Needs:
@@ -1550,7 +1550,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double psi_r_coef_sorted_bi_ortho_right
 
 
@@ -1563,7 +1563,7 @@ Providers
 
 
     psi_det_sorted_tc_right : Slater determinants sorted by decreasing value of |right- coefficients|
-    
+
     psi_r_coef_sorted_bi_ortho_right : right wave function according to psi_det_sorted_tc_right
 
     Needs:
@@ -1577,7 +1577,7 @@ Providers
        * :c:data:`psi_r_coef_bi_ortho`
 
 
- 
+
 .. c:var:: double reigvec_tc_bi_orth
 
 
@@ -1631,7 +1631,7 @@ Providers
        * :c:data:`e_corr_bi_orth`
        * :c:data:`e_tc_left_right`
 
- 
+
 .. c:var:: double s2_eigvec_tc_bi_orth
 
 
@@ -1685,7 +1685,7 @@ Providers
        * :c:data:`e_corr_bi_orth`
        * :c:data:`e_tc_left_right`
 
- 
+
 .. c:var:: double tc_bi_ortho_dipole
 
 
@@ -1711,7 +1711,7 @@ Providers
        * :c:data:`tc_transition_matrix_mo`
 
 
- 
+
 .. c:var:: double tc_mulliken_spin_densities
 
 
@@ -1736,7 +1736,7 @@ Providers
        * :c:data:`tc_spin_gross_orbital_product`
 
 
- 
+
 .. c:var:: double tc_spin_dens_right_only
 
 
@@ -1765,7 +1765,7 @@ Providers
 
        * :c:data:`tc_spin_population`
 
- 
+
 .. c:var:: double tc_spin_gross_orbital_product
 
 
@@ -1795,7 +1795,7 @@ Providers
        * :c:data:`tc_mulliken_spin_densities`
        * :c:data:`tc_spin_population_angular_momentum`
 
- 
+
 .. c:var:: double tc_spin_population
 
 
@@ -1828,7 +1828,7 @@ Providers
 
        * :c:data:`tc_spin_gross_orbital_product`
 
- 
+
 .. c:var:: double tc_spin_population_angular_momentum
 
 
@@ -1854,7 +1854,7 @@ Providers
        * :c:data:`tc_spin_gross_orbital_product`
 
 
- 
+
 .. c:var:: double tc_spin_population_angular_momentum_per_atom
 
 
@@ -1880,7 +1880,7 @@ Providers
        * :c:data:`tc_spin_gross_orbital_product`
 
 
- 
+
 .. c:var:: double tc_spin_transition_matrix_ao
 
 
@@ -1912,7 +1912,7 @@ Providers
 
        * :c:data:`tc_spin_population`
 
- 
+
 .. c:var:: double tc_spin_transition_matrix_mo
 
 
@@ -1924,7 +1924,7 @@ Providers
 
 
     tc_spin_transition_matrix_mo = tc_transition_matrix_mo_alpha - tc_transition_matrix_mo_beta
-    
+
     where <Chi_istate| and |Phi_jstate> are the left/right eigenvectors on a bi-ortho basis
 
     Needs:
@@ -1943,7 +1943,7 @@ Providers
 
        * :c:data:`tc_spin_transition_matrix_ao`
 
- 
+
 .. c:var:: double tc_transition_matrix_ao
 
 
@@ -1975,7 +1975,7 @@ Providers
 
        * :c:data:`natorb_tc_reigvec_mo`
 
- 
+
 .. c:var:: double tc_transition_matrix_mo
 
 
@@ -1987,7 +1987,7 @@ Providers
 
 
     tc_transition_matrix_mo(p,h,istate,jstate) = \sum_{sigma=alpha,beta} <Chi_istate| a^\dagger_p,sigma a_h,sigma |Phi_jstate>
-    
+
     where <Chi_istate| and |Phi_jstate> are the left/right eigenvectors on a bi-ortho basis
 
     Needs:
@@ -2008,7 +2008,7 @@ Providers
        * :c:data:`tc_bi_ortho_dipole`
        * :c:data:`tc_transition_matrix_ao`
 
- 
+
 .. c:var:: double tc_transition_matrix_mo_alpha
 
 
@@ -2021,9 +2021,9 @@ Providers
 
 
     tc_transition_matrix_mo_alpha(p,h,istate,jstate) = <Chi_istate| a^\dagger_p,alpha a_h,alpha |Phi_jstate>
-    
+
     tc_transition_matrix_mo_beta(p,h,istate,jstate) = <Chi_istate| a^\dagger_p,beta a_h,beta |Phi_jstate>
-    
+
     where <Chi_istate| and |Phi_jstate> are the left/right eigenvectors on a bi-ortho basis
 
     Needs:
@@ -2047,7 +2047,7 @@ Providers
        * :c:data:`tc_spin_transition_matrix_mo`
        * :c:data:`tc_transition_matrix_mo`
 
- 
+
 .. c:var:: double tc_transition_matrix_mo_beta
 
 
@@ -2060,9 +2060,9 @@ Providers
 
 
     tc_transition_matrix_mo_alpha(p,h,istate,jstate) = <Chi_istate| a^\dagger_p,alpha a_h,alpha |Phi_jstate>
-    
+
     tc_transition_matrix_mo_beta(p,h,istate,jstate) = <Chi_istate| a^\dagger_p,beta a_h,beta |Phi_jstate>
-    
+
     where <Chi_istate| and |Phi_jstate> are the left/right eigenvectors on a bi-ortho basis
 
     Needs:
@@ -2086,7 +2086,7 @@ Providers
        * :c:data:`tc_spin_transition_matrix_mo`
        * :c:data:`tc_transition_matrix_mo`
 
- 
+
 .. c:var:: double tc_two_rdm
 
 
@@ -2109,7 +2109,7 @@ Providers
        * :c:data:`tc_two_rdm_chemist`
 
 
- 
+
 .. c:var:: double tc_two_rdm_chemist
 
 
@@ -2144,7 +2144,7 @@ Providers
 
        * :c:data:`tc_two_rdm`
 
- 
+
 .. c:var:: double tc_two_rdm_chemist_s1s2
 
 
@@ -2179,7 +2179,7 @@ Providers
 
        * :c:data:`tc_two_rdm`
 
- 
+
 .. c:var:: double tc_two_rdm_s1s2
 
 
@@ -2202,11 +2202,11 @@ Providers
        * :c:data:`tc_two_rdm_chemist`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void bi_normalize(void)
 
 
@@ -2226,7 +2226,7 @@ Subroutines / functions
 
        * :c:data:`eigval_right_tc_bi_orth`
 
- 
+
 .. c:function:: void davidson_hs2_nonsym_b1space(void)
 
 
@@ -2238,25 +2238,25 @@ Subroutines / functions
 
 
     Generic modified-Davidson diagonalization
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit by right eigenvectors
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > N_st
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
     hcalc subroutine to compute W = H U (see routine hcalc_template for template of input/output)
-    
+
     !!! WARNING !!! IT SEEMS THAT IF THE NUMBER OF MACRO ITERATIONS EXCEEDS n_it_max_dav,
-    
+
                     THE RECONTRACTION IS WRONG. YOU SHOULD CONSIDER CALLING MULTIPLE TIME THE ROUTINE
-    
+
                     SEE FOR INSTANCE IN tc_bi_ortho/tc_h_eigvectors.irp.f
 
     Needs:
@@ -2303,7 +2303,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void diagonalize_ci_tc(void)
 
 
@@ -2336,7 +2336,7 @@ Subroutines / functions
        * :c:data:`psi_l_coef_bi_ortho`
        * :c:data:`psi_r_coef_bi_ortho`
 
- 
+
 .. c:function:: void direct_sym_3_e_int(void)
 
 
@@ -2348,7 +2348,7 @@ Subroutines / functions
 
 
     returns all good combinations of permutations of integrals with the good signs
-    
+
     for a given (k^dagger l^dagger n^dagger m j i)  <nlk|L|mji> when all indices have the same spins
 
     Calls:
@@ -2358,7 +2358,7 @@ Subroutines / functions
 
        * :c:func:`give_integrals_3_body_bi_ort`
 
- 
+
 .. c:function:: void give_all_perm_for_three_e(void)
 
 
@@ -2370,16 +2370,16 @@ Subroutines / functions
 
 
     returns all the list of permutting indices for the antimmetrization of
-    
+
     (k^dagger l^dagger n^dagger m j i)  <nlk|L|mji>   when all indices have the same spins
-    
+
     idx_list(:,i) == list of the 6 indices corresponding the permutation "i"
-    
+
     phase(i) == phase of the permutation "i"
-    
+
     there are in total 6 permutations with different indices
 
- 
+
 .. c:function:: void h_tc_dagger_u_0_opt(void)
 
 
@@ -2391,9 +2391,9 @@ Subroutines / functions
 
 
     Computes $v_0 = H | u_0\rangle$.
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Calls:
@@ -2403,7 +2403,7 @@ Subroutines / functions
 
        * :c:func:`h_tc_u_0_nstates_openmp`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp(void)
 
 
@@ -2415,11 +2415,11 @@ Subroutines / functions
 
 
     Computes $v_0 = H | u_0\rangle$.
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2445,11 +2445,11 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`dset_order`
+       * :c:func:`dset_order_big`
        * :c:func:`dtranspose`
        * :c:func:`h_tc_u_0_nstates_openmp_work`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp_work(void)
 
 
@@ -2461,9 +2461,9 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t\rangle$
-    
+
     Default should be 1,N_det,0,1
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2493,11 +2493,11 @@ Subroutines / functions
        * :c:func:`h_tc_u_0_nstates_openmp_work_4`
        * :c:func:`h_tc_u_0_nstates_openmp_work_n_int`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp_work_1(void)
 
 
-    File : :file:`h_tc_u0.irp.f_template_765`
+    File : :file:`h_tc_u0.irp.f_template_780`
 
     .. code:: fortran
 
@@ -2505,9 +2505,9 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2541,15 +2541,15 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`diag_htilde_mu_mat_fock_bi_ortho`
-       * :c:func:`get_all_spin_singles_1`
-       * :c:func:`get_all_spin_singles_and_doubles_1`
+       * :c:func:`get_all_spin_singles`
+       * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`htilde_mu_mat_opt_bi_ortho_tot`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp_work_2(void)
 
 
-    File : :file:`h_tc_u0.irp.f_template_765`
+    File : :file:`h_tc_u0.irp.f_template_780`
 
     .. code:: fortran
 
@@ -2557,9 +2557,9 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2593,15 +2593,15 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`diag_htilde_mu_mat_fock_bi_ortho`
-       * :c:func:`get_all_spin_singles_2`
-       * :c:func:`get_all_spin_singles_and_doubles_2`
+       * :c:func:`get_all_spin_singles`
+       * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`htilde_mu_mat_opt_bi_ortho_tot`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp_work_3(void)
 
 
-    File : :file:`h_tc_u0.irp.f_template_765`
+    File : :file:`h_tc_u0.irp.f_template_780`
 
     .. code:: fortran
 
@@ -2609,9 +2609,9 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2645,15 +2645,15 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`diag_htilde_mu_mat_fock_bi_ortho`
-       * :c:func:`get_all_spin_singles_3`
-       * :c:func:`get_all_spin_singles_and_doubles_3`
+       * :c:func:`get_all_spin_singles`
+       * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`htilde_mu_mat_opt_bi_ortho_tot`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp_work_4(void)
 
 
-    File : :file:`h_tc_u0.irp.f_template_765`
+    File : :file:`h_tc_u0.irp.f_template_780`
 
     .. code:: fortran
 
@@ -2661,9 +2661,9 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2697,15 +2697,15 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`diag_htilde_mu_mat_fock_bi_ortho`
-       * :c:func:`get_all_spin_singles_4`
-       * :c:func:`get_all_spin_singles_and_doubles_4`
+       * :c:func:`get_all_spin_singles`
+       * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`htilde_mu_mat_opt_bi_ortho_tot`
 
- 
+
 .. c:function:: void h_tc_u_0_nstates_openmp_work_n_int(void)
 
 
-    File : :file:`h_tc_u0.irp.f_template_765`
+    File : :file:`h_tc_u0.irp.f_template_780`
 
     .. code:: fortran
 
@@ -2713,9 +2713,9 @@ Subroutines / functions
 
 
     Computes $v_t = H | u_t \rangle$
-    
+
     Default should be 1,N_det,0,1
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Needs:
@@ -2749,11 +2749,11 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`diag_htilde_mu_mat_fock_bi_ortho`
-       * :c:func:`get_all_spin_singles_and_doubles_n_int`
-       * :c:func:`get_all_spin_singles_n_int`
+       * :c:func:`get_all_spin_singles`
+       * :c:func:`get_all_spin_singles_and_doubles`
        * :c:func:`htilde_mu_mat_opt_bi_ortho_tot`
 
- 
+
 .. c:function:: void h_tc_u_0_opt(void)
 
 
@@ -2765,9 +2765,9 @@ Subroutines / functions
 
 
     Computes $v_0 = H | u_0\rangle$.
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Calls:
@@ -2777,7 +2777,7 @@ Subroutines / functions
 
        * :c:func:`h_tc_u_0_nstates_openmp`
 
- 
+
 .. c:function:: void routine_diag(void)
 
 
@@ -2799,7 +2799,6 @@ Subroutines / functions
        * :c:data:`n_states`
        * :c:data:`nol_0e`
        * :c:data:`nol_1e`
-       * :c:data:`nol_2e`
        * :c:data:`nol_standard`
 
     Called by:
@@ -2809,7 +2808,7 @@ Subroutines / functions
 
        * :c:func:`diagonalize_tc_h`
 
- 
+
 .. c:function:: void routine_save_left_right_sorted_bi_ortho(void)
 
 
@@ -2838,7 +2837,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general_unormalized`
 
- 
+
 .. c:function:: void routine_save_right_bi_ortho(void)
 
 
@@ -2874,7 +2873,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general_unormalized`
 
- 
+
 .. c:function:: void routine_save_right_sorted_bi_ortho(void)
 
 
@@ -2909,7 +2908,7 @@ Subroutines / functions
 
        * :c:func:`save_wavefunction_general_unormalized`
 
- 
+
 .. c:function:: void save_tc_bi_ortho_wavefunction(void)
 
 
@@ -2943,7 +2942,7 @@ Subroutines / functions
        * :c:func:`routine_save_right_sorted_bi_ortho`
        * :c:func:`save_tc_wavefunction_general`
 
- 
+
 .. c:function:: void save_tc_wavefunction_general(void)
 
 
@@ -2990,7 +2989,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_tc_bi_ortho_psi_r_coef_bi_ortho`
        * :c:func:`write_int`
 
- 
+
 .. c:function:: void sym_3_e_int_from_6_idx_tensor(void)
 
 
@@ -3002,7 +3001,7 @@ Subroutines / functions
 
 
     returns all good combinations of permutations of integrals with the good signs
-    
+
     for a given (k^dagger l^dagger n^dagger m j i)  <nlk|L|mji> when all indices have the same spins
 
     Needs:
@@ -3014,7 +3013,7 @@ Subroutines / functions
        * :c:data:`mo_r_coef`
        * :c:data:`three_body_ints_bi_ort`
 
- 
+
 .. c:function:: void tc_print_mulliken_sd(void)
 
 
@@ -3042,7 +3041,7 @@ Subroutines / functions
        * :c:data:`tc_spin_gross_orbital_product`
        * :c:data:`tc_spin_population_angular_momentum`
 
- 
+
 .. c:function:: void three_e_diag_parrallel_spin(void)
 
 
@@ -3068,7 +3067,7 @@ Subroutines / functions
        * :c:data:`three_e_3_idx_exch13_bi_ort`
        * :c:data:`three_e_3_idx_exch23_bi_ort`
 
- 
+
 .. c:function:: void three_e_double_parrallel_spin(void)
 
 
@@ -3087,7 +3086,7 @@ Subroutines / functions
 
        * :c:data:`three_e_5_idx_direct_bi_ort`
 
- 
+
 .. c:function:: void three_e_single_parrallel_spin(void)
 
 
@@ -3106,7 +3105,7 @@ Subroutines / functions
 
        * :c:data:`three_e_4_idx_direct_bi_ort`
 
- 
+
 .. c:function:: void u_0_h_tc_u_0(void)
 
 
@@ -3118,9 +3117,9 @@ Subroutines / functions
 
 
     Computes $E_0 = \frac{\langle u_0 | H_TC | u_0 \rangle}{\langle u_0 | u_0 \rangle}$
-    
+
     n : number of determinants
-    
+
     if do_right == True then you compute H_TC |Psi>, else H_TC^T |Psi>
 
     Calls:
@@ -3130,7 +3129,7 @@ Subroutines / functions
 
        * :c:func:`h_tc_u_0_nstates_openmp`
 
- 
+
 .. c:function:: void update_tc_rdm(void)
 
 
@@ -3149,7 +3148,7 @@ Subroutines / functions
 
        * :c:data:`tc_two_rdm_chemist`
 
- 
+
 .. c:function:: void write_tc_energy(void)
 
 
@@ -3181,7 +3180,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_tc_bi_ortho_tc_gs_energy`
        * :c:func:`htilde_mu_mat_opt_bi_ortho`
 
- 
+
 .. c:function:: void write_tc_gs_var_hf(void)
 
 
@@ -3210,7 +3209,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_tc_bi_ortho_tc_gs_var`
        * :c:func:`htilde_mu_mat_opt_bi_ortho`
 
- 
+
 .. c:function:: void write_tc_var(void)
 
 

@@ -1,9 +1,9 @@
-.. _module_generators_cas: 
- 
-.. program:: generators_cas 
- 
-.. default-role:: option 
- 
+.. _module_generators_cas:
+
+.. program:: generators_cas
+
+.. default-role:: option
+
 ==============
 generators_cas
 ==============
@@ -20,12 +20,12 @@ normalized projection on the |CAS|.
 This module is intended to be included in the :file:`NEED` file to
 define the generators as the |CAS| determinants, which is useful to
 define post-CAS approaches (see the cassd module for instance).
- 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void extract_cas(void)
 
 

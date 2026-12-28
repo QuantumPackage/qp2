@@ -1,9 +1,9 @@
-.. _module_mu_of_r: 
- 
-.. program:: mu_of_r 
- 
-.. default-role:: option 
- 
+.. _module_mu_of_r:
+
+.. program:: mu_of_r
+
+.. default-role:: option
+
 =======
 mu_of_r
 =======
@@ -27,38 +27,38 @@ the two-electron integrals, are provided by
 The `read_mu_of_r` and `write_mu_of_r` routines store and restore
 :math:`\mu(r)` in the |EZFIO| database, and the program
 :ref:`test_proj_op` is a small example.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: mu_of_r_disk
- 
+
     array of the values of mu(r)
- 
- 
+
+
 .. option:: mu_of_r_potential
- 
+
     type of potential for the mu(r) interaction: can be [ hf| hf_sparse | cas_full | cas_truncated | pure_act]
- 
+
     Default: hf_sparse
- 
+
 .. option:: io_mu_of_r
- 
+
     Read/Write the mu(r) from/to disk [ Write | Read | None ]
- 
+
     Default: None
- 
- 
-Programs 
--------- 
- 
- * :ref:`test_proj_op` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`test_proj_op`
+
+Providers
+---------
+
 .. c:var:: double basis_mos_in_r_array
 
 
@@ -91,7 +91,7 @@ Providers
 
        * :c:data:`full_occ_v_kl_cntrctd`
 
- 
+
 .. c:var:: double core_inact_act_v_kl_contracted
 
 
@@ -103,9 +103,9 @@ Providers
 
 
     core_inact_act_V_kl_contracted(k,l,ipoint) = \sum_{ij} V_{ij}^{kl} phi_i(r_ipoint) phi_j(r_ipoint)
-    
+
     This is needed to build the function f_{\Psi^B}(X_1,X_2) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018)
-    
+
 
     Needs:
 
@@ -123,7 +123,7 @@ Providers
 
        * :c:data:`f_psi_cas_ab_old`
 
- 
+
 .. c:var:: double f_hf_cholesky
 
 
@@ -160,7 +160,7 @@ Providers
 
        * :c:data:`mu_of_r_hf`
 
- 
+
 .. c:var:: double f_hf_cholesky_sparse
 
 
@@ -210,7 +210,7 @@ Providers
 
        * :c:data:`mu_of_r_hf_sparse`
 
- 
+
 .. c:var:: double f_hf_cholesky_sparse_bis
 
 
@@ -249,7 +249,7 @@ Providers
        * :c:data:`n_points_final_grid`
 
 
- 
+
 .. c:var:: double f_psi_cas_ab
 
 
@@ -261,11 +261,11 @@ Providers
         double precision, allocatable	:: on_top_cas_mu_r	(n_points_final_grid,N_states)
 
 
-    
+
     Function f_{\Psi^B}(r,r) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018) on each point of the grid and for all states and for a CAS wave function
-    
+
     Assumes that the wave function in psi_det is developped within an active space defined
-    
+
 
     Needs:
 
@@ -297,7 +297,7 @@ Providers
        * :c:data:`mu_average_prov_ot`
        * :c:data:`mu_of_r_psi_cas`
 
- 
+
 .. c:var:: double f_psi_cas_ab_old
 
 
@@ -308,11 +308,11 @@ Providers
         double precision, allocatable	:: f_psi_cas_ab_old	(n_points_final_grid,N_states)
 
 
-    
+
     Function f_{\Psi^B}(r,r) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018) on each point of the grid and for all states
-    
+
     Assumes that the wave function in psi_det is developped within an active space defined
-    
+
 
     Needs:
 
@@ -327,7 +327,7 @@ Providers
        * :c:data:`n_states`
 
 
- 
+
 .. c:var:: double f_psi_hf_ab
 
 
@@ -339,9 +339,9 @@ Providers
         double precision, allocatable	:: on_top_hf_mu_r	(n_points_final_grid)
 
 
-    
+
     Function f_{\Psi^B}(r,r) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018) on each point of the grid for a HF wave function
-    
+
 
     Needs:
 
@@ -364,7 +364,7 @@ Providers
 
        * :c:data:`mu_of_r_hf_old`
 
- 
+
 .. c:var:: double full_occ_2_rdm_cntrctd
 
 
@@ -376,11 +376,11 @@ Providers
 
 
     full_occ_2_rdm_cntrctd(k,l,ipoint,istate) = \sum_{ij} \Gamma_{ij}^{kl}  phi_i(r_ipoint) phi_j(r_ipoint)
-    
+
     where \Gamma_{ij}^{kl}(istate)  = <Psi_{istate}\| a^{\dagger}_{i \alpha} a^{\dagger}_{j \beta} a_{l \beta} a_{k \alpha} \|Psi_{istate}>
-    
+
     This is needed to build the function f_{\Psi^B}(X_1,X_2) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018)
-    
+
 
     Needs:
 
@@ -399,7 +399,7 @@ Providers
 
        * :c:data:`f_psi_cas_ab_old`
 
- 
+
 .. c:var:: double full_occ_2_rdm_cntrctd_trans
 
 
@@ -411,11 +411,11 @@ Providers
 
 
     full_occ_2_rdm_cntrctd_trans(ipoint,k,l,istate) = \sum_{ij} \Gamma_{ij}^{kl}  phi_i(r_ipoint) phi_j(r_ipoint)
-    
+
     where \Gamma_{ij}^{kl}(istate)  = <Psi_{istate}\| a^{\dagger}_{i \alpha} a^{\dagger}_{j \beta} a_{l \beta} a_{k \alpha} \|Psi_{istate}>
-    
+
     This is needed to build the function f_{\Psi^B}(X_1,X_2) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018)
-    
+
 
     Needs:
 
@@ -435,7 +435,7 @@ Providers
 
        * :c:data:`full_occ_2_rdm_cntrctd`
 
- 
+
 .. c:var:: double full_occ_v_kl_cntrctd
 
 
@@ -447,9 +447,9 @@ Providers
 
 
     full_occ_v_kl_cntrctd(ipoint,k,l) = \sum_{ij} V_{ij}^{kl} phi_i(r_ipoint) phi_j(r_ipoint)
-    
+
     This is needed to build the function f_{\Psi^B}(X_1,X_2) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018)
-    
+
 
     Needs:
 
@@ -475,7 +475,7 @@ Providers
 
        * :c:data:`core_inact_act_v_kl_contracted`
 
- 
+
 .. c:var:: int list_basis
 
 
@@ -487,9 +487,9 @@ Providers
 
 
     Defines the set of orbitals you will use to explore the basis set
-    
+
     This determines the space \mathcal{B} of Eqs. (15-16) of Phys.Chem.Lett.2019, 10, 2931   2937
-    
+
     It corresponds to all MOs except those defined as "deleted"
 
     Needs:
@@ -524,7 +524,7 @@ Providers
        * :c:data:`two_e_int_ia_f`
        * :c:data:`two_e_int_ii_f`
 
- 
+
 .. c:var:: int list_couple_hf_orb_r1
 
 
@@ -552,7 +552,7 @@ Providers
        * :c:data:`n_occ_val_orb_for_hf`
 
 
- 
+
 .. c:var:: int list_couple_hf_orb_r2
 
 
@@ -580,7 +580,7 @@ Providers
        * :c:data:`n_occ_val_orb_for_hf`
 
 
- 
+
 .. c:var:: int list_valence_orb_for_hf
 
 
@@ -592,9 +592,9 @@ Providers
 
 
     List of OCCUPIED valence orbitals for each spin to build the f_{HF}(r_1,r_2) function
-    
+
     This corresponds to ALL OCCUPIED orbitals in the HF wave function, except those defined as "core"
-    
+
     This determines the space \mathcal{A} of Eqs. (15-16) of Phys.Chem.Lett.2019, 10, 2931   2937
 
     Needs:
@@ -622,7 +622,7 @@ Providers
        * :c:data:`on_top_hf_grid`
        * :c:data:`two_e_int_hf_f`
 
- 
+
 .. c:var:: double mos_times_cholesky_r1
 
 
@@ -634,7 +634,7 @@ Providers
 
 
     V1_AR = \sum_{I}V_AI Phi_IR where "R" specifies the index of the grid point and A the number of cholesky point
-    
+
     here Phi_IR is phi_i(R)xphi_b(R) for r1 and V_AI = (ib|A) chollesky vector
 
     Needs:
@@ -659,7 +659,7 @@ Providers
 
        * :c:data:`f_hf_cholesky`
 
- 
+
 .. c:var:: double mos_times_cholesky_r2
 
 
@@ -671,7 +671,7 @@ Providers
 
 
     V1_AR = \sum_{I}V_AI Phi_IR where "R" specifies the index of the grid point and A the number of cholesky point
-    
+
     here Phi_IR is phi_i(R)xphi_b(R) for r2 and V_AI = (ib|A) chollesky vector
 
     Needs:
@@ -696,7 +696,7 @@ Providers
 
        * :c:data:`f_hf_cholesky`
 
- 
+
 .. c:var:: double mu_average_proj
 
 
@@ -708,9 +708,9 @@ Providers
 
 
     average value of mu(r) weighted with the total one-e density and divided by the number of electrons
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the one- and two-body density matrix are excluded
 
     Needs:
@@ -726,7 +726,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double mu_average_prov
 
 
@@ -738,9 +738,9 @@ Providers
 
 
     average value of mu(r) weighted with the total one-e density and divided by the number of electrons
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the one- and two-body density matrix are excluded
 
     Needs:
@@ -756,7 +756,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double mu_average_prov2
 
 
@@ -768,9 +768,9 @@ Providers
 
 
     average value of mu(r) weighted with square of the total one-e density
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the one- and two-body density matrix are excluded
 
     Needs:
@@ -785,7 +785,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double mu_average_prov3
 
 
@@ -797,9 +797,9 @@ Providers
 
 
     average value of mu(r) weighted with square of the total one-e density
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the one- and two-body density matrix are excluded
 
     Needs:
@@ -814,7 +814,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double mu_average_prov_ot
 
 
@@ -826,9 +826,9 @@ Providers
 
 
     average value of mu(r) weighted with on-top pair density
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the one- and two-body density matrix are excluded
 
     Needs:
@@ -844,7 +844,7 @@ Providers
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
 
- 
+
 .. c:var:: double mu_of_r_hf
 
 
@@ -856,11 +856,11 @@ Providers
 
 
     mu(r) computed with a HF wave function (assumes that HF MOs are stored in the EZFIO)
-    
+
     corresponds to Eq. (37) of J. Chem. Phys. 149, 194301 (2018) but for \Psi^B = HF^B
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the two-body density matrix are excluded
 
     Needs:
@@ -879,7 +879,7 @@ Providers
 
        * :c:data:`mu_of_r_prov`
 
- 
+
 .. c:var:: double mu_of_r_hf_old
 
 
@@ -891,11 +891,11 @@ Providers
 
 
     mu(r) computed with a HF wave function (assumes that HF MOs are stored in the EZFIO)
-    
+
     corresponds to Eq. (37) of J. Chem. Phys. 149, 194301 (2018) but for \Psi^B = HF^B
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the two-body density matrix are excluded
 
     Needs:
@@ -914,7 +914,7 @@ Providers
 
        * :c:data:`mu_of_r_prov`
 
- 
+
 .. c:var:: double mu_of_r_hf_sparse
 
 
@@ -926,11 +926,11 @@ Providers
 
 
     mu(r) computed with a HF wave function (assumes that HF MOs are stored in the EZFIO)
-    
+
     corresponds to Eq. (37) of J. Chem. Phys. 149, 194301 (2018) but for \Psi^B = HF^B
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the two-body density matrix are excluded
 
     Needs:
@@ -949,7 +949,7 @@ Providers
 
        * :c:data:`mu_of_r_prov`
 
- 
+
 .. c:var:: double mu_of_r_projector_ao_prod
 
 
@@ -983,7 +983,7 @@ Providers
 
        * :c:data:`mu_of_r_prov`
 
- 
+
 .. c:var:: double mu_of_r_projector_mo
 
 
@@ -1018,7 +1018,7 @@ Providers
 
        * :c:data:`mu_average_proj`
 
- 
+
 .. c:var:: double mu_of_r_prov
 
 
@@ -1030,11 +1030,11 @@ Providers
 
 
     general variable for mu(r)
-    
+
     corresponds to Eq. (37) of J. Chem. Phys. 149, 194301 (2018)
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the two-body density matrix are excluded
 
     Needs:
@@ -1062,7 +1062,7 @@ Providers
        * :c:data:`mu_average_prov3`
        * :c:data:`mu_average_prov_ot`
 
- 
+
 .. c:var:: double mu_of_r_psi_cas
 
 
@@ -1074,13 +1074,13 @@ Providers
 
 
     mu(r) computed with a wave function developped in an active space
-    
+
     corresponds to Eq. (37) of J. Chem. Phys. 149, 194301 (2018)
-    
+
     !!!!!! WARNING !!!!!! if no_core_density == .True. then all contributions from the core orbitals
-    
+
     in the one- and two-body density matrix are excluded
-    
+
     The average value of mu is set where the density is too low for the computation
     to be accurate
 
@@ -1101,7 +1101,7 @@ Providers
 
        * :c:data:`mu_of_r_prov`
 
- 
+
 .. c:var:: int n_basis_orb
 
 
@@ -1109,13 +1109,13 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_basis_orb	
+        integer(size_t)	:: n_basis_orb
 
 
     Defines the number of orbitals you will use to explore the basis set
-    
+
     This determines the size of the space \mathcal{B} of Eqs. (15-16) of Phys.Chem.Lett.2019, 10, 2931   2937
-    
+
     It corresponds to all MOs except those defined as "deleted"
 
     Needs:
@@ -1150,7 +1150,7 @@ Providers
        * :c:data:`two_e_int_ia_f`
        * :c:data:`two_e_int_ii_f`
 
- 
+
 .. c:var:: int n_couple_orb_r1
 
 
@@ -1158,7 +1158,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_couple_orb_r1	
+        integer(size_t)	:: n_couple_orb_r1
 
 
     number of couples of alpha occupied times any basis orbital
@@ -1179,7 +1179,7 @@ Providers
        * :c:data:`list_couple_hf_orb_r1`
        * :c:data:`mos_times_cholesky_r1`
 
- 
+
 .. c:var:: int n_couple_orb_r2
 
 
@@ -1187,7 +1187,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_couple_orb_r2	
+        integer(size_t)	:: n_couple_orb_r2
 
 
     number of couples of beta occupied times any basis orbital
@@ -1208,7 +1208,7 @@ Providers
        * :c:data:`list_couple_hf_orb_r2`
        * :c:data:`mos_times_cholesky_r2`
 
- 
+
 .. c:var:: int n_max_occ_val_orb_for_hf
 
 
@@ -1217,13 +1217,13 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: n_occ_val_orb_for_hf	(2)
-        integer(size_t)	:: n_max_occ_val_orb_for_hf	
+        integer(size_t)	:: n_max_occ_val_orb_for_hf
 
 
     Number of OCCUPIED VALENCE ORBITALS for each spin to build the f_{HF}(r_1,r_2) function
-    
+
     This is typically elec_alpha_num - n_core_orb for alpha electrons and elec_beta_num - n_core_orb for beta electrons
-    
+
     This determines the size of the space \mathcal{A} of Eqs. (15-16) of Phys.Chem.Lett.2019, 10, 2931   2937
 
     Needs:
@@ -1253,7 +1253,7 @@ Providers
        * :c:data:`on_top_hf_grid`
        * :c:data:`two_e_int_hf_f`
 
- 
+
 .. c:var:: int n_occ_val_orb_for_hf
 
 
@@ -1262,13 +1262,13 @@ Providers
     .. code:: fortran
 
         integer(size_t), allocatable	:: n_occ_val_orb_for_hf	(2)
-        integer(size_t)	:: n_max_occ_val_orb_for_hf	
+        integer(size_t)	:: n_max_occ_val_orb_for_hf
 
 
     Number of OCCUPIED VALENCE ORBITALS for each spin to build the f_{HF}(r_1,r_2) function
-    
+
     This is typically elec_alpha_num - n_core_orb for alpha electrons and elec_beta_num - n_core_orb for beta electrons
-    
+
     This determines the size of the space \mathcal{A} of Eqs. (15-16) of Phys.Chem.Lett.2019, 10, 2931   2937
 
     Needs:
@@ -1298,7 +1298,7 @@ Providers
        * :c:data:`on_top_hf_grid`
        * :c:data:`two_e_int_hf_f`
 
- 
+
 .. c:var:: double on_top_cas_mu_r
 
 
@@ -1310,11 +1310,11 @@ Providers
         double precision, allocatable	:: on_top_cas_mu_r	(n_points_final_grid,N_states)
 
 
-    
+
     Function f_{\Psi^B}(r,r) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018) on each point of the grid and for all states and for a CAS wave function
-    
+
     Assumes that the wave function in psi_det is developped within an active space defined
-    
+
 
     Needs:
 
@@ -1346,7 +1346,7 @@ Providers
        * :c:data:`mu_average_prov_ot`
        * :c:data:`mu_of_r_psi_cas`
 
- 
+
 .. c:var:: double on_top_hf_grid
 
 
@@ -1381,7 +1381,7 @@ Providers
        * :c:data:`mu_of_r_hf`
        * :c:data:`mu_of_r_hf_sparse`
 
- 
+
 .. c:var:: double on_top_hf_mu_r
 
 
@@ -1393,9 +1393,9 @@ Providers
         double precision, allocatable	:: on_top_hf_mu_r	(n_points_final_grid)
 
 
-    
+
     Function f_{\Psi^B}(r,r) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018) on each point of the grid for a HF wave function
-    
+
 
     Needs:
 
@@ -1418,7 +1418,7 @@ Providers
 
        * :c:data:`mu_of_r_hf_old`
 
- 
+
 .. c:var:: double two_e_int_aa_f
 
 
@@ -1430,9 +1430,9 @@ Providers
 
 
     list of two-electron integrals (built with the MOs belonging to the \mathcal{B} space)
-    
+
     needed to compute the function f_{ii}(r_1,r_2)
-    
+
     two_e_int_aa_f(j,i,n,m) = < j i | n m > where all orbitals belong to "list_basis"
 
     Needs:
@@ -1469,7 +1469,7 @@ Providers
 
        * :c:data:`f_psi_cas_ab`
 
- 
+
 .. c:var:: double two_e_int_hf_f
 
 
@@ -1481,9 +1481,9 @@ Providers
 
 
     list of two-electron integrals (built with the MOs belonging to the \mathcal{B} space)
-    
+
     needed to compute the function f_{HF}(r_1,r_2)
-    
+
     two_e_int_hf_f(j,i,n,m) = < j i | n m > where all orbitals belong to "list_basis"
 
     Needs:
@@ -1517,7 +1517,7 @@ Providers
 
        * :c:data:`f_psi_hf_ab`
 
- 
+
 .. c:var:: double two_e_int_ia_f
 
 
@@ -1529,9 +1529,9 @@ Providers
 
 
     list of two-electron integrals (built with the MOs belonging to the \mathcal{B} space)
-    
+
     needed to compute the function f_{ia}(r_1,r_2)
-    
+
     two_e_int_aa_f(j,i,n,m) = < j i | n m > where all orbitals belong to "list_basis"
 
     Needs:
@@ -1559,7 +1559,7 @@ Providers
 
        * :c:data:`f_psi_cas_ab`
 
- 
+
 .. c:var:: double two_e_int_ii_f
 
 
@@ -1571,9 +1571,9 @@ Providers
 
 
     list of two-electron integrals (built with the MOs belonging to the \mathcal{B} space)
-    
+
     needed to compute the function f_{ii}(r_1,r_2)
-    
+
     two_e_int_ii_f(j,i,n,m) = < j i | n m > where all orbitals belong to "list_basis"
 
     Needs:
@@ -1599,11 +1599,11 @@ Providers
 
        * :c:data:`f_psi_cas_ab`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void f_hf_valence_ab(void)
 
 
@@ -1615,11 +1615,11 @@ Subroutines / functions
 
 
     f_HF_val_ab(r1,r2) = function f_{\Psi^B}(X_1,X_2) of Eq. (22) of J. Chem. Phys. 149, 194301 (2018)
-    
+
     for alpha beta spins and an HF wave function and excluding the "core" orbitals (see Eq. 16a of Phys.Chem.Lett.2019, 10, 2931   2937)
-    
+
     two_bod_dens = on-top pair density of the HF wave function
-    
+
     < HF | wee_{\alpha\beta} | HF > =  \int (r1,r2) f_HF_ab(r1,r2) excluding all contributions from "core" "electrons"
 
     Needs:
@@ -1650,7 +1650,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_f_aa_val_ab(void)
 
 
@@ -1693,7 +1693,7 @@ Subroutines / functions
        * :c:func:`dgemv`
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_f_ia_val_ab(void)
 
 
@@ -1738,7 +1738,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_f_ii_val_ab(void)
 
 
@@ -1780,7 +1780,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void give_mu_of_r_cas(void)
 
 
@@ -1802,7 +1802,7 @@ Subroutines / functions
        * :c:func:`give_f_ia_val_ab`
        * :c:func:`give_f_ii_val_ab`
 
- 
+
 .. c:function:: void integral_f_hf_valence_ab(void)
 
 
@@ -1814,13 +1814,13 @@ Subroutines / functions
 
 
     in_f_HF_val_ab(r_1) = \int dr_2 f_{\Psi^B}(r_1,r_2)
-    
+
     where f_{\Psi^B}(r_1,r_2) is defined by Eq. (22) of J. Chem. Phys. 149, 194301 (2018)
-    
+
     for alpha beta spins and an HF wave function and excluding the "core" orbitals (see Eq. 16a of Phys.Chem.Lett.2019, 10, 2931   2937)
-    
+
     Such function can be used to test if the f_HF_val_ab(r_1,r_2) is correctly built.
-    
+
     < HF | wee_{\alpha\beta} | HF > =  \int (r1) int_f_HF_val_ab(r_1)
 
     Needs:
@@ -1849,7 +1849,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void test(void)
 
 
@@ -1881,7 +1881,7 @@ Subroutines / functions
 
        * :c:func:`test_proj_op`
 
- 
+
 .. c:function:: void test_f_hf_valence_ab(void)
 
 
@@ -1893,7 +1893,7 @@ Subroutines / functions
 
 
     routine to test the function f_HF(r1,r2)
-    
+
     the integral over r1,r2 should be equal to the alpha/beta interaction of HF determinant
 
     Needs:
@@ -1922,7 +1922,7 @@ Subroutines / functions
        * :c:func:`f_hf_valence_ab`
        * :c:func:`integral_f_hf_valence_ab`
 
- 
+
 .. c:function:: void test_f_ia_valence_ab(void)
 
 
@@ -1961,7 +1961,7 @@ Subroutines / functions
        * :c:func:`give_f_ia_val_ab`
        * :c:func:`give_f_ii_val_ab`
 
- 
+
 .. c:function:: void test_f_ii_ia_aa_valence_ab(void)
 
 
@@ -1992,7 +1992,7 @@ Subroutines / functions
 
        * :c:func:`test_proj_op`
 
- 
+
 .. c:function:: void test_f_ii_valence_ab(void)
 
 
@@ -2004,7 +2004,7 @@ Subroutines / functions
 
 
     routine to test the function f_ii(r1,r2)
-    
+
     it should be the same that f_HF(r1,r2) only for inactive orbitals
 
     Needs:

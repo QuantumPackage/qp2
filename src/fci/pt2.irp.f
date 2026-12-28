@@ -71,6 +71,7 @@ end program pt2
 
 subroutine run
   use sizet
+  use qp_json, only: json_finalize
   implicit none
   BEGIN_DOC
   ! Main computation of the |pt2| program. Computes the |PT2|
@@ -83,7 +84,12 @@ subroutine run
   use selection_types
   use pair_block_stats_mod
   integer                        :: i,j,k
+  integer                        :: json_status
+  logical                        :: stop_requested, json_error
+  character(len=10)              :: algorithm
+  character(len=32)              :: pt2_status, pt2_reason
   logical, external              :: detEq
+  logical, external              :: qp_stop
 
   type(pt2_type)                 :: pt2_data, pt2_data_err
   integer                        :: degree
@@ -95,6 +101,15 @@ subroutine run
   double precision, allocatable  :: E_CI_before(:)
 
   call json_init('pt2')
+  pt2_status = 'failed'
+  pt2_reason = 'pt2_not_finished'
+  stop_requested = .false.
+  json_error = .false.
+  if (do_pt2) then
+    algorithm = 'stochastic'
+  else
+    algorithm = 'deterministic'
+  endif
 
   allocate ( E_CI_before(N_states))
   call pt2_alloc(pt2_data, N_states)
@@ -119,12 +134,25 @@ subroutine run
   call print_summary(psi_energy_with_nucl_rep(1:N_states), &
        pt2_data, pt2_data_err, int(N_det,4),int(N_configuration,4),N_states,psi_s2)
 
-  call write_cipsi_json(pt2_data, pt2_data_err)
+  call cipsi_json_iteration(trim(algorithm), pt2_data, pt2_data_err, .true., json_status)
+  if (json_status /= 0) json_error = .true.
+  stop_requested = qp_stop()
 
   call save_energy(E_CI_before, pt2_data % pt2)
   call pt2_dealloc(pt2_data)
   call pt2_dealloc(pt2_data_err)
   deallocate(E_CI_before)
+
+  if (stop_requested) then
+    pt2_status = 'stopped'
+    pt2_reason = 'qp_stop'
+  else if (json_error) then
+    pt2_reason = 'json_transaction'
+  else
+    pt2_status = 'completed'
+    pt2_reason = ''
+  endif
+  call json_finalize(pt2_status, pt2_reason, json_status)
 end subroutine run
 
 

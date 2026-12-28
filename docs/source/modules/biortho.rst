@@ -1,9 +1,9 @@
-.. _module_biortho: 
- 
-.. program:: biortho 
- 
-.. default-role:: option 
- 
+.. _module_biortho:
+
+.. program:: biortho
+
+.. default-role:: option
+
 ======
 biortho
 ======
@@ -37,17 +37,17 @@ Case f additionally calls ``non_hrmt_real_diag``, so ``NEED`` also lists
 testing the wrapper's legacy scaling where it lives; when T7 removes the
 plugins, case f goes with it and ``NEED`` drops back to
 ``utils ezfio_files``.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`test_biortho` 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`test_biortho`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void tb_case_a(void)
 
 
@@ -81,7 +81,7 @@ Subroutines / functions
        * :c:func:`tb_res_left`
        * :c:func:`tb_res_right`
 
- 
+
 .. c:function:: void tb_case_b(void)
 
 
@@ -115,7 +115,7 @@ Subroutines / functions
        * :c:func:`tb_res_left_c`
        * :c:func:`tb_res_right_c`
 
- 
+
 .. c:function:: void tb_case_c(void)
 
 
@@ -148,7 +148,7 @@ Subroutines / functions
        * :c:func:`bi_ortho_check`
        * :c:func:`diag_nonsym_bi`
 
- 
+
 .. c:function:: void tb_case_d(void)
 
 
@@ -160,12 +160,12 @@ Subroutines / functions
 
 
     Case d: degenerate eigenvalues.
-    
+
     d1: A = identity 2 by 2. The two eigenvectors are arbitrary and
     LAPACK may pair the left and right ones in either order, so the
     biorthogonality is asserted after `bi_ortho_degen`, which mixes the
     block with a QR factorisation.
-    
+
     d2: the 4 by 4 matrix [[C,I],[0,C]] with C = [[0,-1],[1,0]], whose
     double eigenvalue +-i has a single eigenvector (a Jordan block over
     the complexes). The two conjugate pairs must stay on adjacent
@@ -194,7 +194,7 @@ Subroutines / functions
        * :c:func:`tb_res_right`
        * :c:func:`tb_res_right_c`
 
- 
+
 .. c:function:: void tb_case_e(void)
 
 
@@ -211,7 +211,7 @@ Subroutines / functions
     eigenvalue 1 BETWEEN the pair's two columns; the block sort must keep
     them adjacent. The residual, taken on the complex vector
     (V(:,1) + i V(:,2)) / lambda, pins the documented lambda*v storage.
-    
+
     Note on -fcheck=all: the rest of T3c is the IWORK size, and an IWORK
     overrun happens INSIDE LAPACK, outside any Fortran object this test
     compiles, so -fcheck cannot observe it. That fix is a specification
@@ -233,7 +233,7 @@ Subroutines / functions
        * :c:func:`tb_res_right`
        * :c:func:`tb_res_right_c`
 
- 
+
 .. c:function:: void tb_case_f(void)
 
 
@@ -267,7 +267,7 @@ Subroutines / functions
        * :c:func:`diag_nonsym_bi`
        * :c:func:`non_hrmt_real_diag`
 
- 
+
 .. c:function:: void tb_res_left(void)
 
 
@@ -288,7 +288,7 @@ Subroutines / functions
 
        * :c:func:`tb_case_a`
 
- 
+
 .. c:function:: void tb_res_left_c(void)
 
 
@@ -309,7 +309,7 @@ Subroutines / functions
 
        * :c:func:`tb_case_b`
 
- 
+
 .. c:function:: void tb_res_right(void)
 
 
@@ -331,7 +331,7 @@ Subroutines / functions
        * :c:func:`tb_case_d`
        * :c:func:`tb_case_e`
 
- 
+
 .. c:function:: void tb_res_right_c(void)
 
 

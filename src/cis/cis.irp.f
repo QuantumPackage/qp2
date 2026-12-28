@@ -54,6 +54,7 @@ program cis
 end
 
 subroutine run
+  use qp_json, only: json_finalize
   implicit none
   BEGIN_DOC
   ! Builds the CIS space (H_apply_cis, or H_apply_cis_sym when
@@ -63,6 +64,10 @@ subroutine run
   ! state energies, plus the excitation energies when N_states > 1.
   END_DOC
   integer                        :: i
+  integer                        :: json_status
+  logical                        :: ci_ok
+  logical, external              :: qp_stop
+  character(len=32)              :: cis_status, cis_reason
 
   call json_init('cis')
 
@@ -71,6 +76,7 @@ subroutine run
   else
    call H_apply_cis
   endif
+  ci_ok = CI_converged
   print*,''
   print *,  'N_det = ', N_det
   print*,'******************************'
@@ -97,5 +103,17 @@ subroutine run
   call pg_zero_state_irreps()
   SOFT_TOUCH psi_coef
   call save_wavefunction_truncated(save_threshold)
+
+  if (qp_stop()) then
+    cis_status = 'stopped'
+    cis_reason = 'qp_stop'
+  else if (ci_ok) then
+    cis_status = 'completed'
+    cis_reason = ''
+  else
+    cis_status = 'failed'
+    cis_reason = 'cis_not_converged'
+  endif
+  call json_finalize(cis_status, cis_reason, json_status)
 
 end

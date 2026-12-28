@@ -1,9 +1,9 @@
-.. _module_mrci: 
- 
-.. program:: mrci 
- 
-.. default-role:: option 
- 
+.. _module_mrci:
+
+.. program:: mrci
+
+.. default-role:: option
+
 ====
 mrci
 ====
@@ -25,43 +25,43 @@ the one hole/one particle excitations.
 .. seealso::
 
     The documentation of the :ref:`module_cipsi` module.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     Calculated Selected CASSD energy
- 
- 
+
+
 .. option:: energy_pt2
- 
+
     Calculated CASSD energy + PT2
- 
- 
+
+
 .. option:: do_ddci
- 
+
     If true, remove purely inactive double excitations
- 
+
     Default: False
- 
+
 .. option:: do_only_1h1p
- 
+
     If true, do only one hole/one particle excitations
- 
+
     Default: False
- 
- 
-Programs 
--------- 
- 
- * :ref:`mrci` 
- 
-Providers 
---------- 
- 
+
+
+Programs
+--------
+
+ * :ref:`mrci`
+
+Providers
+---------
+
 .. c:var:: bool do_only_cas
 
 
@@ -69,17 +69,17 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_cas	
+        logical	:: do_only_cas
 
 
     In the CAS+SD case, always false
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void save_energy(void)
 
 
@@ -104,8 +104,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 

@@ -1,4 +1,5 @@
 program fci
+  use qp_json, only: json_finalize
   implicit none
   BEGIN_DOC
   ! Selected Full Configuration Interaction with stochastic selection
@@ -42,11 +43,15 @@ program fci
   PROVIDE psi_det psi_coef
 
   double precision, allocatable :: Ev(:),PT2(:)
+  character(len=32) :: cipsi_status, cipsi_reason
+  integer :: json_status
   allocate(Ev(N_states), PT2(N_states))
+  cipsi_status = 'failed'
+  cipsi_reason = 'cipsi_not_finished'
   if (do_pt2) then
-    call run_stochastic_cipsi(Ev,PT2)
+    call run_stochastic_cipsi_status(Ev,PT2,cipsi_status,cipsi_reason)
   else
-    call run_cipsi
+    call run_cipsi_status(cipsi_status,cipsi_reason)
   endif
 
   ! run_*_cipsi has already saved the vector as diagonalized; zero the
@@ -54,5 +59,6 @@ program fci
   call pg_zero_state_irreps()
   call save_wavefunction
   call pg_print_state_irreps(psi_energy_with_nucl_rep, psi_s2)
+  call json_finalize(cipsi_status, cipsi_reason, json_status)
 
 end

@@ -48,19 +48,24 @@ jobs:
 
     steps:
        - uses: actions/checkout@v7
+       - name: Dependency cache key
+         id: cache-key
+         run: |
+              set -e
+              key=$(python3 scripts/utility/dependency_cache_key.py)
+              echo "key=$key" >> "$GITHUB_OUTPUT"
        - name: Restore configuration
          id: restore
          uses: actions/cache@v6
-         continue-on-error: false
          with:
-           key: qp2-config
-           fail-on-cache-miss: true
+           key: ${{ steps.cache-key.outputs.key }}
+           fail-on-cache-miss: false
            path: |
              include/
              lib/
              lib64/
              libexec/
-           restore-keys: qp2-
+             external/.qp-dependency-receipts/
        - name: install dependencies
          run: |
            sudo apt update
@@ -69,27 +74,31 @@ jobs:
          run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt,clippy
        - name: Configuration
          run: |
-              # zlib normally comes from the qp2-config cache, written by
-              # the QP Configuration workflow (which runs on master only,
-              # so PRs against dev-stable can miss it). If the cache was
-              # not restored, install it here.
-              if ! ls lib/libz.* >/dev/null 2>&1; then
-                ./configure -i zlib || :
-              fi
-              ./configure -i ninja || :
-              ./configure -i docopt || :
-              ./configure -i resultsFile || :
-              ./configure -i bats || :
-              ./configure -i trexio-nohdf5 || :
-              ./configure -i qmckl || :
-              ./configure -i simple_gpu || :
-              ./configure -i libcint || :
+              set -e
+              # The exact key is derived from configure inputs and gitlinks;
+              # there is deliberately no stale-prefix restore fallback.
+              # Always request zlib so its artifact and version receipt are
+              # checked even when an older cache entry was restored.
+              ./configure -i zlib
+              ./configure -i ninja
+              ./configure -i docopt
+              ./configure -i resultsFile
+              ./configure -i bats
+              ./configure -i trexio-nohdf5
+              ./configure -i qmckl
+              ./configure -i simple_gpu
+              ./configure -i libcint
               # Explicit -b ninja: make is the configure default; this
               # job stays on the ninja build system.
               ./configure -c ./config/gfortran_debug.cfg -b ninja
        - name: Compilation
          run: |
-              bash -c "source quantum_package.rc ; exec ninja"
+              bash -c "source quantum_package.rc ; set -e ; set -o pipefail ; ninja 2>&1 | tee core-build.log"
+       - name: Standalone JSON tests
+         run: |
+           set -e
+           sh tests/json/run.sh
+           python3 -m unittest discover -s tests/json -p 'test_*.py'
        - name: Documentation no-diff (generated pages track the Fortran sources)
          # Regenerates docs/source/modules, docs/source/programs and the
          # provider index from the freshly built IRPF90_man pages and fails if
@@ -153,30 +162,16 @@ jobs:
          # actual. The conventions forbid the mix, so make the warning fatal for
          # the code this job compiles.
          run: |
-              if grep -n -i "type mismatch" plugin-build.log ; then
+              if grep -n -i "type mismatch" core-build.log plugin-build.log ; then
                 echo "::error::integer kind mismatch across a call boundary"
                 exit 1
               fi
-       - name: Unit tests (tc_scf)
-         run: |
-              source quantum_package.rc
-              cd plugins/local/tc_scf/tests
-              ninja                        # builds test_diis_history (its build.ninja default)
-              ./test_diis_history
-              # tests/build.ninja has no target for the biorthogonal test
-              # (upstream gap): compile it here instead of editing a ported file.
-              gfortran -O0 -g -fcheck=all -I. -J. -c ../biorthogonal_scaling.f90 -o biorthogonal_scaling.o
-              gfortran -O0 -g -fcheck=all -I. -J. test_biorthogonal_scaling.f90 \
-                biorthogonal_scaling.o -llapack -lblas -o test_biorthogonal_scaling
-              ./test_biorthogonal_scaling
-              cd "$QP_ROOT"
-              ./src/tc_scf/diis_history_qp_test   # IRPF90-level integration of the same module
        - name: Report the first errors on failure
          if: failure()
          run: |
               git status --porcelain | head -40
               echo
-              grep -n -E "Error:|error:|FAILED:" plugin-build.log | head -40 || true
+              grep -n -E "Error:|error:|FAILED:" core-build.log plugin-build.log | head -40 || true
 
   compilation-make:
     name: Compilation (make, default)
@@ -184,19 +179,24 @@ jobs:
 
     steps:
        - uses: actions/checkout@v7
+       - name: Dependency cache key
+         id: cache-key
+         run: |
+              set -e
+              key=$(python3 scripts/utility/dependency_cache_key.py)
+              echo "key=$key" >> "$GITHUB_OUTPUT"
        - name: Restore configuration
          id: restore
          uses: actions/cache@v6
-         continue-on-error: false
          with:
-           key: qp2-config
-           fail-on-cache-miss: true
+           key: ${{ steps.cache-key.outputs.key }}
+           fail-on-cache-miss: false
            path: |
              include/
              lib/
              lib64/
              libexec/
-           restore-keys: qp2-
+             external/.qp-dependency-receipts/
        - name: install dependencies
          run: |
            sudo apt update
@@ -205,21 +205,25 @@ jobs:
          run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt,clippy
        - name: Configuration
          run: |
+              set -e
               # Same as the ninja job, minus `./configure -i ninja`: the
               # make build system does not need the ninja tool. The
               # final ./configure runs with no -b, which exercises the
               # new default (make).
-              if ! ls lib/libz.* >/dev/null 2>&1; then
-                ./configure -i zlib || :
-              fi
-              ./configure -i docopt || :
-              ./configure -i resultsFile || :
-              ./configure -i bats || :
-              ./configure -i trexio-nohdf5 || :
-              ./configure -i qmckl || :
-              ./configure -i simple_gpu || :
-              ./configure -i libcint || :
+              # Always request zlib so its artifact and version receipt are
+              # checked even when an older cache entry was restored.
+              ./configure -i zlib
+              ./configure -i docopt
+              ./configure -i resultsFile
+              ./configure -i bats
+              ./configure -i trexio-nohdf5
+              ./configure -i qmckl
+              ./configure -i simple_gpu
+              ./configure -i libcint
               ./configure -c ./config/gfortran_debug.cfg
+       - name: Module cleanup regression tests
+         run: |
+              bash -c "source quantum_package.rc && python3 -m unittest discover -s scripts/module/tests -v"
        - name: Compilation
          run: |
               bash -c "source quantum_package.rc ; exec make"

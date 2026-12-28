@@ -1,19 +1,19 @@
-.. _module_two_rdm_routines: 
- 
-.. program:: two_rdm_routines 
- 
-.. default-role:: option 
- 
+.. _module_two_rdm_routines:
+
+.. program:: two_rdm_routines
+
+.. default-role:: option
+
 two_rdm_routines
 ================
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void is_integer_in_string_local(void)
 
 
@@ -30,7 +30,7 @@ Subroutines / functions
     Callers use it to test whether an orbital index belongs
     to the orbital range represented by the bitmask.
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp(void)
 
 
@@ -45,9 +45,9 @@ Subroutines / functions
              == 2 :: beta /beta  2rdm
              == 3 :: alpha/beta + beta/alpha  2rdm
              == 4 :: spin traced 2rdm :: aa + bb + ab + ba
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Needs:
@@ -79,7 +79,7 @@ Subroutines / functions
        * :c:func:`dtranspose`
        * :c:func:`orb_range_2_rdm_openmp_work`
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp_work(void)
 
 
@@ -91,7 +91,7 @@ Subroutines / functions
 
 
     Computes two-rdm
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -120,7 +120,7 @@ Subroutines / functions
        * :c:func:`orb_range_2_rdm_openmp_work_4`
        * :c:func:`orb_range_2_rdm_openmp_work_n_int`
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp_work_1(void)
 
 
@@ -185,7 +185,7 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`update_keys_values_n_states_local`
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp_work_2(void)
 
 
@@ -250,7 +250,7 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`update_keys_values_n_states_local`
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp_work_3(void)
 
 
@@ -315,7 +315,7 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`update_keys_values_n_states_local`
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp_work_4(void)
 
 
@@ -380,7 +380,7 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`update_keys_values_n_states_local`
 
- 
+
 .. c:function:: void orb_range_2_rdm_openmp_work_n_int(void)
 
 
@@ -445,7 +445,7 @@ Subroutines / functions
        * :c:func:`resident_memory`
        * :c:func:`update_keys_values_n_states_local`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp(void)
 
 
@@ -460,9 +460,9 @@ Subroutines / functions
              == 2 :: beta /beta  2rdm
              == 3 :: alpha/beta  2rdm
              == 4 :: spin traced 2rdm :: aa + bb + 0.5 (ab + ba))
-    
+
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Needs:
@@ -492,7 +492,7 @@ Subroutines / functions
        * :c:func:`dtranspose`
        * :c:func:`orb_range_2_rdm_state_av_openmp_work`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work(void)
 
 
@@ -504,7 +504,7 @@ Subroutines / functions
 
 
     Computes two-rdm
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -533,7 +533,7 @@ Subroutines / functions
        * :c:func:`orb_range_2_rdm_state_av_openmp_work_4`
        * :c:func:`orb_range_2_rdm_state_av_openmp_work_n_int`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_1(void)
 
 
@@ -597,7 +597,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
        * :c:func:`update_keys_values`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_2(void)
 
 
@@ -661,7 +661,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
        * :c:func:`update_keys_values`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_3(void)
 
 
@@ -725,7 +725,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
        * :c:func:`update_keys_values`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_4(void)
 
 
@@ -789,7 +789,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
        * :c:func:`update_keys_values`
 
- 
+
 .. c:function:: void orb_range_2_rdm_state_av_openmp_work_n_int(void)
 
 
@@ -853,7 +853,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_2_rdm_bb_dm_buffer`
        * :c:func:`update_keys_values`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp(void)
 
 
@@ -868,12 +868,12 @@ Subroutines / functions
              == 2 :: beta /beta  2_rdm
              == 3 :: alpha/beta + beta/alpha  2trans_rdm
              == 4 :: spin traced 2_rdm :: aa + bb + ab + ba
-    
+
     notice that here it is the TRANSITION RDM THAT IS COMPUTED
-    
+
     THE DIAGONAL PART IS THE USUAL ONE FOR A GIVEN STATE
     Assumes that the determinants are in psi_det
-    
+
     istart, iend, ishift, istep split the work between the OpenMP threads.
 
     Needs:
@@ -902,7 +902,7 @@ Subroutines / functions
        * :c:func:`dtranspose`
        * :c:func:`orb_range_2_trans_rdm_openmp_work`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp_work(void)
 
 
@@ -914,7 +914,7 @@ Subroutines / functions
 
 
     Computes two-trans_rdm
-    
+
     Default should be 1,N_det,0,1
 
     Needs:
@@ -943,7 +943,7 @@ Subroutines / functions
        * :c:func:`orb_range_2_trans_rdm_openmp_work_4`
        * :c:func:`orb_range_2_trans_rdm_openmp_work_n_int`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_1(void)
 
 
@@ -1006,7 +1006,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
        * :c:func:`update_keys_values_n_states_trans`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_2(void)
 
 
@@ -1069,7 +1069,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
        * :c:func:`update_keys_values_n_states_trans`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_3(void)
 
 
@@ -1132,7 +1132,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
        * :c:func:`update_keys_values_n_states_trans`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_4(void)
 
 
@@ -1195,7 +1195,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
        * :c:func:`update_keys_values_n_states_trans`
 
- 
+
 .. c:function:: void orb_range_2_trans_rdm_openmp_work_n_int(void)
 
 
@@ -1258,7 +1258,7 @@ Subroutines / functions
        * :c:func:`orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer`
        * :c:func:`update_keys_values_n_states_trans`
 
- 
+
 .. c:function:: void orb_range_diag_to_all_2_rdm_dm_buffer(void)
 
 
@@ -1270,13 +1270,13 @@ Subroutines / functions
 
 
     routine that update the DIAGONAL PART of the two body rdms in a specific range of orbitals for a given determinant det_1
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
@@ -1308,7 +1308,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void orb_range_diag_to_all_states_2_rdm_dm_buffer(void)
 
 
@@ -1320,13 +1320,13 @@ Subroutines / functions
 
 
     routine that update the DIAGONAL PART of the two body rdms in a specific range of orbitals for a given determinant det_1
-    
+
     c_1 is the array of the contributions to the rdm for all states
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                :: alpha/ alpha
     ispin   == 2                :: beta / beta
     ispin   == 3                :: alpha/ beta
@@ -1358,7 +1358,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void orb_range_diag_to_all_states_2_rdm_trans_buffer(void)
 
 
@@ -1370,13 +1370,13 @@ Subroutines / functions
 
 
     routine that update the DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for a given determinant det_1
-    
+
     c_1 is the array of the contributions to the trans_rdm for all states
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
@@ -1408,7 +1408,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_list_ab`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_2_rdm_aa_dm_buffer(void)
 
 
@@ -1420,22 +1420,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a ALPHA/ALPHA DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 1 or 4 will do something
 
     Needs:
@@ -1464,7 +1464,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_2_rdm_ab_dm_buffer(void)
 
 
@@ -1476,20 +1476,20 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a alpha/beta DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 3 or 4 will do something
 
     Needs:
@@ -1518,7 +1518,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_2_rdm_bb_dm_buffer(void)
 
 
@@ -1530,22 +1530,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a BETA /BETA  DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 2 or 4 will do something
 
     Needs:
@@ -1574,7 +1574,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_all_states_aa_dm_buffer(void)
 
 
@@ -1586,22 +1586,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a ALPHA/ALPHA DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                 :: alpha/ alpha
     ispin   == 2                 :: beta / beta
     ispin   == 3                 :: alpha/ beta
     ispin   == 4                 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 1 or 4 will do something
 
     Needs:
@@ -1630,7 +1630,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_all_states_aa_trans_rdm_buffer(void)
 
 
@@ -1642,22 +1642,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a ALPHA/ALPHA DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body trans_rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-trans_rdm
-    
+
     here, only ispin == 1 or 4 will do something
 
     Needs:
@@ -1686,7 +1686,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_all_states_ab_dm_buffer(void)
 
 
@@ -1698,20 +1698,20 @@ Subroutines / functions
 
 
     routine that updates the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a alpha/beta DOUBLE excitation with respect to one another
-    
+
      c_1 is the array of the contributions to the rdm for all states
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                 :: alpha/ alpha
     ispin   == 2                 :: beta / beta
     ispin   == 3                 :: alpha/ beta
     ispin   == 4                 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 3 or 4 will do something
 
     Needs:
@@ -1740,7 +1740,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_all_states_ab_trans_rdm_buffer(void)
 
 
@@ -1752,20 +1752,20 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a alpha/beta DOUBLE excitation with respect to one another
-    
+
      c_1 is the array of the contributions to the trans_rdm for all states
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-trans_rdm
-    
+
     here, only ispin == 3 or 4 will do something
 
     Needs:
@@ -1794,7 +1794,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_all_states_bb_dm_buffer(void)
 
 
@@ -1806,22 +1806,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a BETA /BETA  DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                 :: alpha/ alpha
     ispin   == 2                 :: beta / beta
     ispin   == 3                 :: alpha/ beta
     ispin   == 4                 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 2 or 4 will do something
 
     Needs:
@@ -1850,7 +1850,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void orb_range_off_diag_double_to_all_states_trans_rdm_bb_buffer(void)
 
 
@@ -1862,22 +1862,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a BETA /BETA  DOUBLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body trans_rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-trans_rdm
-    
+
     here, only ispin == 2 or 4 will do something
 
     Needs:
@@ -1906,7 +1906,7 @@ Subroutines / functions
 
        * :c:func:`get_double_excitation_spin`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_2_rdm_aa_dm_buffer(void)
 
 
@@ -1918,22 +1918,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a ALPHA SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 1 or 4 will do something
 
     Needs:
@@ -1963,7 +1963,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_2_rdm_ab_dm_buffer(void)
 
 
@@ -1975,22 +1975,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 3 or 4 will do something
 
     Needs:
@@ -2020,7 +2020,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_2_rdm_bb_dm_buffer(void)
 
 
@@ -2032,22 +2032,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a BETA  SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 2 or 4 will do something
 
     Needs:
@@ -2077,7 +2077,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_all_states_aa_dm_buffer(void)
 
 
@@ -2089,22 +2089,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a ALPHA SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                 :: alpha/ alpha
     ispin   == 2                 :: beta / beta
     ispin   == 3                 :: alpha/ beta
     ispin   == 4                 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 1 or 4 will do something
 
     Needs:
@@ -2134,7 +2134,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_all_states_aa_trans_rdm_buffer(void)
 
 
@@ -2146,22 +2146,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a ALPHA SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body trans_rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-trans_rdm
-    
+
     here, only ispin == 1 or 4 will do something
 
     Needs:
@@ -2191,7 +2191,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_all_states_ab_dm_buffer(void)
 
 
@@ -2203,22 +2203,22 @@ Subroutines / functions
 
 
     routine that updates the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                 :: alpha/ alpha
     ispin   == 2                 :: beta / beta
     ispin   == 3                 :: alpha/ beta
     ispin   == 4                 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 3 or 4 will do something
 
     Needs:
@@ -2248,7 +2248,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_all_states_ab_trans_rdm_buffer(void)
 
 
@@ -2260,22 +2260,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body trans_rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-trans_rdm
-    
+
     here, only ispin == 3 or 4 will do something
 
     Needs:
@@ -2305,7 +2305,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_all_states_bb_dm_buffer(void)
 
 
@@ -2317,22 +2317,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a BETA  SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-rdm you will update
-    
+
     ispin   == 1                 :: alpha/ alpha
     ispin   == 2                 :: beta / beta
     ispin   == 3                 :: alpha/ beta
     ispin   == 4                 :: spin traced <=> total two-rdm
-    
+
     here, only ispin == 2 or 4 will do something
 
     Needs:
@@ -2362,7 +2362,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void orb_range_off_diag_single_to_all_states_bb_trans_rdm_buffer(void)
 
 
@@ -2374,22 +2374,22 @@ Subroutines / functions
 
 
     routine that update the OFF DIAGONAL PART of the two body trans_rdms in a specific range of orbitals for
-    
+
     a given couple of determinant det_1, det_2 being a BETA  SINGLE excitation with respect to one another
-    
+
     c_1 is supposed to be a scalar quantity, such as state averaged coef of the determinant det_1
-    
+
     big_array(dim1,dim1,dim1,dim1) is the two-body trans_rdm to be updated in physicist notation
-    
+
     orb_bitmask(N_int) is the bitmask for the orbital range, list_orb_reverse(mo_num) is the inverse range of orbitals
-    
+
     ispin determines which spin-spin component of the two-trans_rdm you will update
-    
+
     ispin   == 1 :: alpha/ alpha
     ispin   == 2 :: beta / beta
     ispin   == 3 :: alpha/ beta
     ispin   == 4 :: spin traced <=> total two-trans_rdm
-    
+
     here, only ispin == 2 or 4 will do something
 
     Needs:
@@ -2419,7 +2419,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_list_ab`
        * :c:func:`get_single_excitation`
 
- 
+
 .. c:function:: void update_keys_values(void)
 
 
@@ -2454,7 +2454,7 @@ Subroutines / functions
        * :c:func:`omp_set_lock`
        * :c:func:`omp_unset_lock`
 
- 
+
 .. c:function:: void update_keys_values_n_states(void)
 
 
@@ -2482,7 +2482,7 @@ Subroutines / functions
        * :c:func:`omp_set_lock`
        * :c:func:`omp_unset_lock`
 
- 
+
 .. c:function:: void update_keys_values_n_states_local(void)
 
 
@@ -2511,7 +2511,7 @@ Subroutines / functions
        * :c:func:`orb_range_2_rdm_openmp_work_4`
        * :c:func:`orb_range_2_rdm_openmp_work_n_int`
 
- 
+
 .. c:function:: void update_keys_values_n_states_trans(void)
 
 

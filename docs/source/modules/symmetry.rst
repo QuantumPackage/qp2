@@ -1,9 +1,9 @@
-.. _module_symmetry: 
- 
-.. program:: symmetry 
- 
-.. default-role:: option 
- 
+.. _module_symmetry:
+
+.. program:: symmetry
+
+.. default-role:: option
+
 ========
 symmetry
 ========
@@ -442,40 +442,40 @@ the determinant table, the per-state irrep weights and gates D1-D6. Both
 exit 1 after printing everything if a gate fails, so they can be chained in
 a test script. The SCF run only prints the summary; the two programs are the
 full diagnostic.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: pg_tol
- 
+
     Geometries are considered symmetric when every atom maps onto an atom of the same element within this distance (bohr).
- 
+
     Default: 1.e-4
- 
+
 .. option:: pg_thresh
- 
+
     Threshold on representation-matrix elements used to decide whether an MO belongs to a symmetry block, and whether a determinant has a definite irrep.
- 
+
     Default: 1.e-6
- 
+
 .. option:: auto_symmetry
- 
+
     If true, detect the molecular point group at the end of SCF/DFT and label the MOs.
- 
+
     Default: True
- 
+
 .. option:: irrep_states
- 
+
     Comma-, semicolon- or blank-separated list of irrep names to keep in the CI diagonalization, for example "A1,B1". The token All, the default, keeps all irreps; the token None is also accepted for compatibility.
- 
+
     Default: All
- 
- 
-Providers 
---------- 
- 
+
+
+Providers
+---------
+
 .. c:var:: bool auto_symmetry
 
 
@@ -483,7 +483,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: auto_symmetry	
+        logical	:: auto_symmetry
 
 
     When true, the molecular point group is detected at the end of SCF/DFT,
@@ -505,7 +505,7 @@ Providers
 
        * :c:data:`pg_irrep_filter`
 
- 
+
 .. c:var:: char irrep_states
 
 
@@ -513,7 +513,7 @@ Providers
 
     .. code:: fortran
 
-        character*(256)	:: irrep_states	
+        character*(256)	:: irrep_states
 
 
     Comma-, semicolon- or blank-separated list of irrep names to keep in
@@ -537,7 +537,7 @@ Providers
        * :c:data:`pg_irrep_allowed`
        * :c:data:`pg_n_irrep_allowed`
 
- 
+
 .. c:var:: double pg_center
 
 
@@ -570,7 +570,7 @@ Providers
        * :c:data:`pg_rot`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:var:: double pg_char
 
 
@@ -578,8 +578,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -592,38 +592,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -658,7 +658,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_class
 
 
@@ -666,13 +666,13 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_class	
+        integer	:: pg_n_class
         integer, allocatable	:: pg_class	(pg_n_elem)
 
 
     Classes by conjugation. Element 1 is the identity, so class 1 is the
     identity class. Direct orbit enumeration (:math:`|G|` <= 120).
-    
+
     The conjugation is done on the atom permutations, not on the
     matrices: the stored matrices carry the :c:data:`pg_tol`-sized tilt of the
     candidate directions, so a conjugated matrix is not within 1e-8 of any
@@ -680,7 +680,7 @@ Providers
     identity from the reflection in the molecular plane) is the exact
     invariant used by :c:func:`pg_add_element` too. Direct orbit enumeration,
     :math:`|G|` <= 128 so :math:`|G|^2` = 16384 comparisons.
-    
+
     Linear molecules are the exception: all their permutations are the
     identity, so the conjugation is done on the analytic matrices there
     (:c:func:`pg_find_by_mat`).
@@ -706,7 +706,7 @@ Providers
        * :c:data:`pg_group_name`
        * :c:data:`pg_n_col`
 
- 
+
 .. c:var:: int pg_class_rep
 
 
@@ -736,7 +736,7 @@ Providers
        * :c:data:`pg_group_name`
        * :c:data:`pg_n_col`
 
- 
+
 .. c:var:: int pg_class_size
 
 
@@ -766,7 +766,7 @@ Providers
        * :c:data:`pg_group_name`
        * :c:data:`pg_n_col`
 
- 
+
 .. c:var:: int pg_col_len
 
 
@@ -774,8 +774,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -788,38 +788,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -854,7 +854,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_col_member
 
 
@@ -862,8 +862,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -876,38 +876,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -942,7 +942,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_col_start
 
 
@@ -950,8 +950,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -964,38 +964,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -1030,7 +1030,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: char pg_data_sym
 
 
@@ -1038,8 +1038,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -1052,38 +1052,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -1118,7 +1118,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: bool pg_detection_failed
 
 
@@ -1126,7 +1126,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_detection_failed	
+        logical	:: pg_detection_failed
 
 
     Set when the point-group detection gave up. Monotonic: only ever set,
@@ -1150,7 +1150,7 @@ Providers
        * :c:data:`pg_rot`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:var:: double pg_elem_angle
 
 
@@ -1199,7 +1199,7 @@ Providers
        * :c:data:`pg_n_col`
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:var:: double pg_elem_axis
 
 
@@ -1248,7 +1248,7 @@ Providers
        * :c:data:`pg_n_col`
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:var:: int pg_elem_det
 
 
@@ -1297,7 +1297,7 @@ Providers
        * :c:data:`pg_n_col`
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:var:: int pg_elem_inv
 
 
@@ -1312,7 +1312,7 @@ Providers
     the same determinant. Exact, no tolerance: ``h`` is the inverse of ``g`` iff
     its permutation is the inverse one and ``det`` agrees, and the enumeration
     stores permutations, never re-matches matrices.
-    
+
     The column matching needs it to close a column under inversion: a
     geometric class is not closed under inversion (in C3 the class {C3}
     has its inverse in the class {C3^2}), while a file column always is.
@@ -1336,7 +1336,7 @@ Providers
        * :c:data:`pg_n_class`
        * :c:data:`pg_n_col`
 
- 
+
 .. c:var:: int pg_elem_kind
 
 
@@ -1385,7 +1385,7 @@ Providers
        * :c:data:`pg_n_col`
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:var:: int pg_elem_mul
 
 
@@ -1397,7 +1397,7 @@ Providers
 
 
     Multiplication table: ``pg_elem_mul(g,h)`` is the index of R_g R_h.
-    
+
     Built from the atom permutations and the determinants, never from the
     matrices. A stored element is only a *representative* of a symmetry
     operation known to :c:data:`pg_tol`: a candidate direction read off the geometry
@@ -1409,7 +1409,7 @@ Providers
     is tilted by 4.9e-9, 18 of the 36 products miss). The (permutation,
     determinant) key is exact and is the identity criterion the enumeration
     itself uses.
-    
+
     The table is :math:`|G|^2 integers: 64 kB at the worst case :math:`|G|` = 128. Today the
     only consumer is gate G2; it is also what a product of two irreps will
     need once the module is in the core.
@@ -1426,7 +1426,7 @@ Providers
        * :c:data:`pg_rot_mat`
 
 
- 
+
 .. c:var:: double pg_geom_residual
 
 
@@ -1434,7 +1434,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: pg_geom_residual	
+        double precision	:: pg_geom_residual
 
 
     max over the elements g and the atoms i of
@@ -1452,7 +1452,7 @@ Providers
        * :c:data:`pg_rot_mat`
 
 
- 
+
 .. c:var:: char pg_group_name
 
 
@@ -1460,13 +1460,13 @@ Providers
 
     .. code:: fortran
 
-        character*(16)	:: pg_group_name	
+        character*(16)	:: pg_group_name
 
 
     Name of the point group from the measured invariants.
     Covers all 204 finite groups of the data set; gives up instead of
     guessing on inconsistent invariants.
-    
+
     Verified against all 209 finite files with the closed-form construction
     of the reference oracle (refsym2.py + ident.py): the tree returns the
     file name for 204 of them. The other five (C1h, C1v, D1, D1d, D1h) are
@@ -1474,7 +1474,7 @@ Providers
     cases where the standard naming rules collapse two names onto one
     group, and they cannot be produced by the tree. Their files are never
     opened then; do not "fix" the tree to produce them.
-    
+
     The two facts that make the tree short are
      * n_axes_max counts the axes carrying a rotation of order n_max, so a
        D<n> group has n_axes_max = 1 for n >= 3 (its perpendicular axes
@@ -1503,7 +1503,7 @@ Providers
 
        * :c:data:`pg_n_col`
 
- 
+
 .. c:var:: bool pg_has_i
 
 
@@ -1511,14 +1511,14 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_has_i	
-        integer	:: pg_n_sigma_h	
-        integer	:: pg_n_sigma_vtot	
-        integer	:: pg_n_c2_perp	
+        logical	:: pg_has_i
+        integer	:: pg_n_sigma_h
+        integer	:: pg_n_sigma_vtot
+        integer	:: pg_n_c2_perp
 
 
     Measured invariants used by the identification.
-    
+
     pg_n_sigma_vtot counts *all* vertical reflections, i.e. the planes whose
     normal is not along z. It equals n_max in both D_nh and D_nd, which is
     all the tree needs (n_sigma_h is tested first, so the two never
@@ -1544,7 +1544,7 @@ Providers
 
        * :c:data:`pg_group_name`
 
- 
+
 .. c:var:: double pg_inertia_eval
 
 
@@ -1585,7 +1585,7 @@ Providers
        * :c:data:`pg_rot`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:var:: double pg_inertia_evec
 
 
@@ -1626,7 +1626,7 @@ Providers
        * :c:data:`pg_rot`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:var:: bool pg_irrep_allowed
 
 
@@ -1660,7 +1660,7 @@ Providers
 
        * :c:data:`ci_electronic_energy`
 
- 
+
 .. c:var:: int pg_irrep_dim
 
 
@@ -1668,8 +1668,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -1682,38 +1682,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -1748,7 +1748,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: bool pg_irrep_filter
 
 
@@ -1756,7 +1756,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_irrep_filter	
+        logical	:: pg_irrep_filter
 
 
     True when :c:data:`irrep_states` is non-empty and the symmetry machinery can
@@ -1782,7 +1782,7 @@ Providers
 
        * :c:data:`ci_electronic_energy`
 
- 
+
 .. c:var:: int pg_irrep_mult
 
 
@@ -1790,8 +1790,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -1804,38 +1804,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -1870,7 +1870,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: char pg_irrep_name
 
 
@@ -1878,8 +1878,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -1892,38 +1892,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -1958,7 +1958,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: bool pg_is_linear
 
 
@@ -1966,7 +1966,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_is_linear	
+        logical	:: pg_is_linear
 
 
     .True. for a collinear molecule. Two tests, both needed: the moment
@@ -1974,7 +1974,7 @@ Providers
     exactly zero for a collinear geometry (a maxval test can never fire),
     and every nucleus must sit within half pg_tol of the line through
     pg_center along pg_inertia_evec(:,1).
-    
+
     Half pg_tol, not one pg_tol: the group of the molecule is built from
     matrices that are exact in the canonical frame, so the only error is the
     distance d of a nucleus from the axis, and a sigma_v moves it by 2d. A
@@ -2007,7 +2007,7 @@ Providers
        * :c:data:`pg_rot`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:var:: bool pg_is_planar
 
 
@@ -2015,7 +2015,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_is_planar	
+        logical	:: pg_is_planar
 
 
     .True. when every nucleus lies within pg_tol of a plane. The candidate
@@ -2040,7 +2040,7 @@ Providers
 
        * :c:data:`pg_rot`
 
- 
+
 .. c:var:: int pg_n_axes_max
 
 
@@ -2048,8 +2048,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_max	
-        integer	:: pg_n_axes_max	
+        integer	:: pg_n_max
+        integer	:: pg_n_axes_max
 
 
     Highest proper-rotation order, and number of distinct lines carrying an
@@ -2076,7 +2076,7 @@ Providers
 
        * :c:data:`pg_group_name`
 
- 
+
 .. c:var:: int pg_n_c2_perp
 
 
@@ -2084,14 +2084,14 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_has_i	
-        integer	:: pg_n_sigma_h	
-        integer	:: pg_n_sigma_vtot	
-        integer	:: pg_n_c2_perp	
+        logical	:: pg_has_i
+        integer	:: pg_n_sigma_h
+        integer	:: pg_n_sigma_vtot
+        integer	:: pg_n_c2_perp
 
 
     Measured invariants used by the identification.
-    
+
     pg_n_sigma_vtot counts *all* vertical reflections, i.e. the planes whose
     normal is not along z. It equals n_max in both D_nh and D_nd, which is
     all the tree needs (n_sigma_h is tested first, so the two never
@@ -2117,7 +2117,7 @@ Providers
 
        * :c:data:`pg_group_name`
 
- 
+
 .. c:var:: int pg_n_class
 
 
@@ -2125,13 +2125,13 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_class	
+        integer	:: pg_n_class
         integer, allocatable	:: pg_class	(pg_n_elem)
 
 
     Classes by conjugation. Element 1 is the identity, so class 1 is the
     identity class. Direct orbit enumeration (:math:`|G|` <= 120).
-    
+
     The conjugation is done on the atom permutations, not on the
     matrices: the stored matrices carry the :c:data:`pg_tol`-sized tilt of the
     candidate directions, so a conjugated matrix is not within 1e-8 of any
@@ -2139,7 +2139,7 @@ Providers
     identity from the reflection in the molecular plane) is the exact
     invariant used by :c:func:`pg_add_element` too. Direct orbit enumeration,
     :math:`|G|` <= 128 so :math:`|G|^2` = 16384 comparisons.
-    
+
     Linear molecules are the exception: all their permutations are the
     identity, so the conjugation is done on the analytic matrices there
     (:c:func:`pg_find_by_mat`).
@@ -2165,7 +2165,7 @@ Providers
        * :c:data:`pg_group_name`
        * :c:data:`pg_n_col`
 
- 
+
 .. c:var:: int pg_n_col
 
 
@@ -2173,8 +2173,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -2187,38 +2187,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -2253,7 +2253,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_n_elem
 
 
@@ -2261,7 +2261,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_elem	
+        integer	:: pg_n_elem
 
 
     Order of the molecular point group.
@@ -2303,7 +2303,7 @@ Providers
        * :c:data:`pg_state_irrep_weight`
        * :c:data:`pg_xg`
 
- 
+
 .. c:var:: int pg_n_irrep
 
 
@@ -2311,8 +2311,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_col	
-        integer	:: pg_n_irrep	
+        integer	:: pg_n_col
+        integer	:: pg_n_irrep
         character*(32), allocatable	:: pg_irrep_name	(pg_n_elem)
         double precision, allocatable	:: pg_char	(pg_n_elem,pg_n_elem)
         character*(8), allocatable	:: pg_data_sym	(pg_n_elem)
@@ -2325,38 +2325,38 @@ Providers
 
     Character table of :c:data:`pg_group_name`, with every file column
     matched to the set of group elements it stands for, and validated.
-    
+
     Main outputs, for mo_irrep.irp.f:
-    
+
     ``pg_irrep_name(a)``
         name of irrep a, as in the file (A1, B2u, T1g, E')
-    
+
     ``pg_irrep_dim(a)``
         chi_a(E) = nint(pg_char(a,1))
-    
+
     ``pg_irrep_mult(a)``
         1 for a genuine real irrep, 2 when the row is the sum of a
         complex-conjugate pair (C3, C10, ...). The MO projector is
         then (d_a/mult_a) sum_col chi_a(col) U_col.
-    
+
     ``pg_char(a,c)``
         characters. Column c is file column c: the matching does not permute
         anything, so this is the parsed matrix verbatim.
-    
+
     ``pg_col_len(c)``
         number of ELEMENTS of column c. This replaces the prototype's
         pg_class_size everywhere.
-    
+
     ``pg_col_member(...)``
         the element indices, columns concatenated; column c is
         pg_col_member(pg_col_start(c) : ...).
-    
+
     Validation: the columns partition the group, the first column is the
     identity, chi_a(E) is a positive integer, mult_a is 1 or 2,
     orthogonality sum_c ``col`` chi_a chi_b = :math:`|G|` mult_a delta_ab, and
     sum_a d_a^2/mult_a = :math:`|G|`. A failed check prints its reason once and sets
     :c:data:`pg_detection_failed`: the caller of this provider must give up.
-    
+
     These identities do NOT detect a swap of two columns that have equal
     sizes in an Abelian group (swapping sv and sd in C2v keeps every sum
     intact): the authoritative gate for the column *labelling* is the
@@ -2391,7 +2391,7 @@ Providers
        * :c:data:`pg_proj_w`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: int pg_n_irrep_allowed
 
 
@@ -2399,7 +2399,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_irrep_allowed	
+        integer	:: pg_n_irrep_allowed
 
 
     Number of tokens in :c:data:`irrep_states` (separators: comma, semicolon,
@@ -2421,7 +2421,7 @@ Providers
        * :c:data:`pg_irrep_allowed`
        * :c:data:`pg_irrep_filter`
 
- 
+
 .. c:var:: int pg_n_max
 
 
@@ -2429,8 +2429,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: pg_n_max	
-        integer	:: pg_n_axes_max	
+        integer	:: pg_n_max
+        integer	:: pg_n_axes_max
 
 
     Highest proper-rotation order, and number of distinct lines carrying an
@@ -2457,7 +2457,7 @@ Providers
 
        * :c:data:`pg_group_name`
 
- 
+
 .. c:var:: int pg_n_sigma_h
 
 
@@ -2465,14 +2465,14 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_has_i	
-        integer	:: pg_n_sigma_h	
-        integer	:: pg_n_sigma_vtot	
-        integer	:: pg_n_c2_perp	
+        logical	:: pg_has_i
+        integer	:: pg_n_sigma_h
+        integer	:: pg_n_sigma_vtot
+        integer	:: pg_n_c2_perp
 
 
     Measured invariants used by the identification.
-    
+
     pg_n_sigma_vtot counts *all* vertical reflections, i.e. the planes whose
     normal is not along z. It equals n_max in both D_nh and D_nd, which is
     all the tree needs (n_sigma_h is tested first, so the two never
@@ -2498,7 +2498,7 @@ Providers
 
        * :c:data:`pg_group_name`
 
- 
+
 .. c:var:: int pg_n_sigma_vtot
 
 
@@ -2506,14 +2506,14 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pg_has_i	
-        integer	:: pg_n_sigma_h	
-        integer	:: pg_n_sigma_vtot	
-        integer	:: pg_n_c2_perp	
+        logical	:: pg_has_i
+        integer	:: pg_n_sigma_h
+        integer	:: pg_n_sigma_vtot
+        integer	:: pg_n_c2_perp
 
 
     Measured invariants used by the identification.
-    
+
     pg_n_sigma_vtot counts *all* vertical reflections, i.e. the planes whose
     normal is not along z. It equals n_max in both D_nh and D_nd, which is
     all the tree needs (n_sigma_h is tested first, so the two never
@@ -2539,7 +2539,7 @@ Providers
 
        * :c:data:`pg_group_name`
 
- 
+
 .. c:var:: int pg_perm
 
 
@@ -2588,7 +2588,7 @@ Providers
        * :c:data:`pg_n_col`
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:var:: double pg_plane_normal
 
 
@@ -2616,7 +2616,7 @@ Providers
 
        * :c:data:`pg_rot`
 
- 
+
 .. c:var:: double pg_rot
 
 
@@ -2629,7 +2629,7 @@ Providers
 
     Rows are the canonical x, y, z unit vectors, in the INPUT frame.
     Standard coordinates of a point r are pg_rot . (r - pg_center).
-    
+
     Orientation follows the steps below, including the tie-breaks. Cubic and
     icosahedral labels are invariant under relabelling of their equivalent
     axes, so no attempt is made to impose a "standard cube orientation".
@@ -2659,7 +2659,7 @@ Providers
        * :c:data:`pg_n_elem`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:var:: double pg_rot_mat
 
 
@@ -2708,7 +2708,7 @@ Providers
        * :c:data:`pg_n_col`
        * :c:data:`pg_shell_target`
 
- 
+
 .. c:var:: double pg_thresh
 
 
@@ -2716,7 +2716,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: pg_thresh	
+        double precision	:: pg_thresh
 
 
     Threshold on representation-matrix elements used to decide whether an MO
@@ -2742,7 +2742,7 @@ Providers
        * :c:data:`pg_mo_weight`
        * :c:data:`pg_state_irrep_weight`
 
- 
+
 .. c:var:: double pg_tol
 
 
@@ -2750,7 +2750,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: pg_tol	
+        double precision	:: pg_tol
 
 
     Geometries are considered symmetric when every atom maps onto an atom of
@@ -2776,11 +2776,11 @@ Providers
        * :c:data:`pg_rot`
        * :c:data:`pg_rot_mat`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void pg_add_direction(void)
 
 
@@ -2800,7 +2800,7 @@ Subroutines / functions
 
        * :c:func:`pg_build_candidates`
 
- 
+
 .. c:function:: void pg_add_element(void)
 
 
@@ -2820,7 +2820,7 @@ Subroutines / functions
     orthogonal map fixing a whole plane pointwise), which differs by its
     determinant. Linear molecules, the other degenerate case, are
     rejected before enumeration.
-    
+
     The permutation test is required, not an optimisation: a candidate
     direction read off a geometry that is symmetric only to :c:data:`pg_tol` is
     tilted by O(:c:data:`pg_tol` / lever arm), so a product of two accepted
@@ -2834,7 +2834,7 @@ Subroutines / functions
 
        * :c:func:`pg_enumerate`
 
- 
+
 .. c:function:: void pg_axis_along(void)
 
 
@@ -2849,7 +2849,7 @@ Subroutines / functions
     canonical axis (``k`` = 1, 2, 3 for x, y, z). The canonical direction in
     the input frame is row ``k`` of pg_rot, so this is a dot
     product, exactly as the identification invariants do it with row 3.
-    
+
     This is a LABELLING test and it is deliberately tight (1e-4, 0.8
     degree): it must answer "is this element one of the cartesian axes",
     not "is it roughly aligned". The closest non-axis direction in the data
@@ -2858,7 +2858,7 @@ Subroutines / functions
     tilt between two candidate directions built from the same geometry: for
     a geometry symmetric to 1e-12 that tilt is 1e-9, and it stays below 1e-7
     for any :c:data:`pg_tol` up to 1e-2.
-    
+
     The identification invariants use 1/2 instead: they must survive a
     geometry that is symmetric only within :c:data:`pg_tol`.
 
@@ -2869,7 +2869,7 @@ Subroutines / functions
 
        * :c:data:`pg_rot`
 
- 
+
 .. c:function:: void pg_build_candidates(void)
 
 
@@ -2901,7 +2901,7 @@ Subroutines / functions
        * :c:func:`pg_add_direction`
        * :c:func:`pg_cross`
 
- 
+
 .. c:function:: void pg_build_group(void)
 
 
@@ -2915,7 +2915,7 @@ Subroutines / functions
 
     Build the group of the molecule and store it as matrices in the INPUT
     frame plus the induced atom permutations.
-    
+
     ``frame`` is :c:data:`pg_rot` (rows = canonical axes in the input frame),
     used by the linear branch only. ``evecs`` is :c:data:`pg_inertia_evec`,
     used by the generic branch only. This dispatcher exists because IRPF90
@@ -2939,7 +2939,7 @@ Subroutines / functions
        * :c:func:`pg_build_linear`
        * :c:func:`pg_enumerate`
 
- 
+
 .. c:function:: void pg_build_linear(void)
 
 
@@ -2954,7 +2954,7 @@ Subroutines / functions
     The finite group used for a linear molecule is C31v, extended to
     C31v x {E, sigma_h} when sigma_h maps the molecule onto itself. The
     order is 62 or 124.
-    
+
     Why not enumerate: for a collinear geometry every rotation about the
     axis and every reflection in a plane containing it induces the identity
     permutation, so the (permutation, determinant) key of
@@ -2963,7 +2963,7 @@ Subroutines / functions
     built analytically from the canonical frame of :c:data:`pg_rot`: every
     angle is an exact multiple of 2 pi / 31, so the inverse, product and
     conjugation lookups by matrix (1e-8) are stable.
-    
+
     C31v, not Cinfv, and C31v x {E,sigma_h}, not C31v x Ci: the tables
     shipped are C31v and D31h. With the inversion the improper elements
     would be i C31^k = S62^{31+2k}, k = 1..15: fifteen columns named
@@ -2972,7 +2972,7 @@ Subroutines / functions
     column parser rejects. The horizontal plane keeps sigma_h and S31^k.
     The rows of the D31h table are the restrictions of the Dinfh irreps to
     this group, so Sigma_g+, Pi_u, ... keep their chemical meaning.
-    
+
     ``ierr`` = 1 when the group does not fit in ``nmax``, 2 when a built
     element fails :c:func:`pg_maps_to_self`.
 
@@ -2992,7 +2992,7 @@ Subroutines / functions
        * :c:func:`pg_linear_to_input`
        * :c:func:`pg_maps_to_self`
 
- 
+
 .. c:function:: void pg_character_table_path(void)
 
 
@@ -3022,7 +3022,7 @@ Subroutines / functions
 
        * :c:func:`get_environment_variable`
 
- 
+
 .. c:function:: void pg_class_any_used(void)
 
 
@@ -3043,7 +3043,7 @@ Subroutines / functions
        * :c:data:`pg_n_class`
        * :c:data:`pg_n_elem`
 
- 
+
 .. c:function:: void pg_class_has_axis(void)
 
 
@@ -3068,7 +3068,7 @@ Subroutines / functions
        * :c:data:`pg_n_elem`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_class_has_key(void)
 
 
@@ -3090,7 +3090,7 @@ Subroutines / functions
        * :c:data:`pg_n_elem`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_class_kset_subset(void)
 
 
@@ -3113,7 +3113,7 @@ Subroutines / functions
        * :c:data:`pg_n_elem`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_col_fail(void)
 
 
@@ -3128,7 +3128,7 @@ Subroutines / functions
     symbol order of the file, and the class table with the key set and the
     axis flags of every class, then sets :c:data:`pg_detection_failed` and returns:
     the caller must give up at once.
-    
+
     Only variables of group.irp.f are read here: everything of the
     pg_n_col provider block (pg_data_sym included) must be passed in, or
     IRPF90 would insert a build call for the provider that is currently
@@ -3160,7 +3160,7 @@ Subroutines / functions
 
        * :c:func:`pg_decode_kind`
 
- 
+
 .. c:function:: void pg_count_tokens(void)
 
 
@@ -3180,7 +3180,7 @@ Subroutines / functions
 
        * :c:func:`pg_parse_table`
 
- 
+
 .. c:function:: void pg_cross(void)
 
 
@@ -3202,7 +3202,7 @@ Subroutines / functions
        * :c:func:`pg_elem_props`
        * :c:data:`pg_rot`
 
- 
+
 .. c:function:: void pg_decode_kind(void)
 
 
@@ -3224,7 +3224,7 @@ Subroutines / functions
        * :c:data:`pg_has_i`
        * :c:func:`pg_report`
 
- 
+
 .. c:function:: void pg_det3(void)
 
 
@@ -3237,7 +3237,7 @@ Subroutines / functions
 
     Determinant of a 3x3 matrix.
 
- 
+
 .. c:function:: void pg_diag3(void)
 
 
@@ -3271,7 +3271,7 @@ Subroutines / functions
 
        * :c:func:`dsyev`
 
- 
+
 .. c:function:: void pg_elem_props(void)
 
 
@@ -3302,7 +3302,7 @@ Subroutines / functions
        * :c:func:`pg_cross`
        * :c:func:`pg_fix_sign`
 
- 
+
 .. c:function:: void pg_encode_kind(void)
 
 
@@ -3325,7 +3325,7 @@ Subroutines / functions
        * :c:data:`pg_n_col`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_enumerate(void)
 
 
@@ -3359,7 +3359,7 @@ Subroutines / functions
        * :c:func:`pg_reflection`
        * :c:func:`pg_rotation`
 
- 
+
 .. c:function:: void pg_expected_order(void)
 
 
@@ -3388,7 +3388,7 @@ Subroutines / functions
 
        * :c:func:`pg_read_int`
 
- 
+
 .. c:function:: void pg_find_by_mat(void)
 
 
@@ -3400,7 +3400,7 @@ Subroutines / functions
 
 
     Index of the stored element whose matrix equals ``r`` to 1e-8, or 0.
-    
+
     Only for the linear branch, where the matrices are analytic (angles are
     exact multiples of 2 pi / 31) and a transpose or a product of two stored
     matrices is within 1e-15 of a stored one. The generic branch must keep
@@ -3415,7 +3415,7 @@ Subroutines / functions
        * :c:data:`pg_n_elem`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_find_by_perm(void)
 
 
@@ -3441,7 +3441,7 @@ Subroutines / functions
        * :c:data:`pg_n_elem`
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_fix_sign(void)
 
 
@@ -3464,7 +3464,7 @@ Subroutines / functions
        * :c:func:`pg_orient_axis`
        * :c:data:`pg_plane_normal`
 
- 
+
 .. c:function:: void pg_linear_add(void)
 
 
@@ -3495,7 +3495,7 @@ Subroutines / functions
        * :c:func:`pg_linear_to_input`
        * :c:func:`pg_maps_to_self`
 
- 
+
 .. c:function:: void pg_linear_to_input(void)
 
 
@@ -3519,7 +3519,7 @@ Subroutines / functions
        * :c:func:`pg_build_linear`
        * :c:func:`pg_linear_add`
 
- 
+
 .. c:function:: void pg_maps_to_self(void)
 
 
@@ -3543,7 +3543,7 @@ Subroutines / functions
        * :c:func:`pg_proper_scan`
        * :c:func:`pg_select_x`
 
- 
+
 .. c:function:: void pg_normalize_irrep_states(void)
 
 
@@ -3563,7 +3563,7 @@ Subroutines / functions
 
        * :c:data:`irrep_states`
 
- 
+
 .. c:function:: void pg_orient_axis(void)
 
 
@@ -3591,7 +3591,7 @@ Subroutines / functions
 
        * :c:func:`pg_fix_sign`
 
- 
+
 .. c:function:: void pg_parse_symbol(void)
 
 
@@ -3615,7 +3615,7 @@ Subroutines / functions
 
        * :c:data:`pg_n_col`
 
- 
+
 .. c:function:: void pg_parse_table(void)
 
 
@@ -3630,7 +3630,7 @@ Subroutines / functions
     Parse one character-table file. Pure: no EZFIO keyword, no provider, no
     module-level state, nothing printed. Returns ``ierr`` /= 0 on any structural
     or I/O error.
-    
+
     :file:       path of the file to parse
     :group_name: group name, taken from the file name (line 1 is ignored)
     :n_irrep:    number of irreps (rows) read from line 2
@@ -3658,7 +3658,7 @@ Subroutines / functions
        * :c:func:`pg_count_tokens`
        * :c:func:`pg_split_tab`
 
- 
+
 .. c:function:: void pg_proper_scan(void)
 
 
@@ -3699,7 +3699,7 @@ Subroutines / functions
        * :c:func:`pg_orient_axis`
        * :c:func:`pg_rotation`
 
- 
+
 .. c:function:: void pg_read_int(void)
 
 
@@ -3719,7 +3719,7 @@ Subroutines / functions
 
        * :c:func:`pg_expected_order`
 
- 
+
 .. c:function:: void pg_reduce_angle(void)
 
 
@@ -3741,7 +3741,7 @@ Subroutines / functions
 
        * :c:data:`pg_rot_mat`
 
- 
+
 .. c:function:: void pg_reflection(void)
 
 
@@ -3761,7 +3761,7 @@ Subroutines / functions
 
        * :c:func:`pg_enumerate`
 
- 
+
 .. c:function:: void pg_rotation(void)
 
 
@@ -3783,7 +3783,7 @@ Subroutines / functions
        * :c:func:`pg_proper_scan`
        * :c:func:`pg_select_x`
 
- 
+
 .. c:function:: void pg_select_x(void)
 
 
@@ -3813,7 +3813,7 @@ Subroutines / functions
        * :c:func:`pg_maps_to_self`
        * :c:func:`pg_rotation`
 
- 
+
 .. c:function:: void pg_split_tab(void)
 
 

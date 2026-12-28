@@ -1,9 +1,9 @@
-.. _module_dav_general_mat: 
- 
-.. program:: dav_general_mat 
- 
-.. default-role:: option 
- 
+.. _module_dav_general_mat:
+
+.. program:: dav_general_mat
+
+.. default-role:: option
+
 ===============
 dav_general_mat
 ===============
@@ -25,17 +25,17 @@ variants that do not assume the symmetry of the matrix.
 
 The program :ref:`test_dav` is a small example of the use of these
 routines (see :file:`test_dav.irp.f`).
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`test_dav` 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`test_dav`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void dav_double_dressed(void)
 
 
@@ -47,27 +47,27 @@ Subroutines / functions
 
 
     Generic Davidson diagonalization with TWO DRESSING VECTORS
-    
+
     Dress_jj : DIAGONAL DRESSING of the Hamiltonian
-    
+
     Dressing_vec : COLUMN / LINE DRESSING VECTOR
-    
+
     idx_dress : position of the basis function used to use the Dressing_vec (usually the largest coeff)
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit
-    
+
     sze : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
     hcalc subroutine to compute W = H U (see routine hcalc_template for template of input/output)
 
     Needs:
@@ -113,7 +113,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_general(void)
 
 
@@ -125,19 +125,19 @@ Subroutines / functions
 
 
     Davidson diagonalization with specific diagonal elements of the H matrix
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit
-    
+
     dim_in : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
 
     Needs:
@@ -186,7 +186,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_general_diag_dressed_ext_rout_nonsym_b1space(void)
 
 
@@ -198,19 +198,19 @@ Subroutines / functions
 
 
     Generic modified-Davidson diagonalization
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit by right eigenvectors
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > N_st
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
     hcalc subroutine to compute W = H U (see routine hcalc_template for template of input/output)
 
     Needs:
@@ -252,7 +252,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_general_ext_rout(void)
 
 
@@ -264,21 +264,21 @@ Subroutines / functions
 
 
     Generic Davidson diagonalization
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit
-    
+
     sze : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
     hcalc subroutine to compute W = H U (see routine hcalc_template for template of input/output)
 
     Needs:
@@ -327,7 +327,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_general_ext_rout_diag_dressed(void)
 
 
@@ -339,23 +339,23 @@ Subroutines / functions
 
 
     Generic Davidson diagonalization with ONE DIAGONAL DRESSING OPERATOR
-    
+
     Dress_jj : DIAGONAL DRESSING of the Hamiltonian
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit
-    
+
     sze : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > sze
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
     hcalc subroutine to compute W = H U (see routine hcalc_template for template of input/output)
 
     Needs:
@@ -382,6 +382,7 @@ Subroutines / functions
        * :c:func:`davidson_json_begin`
        * :c:func:`davidson_json_end`
        * :c:func:`davidson_json_step`
+       * :c:func:`davidson_json_step_commit`
        * :c:func:`dgemm`
        * :c:func:`dressing_diag_uv`
        * :c:func:`hcalc`
@@ -401,7 +402,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_general_ext_rout_dressed(void)
 
 
@@ -413,16 +414,16 @@ Subroutines / functions
 
 
     Davidson diagonalization.
-    
+
     u_in : guess coefficients on the various states. Overwritten
       on exit
-    
+
     sze : leftmost dimension of u_in
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     Initial guess vectors are not necessarily orthonormal
 
     Needs:
@@ -473,7 +474,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void davidson_general_ext_rout_nonsym_b1space(void)
 
 
@@ -485,19 +486,19 @@ Subroutines / functions
 
 
     Generic modified-Davidson diagonalization
-    
+
     H_jj : specific diagonal H matrix elements to diagonalize de Davidson
-    
+
     u_in : guess coefficients on the various states. Overwritten on exit by right eigenvectors
-    
+
     sze : Number of determinants
-    
+
     N_st : Number of eigenstates
-    
+
     N_st_diag_in : Number of states in which H is diagonalized. Assumed > N_st
-    
+
     Initial guess vectors are not necessarily orthonormal
-    
+
     hcalc subroutine to compute W = H U (see routine hcalc_template for template of input/output)
 
     Needs:
@@ -537,7 +538,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void dress_calc(void)
 
 
@@ -549,7 +550,7 @@ Subroutines / functions
 
 
     Routine that computed the action of the diagonal dressing dress
-    
+
     WARNING :: v is not initialiazed !!!
 
     Called by:
@@ -559,7 +560,7 @@ Subroutines / functions
 
        * :c:func:`davidson_general_diag_dressed_ext_rout_nonsym_b1space`
 
- 
+
 .. c:function:: void dressing_diag_uv(void)
 
 
@@ -571,11 +572,11 @@ Subroutines / functions
 
 
     Routine that computes the diagonal part of the dressing
-    
+
     v(i) =! v(i) +( u(i) * dress_diag(i))
-    
+
     !!!!!!!! WARNING !!!!!!!! the vector v is not initialized
-    
+
     !!!!!!!! SO MAKE SURE THERE ARE SOME MEANINGFUL VALUES IN THERE
 
     Called by:
@@ -586,7 +587,7 @@ Subroutines / functions
        * :c:func:`dav_double_dressed`
        * :c:func:`davidson_general_ext_rout_diag_dressed`
 
- 
+
 .. c:function:: void hcalc_template(void)
 
 
@@ -598,13 +599,13 @@ Subroutines / functions
 
 
     Template of routine for the application of H
-    
+
     Here, it is done with the Hamiltonian matrix
-    
+
     on the set of determinants of psi_det
-    
+
     Computes $v = H | u \rangle$
-    
+
 
     Needs:
 
@@ -614,7 +615,7 @@ Subroutines / functions
        * :c:data:`h_matrix_all_dets`
        * :c:data:`nuclear_repulsion`
 
- 
+
 .. c:function:: void hpsi(void)
 
 
@@ -634,7 +635,7 @@ Subroutines / functions
 
        * :c:func:`davidson_general`
 
- 
+
 .. c:function:: void routine(void)
 
 
@@ -686,7 +687,7 @@ Subroutines / functions
 
        * :c:data:`nthreads_davidson`
 
- 
+
 .. c:function:: void test_dav_dress(void)
 
 

@@ -26,7 +26,11 @@ end
 
 subroutine run_pt2_tc()
 
+  use qp_json, only: json_finalize
   implicit none
+
+  character(len=32) :: pt2_status, pt2_reason
+  integer :: json_status
 
   PROVIDE psi_det psi_coef mo_bi_ortho_tc_two_e mo_bi_ortho_tc_one_e
 
@@ -36,7 +40,11 @@ subroutine run_pt2_tc()
     endif
   endif
 
-  call tc_pt2()
+  call json_init('pt2_tc')
+  pt2_status = 'failed'
+  pt2_reason = 'pt2_not_finished'
+  call tc_pt2_status(pt2_status,pt2_reason)
+  call json_finalize(pt2_status, pt2_reason, json_status)
 
 end
 

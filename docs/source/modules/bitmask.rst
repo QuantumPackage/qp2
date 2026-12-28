@@ -1,9 +1,9 @@
-.. _module_bitmask: 
- 
-.. program:: bitmask 
- 
-.. default-role:: option 
- 
+.. _module_bitmask:
+
+.. program:: bitmask
+
+.. default-role:: option
+
 ==============
 bitmask module
 ==============
@@ -32,48 +32,48 @@ transforming a bit string to a list of integers for example.
 
 
 For an example of how to use the bitmaks, see the file :file:`example.irp.f`.
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: n_act_orb
- 
+
     Number of active |MOs|
- 
- 
+
+
 .. option:: do_ormas
- 
+
     if |true| restrict selection based on ORMAS rules
- 
+
     Default: false
- 
+
 .. option:: ormas_n_space
- 
+
     Number of active spaces
- 
+
     Default: 1
- 
+
 .. option:: ormas_mstart
- 
+
     starting orb for each ORMAS space
- 
- 
+
+
 .. option:: ormas_min_e
- 
+
     min number of electrons in each ORMAS space
- 
- 
+
+
 .. option:: ormas_max_e
- 
+
     max number of electrons in each ORMAS space
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: int act_bitmask
 
 
@@ -106,7 +106,7 @@ Providers
        * :c:data:`reunion_of_core_inact_act_bitmask`
        * :c:data:`reunion_of_inact_act_bitmask`
 
- 
+
 .. c:var:: int closed_shell_ref_bitmask
 
 
@@ -134,7 +134,7 @@ Providers
        * :c:data:`ref_bitmask`
 
 
- 
+
 .. c:var:: int core_bitmask
 
 
@@ -164,7 +164,7 @@ Providers
        * :c:data:`inact_virt_bitmask`
        * :c:data:`reunion_of_core_inact_bitmask`
 
- 
+
 .. c:var:: int core_inact_act_bitmask_4
 
 
@@ -191,7 +191,7 @@ Providers
        * :c:data:`reunion_of_core_inact_act_bitmask`
 
 
- 
+
 .. c:var:: int core_inact_virt_bitmask
 
 
@@ -216,7 +216,7 @@ Providers
        * :c:data:`virt_bitmask`
 
 
- 
+
 .. c:var:: int del_bitmask
 
 
@@ -239,7 +239,7 @@ Providers
        * :c:data:`n_int`
 
 
- 
+
 .. c:var:: int dim_list_act_orb
 
 
@@ -247,7 +247,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: dim_list_act_orb	
+        integer(size_t)	:: dim_list_act_orb
 
 
     dimensions for the allocation of list_act.
@@ -267,7 +267,7 @@ Providers
 
        * :c:data:`list_act`
 
- 
+
 .. c:var:: int dim_list_core_inact_orb
 
 
@@ -275,7 +275,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: dim_list_core_inact_orb	
+        integer(size_t)	:: dim_list_core_inact_orb
 
 
     dimensions for the allocation of list_core.
@@ -295,7 +295,7 @@ Providers
 
        * :c:data:`list_core_inact`
 
- 
+
 .. c:var:: int dim_list_core_orb
 
 
@@ -303,7 +303,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: dim_list_core_orb	
+        integer(size_t)	:: dim_list_core_orb
 
 
     dimensions for the allocation of list_core.
@@ -323,7 +323,7 @@ Providers
 
        * :c:data:`list_core`
 
- 
+
 .. c:var:: int dim_list_del_orb
 
 
@@ -331,7 +331,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: dim_list_del_orb	
+        integer(size_t)	:: dim_list_del_orb
 
 
     dimensions for the allocation of list_del.
@@ -351,7 +351,7 @@ Providers
 
        * :c:data:`list_del`
 
- 
+
 .. c:var:: int dim_list_inact_orb
 
 
@@ -359,7 +359,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: dim_list_inact_orb	
+        integer(size_t)	:: dim_list_inact_orb
 
 
     dimensions for the allocation of list_inact.
@@ -379,7 +379,7 @@ Providers
 
        * :c:data:`list_inact`
 
- 
+
 .. c:var:: int dim_list_virt_orb
 
 
@@ -387,7 +387,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: dim_list_virt_orb	
+        integer(size_t)	:: dim_list_virt_orb
 
 
     dimensions for the allocation of list_virt.
@@ -407,7 +407,7 @@ Providers
 
        * :c:data:`list_virt`
 
- 
+
 .. c:var:: int full_ijkl_bitmask
 
 
@@ -436,7 +436,7 @@ Providers
        * :c:data:`full_ijkl_bitmask_4`
        * :c:data:`generators_bitmask`
 
- 
+
 .. c:var:: int full_ijkl_bitmask_4
 
 
@@ -468,7 +468,7 @@ Providers
        * :c:data:`mo_two_e_integrals_erf_in_map`
        * :c:data:`mo_two_e_integrals_in_map`
 
- 
+
 .. c:var:: int generators_bitmask
 
 
@@ -481,21 +481,21 @@ Providers
 
     Bitmasks for generator determinants.
     (N_int, alpha/beta, hole/particle, generator).
-    
+
     3rd index is :
-    
+
     * 1 : hole     for single exc
-    
+
     * 2 : particle for single exc
-    
+
     * 3 : hole     for 1st exc of double
-    
+
     * 4 : particle for 1st exc of double
-    
+
     * 5 : hole     for 2nd exc of double
-    
+
     * 6 : particle for 2nd exc of double
-    
+
 
     Needs:
 
@@ -509,7 +509,7 @@ Providers
        * :c:data:`reunion_of_inact_act_bitmask`
 
 
- 
+
 .. c:var:: int hf_bitmask
 
 
@@ -539,7 +539,7 @@ Providers
        * :c:data:`ref_bitmask`
        * :c:data:`unpaired_alpha_electrons`
 
- 
+
 .. c:var:: int inact_bitmask
 
 
@@ -571,7 +571,7 @@ Providers
        * :c:data:`reunion_of_core_inact_bitmask`
        * :c:data:`reunion_of_inact_act_bitmask`
 
- 
+
 .. c:var:: int inact_virt_bitmask
 
 
@@ -596,7 +596,7 @@ Providers
        * :c:data:`virt_bitmask`
 
 
- 
+
 .. c:var:: int index_holes_bitmask
 
 
@@ -610,7 +610,7 @@ Providers
     Index of the holes in the generators_bitmasks
 
 
- 
+
 .. c:var:: int index_particl_bitmask
 
 
@@ -624,7 +624,7 @@ Providers
     Index of the holes in the generators_bitmasks
 
 
- 
+
 .. c:var:: int list_act
 
 
@@ -644,7 +644,6 @@ Providers
        :columns: 3
 
        * :c:data:`dim_list_act_orb`
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`n_act_orb`
@@ -658,7 +657,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
 
- 
+
 .. c:var:: int list_act_reverse
 
 
@@ -678,7 +677,6 @@ Providers
        :columns: 3
 
        * :c:data:`dim_list_act_orb`
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`n_act_orb`
@@ -692,7 +690,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
 
- 
+
 .. c:var:: int list_all_but_del_orb
 
 
@@ -716,7 +714,7 @@ Providers
        * :c:data:`n_all_but_del_orb`
 
 
- 
+
 .. c:var:: int list_core
 
 
@@ -751,7 +749,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
 
- 
+
 .. c:var:: int list_core_inact
 
 
@@ -771,14 +769,13 @@ Providers
        :columns: 3
 
        * :c:data:`dim_list_core_inact_orb`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_orb`
        * :c:data:`n_int`
        * :c:data:`reunion_of_core_inact_bitmask`
 
 
- 
+
 .. c:var:: int list_core_inact_act
 
 
@@ -797,14 +794,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_act_orb`
        * :c:data:`n_int`
        * :c:data:`reunion_of_core_inact_act_bitmask`
 
 
- 
+
 .. c:var:: int list_core_inact_act_reverse
 
 
@@ -823,14 +819,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_act_orb`
        * :c:data:`n_int`
        * :c:data:`reunion_of_core_inact_act_bitmask`
 
 
- 
+
 .. c:var:: int list_core_inact_reverse
 
 
@@ -850,14 +845,13 @@ Providers
        :columns: 3
 
        * :c:data:`dim_list_core_inact_orb`
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`n_core_inact_orb`
        * :c:data:`n_int`
        * :c:data:`reunion_of_core_inact_bitmask`
 
 
- 
+
 .. c:var:: int list_core_reverse
 
 
@@ -892,7 +886,7 @@ Providers
        * :c:data:`core_fock_operator`
        * :c:data:`core_fock_operator_erf`
 
- 
+
 .. c:var:: int list_del
 
 
@@ -923,7 +917,7 @@ Providers
 
        * :c:data:`del_bitmask`
 
- 
+
 .. c:var:: int list_del_reverse
 
 
@@ -954,7 +948,7 @@ Providers
 
        * :c:data:`del_bitmask`
 
- 
+
 .. c:var:: int list_inact
 
 
@@ -985,7 +979,7 @@ Providers
 
        * :c:data:`inact_bitmask`
 
- 
+
 .. c:var:: int list_inact_act
 
 
@@ -1004,14 +998,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`n_inact_act_orb`
        * :c:data:`n_int`
        * :c:data:`reunion_of_inact_act_bitmask`
 
 
- 
+
 .. c:var:: int list_inact_act_reverse
 
 
@@ -1030,14 +1023,13 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`n_inact_act_orb`
        * :c:data:`n_int`
        * :c:data:`reunion_of_inact_act_bitmask`
 
 
- 
+
 .. c:var:: int list_inact_reverse
 
 
@@ -1068,7 +1060,7 @@ Providers
 
        * :c:data:`inact_bitmask`
 
- 
+
 .. c:var:: int list_virt
 
 
@@ -1099,7 +1091,7 @@ Providers
 
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:var:: int list_virt_reverse
 
 
@@ -1130,7 +1122,7 @@ Providers
 
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:var:: double mo_coef_begin_iteration
 
 
@@ -1142,7 +1134,7 @@ Providers
 
 
     Void provider to store the coefficients of the |MO| basis at the beginning of the SCF iteration
-    
+
     Useful to track some orbitals
 
     Needs:
@@ -1154,7 +1146,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: int n_act_orb
 
 
@@ -1162,7 +1154,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_act_orb	
+        integer(size_t)	:: n_act_orb
 
 
     Number of active MOs
@@ -1172,7 +1164,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
@@ -1190,7 +1181,7 @@ Providers
        * :c:data:`n_core_inact_act_orb`
        * :c:data:`n_inact_act_orb`
 
- 
+
 .. c:var:: int n_all_but_del_orb
 
 
@@ -1198,7 +1189,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_all_but_del_orb	
+        integer(size_t)	:: n_all_but_del_orb
 
 
     Number of MOs whose mo_class is Core, Inactive, Active or
@@ -1219,7 +1210,7 @@ Providers
 
        * :c:data:`list_all_but_del_orb`
 
- 
+
 .. c:var:: int n_core_inact_act_orb
 
 
@@ -1227,7 +1218,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_core_inact_act_orb	
+        integer(size_t)	:: n_core_inact_act_orb
 
 
     Number of core inactive and active MOs
@@ -1248,7 +1239,7 @@ Providers
 
        * :c:data:`list_core_inact_act`
 
- 
+
 .. c:var:: int n_core_inact_orb
 
 
@@ -1256,7 +1247,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_core_inact_orb	
+        integer(size_t)	:: n_core_inact_orb
 
 
     n_core + n_inact
@@ -1277,7 +1268,7 @@ Providers
        * :c:data:`dim_list_core_inact_orb`
        * :c:data:`list_core_inact`
 
- 
+
 .. c:var:: int n_core_orb
 
 
@@ -1285,7 +1276,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_core_orb	
+        integer(size_t)	:: n_core_orb
 
 
     Number of core MOs
@@ -1295,7 +1286,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
@@ -1314,7 +1304,7 @@ Providers
        * :c:data:`list_core`
        * :c:data:`n_core_inact_act_orb`
 
- 
+
 .. c:var:: int n_del_orb
 
 
@@ -1322,7 +1312,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_del_orb	
+        integer(size_t)	:: n_del_orb
 
 
     Number of deleted MOs
@@ -1332,7 +1322,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
@@ -1346,7 +1335,7 @@ Providers
        * :c:data:`dim_list_del_orb`
        * :c:data:`list_del`
 
- 
+
 .. c:var:: int n_inact_act_orb
 
 
@@ -1354,7 +1343,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_inact_act_orb	
+        integer(size_t)	:: n_inact_act_orb
 
 
     n_inact + n_act
@@ -1374,7 +1363,7 @@ Providers
 
        * :c:data:`list_inact_act`
 
- 
+
 .. c:var:: int n_inact_orb
 
 
@@ -1382,7 +1371,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_inact_orb	
+        integer(size_t)	:: n_inact_orb
 
 
     Number of inactive MOs
@@ -1392,7 +1381,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
@@ -1408,7 +1396,7 @@ Providers
        * :c:data:`n_core_inact_act_orb`
        * :c:data:`n_inact_act_orb`
 
- 
+
 .. c:var:: int n_int
 
 
@@ -1416,7 +1404,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_int	
+        integer(size_t)	:: n_int
 
 
     Number of 64-bit integers needed to represent determinants as binary strings
@@ -1426,7 +1414,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
 
@@ -1463,7 +1450,7 @@ Providers
        * :c:data:`virt_bitmask`
        * :c:data:`virt_bitmask_4`
 
- 
+
 .. c:var:: int n_virt_orb
 
 
@@ -1471,7 +1458,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_virt_orb	
+        integer(size_t)	:: n_virt_orb
 
 
     Number of virtual MOs
@@ -1481,7 +1468,6 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
        * :c:data:`mo_class`
        * :c:data:`mo_num`
        * :c:data:`mpi_master`
@@ -1495,7 +1481,7 @@ Providers
        * :c:data:`list_virt`
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:var:: int ormas_bitmask
 
 
@@ -1519,7 +1505,7 @@ Providers
        * :c:data:`ormas_n_space`
 
 
- 
+
 .. c:var:: int ormas_list_orb
 
 
@@ -1547,7 +1533,7 @@ Providers
 
        * :c:data:`ormas_bitmask`
 
- 
+
 .. c:var:: int ormas_max_e
 
 
@@ -1571,7 +1557,7 @@ Providers
        * :c:data:`ormas_n_space`
 
 
- 
+
 .. c:var:: int ormas_max_n_orb
 
 
@@ -1580,7 +1566,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ormas_n_orb	(ormas_n_space)
-        integer	:: ormas_max_n_orb	
+        integer	:: ormas_max_n_orb
 
 
     number of orbitals in each ormas space
@@ -1602,7 +1588,7 @@ Providers
        * :c:data:`ormas_bitmask`
        * :c:data:`ormas_list_orb`
 
- 
+
 .. c:var:: int ormas_min_e
 
 
@@ -1625,7 +1611,7 @@ Providers
        * :c:data:`ormas_n_space`
 
 
- 
+
 .. c:var:: int ormas_mstart
 
 
@@ -1654,7 +1640,7 @@ Providers
 
        * :c:data:`ormas_n_orb`
 
- 
+
 .. c:var:: int ormas_n_orb
 
 
@@ -1663,7 +1649,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ormas_n_orb	(ormas_n_space)
-        integer	:: ormas_max_n_orb	
+        integer	:: ormas_max_n_orb
 
 
     number of orbitals in each ormas space
@@ -1685,7 +1671,7 @@ Providers
        * :c:data:`ormas_bitmask`
        * :c:data:`ormas_list_orb`
 
- 
+
 .. c:var:: int ref_bitmask
 
 
@@ -1713,7 +1699,7 @@ Providers
 
        * :c:data:`closed_shell_ref_bitmask`
 
- 
+
 .. c:var:: int reunion_of_act_virt_bitmask
 
 
@@ -1742,7 +1728,7 @@ Providers
 
        * :c:data:`generators_bitmask`
 
- 
+
 .. c:var:: int reunion_of_bitmask
 
 
@@ -1766,7 +1752,7 @@ Providers
        * :c:data:`virt_bitmask`
 
 
- 
+
 .. c:var:: int reunion_of_core_inact_act_bitmask
 
 
@@ -1796,7 +1782,7 @@ Providers
        * :c:data:`core_inact_act_bitmask_4`
        * :c:data:`list_core_inact_act`
 
- 
+
 .. c:var:: int reunion_of_core_inact_bitmask
 
 
@@ -1827,7 +1813,7 @@ Providers
        * :c:data:`n_core_inact_orb`
        * :c:data:`reunion_of_core_inact_act_bitmask`
 
- 
+
 .. c:var:: int reunion_of_inact_act_bitmask
 
 
@@ -1857,7 +1843,7 @@ Providers
        * :c:data:`generators_bitmask`
        * :c:data:`list_inact_act`
 
- 
+
 .. c:var:: int unpaired_alpha_electrons
 
 
@@ -1879,7 +1865,7 @@ Providers
        * :c:data:`n_int`
 
 
- 
+
 .. c:var:: int virt_bitmask
 
 
@@ -1911,7 +1897,7 @@ Providers
        * :c:data:`reunion_of_bitmask`
        * :c:data:`virt_bitmask_4`
 
- 
+
 .. c:var:: int virt_bitmask_4
 
 
@@ -1937,11 +1923,11 @@ Providers
        * :c:data:`virt_bitmask`
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void bitstring_to_hexa(void)
 
 
@@ -1963,7 +1949,7 @@ Subroutines / functions
        * :c:func:`debug_det`
        * :c:func:`debug_spindet`
 
- 
+
 .. c:function:: void bitstring_to_list(void)
 
 
@@ -1988,7 +1974,7 @@ Subroutines / functions
        * :c:data:`list_core_inact_act`
        * :c:data:`list_inact_act`
 
- 
+
 .. c:function:: void bitstring_to_str(void)
 
 
@@ -2012,7 +1998,7 @@ Subroutines / functions
        * :c:func:`print_det_one_dimension`
        * :c:func:`print_spindet`
 
- 
+
 .. c:function:: void clear_bit_to_integer(void)
 
 
@@ -2032,7 +2018,7 @@ Subroutines / functions
 
        * :c:func:`example_bitmask`
 
- 
+
 .. c:function:: void configuration_to_str(void)
 
 
@@ -2052,7 +2038,7 @@ Subroutines / functions
 
        * :c:func:`debug_cfg`
 
- 
+
 .. c:function:: void debug_cfg(void)
 
 
@@ -2074,7 +2060,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_hexa`
        * :c:func:`configuration_to_str`
 
- 
+
 .. c:function:: void debug_det(void)
 
 
@@ -2104,7 +2090,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_hexa`
        * :c:func:`print_det`
 
- 
+
 .. c:function:: void debug_spindet(void)
 
 
@@ -2126,7 +2112,7 @@ Subroutines / functions
        * :c:func:`bitstring_to_hexa`
        * :c:func:`print_spindet`
 
- 
+
 .. c:function:: void det_allowed_ormas(void)
 
 
@@ -2150,7 +2136,7 @@ Subroutines / functions
        * :c:data:`ormas_min_e`
        * :c:data:`ormas_n_space`
 
- 
+
 .. c:function:: void example_bitmask(void)
 
 
@@ -2189,7 +2175,7 @@ Subroutines / functions
        * :c:func:`clear_bit_to_integer`
        * :c:func:`set_bit_to_integer`
 
- 
+
 .. c:function:: void initialize_mo_coef_begin_iteration(void)
 
 
@@ -2200,7 +2186,7 @@ Subroutines / functions
         subroutine initialize_mo_coef_begin_iteration
 
 
-    
+
     Initialize :c:data:`mo_coef_begin_iteration` to the current :c:data:`mo_coef`
 
     Needs:
@@ -2211,7 +2197,7 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`mo_coef_begin_iteration`
 
- 
+
 .. c:function:: void is_a_1h(void)
 
 
@@ -2232,7 +2218,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_1h1p(void)
 
 
@@ -2254,7 +2240,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_1h2p(void)
 
 
@@ -2276,7 +2262,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_1p(void)
 
 
@@ -2297,7 +2283,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_2h(void)
 
 
@@ -2318,7 +2304,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_2h1p(void)
 
 
@@ -2340,7 +2326,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_2p(void)
 
 
@@ -2361,7 +2347,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_a_two_holes_two_particles(void)
 
 
@@ -2388,7 +2374,7 @@ Subroutines / functions
        * :c:data:`reunion_of_core_inact_bitmask`
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:function:: void is_i_in_core(void)
 
 
@@ -2410,7 +2396,7 @@ Subroutines / functions
        * :c:data:`core_bitmask`
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_i_in_virtual(void)
 
 
@@ -2432,7 +2418,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:function:: void is_integer_in_string(void)
 
 
@@ -2445,7 +2431,7 @@ Subroutines / functions
 
     Checks is the orbital orb is set to 1 in the bit string
 
- 
+
 .. c:function:: void is_the_hole_in_det(void)
 
 
@@ -2467,7 +2453,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void is_the_particl_in_det(void)
 
 
@@ -2489,7 +2475,7 @@ Subroutines / functions
 
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void list_to_bitstring(void)
 
 
@@ -2516,7 +2502,7 @@ Subroutines / functions
        * :c:data:`ormas_bitmask`
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:function:: void modify_bitmasks_for_hole(void)
 
 
@@ -2539,7 +2525,7 @@ Subroutines / functions
        * :c:data:`index_holes_bitmask`
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void modify_bitmasks_for_hole_in_out(void)
 
 
@@ -2561,7 +2547,7 @@ Subroutines / functions
        * :c:data:`generators_bitmask`
        * :c:data:`index_holes_bitmask`
 
- 
+
 .. c:function:: void modify_bitmasks_for_particl(void)
 
 
@@ -2584,7 +2570,7 @@ Subroutines / functions
        * :c:data:`index_particl_bitmask`
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void number_of_holes(void)
 
 
@@ -2596,9 +2582,9 @@ Subroutines / functions
 
 
     Function that returns the number of holes in the inact space
-    
+
     ::
-    
+
       popcnt(
          xor(
            iand(
@@ -2611,11 +2597,11 @@ Subroutines / functions
              )
            ),
            reunion_of_core_inact_bitmask(1,1)) )
-    
+
     (key_in && act_bitmask)
-    
+
     ::
-    
+
      +---------------------+
         electrons in cas     xor key_in
      +---------------------------------+
@@ -2634,7 +2620,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`reunion_of_core_inact_bitmask`
 
- 
+
 .. c:function:: void number_of_holes_verbose(void)
 
 
@@ -2663,7 +2649,7 @@ Subroutines / functions
 
        * :c:func:`debug_det`
 
- 
+
 .. c:function:: void number_of_particles(void)
 
 
@@ -2685,7 +2671,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`virt_bitmask`
 
- 
+
 .. c:function:: void number_of_particles_verbose(void)
 
 
@@ -2714,7 +2700,7 @@ Subroutines / functions
 
        * :c:func:`debug_det`
 
- 
+
 .. c:function:: void ormas_occ(void)
 
 
@@ -2736,7 +2722,7 @@ Subroutines / functions
        * :c:data:`ormas_bitmask`
        * :c:data:`ormas_n_space`
 
- 
+
 .. c:function:: void print_det(void)
 
 
@@ -2764,7 +2750,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_str`
 
- 
+
 .. c:function:: void print_det_one_dimension(void)
 
 
@@ -2784,7 +2770,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_str`
 
- 
+
 .. c:function:: void print_generators_bitmasks_holes(void)
 
 
@@ -2811,7 +2797,7 @@ Subroutines / functions
        * :c:data:`index_holes_bitmask`
        * :c:data:`n_int`
 
- 
+
 .. c:function:: void print_generators_bitmasks_particles(void)
 
 
@@ -2842,7 +2828,7 @@ Subroutines / functions
 
        * :c:func:`print_det`
 
- 
+
 .. c:function:: void print_spindet(void)
 
 
@@ -2869,7 +2855,7 @@ Subroutines / functions
 
        * :c:func:`bitstring_to_str`
 
- 
+
 .. c:function:: void reorder_core_orb(void)
 
 
@@ -2902,7 +2888,7 @@ Subroutines / functions
 
        * :c:func:`dsort`
 
- 
+
 .. c:function:: void set_bit_to_integer(void)
 
 
@@ -2922,7 +2908,7 @@ Subroutines / functions
 
        * :c:func:`example_bitmask`
 
- 
+
 .. c:function:: void set_bitmask_hole_as_input(void)
 
 
@@ -2952,7 +2938,7 @@ Subroutines / functions
 
        * :c:data:`generators_bitmask`
 
- 
+
 .. c:function:: void set_bitmask_particl_as_input(void)
 
 

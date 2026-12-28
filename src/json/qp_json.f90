@@ -22,6 +22,13 @@ module qp_json
 
   public :: json_add
   public :: qp_json_begin
+  public :: json_txn_begin, json_txn_commit, json_txn_abort
+  public :: json_run_status, json_finalize
+
+  interface json_txn_commit
+    module procedure json_txn_commit_int
+    module procedure json_txn_commit_int64
+  end interface json_txn_commit
 
   interface
     subroutine qp_json_begin_c(kind, filename, ezfio_file, master) &
@@ -79,6 +86,49 @@ module qp_json
       real(c_double), intent(in) :: v(*)
       integer(c_int), value, intent(in) :: n
     end subroutine qp_json_add_arr_real_c
+
+    function qp_json_txn_begin_c() result(istat) &
+        bind(C, name='qp_json_txn_begin')
+      use iso_c_binding
+      implicit none
+      integer(c_int) :: istat
+    end function qp_json_txn_begin_c
+
+    function qp_json_txn_commit_c(base, iteration, history_length, complete) &
+        result(istat) bind(C, name='qp_json_txn_commit')
+      use iso_c_binding
+      implicit none
+      character(kind=c_char), intent(in) :: base(*)
+      integer(c_long_long), value, intent(in) :: iteration
+      integer(c_long_long), value, intent(in) :: history_length
+      integer(c_int), value, intent(in) :: complete
+      integer(c_int) :: istat
+    end function qp_json_txn_commit_c
+
+    function qp_json_txn_abort_c() result(istat) &
+        bind(C, name='qp_json_txn_abort')
+      use iso_c_binding
+      implicit none
+      integer(c_int) :: istat
+    end function qp_json_txn_abort_c
+
+    function qp_json_run_status_c(status, reason) result(istat) &
+        bind(C, name='qp_json_run_status')
+      use iso_c_binding
+      implicit none
+      character(kind=c_char), intent(in) :: status(*)
+      character(kind=c_char), intent(in) :: reason(*)
+      integer(c_int) :: istat
+    end function qp_json_run_status_c
+
+    function qp_json_finalize_c(status, reason) result(istat) &
+        bind(C, name='qp_json_finalize')
+      use iso_c_binding
+      implicit none
+      character(kind=c_char), intent(in) :: status(*)
+      character(kind=c_char), intent(in) :: reason(*)
+      integer(c_int) :: istat
+    end function qp_json_finalize_c
   end interface
 
   interface json_add
@@ -108,6 +158,71 @@ contains
                          trim(filename)//c_null_char, &
                          trim(ezfio_file)//c_null_char, master)
   end subroutine qp_json_begin
+
+  !> Begin an atomic JSON generation.  Nested calls share the same staging
+  !! document and pending commit sequence.
+  subroutine json_txn_begin(istat)
+    integer, intent(out) :: istat
+
+    istat = int(qp_json_txn_begin_c())
+  end subroutine json_txn_begin
+
+  !> Commit the innermost scope.  Only the outermost commit publishes the
+  !! staged document.  `base` is the absolute path of the block receiving
+  !! the commit metadata; negative iteration values omit that field.
+  !! The default-integer specific preserves existing call sites; the int64
+  !! specific keeps the C ABI lossless for large iteration counts.
+  subroutine json_txn_commit_int(base, iteration, history_length, complete, &
+      istat)
+    character(len=*), intent(in) :: base
+    integer, intent(in) :: iteration
+    integer, intent(in) :: history_length
+    logical, intent(in) :: complete
+    integer, intent(out) :: istat
+
+    call json_txn_commit_int64(base, int(iteration, c_long_long), &
+        int(history_length, c_long_long), complete, istat)
+  end subroutine json_txn_commit_int
+
+  subroutine json_txn_commit_int64(base, iteration, history_length, complete, &
+      istat)
+    character(len=*), intent(in) :: base
+    integer(c_long_long), intent(in) :: iteration
+    integer(c_long_long), intent(in) :: history_length
+    logical, intent(in) :: complete
+    integer, intent(out) :: istat
+
+    istat = int(qp_json_txn_commit_c(trim(base)//c_null_char, iteration, &
+        history_length, merge(1_c_int, 0_c_int, complete)))
+  end subroutine json_txn_commit_int64
+
+  !> Abort the innermost scope.  A nested abort dooms the outer transaction.
+  subroutine json_txn_abort(istat)
+    integer, intent(out) :: istat
+
+    istat = int(qp_json_txn_abort_c())
+  end subroutine json_txn_abort
+
+  !> Set the run status.  The first final status in a document wins.
+  subroutine json_run_status(status, reason, istat)
+    character(len=*), intent(in) :: status
+    character(len=*), intent(in) :: reason
+    integer, intent(out) :: istat
+
+    istat = int(qp_json_run_status_c(trim(status)//c_null_char, &
+                                    trim(reason)//c_null_char))
+  end subroutine json_run_status
+
+  !> Set the final run status and force the published document to disk.
+  !! Open staging work is discarded rather than published by finalization.
+  subroutine json_finalize(status, reason, istat)
+    character(len=*), intent(in) :: status
+    character(len=*), intent(in) :: reason
+    integer, intent(out) :: istat
+
+    istat = int(qp_json_finalize_c(trim(status)//c_null_char, &
+                                  trim(reason)//c_null_char))
+  end subroutine json_finalize
 
   subroutine json_add_int(path, value)
     character(len=*), intent(in) :: path
@@ -168,11 +283,24 @@ contains
   end subroutine json_add_arr_int
 
   subroutine json_add_arr_int64(path, values)
+    use iso_fortran_env, only: error_unit
     character(len=*), intent(in) :: path
     integer(c_int64_t), intent(in), dimension(:) :: values
+    integer(c_long_long), allocatable :: buf(:)
+    integer :: i, info
 
-    call qp_json_add_arr_int_c(trim(path)//c_null_char, values, &
-                               int(size(values), c_int))
+    allocate(buf(size(values)), stat=info)
+    if (info /= 0) then
+      write(error_unit, '(A)') &
+        'qp_json: out of memory; an integer array was not logged'
+      return
+    end if
+    do i = 1, size(values)
+      buf(i) = int(values(i), c_long_long)
+    end do
+    call qp_json_add_arr_int_c(trim(path)//c_null_char, buf, &
+                               int(size(buf), c_int))
+    deallocate(buf)
   end subroutine json_add_arr_int64
 
   subroutine json_add_arr_real(path, values)

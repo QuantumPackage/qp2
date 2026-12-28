@@ -827,7 +827,8 @@ subroutine export_trexio_subroutine(update,full_path)
     nint = int(nint4, size_t)
 
     if (nint /= N_int) then
-       stop 'Problem with N_int'
+       print *, 'Problem with N_int'
+       stop -1
     endif
 
     allocate ( det_buffer(nint, 2, BUFSIZE) )

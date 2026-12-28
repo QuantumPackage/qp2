@@ -128,7 +128,7 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
   double precision,  intent(inout) :: u_in(dim_in,N_st_diag_in)
 
   logical                          :: disk_based
-  character*(16384)                :: write_buffer
+  character(len=:), allocatable :: write_buffer
   integer                          :: j, k, l, m
   integer(size_t)                  :: i
   integer                          :: iter, N_st_diag, itertot, shift, shift2, itermax, istate
@@ -172,12 +172,10 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
   PROVIDE threshold_nonsym_davidson
 
   call write_time(6)
-  if (.not.human_quiet) then
     write(6,'(A)') ''
     write(6,'(A)') 'Davidson Diagonalization'
     write(6,'(A)') '------------------------'
     write(6,'(A)') ''
-  endif
 
   ! Find max number of cores to fit in memory
   ! -----------------------------------------
@@ -239,24 +237,28 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
 
   !---------------
 
-  if (.not.human_quiet) then
       write(6,'(A)') ''
       write_buffer = '====='
       do i = 1, N_st
         write_buffer = trim(write_buffer)//' ================ ==========='
       enddo
+      write_buffer = write_buffer // &
+          repeat(' ', max(0, 6+41*N_st-len(write_buffer)))
       write(6, '(A)') write_buffer(1:6+41*N_st)
       write_buffer = 'Iter'
       do i = 1, N_st
         write_buffer = trim(write_buffer)//'       Energy        Residual '
       enddo
+      write_buffer = write_buffer // &
+          repeat(' ', max(0, 6+41*N_st-len(write_buffer)))
       write(6,'(A)') write_buffer(1:6+41*N_st)
       write_buffer = '====='
       do i = 1, N_st
         write_buffer = trim(write_buffer)//' ================ ==========='
       enddo
+      write_buffer = write_buffer // &
+          repeat(' ', max(0, 6+41*N_st-len(write_buffer)))
       write(6,'(A)') write_buffer(1:6+41*N_st)
-  endif
 
 
   if(disk_based) then
@@ -339,21 +341,9 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
         ! Compute |W_k> = \sum_i |i><i|H|u_k>
         ! -----------------------------------
 
-        if( (sze > 100000) .and. distributed_davidson ) then
-          ! W and U are (sze, N_st_diag*itermax) column-major work spaces;
-          ! the two callees want v_0(sze,N_st_diag). The (1,shift+1) ELEMENT
-          ! used to be passed as a sequence-association head, which is
-          ! rejected as soon as the interface is visible (W is a POINTER:
-          ! "Element of assumed-shape or pointer array passed to array
-          ! dummy argument"). The contiguous block of N_st_diag columns
-          ! starting at shift+1 is the same storage, with the right shape.
-          call H_u_0_nstates   (W(:,shift+1:shift+N_st_diag), &
-                                U(:,shift+1:shift+N_st_diag), N_st_diag, sze)
-        else
-          call H_u_0_nstates_openmp(W(:,shift+1:shift+N_st_diag), &
-                                    U(:,shift+1:shift+N_st_diag), &
-                                    N_st_diag, sze)
-        endif
+        call H_u_0_nstates_openmp(W(:,shift+1:shift+N_st_diag), &
+                                  U(:,shift+1:shift+N_st_diag), &
+                                  N_st_diag, sze)
 !      else
 !         ! Already computed in update below
 !         continue
@@ -464,9 +454,8 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
       else
         call davidson_json_step(iter-1, to_print(1,1:N_st), &
             to_print(2,1:N_st), N_st)
-        if (.not.human_quiet) then
+        call davidson_json_step_commit()
           write(*, '(1X, I3, 1X, 100(1X, F16.10, 1X, ES11.3))') iter-1, to_print(1:2,1:N_st)
-        endif
       endif
 
       ! Check convergence
@@ -539,10 +528,8 @@ subroutine davidson_diag_nonsym_hjj(dets_in, u_in, H_jj, energies, dim_in, sze, 
   do i = 1, N_st
     write_buffer = trim(write_buffer)//' ================ ==========='
   enddo
-  if (.not.human_quiet) then
     write(6,'(A)') trim(write_buffer)
     write(6,'(A)') ''
-  endif
   call write_time(6)
 
   if(disk_based) then

@@ -1,9 +1,9 @@
-.. _module_ao_basis: 
- 
-.. program:: ao_basis 
- 
-.. default-role:: option 
- 
+.. _module_ao_basis:
+
+.. program:: ao_basis
+
+.. default-role:: option
+
 ========
 ao_basis
 ========
@@ -49,95 +49,95 @@ where:
    - :math:`\alpha \in \mathbb{C}` and :math:`\Re(\alpha) > 0` (specified by ``ao_expo`` and ``ao_expo_im``),
    - :math:`\mathbf{k} = (k_x, k_y, k_z) \in \mathbb{R}^3` (specified by ``ao_expo_pw``),
    - :math:`\phi = \phi_x + \phi_y + \phi_z \in \mathbb{R}` (specified by ``ao_expo_phase``).
- 
- 
- 
-EZFIO parameters 
----------------- 
- 
+
+
+
+EZFIO parameters
+----------------
+
 .. option:: ao_basis
- 
+
     Name of the |AO| basis set
- 
- 
+
+
 .. option:: ao_num
- 
+
     Number of |AOs|
- 
- 
+
+
 .. option:: ao_prim_num
- 
+
     Number of primitives per |AO|
- 
- 
+
+
 .. option:: ao_prim_num_max
- 
+
     Maximum number of primitives
- 
+
     Default: =maxval(ao_basis.ao_prim_num)
- 
+
 .. option:: ao_nucl
- 
+
     Index of the nucleus on which the |AO| is centered
- 
- 
+
+
 .. option:: ao_power
- 
+
     Powers of x, y and z for each |AO|
- 
- 
+
+
 .. option:: ao_coef
- 
+
     Primitive coefficients, read from input. Those should not be used directly, as the MOs are expressed on the basis of **normalized** AOs.
- 
- 
+
+
 .. option:: ao_expo
- 
+
     Exponents for each primitive of each |AO|
- 
- 
+
+
 .. option:: ao_md5
- 
+
     MD5 key, specific of the |AO| basis
- 
- 
+
+
 .. option:: ao_cartesian
- 
+
     If |true|, use |AOs| in Cartesian coordinates (6d,10f,...)
- 
+
     Default: false
- 
+
 .. option:: use_cgtos
- 
+
     If true, use cgtos for AO integrals
- 
+
     Default: False
- 
+
 .. option:: use_libcint
- 
+
     If true, compute the AO integrals with libcint
- 
+
     Default: True
- 
+
 .. option:: ao_expo_im
- 
+
     imaginary part of the exponents of each primitive of each cGTO |AO| (zero if absent)
- 
- 
+
+
 .. option:: ao_expo_pw
- 
+
     plane-wave vector of each cGTO primitive (zero if absent)
- 
- 
+
+
 .. option:: ao_expo_phase
- 
+
     phase of each cGTO primitive (zero if absent)
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double ao_cart_to_sphe_coef
 
 
@@ -151,7 +151,7 @@ Providers
 
     Coefficients to go from cartesian to spherical coordinates in the current
     basis set
-    
+
      S_cart^-1 <cart|sphe>
 
     Needs:
@@ -185,7 +185,7 @@ Providers
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`mo_sphe_coef`
 
- 
+
 .. c:var:: double ao_cart_to_sphe_normalization
 
 
@@ -199,7 +199,7 @@ Providers
 
     Coefficients to go from cartesian to spherical coordinates in the current
     basis set
-    
+
      S_cart^-1 <cart|sphe>
 
     Needs:
@@ -233,7 +233,7 @@ Providers
        * :c:data:`ao_ortho_canonical_coef`
        * :c:data:`mo_sphe_coef`
 
- 
+
 .. c:var:: double ao_coef_cgtos_norm_ord_transp
 
 
@@ -266,7 +266,7 @@ Providers
        * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double ao_coef_norm_cgtos
 
 
@@ -315,7 +315,7 @@ Providers
 
        * :c:data:`ao_coef_norm_cgtos_ord`
 
- 
+
 .. c:var:: double ao_coef_norm_cgtos_ord
 
 
@@ -357,7 +357,7 @@ Providers
        * :c:data:`ao_coef_cgtos_norm_ord_transp`
        * :c:data:`ao_expo_cgtos_ord_transp`
 
- 
+
 .. c:var:: double ao_coef_normalization_factor
 
 
@@ -400,7 +400,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`libcint_scale`
 
- 
+
 .. c:var:: double ao_coef_normalized
 
 
@@ -443,7 +443,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`libcint_scale`
 
- 
+
 .. c:var:: double ao_coef_normalized_ordered
 
 
@@ -478,7 +478,7 @@ Providers
        * :c:data:`libcint_atm`
        * :c:data:`libcint_available`
 
- 
+
 .. c:var:: double ao_coef_normalized_ordered_transp
 
 
@@ -522,7 +522,7 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double ao_coef_normalized_ordered_transp_per_nucl
 
 
@@ -553,7 +553,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double _Complex ao_expo_cgtos_ord
 
 
@@ -595,7 +595,7 @@ Providers
        * :c:data:`ao_coef_cgtos_norm_ord_transp`
        * :c:data:`ao_expo_cgtos_ord_transp`
 
- 
+
 .. c:var:: double _Complex ao_expo_cgtos_ord_transp
 
 
@@ -636,7 +636,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
- 
+
 .. c:var:: double ao_expo_im
 
 
@@ -668,7 +668,7 @@ Providers
        * :c:data:`ao_coef_norm_cgtos`
        * :c:data:`ao_coef_norm_cgtos_ord`
 
- 
+
 .. c:var:: double ao_expo_ordered
 
 
@@ -703,7 +703,7 @@ Providers
        * :c:data:`libcint_atm`
        * :c:data:`libcint_available`
 
- 
+
 .. c:var:: double ao_expo_ordered_transp
 
 
@@ -747,7 +747,7 @@ Providers
        * :c:data:`ao_two_e_integrals_in_map`
        * :c:data:`cholesky_ao_num`
 
- 
+
 .. c:var:: double ao_expo_ordered_transp_per_nucl
 
 
@@ -778,7 +778,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double ao_expo_phase
 
 
@@ -810,7 +810,7 @@ Providers
        * :c:data:`ao_coef_norm_cgtos`
        * :c:data:`ao_coef_norm_cgtos_ord`
 
- 
+
 .. c:var:: double ao_expo_phase_ord
 
 
@@ -852,7 +852,7 @@ Providers
        * :c:data:`ao_coef_cgtos_norm_ord_transp`
        * :c:data:`ao_expo_cgtos_ord_transp`
 
- 
+
 .. c:var:: double ao_expo_phase_ord_transp
 
 
@@ -893,7 +893,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
- 
+
 .. c:var:: double ao_expo_pw
 
 
@@ -925,7 +925,7 @@ Providers
        * :c:data:`ao_coef_norm_cgtos`
        * :c:data:`ao_coef_norm_cgtos_ord`
 
- 
+
 .. c:var:: double ao_expo_pw_ord
 
 
@@ -967,7 +967,7 @@ Providers
        * :c:data:`ao_coef_cgtos_norm_ord_transp`
        * :c:data:`ao_expo_cgtos_ord_transp`
 
- 
+
 .. c:var:: double ao_expo_pw_ord_transp
 
 
@@ -1008,7 +1008,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`use_pw`
 
- 
+
 .. c:var:: int ao_first_of_shell
 
 
@@ -1038,7 +1038,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`libcint_scale`
 
- 
+
 .. c:var:: int ao_l
 
 
@@ -1047,7 +1047,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ao_l	(ao_num)
-        integer	:: ao_l_max	
+        integer	:: ao_l_max
         character*(128), allocatable	:: ao_l_char	(ao_num)
 
 
@@ -1072,7 +1072,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`nucl_list_shell_aos`
 
- 
+
 .. c:var:: char ao_l_char
 
 
@@ -1081,7 +1081,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ao_l	(ao_num)
-        integer	:: ao_l_max	
+        integer	:: ao_l_max
         character*(128), allocatable	:: ao_l_char	(ao_num)
 
 
@@ -1106,7 +1106,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`nucl_list_shell_aos`
 
- 
+
 .. c:var:: char ao_l_char_space
 
 
@@ -1129,7 +1129,7 @@ Providers
        * :c:data:`ao_power`
 
 
- 
+
 .. c:var:: int ao_l_max
 
 
@@ -1138,7 +1138,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: ao_l	(ao_num)
-        integer	:: ao_l_max	
+        integer	:: ao_l_max
         character*(128), allocatable	:: ao_l_char	(ao_num)
 
 
@@ -1163,7 +1163,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`nucl_list_shell_aos`
 
- 
+
 .. c:var:: int ao_power_ordered_transp_per_nucl
 
 
@@ -1192,7 +1192,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int ao_prim_num_max
 
 
@@ -1200,7 +1200,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_prim_num_max	
+        integer	:: ao_prim_num_max
 
 
     Max number of primitives.
@@ -1236,7 +1236,7 @@ Providers
        * :c:data:`libcint_available`
        * :c:data:`use_pw`
 
- 
+
 .. c:var:: int ao_shell
 
 
@@ -1267,7 +1267,7 @@ Providers
        * :c:data:`ao_coef_normalized`
        * :c:data:`libcint_scale`
 
- 
+
 .. c:var:: double ao_sphe_coef_normalization_factor
 
 
@@ -1288,7 +1288,7 @@ Providers
        * :c:data:`ao_sphe_num`
 
 
- 
+
 .. c:var:: int ao_sphe_num
 
 
@@ -1296,7 +1296,7 @@ Providers
 
     .. code:: fortran
 
-        integer	:: ao_sphe_num	
+        integer	:: ao_sphe_num
 
 
     Number of spherical AOs
@@ -1335,7 +1335,7 @@ Providers
        * :c:data:`mo_sphe_coef`
        * :c:data:`s_mo_sphe_coef`
 
- 
+
 .. c:var:: int ao_sphe_shell
 
 
@@ -1358,7 +1358,7 @@ Providers
        * :c:data:`shell_num`
 
 
- 
+
 .. c:var:: double cart_to_sphe_0
 
 
@@ -1373,7 +1373,7 @@ Providers
     Spherical -> Cartesian Transformation matrix for l=0
 
 
- 
+
 .. c:var:: double cart_to_sphe_1
 
 
@@ -1394,7 +1394,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_2
 
 
@@ -1415,7 +1415,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_3
 
 
@@ -1436,7 +1436,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_4
 
 
@@ -1457,7 +1457,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_5
 
 
@@ -1478,7 +1478,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_6
 
 
@@ -1499,7 +1499,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_7
 
 
@@ -1520,7 +1520,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_8
 
 
@@ -1541,7 +1541,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_9
 
 
@@ -1562,7 +1562,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_0
 
 
@@ -1577,7 +1577,7 @@ Providers
     Spherical -> Cartesian Transformation matrix for l=0
 
 
- 
+
 .. c:var:: double cart_to_sphe_norm_1
 
 
@@ -1598,7 +1598,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_2
 
 
@@ -1619,7 +1619,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_3
 
 
@@ -1640,7 +1640,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_4
 
 
@@ -1661,7 +1661,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_5
 
 
@@ -1682,7 +1682,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_6
 
 
@@ -1703,7 +1703,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_7
 
 
@@ -1724,7 +1724,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_8
 
 
@@ -1745,7 +1745,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: double cart_to_sphe_norm_9
 
 
@@ -1766,7 +1766,7 @@ Providers
 
        * :c:data:`ao_cart_to_sphe_coef`
 
- 
+
 .. c:var:: char l_to_character
 
 
@@ -1786,7 +1786,7 @@ Providers
 
        * :c:data:`ao_l`
 
- 
+
 .. c:var:: int n_aos_max
 
 
@@ -1795,7 +1795,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: nucl_n_aos	(nucl_num)
-        integer	:: n_aos_max	
+        integer	:: n_aos_max
 
 
     Number of |AOs| per atom
@@ -1821,7 +1821,7 @@ Providers
        * :c:data:`nucl_aos_transposed`
        * :c:data:`nucl_list_shell_aos`
 
- 
+
 .. c:var:: int n_pt_max_i_x
 
 
@@ -1829,8 +1829,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pt_max_integrals	
-        integer	:: n_pt_max_i_x	
+        integer	:: n_pt_max_integrals
+        integer	:: n_pt_max_i_x
 
 
     Number of points used in the numerical integrations.
@@ -1857,7 +1857,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`gauleg_t2`
 
- 
+
 .. c:var:: int n_pt_max_integrals
 
 
@@ -1865,8 +1865,8 @@ Providers
 
     .. code:: fortran
 
-        integer	:: n_pt_max_integrals	
-        integer	:: n_pt_max_i_x	
+        integer	:: n_pt_max_integrals
+        integer	:: n_pt_max_i_x
 
 
     Number of points used in the numerical integrations.
@@ -1893,7 +1893,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`gauleg_t2`
 
- 
+
 .. c:var:: int nucl_aos
 
 
@@ -1923,7 +1923,7 @@ Providers
 
        * :c:data:`nucl_list_shell_aos`
 
- 
+
 .. c:var:: int nucl_aos_transposed
 
 
@@ -1955,7 +1955,7 @@ Providers
        * :c:data:`ao_expo_ordered_transp_per_nucl`
        * :c:data:`ao_power_ordered_transp_per_nucl`
 
- 
+
 .. c:var:: int nucl_list_shell_aos
 
 
@@ -1983,7 +1983,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: int nucl_n_aos
 
 
@@ -1992,7 +1992,7 @@ Providers
     .. code:: fortran
 
         integer, allocatable	:: nucl_n_aos	(nucl_num)
-        integer	:: n_aos_max	
+        integer	:: n_aos_max
 
 
     Number of |AOs| per atom
@@ -2018,7 +2018,7 @@ Providers
        * :c:data:`nucl_aos_transposed`
        * :c:data:`nucl_list_shell_aos`
 
- 
+
 .. c:var:: int nucl_num_shell_aos
 
 
@@ -2046,7 +2046,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: bool use_cgtos
 
 
@@ -2054,7 +2054,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: use_cgtos	
+        logical	:: use_cgtos
 
 
     If true, use cgtos for AO integrals
@@ -2086,7 +2086,7 @@ Providers
        * :c:data:`cholesky_ao_num`
        * :c:data:`libcint_available`
 
- 
+
 .. c:var:: bool use_libcint
 
 
@@ -2094,11 +2094,11 @@ Providers
 
     .. code:: fortran
 
-        logical	:: use_libcint	
+        logical	:: use_libcint
 
 
     If true, compute the AO integrals with libcint.
-    
+
     The request is only a preference: it is ignored when the basis or the
     Hamiltonian cannot be represented in libcint, see
     :c:data:`use_libcint_effective`.
@@ -2119,7 +2119,7 @@ Providers
        * :c:data:`libcint_nuc_available`
        * :c:data:`use_libcint_effective`
 
- 
+
 .. c:var:: bool use_pw
 
 
@@ -2127,7 +2127,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: use_pw	
+        logical	:: use_pw
 
 
     Flag set when the basis contains a plane wave part: the input
@@ -2155,11 +2155,11 @@ Providers
        * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`cholesky_ao_num`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void ao_power_index(void)
 
 
@@ -2171,10 +2171,10 @@ Subroutines / functions
 
 
     Unique index given to a triplet of powers:
-    
+
     :math:`\frac{1}{2} (l-n_x) (l-n_x+1) + n_z + 1`
 
- 
+
 .. c:function:: void ao_value(void)
 
 
@@ -2207,7 +2207,7 @@ Subroutines / functions
 
        * :c:func:`cgtos_not_implemented`
 
- 
+
 .. c:function:: void cgtos_not_implemented(void)
 
 
@@ -2246,7 +2246,7 @@ Subroutines / functions
        * :c:func:`give_all_aos_and_grad_at_r`
        * :c:func:`give_all_aos_at_r`
 
- 
+
 .. c:function:: void give_all_aos_and_grad_and_lapl_at_r(void)
 
 
@@ -2257,14 +2257,14 @@ Subroutines / functions
         subroutine give_all_aos_and_grad_and_lapl_at_r(r, aos_array, aos_grad_array, aos_lapl_array)
 
 
-    
+
     input  : r(1) ==> r(1) = x, r(2) = y, r(3) = z
-    
+
     output :
-    
+
     * aos_array(i) = ao(i) evaluated at $\textbf{r}$
     * aos_grad_array(1,i) = $\nabla_x$ of the ao(i) evaluated at $\textbf{r}$
-    
+
 
     Needs:
 
@@ -2296,7 +2296,7 @@ Subroutines / functions
 
        * :c:func:`cgtos_not_implemented`
 
- 
+
 .. c:function:: void give_all_aos_and_grad_at_r(void)
 
 
@@ -2307,14 +2307,14 @@ Subroutines / functions
         subroutine give_all_aos_and_grad_at_r(r, aos_array, aos_grad_array)
 
 
-    
+
     input : r(1) ==> r(1) = x, r(2) = y, r(3) = z
-    
+
     output :
-    
+
     * aos_array(i) = ao(i) evaluated at ro
     * aos_grad_array(1,i) = gradient X of the ao(i) evaluated at $\textbf{r}$
-    
+
 
     Needs:
 
@@ -2346,7 +2346,7 @@ Subroutines / functions
 
        * :c:func:`cgtos_not_implemented`
 
- 
+
 .. c:function:: void give_all_aos_at_r(void)
 
 
@@ -2357,11 +2357,11 @@ Subroutines / functions
         subroutine give_all_aos_at_r(r, tmp_array)
 
 
-    
+
     input  : r == r(1) = x and so on
-    
+
     output : tmp_array(i) = aos(i) evaluated in $\textbf{r}$
-    
+
 
     Needs:
 
@@ -2393,7 +2393,7 @@ Subroutines / functions
 
        * :c:func:`cgtos_not_implemented`
 
- 
+
 .. c:function:: void primitive_value(void)
 
 

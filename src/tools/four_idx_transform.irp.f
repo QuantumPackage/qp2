@@ -13,7 +13,8 @@ program four_idx_transform
   END_DOC
 
   if (do_mo_cholesky) then
-    stop 'Not implemented with Cholesky integrals'
+    print *, 'Not implemented with Cholesky integrals'
+    stop -1
   endif
   io_mo_two_e_integrals = 'Write'
   SOFT_TOUCH io_mo_two_e_integrals

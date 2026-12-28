@@ -32,7 +32,7 @@ machine-checked by `ai/bin/check_ai.py` (check C2).
 | the Rust command-line tools | `docs/source/programmers_guide/rust_tooling.rst` | `rust/README.md` |
 | tests (bats, `qp_test`) | `docs/source/programmers_guide/qp_test.rst` | `tests/bats/common.bats.sh` |
 | the JSON result document | `src/json/README.rst` | `src/json/DESIGN.md` |
-| printing (CI vectors, integrals) | `docs/source/users_guide/printing.rst` | `docs/source/programs/print.rst` |
+| printing (CI vectors, integrals) | `docs/source/users_guide/printing.rst` | `docs/source/programs/print_ci_vectors.rst` |
 | interfaces (Molden, FCIDUMP, TREXIO) | `docs/source/users_guide/interfaces.rst` | `docs/source/programs/molden.rst` |
 | natural orbitals | `docs/source/users_guide/natural_orbitals.rst` | `docs/source/programs/save_natorb.rst` |
 | molecular symmetry | `docs/source/users_guide/symmetry.rst` | `docs/source/programs/symmetry_mo.rst` |
@@ -161,7 +161,6 @@ docs/source/programmers_guide/rust_tooling.rst
 docs/source/programs/analyze_ccsd.rst
 docs/source/programs/attachement_orb.rst
 docs/source/programs/basis_correction.rst
-docs/source/programs/benchmark.rst
 docs/source/programs/bi_ort_ints.rst
 docs/source/programs/cas_based_density.rst
 docs/source/programs/cas_based_on_top.rst
@@ -173,7 +172,6 @@ docs/source/programs/ccsd_spin_orb.rst
 docs/source/programs/check_orthonormality.rst
 docs/source/programs/cipsi_orb_opt.rst
 docs/source/programs/cis.rst
-docs/source/programs/cis_read.rst
 docs/source/programs/cisd.rst
 docs/source/programs/deb_aos.rst
 docs/source/programs/deb_deriv_mu.rst
@@ -215,16 +213,11 @@ docs/source/programs/orb_opt.rst
 docs/source/programs/plot_j_gauss.rst
 docs/source/programs/plot_mo.rst
 docs/source/programs/plot_mu_of_r.rst
-docs/source/programs/pouet.rst
-docs/source/programs/print.rst
 docs/source/programs/print_ci_vectors.rst
-docs/source/programs/print_csf_map.rst
 docs/source/programs/print_detweights.rst
 docs/source/programs/print_dipole.rst
-docs/source/programs/print_e_conv.rst
 docs/source/programs/print_energy.rst
 docs/source/programs/print_hamiltonian.rst
-docs/source/programs/print_hmat.rst
 docs/source/programs/print_j1ecoef_info.rst
 docs/source/programs/print_jastrow_psi.rst
 docs/source/programs/print_n2_related_stuff.rst
@@ -251,7 +244,6 @@ docs/source/programs/swap_mos.rst
 docs/source/programs/symmetry_det.rst
 docs/source/programs/symmetry_mo.rst
 docs/source/programs/tc_scf.rst
-docs/source/programs/test.rst
 docs/source/programs/test_2_rdm.rst
 docs/source/programs/test_chol.rst
 docs/source/programs/test_chol_bas.rst

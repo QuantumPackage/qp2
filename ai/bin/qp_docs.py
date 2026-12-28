@@ -24,14 +24,16 @@ is stored so hits can be shown in context.
 
 The index is SQLite FTS5 over an external-content table (the shape of
 scripts/rag/qp_rag.py; it is not imported, that tool depends on the build
-manifest). The fingerprint of the corpus is mtime+size per file: when it
-changes, the index is rebuilt from scratch. A full rebuild of the QP3
-documentation takes about a second.
+manifest). The fingerprint covers each corpus file's kind, mtime and size,
+plus the index schema and this tool's content: when any of them changes, the
+index is rebuilt from scratch. A full rebuild of the QP3 documentation takes
+about a second.
 
 Stdlib only, Python 3.12+. No build, no ./configure, no network.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -53,6 +55,7 @@ STOPWORDS = set(
 )
 SNIPPET_LEN = 200
 DEFAULT_K = 5
+INDEX_SCHEMA_VERSION = 1
 
 
 class Failure(Exception):
@@ -121,25 +124,47 @@ def split_sections_rst(text):
     lines = text.splitlines()
     sections = []
     stack = []          # [(level, title)]
-    levels = {}         # adornment char -> level
+    levels = {}         # (adornment char, overlined) -> level
     body = []
     body_start = 1
     i = 0
     while i < len(lines):
         line = lines[i]
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
-        overline = i > 0 and is_adornment(lines[i - 1])
-        if line.strip() and is_adornment(nxt) and not overline:
+        previous_adornment = i > 0 and is_adornment(lines[i - 1])
+        title = None
+        title_lines = 0
+        overlined = False
+
+        # An overline/title/underline unit is one title, not three body
+        # lines.  The two adornments must use the same character.
+        if (i + 2 < len(lines) and is_adornment(line)
+                and lines[i + 1].strip() and is_adornment(lines[i + 2])
+                and line.strip()[0] == lines[i + 2].strip()[0]):
+            title = lines[i + 1].strip()
+            char = line.strip()[0]
+            title_lines = 3
+            overlined = True
+        elif line.strip() and is_adornment(nxt) and not previous_adornment:
+            # Do not reinterpret a mismatched overline as an underline-only
+            # title on the following line.
+            title = line.strip()
+            char = nxt.strip()[0]
+            title_lines = 2
+
+        if title is not None:
             if body:
                 sections.append((title_path(stack), body_start, body))
                 body = []
-            char = nxt.strip()[0]
-            if char not in levels:
-                levels[char] = len(levels) + 1
-            level = levels[char]
+            # Overlined and underline-only styles are distinct RST section
+            # levels even when they use the same punctuation character.
+            style = (char, overlined)
+            if style not in levels:
+                levels[style] = len(levels) + 1
+            level = levels[style]
             stack = [entry for entry in stack if entry[0] < level]
-            stack.append((level, line.strip()))
-            i += 2
+            stack.append((level, title))
+            i += title_lines
             body_start = i + 1
             continue
         if not body:
@@ -183,6 +208,11 @@ def title_path(stack):
 
 def paragraph_chunks(title, start, body_lines):
     """Split a section body into paragraph groups, keeping line numbers."""
+    # Recognizing an overlined document title can leave a title-only section
+    # before the next heading.  Keep that section searchable and visible in
+    # ``map`` instead of silently dropping it.
+    if title != "(introduction)" and not any(line.strip() for line in body_lines):
+        return [(title, start, title)]
     chunks = []
     current = []
     current_start = None
@@ -225,13 +255,16 @@ def chunks_of(path, kind, root):
 # --------------------------------------------------------------------- #
 
 def fingerprint(files):
-    parts = []
-    for path, _kind in files:
+    """Fingerprint the corpus, its kinds, and the indexing implementation."""
+    tool_hash = hashlib.sha256(HERE.read_bytes()).hexdigest()
+    parts = ["schema:%s" % INDEX_SCHEMA_VERSION, "tool:%s" % tool_hash]
+    for path, kind in files:
         try:
             stat = path.stat()
         except OSError:
             continue
-        parts.append("%s:%d:%d" % (path, stat.st_mtime_ns, stat.st_size))
+        parts.append("%s:%s:%d:%d" % (
+            path, kind, stat.st_mtime_ns, stat.st_size))
     return "\n".join(parts)
 
 
@@ -262,6 +295,8 @@ def rebuild(root, db_path, files):
                 " SELECT id, body, title FROM chunks")
     con.execute("INSERT INTO meta(key, value) VALUES ('fingerprint', ?)",
                 (fingerprint(files),))
+    con.execute("INSERT INTO meta(key, value) VALUES ('schema', ?)",
+                (str(INDEX_SCHEMA_VERSION),))
     con.execute("INSERT INTO meta(key, value) VALUES ('n_files', ?)",
                 (str(len(files)),))
     con.commit()
@@ -270,17 +305,20 @@ def rebuild(root, db_path, files):
 
 
 def open_index(root, db_path, force_rebuild):
-    """Rebuild when missing, forced, or when the corpus fingerprint moved."""
+    """Rebuild when missing, forced, stale, or schema-incompatible."""
     files = corpus_files(root)
     if not files:
         fail("empty corpus under %s (no documentation found)" % root)
     rebuild_needed = force_rebuild or not db_path.exists()
     if not rebuild_needed:
         con = connect(db_path)
-        row = con.execute(
-            "SELECT value FROM meta WHERE key='fingerprint'").fetchone()
+        metadata = dict(con.execute(
+            "SELECT key, value FROM meta "
+            "WHERE key IN ('fingerprint', 'schema')").fetchall())
         con.close()
-        rebuild_needed = row is None or row[0] != fingerprint(files)
+        rebuild_needed = (
+            metadata.get('fingerprint') != fingerprint(files)
+            or metadata.get('schema') != str(INDEX_SCHEMA_VERSION))
     if rebuild_needed:
         rebuild(root, db_path, files)
     return sqlite3.connect(str(db_path)), files

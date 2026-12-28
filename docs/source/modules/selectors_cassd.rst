@@ -1,9 +1,9 @@
-.. _module_selectors_cassd: 
- 
-.. program:: selectors_cassd 
- 
-.. default-role:: option 
- 
+.. _module_selectors_cassd:
+
+.. program:: selectors_cassd
+
+.. default-role:: option
+
 ===============
 selectors_cassd
 ===============
@@ -15,4 +15,4 @@ The selectors are the determinants on which the matrix elements
 In this module they are ordered so that the generators of
 :ref:`module_generators_cas` come first, followed by the rest of the
 wave function.
- 
+

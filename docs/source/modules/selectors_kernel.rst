@@ -1,9 +1,9 @@
-.. _module_selectors_kernel: 
- 
-.. program:: selectors_kernel 
- 
-.. default-role:: option 
- 
+.. _module_selectors_kernel:
+
+.. program:: selectors_kernel
+
+.. default-role:: option
+
 ===============
 selectors_kernel
 ===============
@@ -66,12 +66,12 @@ transcorrelated one is
 ``plugins/local/fci_tc_bi/kernel_check_tc.irp.f`` (it lives in the module
 that hosts the transcorrelated executable, whose closure is the complete
 one); the bats case driving both is ``tests/tc/tools/kernel_check.bats``.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: bool do_singles_selection
 
 
@@ -79,19 +79,19 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_singles_selection	
+        logical	:: do_singles_selection
 
 
     If True, the single excitations of subset 1 are offered to the
     selection (the `select_singles` block of select_connected).
-    
+
     Default .True. reproduces src/cipsi/selection.irp.f:112-115. The
     transcorrelated kernel sets .False. because
     plugins/local/cipsi_tc_bi_ortho/selection.irp.f:95-98 comments that
     call out: the fork's singles were never ported.
 
 
- 
+
 .. c:var:: double kernel_e0
 
 
@@ -104,16 +104,16 @@ Providers
 
     :math:`\tilde E^{(0)}_s` , the zeroth-order energy of state :math:`s` : the E0 of
     the PT2 denominator, :math:`\Delta = `  kernel_e0(istate) :math:`- \epsilon_I` .
-    
+
     Hermitian: pt2_E0_denominator, whose own body dispatches on h0_type.
     Transcorrelated: eigval_right_tc_bi_orth, i.e. the right eigenvalue of
     H_tc, which is what the fork installs by *replacing*
     pt2_E0_denominator in cipsi_tc_bi_ortho/energy.irp.f:9-16.
-    
+
     A provider and not an argument: the value is constant for a run, and
     select_connected() already takes E0(N_states) as a dummy, so the only
     change a driver needs is which array it passes.
-    
+
     This provider is why the module NEEDs cipsi: the entity it copies is
     defined in src/cipsi/energy.irp.f, the only file of the tree that
     dispatches on h0_type.
@@ -127,7 +127,7 @@ Providers
        * :c:data:`pt2_e0_denominator`
 
 
- 
+
 .. c:var:: bool kernel_is_hermitian
 
 
@@ -135,15 +135,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: kernel_is_hermitian	
+        logical	:: kernel_is_hermitian
 
 
     True for the one-Hamiltonian kernel: left and right functions coincide,
     so :math:`\langle I | H | J \rangle = \langle J | H | I \rangle`  and the
     coefficient pair of the metric is one array.
-    
+
     False for the transcorrelated (biorthogonal) kernel.
-    
+
     This is a property of the integrals the executable links, not a run
     parameter: each kernel module sets its own value and no driver writes
     it. It is what lets the caller keep a Hermitian-only shortcut (the
@@ -151,7 +151,7 @@ Providers
     against biorthogonal integrals.
 
 
- 
+
 .. c:var:: double psi_selectors_coef_l
 
 
@@ -164,11 +164,11 @@ Providers
 
     Left coefficient :math:`d_i`  (doc 135's :math:`\langle \chi^{(0)}|` ) of each
     selector, transposed like psi_selectors_coef_transp.
-    
+
     Hermitian: the same numbers as psi_selectors_coef_transp.
     Transcorrelated: slab 1 of psi_selectors_coef_transp_tc, i.e.
     psi_l_coef_sorted_bi_ortho.
-    
+
     A copy, not an alias: IRPF90 has no way to name a slice. It is
     computed lazily, so a closure that never consumes it pays nothing.
 
@@ -182,7 +182,7 @@ Providers
        * :c:data:`psi_selectors_size`
 
 
- 
+
 .. c:var:: double psi_selectors_coef_lr
 
 
@@ -212,7 +212,7 @@ Providers
        * :c:data:`psi_selectors_size`
 
 
- 
+
 .. c:var:: double psi_selectors_coef_r
 
 
@@ -224,7 +224,7 @@ Providers
 
 
     Right coefficient :math:`c_i`  (doc 135's :math:`\Phi^{(0)}` ) of each selector.
-    
+
     Hermitian: the same numbers as psi_selectors_coef_transp -- the pair
     is degenerate and a kernel must not rely on the two arrays being
     distinct objects.
@@ -242,7 +242,7 @@ Providers
        * :c:data:`psi_selectors_size`
 
 
- 
+
 .. c:var:: bool pt2_en_root
 
 
@@ -250,7 +250,7 @@ Providers
 
     .. code:: fortran
 
-        logical	:: pt2_en_root	
+        logical	:: pt2_en_root
 
 
     If True the PT2 energy of a candidate is the Hermitian Epstein-Nesbet
@@ -258,26 +258,26 @@ Providers
     :math:`\tilde E^{(2)} = \frac{1}{2}\left(\sqrt{\Delta^2+(2\alpha)^2}
     -\Delta\right):math:`, with ` \alpha = \langle \psi | H | I \rangle:math:` and
     :math:`\Delta = \tilde E^{(0)} - \epsilon_I` .
-    
+
     If False it is the plain quotient of the two-sided numerator,
     :math:`\tilde E^{(2)} = \alpha_L \alpha_R / \Delta`  (doc 135, eq:pt2_sci),
     which is the transcorrelated selection criterion.
-    
+
     Default .True. reproduces src/cipsi/selection.irp.f:821-828. The
     transcorrelated kernel sets .False. to reproduce
     plugins/local/cipsi_tc_bi_ortho/selection.irp.f:927-929.
-    
+
     Independent of kernel_is_hermitian: the transcorrelated
     denominator-swap A/B (T5a section 6) flips this one alone, in a
     biorthogonal run, and then the Hermitian `_exc` shortcut must stay
     off.
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void get_d0(void)
 
 
@@ -323,7 +323,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals_ij`
        * :c:func:`kernel_elem_l`
 
- 
+
 .. c:function:: void get_d1(void)
 
 
@@ -369,7 +369,7 @@ Subroutines / functions
        * :c:func:`get_mo_two_e_integrals`
        * :c:func:`kernel_elem_l`
 
- 
+
 .. c:function:: void get_d2(void)
 
 
@@ -405,7 +405,7 @@ Subroutines / functions
 
        * :c:func:`splash_pq`
 
- 
+
 .. c:function:: void kernel_accumulate(void)
 
 
@@ -437,7 +437,429 @@ Subroutines / functions
        * :c:func:`fill_buffer_single`
        * :c:func:`kernel_check_h`
 
- 
+
+.. c:function:: void kernel_cipsi_after_iter(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_after_iter(pt2_data, pt2_data_err)
+
+
+    Per-iteration extras between increment_n_iter and the JSON write:
+    the molecular properties on the Hermitian path.  The TC body set
+    prints the extrapolated-energy table in-loop, at the fork's
+    position.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_mol_properties`
+
+
+.. c:function:: void kernel_cipsi_copy(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_copy()
+
+
+    Adds the selected determinants to the wavefunction: the buffer
+    copy, the optional mid-run save
+    (:option:`cipsi save_wf_after_selection`), and the PROVIDEs of the
+    objects the re-diagonalization reads.  The TC body set calls the TC
+    buffer copy instead, which maintains the left/right coefficients.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_sorted`
+       * :c:data:`save_wf_after_selection`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`copy_h_apply_buffer_to_wf`
+       * :c:func:`save_wavefunction`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_det`
+       * :c:data:`c0_weight`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_size`
+       * :c:data:`psi_det_sorted_bit`
+
+
+.. c:function:: void kernel_cipsi_diag(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_diag(ndet, E_tc, norm)
+
+
+    Re-diagonalization of the CIPSI loop after the selection: the
+    diagonalization, the save, and the zero-PT2 save_energy of the loop
+    body.  The TC body set only re-diagonalizes with the TC eigensolver.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`diagonalize_ci`
+       * :c:func:`save_energy`
+       * :c:func:`save_wavefunction`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy`
+
+
+.. c:function:: void kernel_cipsi_diag_first(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_diag_first(ndet, E_tc, norm)
+
+
+    Initial diagonalization of the CIPSI loop: the spin eigenfunction
+    when :option:`determinants s2_eig`, then diagonalize_CI, then save.
+    ndet, E_tc and norm are the transcorrelated loop's plumbing
+    (unused here); the TC body set fills them from
+    diagonalize_CI_tc_bi_ortho.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+       * :c:data:`s2_eig`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`diagonalize_ci`
+       * :c:func:`make_s2_eigenfunction`
+       * :c:func:`save_wavefunction`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`psi_configuration`
+       * :c:data:`n_det`
+       * :c:data:`c0_weight`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_configuration`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_size`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy`
+
+
+.. c:function:: void kernel_cipsi_finalize(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_finalize(relative_error, correlation_energy_ratio, &
+            ndet, E_tc, norm, pt2_data, pt2_data_err)
+
+
+    The loop tail: the extra PT2 estimate when the loop stopped on
+    N_det_max with the thresholds unmet, the final prints, and the
+    deallocations.  The TC body set always re-estimates and
+    re-diagonalizes (the fork's unconditional tail).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`correlation_energy_ratio_max`
+       * :c:data:`do_pt2`
+       * :c:data:`n_det`
+       * :c:data:`n_det_max`
+       * :c:data:`n_states`
+       * :c:data:`psi_configuration`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy_with_nucl_rep`
+       * :c:data:`pt2_max`
+       * :c:data:`threshold_generators`
+       * :c:data:`variance_max`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`increment_n_iter`
+       * :c:func:`print_cipsi_rule`
+       * :c:func:`print_extrapolated_energy`
+       * :c:func:`print_mol_properties`
+       * :c:func:`print_summary`
+       * :c:func:`pt2_alloc`
+       * :c:func:`pt2_dealloc`
+       * :c:func:`pt2_stochastic`
+       * :c:func:`save_energy`
+       * :c:func:`write_cipsi_json`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`pt2_match_weight`
+       * :c:data:`pt2_overlap`
+       * :c:data:`pt2_stoch_istate`
+       * :c:data:`selection_weight`
+       * :c:data:`state_average_weight`
+       * :c:data:`threshold_davidson_pt2`
+       * :c:data:`threshold_generators`
+       * :c:data:`variance_match_weight`
+
+
+.. c:function:: void kernel_cipsi_prepare_pt2(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_prepare_pt2(pt2_data, ndet, E_tc, E_denom)
+
+
+    Prepares the zeroth-order energy passed to pt2_stochastic: a
+    snapshot of psi_energy_with_nucl_rep (the argument is intent(in),
+    so the snapshot is bit-identical to passing the provider).  The TC
+    body set provides the transcorrelated integral providers and
+    snapshots E_tc, the eigenvalue of the last diagonalization.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+
+.. c:function:: void kernel_cipsi_print_summary(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_print_summary(hf_energy_ref, correlation_energy_ratio, &
+            pt2_data, pt2_data_err)
+
+
+    One CIPSI round's summary: updates the correlation-energy ratio from
+    this round's rpt2, prints it, then the summary table.  The TC body
+    set prints print_summary_tc and never updates the ratio (the fork's
+    loops kept it at zero, so the ratio stopping term never fired).
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_det`
+       * :c:data:`n_states`
+       * :c:data:`psi_configuration`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_summary`
+       * :c:func:`write_double`
+
+
+.. c:function:: void kernel_cipsi_truncate(void)
+
+
+    File : :file:`selectors_kernel/cipsi_loop_hooks.irp.f`
+
+    .. code:: fortran
+
+        subroutine kernel_cipsi_truncate(ndet, E_tc, norm)
+
+
+    Pre-loop truncation when the stored wavefunction is larger than
+    :option:`determinants n_det_max`: keep the best N_det_max
+    determinants of the sorted space, re-adapt the spin and
+    re-diagonalize.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_det`
+       * :c:data:`n_det_max`
+       * :c:data:`n_states`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_sorted`
+       * :c:data:`s2_eig`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_cipsi`
+       * :c:func:`run_stochastic_cipsi`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`diagonalize_ci`
+       * :c:func:`make_s2_eigenfunction`
+       * :c:func:`save_wavefunction`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`ci_energy`
+       * :c:data:`ci_electronic_energy`
+       * :c:data:`psi_configuration`
+       * :c:data:`n_det`
+       * :c:data:`c0_weight`
+       * :c:data:`psi_coef`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_configuration`
+       * :c:data:`psi_det`
+       * :c:data:`psi_det_size`
+       * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_energy`
+       * :c:data:`psi_energy`
+
+
 .. c:function:: void kernel_diag(void)
 
 
@@ -450,17 +872,17 @@ Subroutines / functions
 
     $\epsilon_{ket} = \langle \Phi_{ket} | H | \Phi_{ket} \rangle$, the
     zeroth-order diagonal of the candidate.
-    
+
     `bra` is the generator: the Hermitian implementation uses it only as
     the reference of the degree<=2 shortcut of diag_H_mat_elem_fock, and
     the biorthogonal implementation must ignore it (its own
     diag_htilde_mu_mat_fock_bi_ortho rebuilds from ref_bitmask).
-    
+
     `fock_diag_tmp` is build_fock_tmp() of `bra`, declared here with its
     true (2,mo_num+1) rank so that the sequence association the callers
     currently make through a (mo_num) dummy stays correct; T5b deletes
     the plumbing, which is dead in the fork.
-    
+
     Not kernel_elem_l(bra,bra): the Fock-diagonal route sums the same
     quantity in another order, and that order is what the Hermitian
     numbers were produced with.
@@ -482,7 +904,7 @@ Subroutines / functions
        * :c:func:`fill_buffer_single`
        * :c:func:`kernel_check_h`
 
- 
+
 .. c:function:: void kernel_elem_l(void)
 
 
@@ -495,10 +917,10 @@ Subroutines / functions
 
     $\langle \chi_{bra} | H | \Phi_{ket} \rangle$: the element whose bra
     slots carry the left function, $bra$ developed on the left basis.
-    
+
     Hermitian: i_H_j, since left and right coincide.
     Transcorrelated: htilde_mu_mat_opt_bi_ortho_no_3e(bra, ket, N_int, val).
-    
+
     Called by get_d1() and get_d0() where those used to call i_h_j directly:
     that is the only single-determinant element the Hermitian selection
     path evaluates (elsewhere get_d* sums two-electron integrals).
@@ -527,7 +949,7 @@ Subroutines / functions
 
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void kernel_elem_r(void)
 
 
@@ -540,7 +962,7 @@ Subroutines / functions
 
     The transposed twin of kernel_elem_l:
     $\langle \chi_{ket} | H | \Phi_{bra} \rangle$.
-    
+
     Written once here so that the second numerator of the selection
     criterion is never a hand-written transpose at a call site: the
     transposed implementation is
@@ -548,10 +970,10 @@ Subroutines / functions
     order* being the whole point, and the Hermitian implementation is
     i_H_j(bra, ket, N_int, val), which is the same number because $H$ is
     symmetric.
-    
+
     The tau=0 test of T5a section 5 asserts val_l == val_r element wise
     for the Hermitian kernel: this routine is what that test pins.
-    
+
     Not called yet: the Hermitian path has no second numerator to build,
     and the transcorrelated accumulation (T5b) is its only caller.
 
@@ -577,7 +999,7 @@ Subroutines / functions
 
        * :c:func:`i_h_j`
 
- 
+
 .. c:function:: void kernel_weight(void)
 
 
@@ -594,7 +1016,7 @@ Subroutines / functions
     case 5: the alpha_h_psi$^2$ variance selection; case 6: the
     coefficient selection; the CFG variants divide by c0), plus the
     force-include of candidates with e_pert > 1d-8.
-    
+
     psi_h_alpha is unused by the Hermitian arms; it stays in the
     signature, which the two body sets share.
 

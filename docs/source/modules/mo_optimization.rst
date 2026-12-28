@@ -1,29 +1,29 @@
-.. _module_mo_optimization: 
- 
-.. program:: mo_optimization 
- 
-.. default-role:: option 
- 
+.. _module_mo_optimization:
+
+.. program:: mo_optimization
+
+.. default-role:: option
+
 mo_optimization
 ===============
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-Programs 
--------- 
- 
- * :ref:`cipsi_orb_opt` 
- * :ref:`debug_gradient_list_opt` 
- * :ref:`debug_gradient_opt` 
- * :ref:`debug_hessian_list_opt` 
- * :ref:`debug_hessian_opt` 
- * :ref:`orb_opt` 
- 
-Providers 
---------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+Programs
+--------
+
+ * :ref:`cipsi_orb_opt`
+ * :ref:`debug_gradient_list_opt`
+ * :ref:`debug_gradient_opt`
+ * :ref:`debug_hessian_list_opt`
+ * :ref:`debug_hessian_opt`
+ * :ref:`orb_opt`
+
+Providers
+---------
+
 .. c:var:: bool do_ddci
 
 
@@ -31,15 +31,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the FCI case, all those are always false
 
 
- 
+
 .. c:var:: bool do_only_1h1p
 
 
@@ -47,15 +47,15 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the FCI case, all those are always false
 
 
- 
+
 .. c:var:: bool do_only_cas
 
 
@@ -63,19 +63,19 @@ Providers
 
     .. code:: fortran
 
-        logical	:: do_only_1h1p	
-        logical	:: do_only_cas	
-        logical	:: do_ddci	
+        logical	:: do_only_1h1p
+        logical	:: do_only_cas
+        logical	:: do_ddci
 
 
     In the FCI case, all those are always false
 
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void save_energy(void)
 
 
@@ -100,8 +100,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`run_cipsi`
-       * :c:func:`run_stochastic_cipsi`
+       * :c:func:`run_cipsi_status`
+       * :c:func:`run_stochastic_cipsi_status`
 
     Calls:
 

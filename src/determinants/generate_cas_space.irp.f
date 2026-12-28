@@ -34,7 +34,8 @@ subroutine generate_cas_space
     endif
   enddo
   if (n_act_orb > 64) then
-     stop 'More than 64 active MOs'
+     print *, 'More than 64 active MOs'
+     stop -1
   endif
 
   print *, ''
@@ -77,7 +78,10 @@ subroutine generate_cas_space
     t2 = shiftr((iand(not(t),t1)-1), trailz(u)+1)
     u = ior(t1,t2)
   enddo
-  if (k /= n_det_alpha_unique) stop 'CAS alpha determinant count mismatch'
+  if (k /= n_det_alpha_unique) then
+    print *, 'CAS alpha determinant count mismatch'
+    stop -1
+  endif
 
   ! All beta determinants (identical pattern with n_beta_act / det_b)
   n = n_beta_act
@@ -103,7 +107,10 @@ subroutine generate_cas_space
     t2 = shiftr((iand(not(t),t1)-1), trailz(u)+1)
     u = ior(t1,t2)
   enddo
-  if (k /= n_det_beta_unique) stop 'CAS beta determinant count mismatch'
+  if (k /= n_det_beta_unique) then
+    print *, 'CAS beta determinant count mismatch'
+    stop -1
+  endif
 
   ! Assemble the complete wave function (alpha-major x beta)
   allocate(psi_det_local(N_int,2,N_det_tot))

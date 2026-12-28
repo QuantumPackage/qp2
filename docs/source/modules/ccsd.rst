@@ -1,40 +1,40 @@
-.. _module_ccsd: 
- 
-.. program:: ccsd 
- 
-.. default-role:: option 
- 
+.. _module_ccsd:
+
+.. program:: ccsd
+
+.. default-role:: option
+
 ccsd
 ====
 
 No README.rst in this module; the providers and
-subroutines below are documented from the irpf90 man pages. 
- 
- 
-EZFIO parameters 
----------------- 
- 
+subroutines below are documented from the irpf90 man pages.
+
+
+EZFIO parameters
+----------------
+
 .. option:: energy
- 
+
     CCSD energy
- 
- 
+
+
 .. option:: energy_t
- 
+
     CCSD(T) energy
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`ccsd` 
- * :ref:`ccsd_space_orb` 
- * :ref:`ccsd_spin_orb` 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+
+Programs
+--------
+
+ * :ref:`ccsd`
+ * :ref:`ccsd_space_orb`
+ * :ref:`ccsd_spin_orb`
+
+Subroutines / functions
+-----------------------
+
 .. c:function:: void binary_search(void)
 
 
@@ -47,7 +47,7 @@ Subroutines / functions
 
     Searches the key in array arr(1:sze) between l_in and r_in, and returns its index
 
- 
+
 .. c:function:: void ccsd_energy_space_x(void)
 
 
@@ -95,7 +95,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void ccsd_energy_spin(void)
 
 
@@ -115,7 +115,7 @@ Subroutines / functions
 
        * :c:func:`run_ccsd_spin_orb`
 
- 
+
 .. c:function:: void ccsd_par_t_space(void)
 
 
@@ -149,7 +149,7 @@ Subroutines / functions
        * :c:func:`form_v`
        * :c:func:`form_w`
 
- 
+
 .. c:function:: void ccsd_par_t_space_stoch(void)
 
 
@@ -192,7 +192,7 @@ Subroutines / functions
        * :c:func:`random_number`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void ccsd_par_t_space_v2(void)
 
 
@@ -219,7 +219,7 @@ Subroutines / functions
        * :c:func:`form_w_ijk`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void ccsd_par_t_space_v3(void)
 
 
@@ -237,7 +237,7 @@ Subroutines / functions
     orbitals), OpenMP parallel over the triples. energy is the sum,
     divided by 3.
 
- 
+
 .. c:function:: void ccsd_par_t_spin(void)
 
 
@@ -255,7 +255,7 @@ Subroutines / functions
     e_st (T1 against v_vvoo acting on t3, *1/4) and e_dt (T2 against
     f_ov times t3, *1/4).
 
- 
+
 .. c:function:: void ccsd_par_t_spin_v2(void)
 
 
@@ -295,7 +295,7 @@ Subroutines / functions
        * :c:func:`gen_v_spin`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void ccsd_t_task_aba(void)
 
 
@@ -316,7 +316,7 @@ Subroutines / functions
        * :c:func:`form_v_abc`
        * :c:func:`form_w_abc`
 
- 
+
 .. c:function:: void ccsd_t_task_abc(void)
 
 
@@ -337,7 +337,7 @@ Subroutines / functions
        * :c:func:`form_v_abc`
        * :c:func:`form_w_abc`
 
- 
+
 .. c:function:: void compute_a1(void)
 
 
@@ -378,7 +378,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_a1_chol(void)
 
 
@@ -429,7 +429,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_b1(void)
 
 
@@ -464,7 +464,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_b1_gam(void)
 
 
@@ -506,7 +506,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`gen_v_space`
 
- 
+
 .. c:function:: void compute_cf_oo(void)
 
 
@@ -538,7 +538,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_cf_ov(void)
 
 
@@ -561,7 +561,7 @@ Subroutines / functions
        * :c:func:`run_ccsd_spin_orb`
        * :c:func:`use_cf_ov`
 
- 
+
 .. c:function:: void compute_cf_vv(void)
 
 
@@ -601,7 +601,7 @@ Subroutines / functions
        * :c:func:`dgemv`
        * :c:func:`gen_v_spin_3idx_ij_l`
 
- 
+
 .. c:function:: void compute_cw_oooo(void)
 
 
@@ -632,7 +632,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_cw_ovvo(void)
 
 
@@ -673,7 +673,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`gen_v_spin_3idx_ij_l`
 
- 
+
 .. c:function:: void compute_cw_vvvf(void)
 
 
@@ -704,7 +704,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_cw_vvvv(void)
 
 
@@ -729,7 +729,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_g_occ(void)
 
 
@@ -768,7 +768,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_g_occ_chol(void)
 
 
@@ -819,7 +819,7 @@ Subroutines / functions
        * :c:func:`gpu_dgemv`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_g_vir(void)
 
 
@@ -858,7 +858,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_g_vir_chol(void)
 
 
@@ -911,7 +911,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_h_oo(void)
 
 
@@ -948,7 +948,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_h_oo_chol(void)
 
 
@@ -999,7 +999,7 @@ Subroutines / functions
        * :c:func:`gpu_dgemm`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_h_vo(void)
 
 
@@ -1036,7 +1036,7 @@ Subroutines / functions
 
        * :c:func:`dgemv`
 
- 
+
 .. c:function:: void compute_h_vo_chol(void)
 
 
@@ -1090,7 +1090,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_h_vv(void)
 
 
@@ -1127,7 +1127,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_h_vv_chol(void)
 
 
@@ -1178,7 +1178,7 @@ Subroutines / functions
        * :c:func:`gpu_dgemm`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_j1(void)
 
 
@@ -1208,7 +1208,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_j1_chol(void)
 
 
@@ -1261,7 +1261,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_k1(void)
 
 
@@ -1291,7 +1291,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_k1_chol(void)
 
 
@@ -1346,7 +1346,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_r1_space(void)
 
 
@@ -1391,7 +1391,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`dgemv`
 
- 
+
 .. c:function:: void compute_r1_space_chol(void)
 
 
@@ -1448,7 +1448,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_r1_spin(void)
 
 
@@ -1488,7 +1488,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`gen_v_spin_3idx`
 
- 
+
 .. c:function:: void compute_r2_space(void)
 
 
@@ -1549,7 +1549,7 @@ Subroutines / functions
        * :c:func:`compute_k1`
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void compute_r2_space_chol(void)
 
 
@@ -1620,7 +1620,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void compute_r2_spin(void)
 
 
@@ -1664,7 +1664,7 @@ Subroutines / functions
        * :c:func:`use_cw_vvvf`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void compute_tau_spin(void)
 
 
@@ -1687,7 +1687,7 @@ Subroutines / functions
 
        * :c:func:`run_ccsd_spin_orb`
 
- 
+
 .. c:function:: void compute_tau_t_spin(void)
 
 
@@ -1710,7 +1710,7 @@ Subroutines / functions
 
        * :c:func:`run_ccsd_spin_orb`
 
- 
+
 .. c:function:: void form_v(void)
 
 
@@ -1740,7 +1740,7 @@ Subroutines / functions
 
        * :c:func:`ccsd_par_t_space`
 
- 
+
 .. c:function:: void form_v_abc(void)
 
 
@@ -1766,7 +1766,7 @@ Subroutines / functions
        * :c:func:`ccsd_t_task_aba`
        * :c:func:`ccsd_t_task_abc`
 
- 
+
 .. c:function:: void form_v_ijk(void)
 
 
@@ -1789,7 +1789,7 @@ Subroutines / functions
 
        * :c:func:`ccsd_par_t_space_v2`
 
- 
+
 .. c:function:: void form_w(void)
 
 
@@ -1821,7 +1821,7 @@ Subroutines / functions
 
        * :c:func:`ccsd_par_t_space`
 
- 
+
 .. c:function:: void form_w_abc(void)
 
 
@@ -1853,7 +1853,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void form_w_ijk(void)
 
 
@@ -1883,7 +1883,7 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void run_ccsd_space_orb(void)
 
 
@@ -1991,7 +1991,7 @@ Subroutines / functions
        * :c:func:`write_t1`
        * :c:func:`write_t2`
 
- 
+
 .. c:function:: void run_ccsd_spin_orb(void)
 
 
@@ -2077,7 +2077,7 @@ Subroutines / functions
        * :c:func:`write_t1`
        * :c:func:`write_t2`
 
- 
+
 .. c:function:: void save_energy(void)
 
 
@@ -2106,7 +2106,7 @@ Subroutines / functions
        * :c:func:`ezfio_set_ccsd_energy`
        * :c:func:`ezfio_set_ccsd_energy_t`
 
- 
+
 .. c:function:: void update_tau_space(void)
 
 
@@ -2146,7 +2146,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void update_tau_x_space(void)
 
 
@@ -2185,7 +2185,7 @@ Subroutines / functions
        * :c:func:`gpu_stream_destroy`
        * :c:func:`gpu_synchronize`
 
- 
+
 .. c:function:: void use_cf_oo(void)
 
 
@@ -2210,7 +2210,7 @@ Subroutines / functions
        * :c:func:`compute_cf_oo`
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void use_cf_ov(void)
 
 
@@ -2236,7 +2236,7 @@ Subroutines / functions
        * :c:func:`compute_cf_ov`
        * :c:func:`dgemm`
 
- 
+
 .. c:function:: void use_cf_vv(void)
 
 
@@ -2251,7 +2251,7 @@ Subroutines / functions
     spin-orbital residuals r1 and r2. The compute_cF_vv
     call is commented out, so r1 and r2 are left unchanged.
 
- 
+
 .. c:function:: void use_cw_vvvf(void)
 
 

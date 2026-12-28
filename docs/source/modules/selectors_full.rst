@@ -1,9 +1,9 @@
-.. _module_selectors_full: 
- 
-.. program:: selectors_full 
- 
-.. default-role:: option 
- 
+.. _module_selectors_full:
+
+.. program:: selectors_full
+
+.. default-role:: option
+
 ==============
 selectors_full
 ==============
@@ -21,12 +21,12 @@ the sorted order, whose norm contribution reaches the threshold
 :option:`determinants threshold_generators`, and it always includes
 the generators. The selected determinants and their coefficients are
 :c:data:`psi_selectors` and :c:data:`psi_selectors_coef`.
- 
- 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: int n_det_selectors
 
 
@@ -34,7 +34,7 @@ Providers
 
     .. code:: fortran
 
-        integer(size_t)	:: n_det_selectors	
+        integer(size_t)	:: n_det_selectors
 
 
     For Single reference wave functions, the number of selectors is 1 : the
@@ -45,7 +45,7 @@ Providers
     .. hlist::
        :columns: 3
 
-       * :c:data:`human_quiet`
+       * :c:data:`human_t0`
        * :c:data:`mpi_master`
        * :c:data:`n_det`
        * :c:data:`n_det_generators`
@@ -64,7 +64,7 @@ Providers
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`psi_selectors_diag_h_mat`
 
- 
+
 .. c:var:: int psi_selectors
 
 
@@ -99,7 +99,7 @@ Providers
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`psi_selectors_diag_h_mat`
 
- 
+
 .. c:var:: double psi_selectors_coef
 
 
@@ -134,7 +134,7 @@ Providers
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`psi_selectors_diag_h_mat`
 
- 
+
 .. c:var:: double threshold_selectors
 
 
@@ -142,7 +142,7 @@ Providers
 
     .. code:: fortran
 
-        double precision	:: threshold_selectors	
+        double precision	:: threshold_selectors
 
 
     Thresholds on selectors (fraction of the square of the norm)

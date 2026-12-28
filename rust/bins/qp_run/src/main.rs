@@ -74,6 +74,7 @@
 
 #![deny(missing_docs)]
 
+use std::ffi::OsString;
 use std::io::Write;
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -203,15 +204,22 @@ fn drive(config: &RunConfig, programs: &Programs, root: &Path) -> Result<i32, Fa
 
     // 5. Input consistency.
     let editor = std::env::var(QP_EDIT_VAR).unwrap_or_else(|_| DEFAULT_QP_EDIT.to_string());
-    let status = launch::run_command(&format!("{editor} -c {ezfio}"), &[])?;
+    let status = launch::run_argv(
+        &[
+            OsString::from(editor),
+            OsString::from("-c"),
+            OsString::from(ezfio),
+        ],
+        &[],
+    )?;
     if status != 0 {
         return Err(Fatal::failure(INCONSISTENT_INPUT));
     }
 
     // 6. Run the executable. The job inherits the environment, plus the
     //    switch that keeps a redirected log live (`launch::JOB_ENV`).
-    let command = launch::job_command(config.prefix.as_deref(), program, ezfio);
-    let mut child = launch::spawn_command(&command, &launch::JOB_ENV)?;
+    let command = launch::job_argv(config.prefix.as_deref(), program, ezfio);
+    let mut child = launch::spawn_argv(&command, &launch::JOB_ENV)?;
     let status = signal::wait_for_job(&mut child, ezfio)?;
     let job_code = launch::exit_code(status);
     if job_code != 0 {
