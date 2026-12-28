@@ -131,6 +131,9 @@ subroutine omp_selection(N_in, pt2_data)
   PROVIDE psi_selectors_coef_transp psi_det_sorted
   PROVIDE banned_excitation mo_integrals_threshold mo_integrals_map
   PROVIDE generators_bitmask
+  ! The providers above can diagonalize the TC Hamiltonian again and change
+  ! N_det_generators: pt2_F is dimensioned with it and has to be provided last.
+  PROVIDE N_det_generators pt2_F
 
   call create_selection_buffer(N, N*2, b)
   ASSERT (associated(b%det))
