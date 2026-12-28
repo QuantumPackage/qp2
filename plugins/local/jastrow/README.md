@@ -76,3 +76,56 @@ are defined by the tables `j1e_coef` and `j1e_expo`, respectively.
      <img src="https://latex.codecogs.com/png.image?\inline&space;\large&space;\dpi{300}\bg{white}&space;u_{1e}(\mathbf{r})=\sum_{\alpha,\beta}C_{\alpha,\beta}\chi_{\alpha}(\mathbf{r})\chi_{\beta}(\mathbf{r})">
   </p>
 
+
+## Density-based Jastrow (no parameter to optimize)
+
+A Jastrow factor built from the Hartree-Fock density only: an erf pair
+function whose range $\mu(\mathbf r)$ follows the local density, and a
+one-body term that restores the density to first order. It needs
+`tc_integ_type numeric`, and works with and without normal ordering of the
+three-electron term.
+
+```bash
+qp set_file mol.ezfio                 # converged HF orbitals
+qp set tc_keywords tc_integ_type numeric
+qp set jastrow j2e_type     Mur
+qp set jastrow mu_of_r_tc   Rpa_density
+qp set jastrow murho_type   0
+qp set jastrow mu_rho_min   0.2
+qp set jastrow j1e_type     Charge_Harmonizer
+qp set jastrow j1e_ch_scale <2N/(N-1)>   # N = number of electrons
+qp set jastrow env_type     None
+qp run tc_scf
+qp run fci_tc_bi_ortho
+```
+
+- `j2e_type Mur` with `murho_type 0`:
+  $u(\mathbf r_1,\mathbf r_2) = \frac{n(\mathbf r_1)\,j(\mu(\mathbf r_1),r_{12})
+  + n(\mathbf r_2)\,j(\mu(\mathbf r_2),r_{12})}{n(\mathbf r_1)+n(\mathbf r_2)}$,
+  with $j(\mu,r) = \frac{r}{2}\mathrm{erfc}(\mu r)
+  - \frac{e^{-\mu^2 r^2}}{2\sqrt\pi\,\mu}$. Other values of `murho_type`:
+  `-1`, average of the two $j$; `1`, $j$ at the average range; `2`, $j$ at
+  the range averaged with weights $n^a$ (`a_boys`), times `nu_erf`.
+- `mu_of_r_tc Rpa_density`: $\mu_\mathrm{RPA}(\mathbf r) =
+  \frac{\sqrt\pi}{3}\,[4\pi n(\mathbf r)]^{1/4}$, the range for which $j$
+  matches the cusp-corrected RPA Jastrow of the electron gas to second order
+  in $r_{12}$. In the density tails,
+  $\mu = (\mu_\mathrm{RPA}^4 + \mu_\mathrm{min}^4)^{1/4}$ with
+  $\mu_\mathrm{min}$ = `mu_rho_min`.
+- `j1e_ch_scale` $\lambda$:
+  $u_1(\mathbf r) = -\lambda\frac{N-1}{2N}\int u(\mathbf r,\mathbf r')\,
+  n(\mathbf r')\,d\mathbf r'$. The default $\lambda = 1$ is the original
+  `Charge_Harmonizer`; $\lambda = 2N/(N-1)$ gives the
+  Gaudoin-Foulkes-Needs term $-\int u\,n$.
+
+Basis sets without tight functions (cc-pVXZ) cannot represent the effect of
+the Jastrow in the 1s core. It can be switched off there with a `Sum_Gauss`
+envelope of weight 1 and exponent $\alpha_A = (Z_A-0.3)^2/3$ (inverse of
+$\langle r^2\rangle$ for a Slater 1s orbital) on each nucleus with $Z_A > 2$,
+and weight 0 on H and He. For H$_2$O (atoms in the order O, H, H):
+
+```bash
+qp set jastrow env_type Sum_Gauss
+qp set jastrow env_expo "[19.763333,1.0,1.0]"
+qp set jastrow env_coef "[1.0,0.0,0.0]"
+```

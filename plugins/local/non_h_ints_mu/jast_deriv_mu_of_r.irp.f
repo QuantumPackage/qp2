@@ -1,30 +1,44 @@
 subroutine get_j_sum_mu_of_r(r1,r2,jast)
  implicit none
+ BEGIN_DOC
+ ! J(r1,r2) for j2e_type = Mur, mu(r1) and mu(r2) combined according to
+ ! |murho_type|. mu and the density are computed here at r1 and r2;
+ ! loops over a grid should use |get_j_sum_mu_of_r_in| with tabulated
+ ! values (|mur_extra_mu|).
+ END_DOC
  double precision, intent(in) :: r1(3),r2(3)
  double precision, intent(out):: jast
- double precision :: mu_r1, dm_r1, grad_mu_r1(3), grad_dm_r1(3), j_mu_r1
- double precision :: mu_r2, dm_r2, grad_mu_r2(3), grad_dm_r2(3), j_mu_r2
+ double precision :: mu_r1, dm_r1, grad_mu_r1(3), grad_dm_r1(3)
+ double precision :: mu_r2, dm_r2, grad_mu_r2(3), grad_dm_r2(3)
+ call grad_mu_of_r_mean_field(r1, mu_r1, dm_r1, grad_mu_r1, grad_dm_r1)
+ call grad_mu_of_r_mean_field(r2, mu_r2, dm_r2, grad_mu_r2, grad_dm_r2)
+ call get_j_sum_mu_of_r_in(r1, r2, mu_r1, dm_r1, mu_r2, dm_r2, jast)
+end
+
+subroutine get_j_sum_mu_of_r_in(r1, r2, mu_r1, dm_r1, mu_r2, dm_r2, jast)
+ implicit none
+ BEGIN_DOC
+ ! J(r1,r2) of |get_j_sum_mu_of_r| for given mu and density at r1 and r2
+ ! (from |grad_mu_of_r_mean_field|, possibly tabulated on a grid).
+ END_DOC
+ double precision, intent(in) :: r1(3),r2(3), mu_r1, dm_r1, mu_r2, dm_r2
+ double precision, intent(out):: jast
+ double precision :: j_mu_r1, j_mu_r2
  double precision :: j12_mu_input,mu_tot,r12,j_simple
  jast = 0.d0
  if(murho_type==0)then
 ! J(r1,r2) = [rho(r1) * j(mu(r1),r12) + rho(r2) * j(mu(r2),r12)] / [rho(r1) + rho(r2)]
-  call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1) 
-  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
   j_mu_r1 = j12_mu_input(r1, r2, mu_r1)
   j_mu_r2 = j12_mu_input(r1, r2, mu_r2)
   if(dm_r1 + dm_r2.lt.1.d-7)return
   jast = (dm_r1 * j_mu_r1 + dm_r2 * j_mu_r2) / (dm_r1 + dm_r2)
  else if(murho_type==1)then
 ! J(r1,r2) = j(0.5 * (mu(r1)+mu(r2)),r12), MU(r1,r2) = 0.5 *(mu(r1)+mu(r2))
-  call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1) 
-  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
   mu_tot = 0.5d0 * (mu_r1 + mu_r2)
   jast = j12_mu_input(r1, r2, mu_tot)
  else if(murho_type==2)then
 ! MU(r1,r2) = (rho(1) * mu(r1)+ rho(2) * mu(r2))/(rho(1)+rho(2))
 ! J(r1,r2) = j(MU(r1,r2),r12)
-  call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1) 
-  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
   double precision :: mu_tmp, dm_tot, dm_tot_inv
   dm_tot = dm_r1**a_boys + dm_r2**a_boys  ! rho(1)**alpha+rho(2)**alpha
   if(dm_tot.lt.1.d-12)then
@@ -41,8 +55,6 @@ subroutine get_j_sum_mu_of_r(r1,r2,jast)
   jast = j_simple(r12,mu_tot)
  else if(murho_type==-1)then
 ! J(r1,r2) = 0.5 * [j(mu(r1),r12) + j(mu(r2),r12)] (as in grad_j_sum_mu_of_r)
-  call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1) 
-  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
   jast = 0.5d0 * (j12_mu_input(r1, r2, mu_r1) + j12_mu_input(r1, r2, mu_r2))
  endif
 
@@ -50,18 +62,39 @@ end
 
 subroutine grad_j_sum_mu_of_r(r1,r2,jast,grad_jast)
  implicit none
-  include 'constants.include.F'
  BEGIN_DOC
+ ! J(r1,r2) and grad_1 J(r1,r2) for j2e_type = Mur (|murho_type|).
+ ! mu and the density are computed here at r1 and r2; loops over a grid
+ ! should use |grad_j_sum_mu_of_r_in| with tabulated values.
  END_DOC
  double precision, intent(in) :: r1(3),r2(3)
+ double precision, intent(out):: jast, grad_jast(3)
+ double precision :: mu_r1, dm_r1, grad_mu_r1(3), grad_dm_r1(3)
+ double precision :: mu_r2, dm_r2, grad_mu_r2(3), grad_dm_r2(3)
+ call grad_mu_of_r_mean_field(r1, mu_r1, dm_r1, grad_mu_r1, grad_dm_r1)
+ call grad_mu_of_r_mean_field(r2, mu_r2, dm_r2, grad_mu_r2, grad_dm_r2)
+ call grad_j_sum_mu_of_r_in(r1, r2, mu_r1, grad_mu_r1, dm_r1,           &
+                            grad_dm_r1, mu_r2, dm_r2, jast, grad_jast)
+end
+
+subroutine grad_j_sum_mu_of_r_in(r1, r2, mu_r1, grad_mu_r1, dm_r1,    &
+                                 grad_dm_r1, mu_r2, dm_r2, jast, grad_jast)
+ implicit none
+  include 'constants.include.F'
+ BEGIN_DOC
+ ! J(r1,r2) and grad_1 J(r1,r2) of |grad_j_sum_mu_of_r| for given mu,
+ ! grad mu, density and grad density at r1, and mu and density at r2.
+ END_DOC
+ double precision, intent(in) :: r1(3),r2(3)
+ double precision, intent(in) :: mu_r1, grad_mu_r1(3), dm_r1, grad_dm_r1(3)
+ double precision, intent(in) :: mu_r2, dm_r2
  double precision, intent(out):: jast, grad_jast(3)
  jast = 0.d0
  grad_jast = 0.d0
  double precision :: num, denom, grad_num(3), grad_denom(3)
  double precision :: j_r1, grad_j_r1(3),j_r2, grad_j_r2(3)
- double precision :: dm_r1, grad_dm_r1(3), grad_jmu_r2(3)
- double precision :: dm_r2, grad_dm_r2(3),mu_r2, grad_mu_r2(3),mu_r1
- double precision :: j12_mu_input,r12,grad_mu_r1(3),grad_jmu_r1(3)
+ double precision :: grad_jmu_r2(3)
+ double precision :: j12_mu_input,r12,grad_jmu_r1(3)
  double precision :: mu_tot,dx,dy,dz,r12_vec(3),d_dmu_j,d_dr12_j
 
  dx = r1(1) - r2(1)
@@ -90,8 +123,7 @@ subroutine grad_j_sum_mu_of_r(r1,r2,jast,grad_jast)
 ! d/dx1 num(r1,r2) =  j(mu(r1),r12)*d/dx1 rho(r1) + rho(r1) * d/dx1 j(mu(r1),r12) 
 !                   + rho(r2) d/dx1 j(mu(r2),r12)
 ! d/dx1 denom(r1,r2) = d/dx1 rho(r1)
-  call grad_j_mu_of_r_1(r1,r2,j_r1, grad_j_r1,dm_r1, grad_dm_r1)
-  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
+  call grad_j_mu_of_r_1_in(r1, r2, mu_r1, grad_mu_r1, j_r1, grad_j_r1)
   j_r2 = j12_mu_input(r1, r2, mu_r2) ! j(mu(r2),r1,r2)
   num = dm_r1 * j_r1 + dm_r2 * j_r2
   denom = dm_r1 + dm_r2
@@ -113,8 +145,6 @@ subroutine grad_j_sum_mu_of_r(r1,r2,jast,grad_jast)
 !                + e^{-(r12*MU(r1,r2))^2}/(2 sqrt(pi) * MU(r1,r2)^2) 
 !                x 0.5 
 !                x d/dx1 mu(r1)
- call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1)
- call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2)
  mu_tot = 0.5d0 * (mu_r1 + mu_r2)
  call grad_j12_mu_input(r1, r2, mu_tot, grad_jmu_r1,r12)
  grad_jast = grad_jmu_r1
@@ -134,8 +164,6 @@ subroutine grad_j_sum_mu_of_r(r1,r2,jast,grad_jast)
 !                       - MU(1,2) d/dx1 [rho(1)]**alpha}/(rho(1)**alpha+rho(2)**alpha)^2
 ! d/dx1 [rho(1)]**alpha = alpha [rho(1)]**(alpha-1) d/dx1 rho(1)
 !                        
- call grad_mu_of_r_mean_field(r1,mu_r1, dm_r1, grad_mu_r1, grad_dm_r1)
- call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2)
  double precision :: dm_tot,dm_tot_inv,grad_mu_tot(3),mu_tmp,grad_dm_r1_alpha(3),d_dx_j
  dm_tot = dm_r1**a_boys + dm_r2**a_boys  ! rho(1)**alpha+rho(2)**alpha
  grad_dm_r1_alpha = a_boys * dm_r1**(a_boys-1) * grad_dm_r1
@@ -162,8 +190,7 @@ subroutine grad_j_sum_mu_of_r(r1,r2,jast,grad_jast)
 ! J(r1,r2) = 0.5 * [j(mu(r1),r12) + j(mu(r2),r12)] 
 !
 ! d/dx1 J(r1,r2)  = 0.5 * (d/dx1 j(mu(r1),r12) + d/dx1 j(mu(r2),r12))
-  call grad_j_mu_of_r_1(r1,r2,j_r1, grad_j_r1,dm_r1, grad_dm_r1)
-  call grad_mu_of_r_mean_field(r2,mu_r2, dm_r2, grad_mu_r2, grad_dm_r2) 
+  call grad_j_mu_of_r_1_in(r1, r2, mu_r1, grad_mu_r1, j_r1, grad_j_r1)
   j_r2 = j12_mu_input(r1, r2, mu_r2) ! j(mu(r2),r1,r2)
   call grad_j12_mu_input(r1, r2, mu_r2, grad_jmu_r2,r12)
   jast = 0.5d0 * (j_r1 + j_r2)
@@ -224,6 +251,35 @@ subroutine grad_j_mu_of_r_1(r1,r2,jast, grad_jast, dm_r1, grad_dm_r1)
  grad(3) = grad(3) + tmp * dz
 
  grad_jast = grad 
+end
+
+subroutine grad_j_mu_of_r_1_in(r1, r2, mu_val, mu_der, jast, grad_jast)
+ implicit none
+  include 'constants.include.F'
+ BEGIN_DOC
+ ! j(mu(r1),r12) and its gradient with respect to r1, as
+ ! |grad_j_mu_of_r_1|, for given mu(r1) = mu_val and grad mu(r1) = mu_der.
+ END_DOC
+ double precision, intent(in) :: r1(3), r2(3), mu_val, mu_der(3)
+ double precision, intent(out):: jast, grad_jast(3)
+ double precision :: dx, dy, dz, r12, mu_tmp, tmp, grad(3)
+
+ dx  = r1(1) - r2(1)
+ dy  = r1(2) - r2(2)
+ dz  = r1(3) - r2(3)
+ r12 = dsqrt(dx * dx + dy * dy + dz * dz)
+ mu_tmp  = mu_val * r12
+ jast = 0.5d0 * r12 * (1.d0 - derf(mu_tmp))                            &
+      - inv_sq_pi_2 * dexp(-mu_tmp*mu_tmp) / mu_val
+ tmp     = inv_sq_pi_2 * dexp(-mu_tmp*mu_tmp) / (mu_val * mu_val)
+ grad(1:3) = tmp * mu_der(1:3)
+ if(r12 .ge. 1d-10) then
+   tmp     = 0.5d0 * (1.d0 - derf(mu_tmp)) / r12
+   grad(1) = grad(1) + tmp * dx
+   grad(2) = grad(2) + tmp * dy
+   grad(3) = grad(3) + tmp * dz
+ endif
+ grad_jast = grad
 end
 
 ! ---

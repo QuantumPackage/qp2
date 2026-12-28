@@ -132,11 +132,10 @@ END_PROVIDER
 
   elseif(j1e_type .eq. "Charge_Harmonizer") then
 
-    ! -[(N-1)/2N] x \sum_{\mu,\nu} P_{\mu,\nu} \int dr2 [\grad_r1 J_2e(r1,r2)] \phi_\mu(r2) \phi_nu(r2) 
+    ! -j1e_ch_scale x [(N-1)/2N] x \sum_{\mu,\nu} P_{\mu,\nu} \int dr2 [\grad_r1 J_2e(r1,r2)] \phi_\mu(r2) \phi_nu(r2) 
 
     PROVIDE elec_alpha_num elec_beta_num elec_num
     PROVIDE mo_coef
-    PROVIDE int2_grad1_u2e_ao
 
     allocate(Pa(ao_num,ao_num), Pb(ao_num,ao_num), Pt(ao_num,ao_num))
 
@@ -153,13 +152,26 @@ END_PROVIDER
     endif
     Pt = Pa + Pb
 
-    g = -0.5d0 * (dble(elec_num) - 1.d0) / dble(elec_num)
+    ! j1e_ch_scale = 2N/(N-1): Gaudoin-Foulkes-Needs one-body term
+    !                -int u n (first-order density preservation)
+    g = -0.5d0 * j1e_ch_scale * (dble(elec_num) - 1.d0) / dble(elec_num)
 
-    call dgemv("T", ao_num*ao_num, n_points_final_grid, g, int2_grad1_u2e_ao(1,1,1,1), ao_num*ao_num, Pt, 1, 0.d0, j1e_gradx, 1)
-    call dgemv("T", ao_num*ao_num, n_points_final_grid, g, int2_grad1_u2e_ao(1,1,1,2), ao_num*ao_num, Pt, 1, 0.d0, j1e_grady, 1)
-    call dgemv("T", ao_num*ao_num, n_points_final_grid, g, int2_grad1_u2e_ao(1,1,1,3), ao_num*ao_num, Pt, 1, 0.d0, j1e_gradz, 1)
+    if(tc_integ_type .eq. "numeric") then
 
-    FREE int2_grad1_u2e_ao
+      ! contract with the density on the r2 grid first: same result as
+      ! with the AO tensor int2_grad1_u2e_ao, without computing it
+      call get_j1e_grad_ch_direct(Pt, g, j1e_gradx, j1e_grady, j1e_gradz)
+
+    else
+
+      PROVIDE int2_grad1_u2e_ao
+      call dgemv("T", ao_num*ao_num, n_points_final_grid, g, int2_grad1_u2e_ao(1,1,1,1), ao_num*ao_num, Pt, 1, 0.d0, j1e_gradx, 1)
+      call dgemv("T", ao_num*ao_num, n_points_final_grid, g, int2_grad1_u2e_ao(1,1,1,2), ao_num*ao_num, Pt, 1, 0.d0, j1e_grady, 1)
+      call dgemv("T", ao_num*ao_num, n_points_final_grid, g, int2_grad1_u2e_ao(1,1,1,3), ao_num*ao_num, Pt, 1, 0.d0, j1e_gradz, 1)
+
+      FREE int2_grad1_u2e_ao
+
+    endif
 
     deallocate(Pa, Pb, Pt)
 
@@ -304,3 +316,86 @@ END_PROVIDER
 
 ! ---
 
+subroutine get_j1e_grad_ch_direct(Pt, g, gx, gy, gz)
+
+  BEGIN_DOC
+  ! Gradient of the Charge_Harmonizer one-body Jastrow on the r1 grid,
+  ! $g \int [\nabla_1 J_{2e}(r_1,r_2)] n(r_2) dr_2$ with
+  ! $n = \sum_{\mu\nu} P_{\mu\nu}\phi_\mu\phi_\nu$ on the extra grid:
+  ! one pass over the pairs of grid points, no AO tensor.
+  END_DOC
+
+  implicit none
+  double precision, intent(in)  :: Pt(ao_num,ao_num), g
+  double precision, intent(out) :: gx(n_points_final_grid)
+  double precision, intent(out) :: gy(n_points_final_grid)
+  double precision, intent(out) :: gz(n_points_final_grid)
+  integer                       :: ipoint, jpoint, i
+  double precision              :: sx, sy, sz, time0, time1
+  double precision, allocatable :: y(:,:), wn(:)
+  double precision, allocatable :: tx(:), ty(:), tz(:)
+
+  call wall_time(time0)
+  PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra_transp
+  PROVIDE final_grid_points
+  ! mu(r) tables of j2e_type Mur, outside the parallel region
+  call provide_mur_tables()
+
+  ! w(r2) n(r2) on the extra grid
+  allocate(y(n_points_extra_final_grid,ao_num), wn(n_points_extra_final_grid))
+  call dgemm('N', 'N', n_points_extra_final_grid, ao_num, ao_num, 1.d0, &
+             aos_in_r_array_extra_transp, size(aos_in_r_array_extra_transp, 1), &
+             Pt, size(Pt, 1), 0.d0, y, size(y, 1))
+  wn = 0.d0
+  do i = 1, ao_num
+    do jpoint = 1, n_points_extra_final_grid
+      wn(jpoint) += aos_in_r_array_extra_transp(jpoint,i) * y(jpoint,i)
+    enddo
+  enddo
+  do jpoint = 1, n_points_extra_final_grid
+    wn(jpoint) = g * final_weight_at_r_vector_extra(jpoint) * wn(jpoint)
+  enddo
+  deallocate(y)
+
+  ! one serial call: every provider used by the kernel is built here,
+  ! not inside the parallel region
+  PROVIDE j1e_type j2e_type env_type
+  allocate(tx(n_points_extra_final_grid))
+  allocate(ty(n_points_extra_final_grid))
+  allocate(tz(n_points_extra_final_grid))
+  call get_grad1_u12_2e_r1_seq(1, n_points_extra_final_grid, tx, ty, tz)
+  deallocate(tx, ty, tz)
+
+  !$OMP PARALLEL                                       &
+  !$OMP DEFAULT (NONE)                                 &
+  !$OMP PRIVATE (ipoint, jpoint, sx, sy, sz, tx, ty, tz) &
+  !$OMP SHARED (n_points_final_grid, n_points_extra_final_grid, wn, gx, gy, gz)
+  allocate(tx(n_points_extra_final_grid))
+  allocate(ty(n_points_extra_final_grid))
+  allocate(tz(n_points_extra_final_grid))
+  !$OMP DO SCHEDULE (dynamic, 16)
+  do ipoint = 1, n_points_final_grid
+    call get_grad1_u12_2e_r1_seq(ipoint, n_points_extra_final_grid, tx, ty, tz)
+    sx = 0.d0
+    sy = 0.d0
+    sz = 0.d0
+    do jpoint = 1, n_points_extra_final_grid
+      sx = sx + wn(jpoint) * tx(jpoint)
+      sy = sy + wn(jpoint) * ty(jpoint)
+      sz = sz + wn(jpoint) * tz(jpoint)
+    enddo
+    gx(ipoint) = sx
+    gy(ipoint) = sy
+    gz(ipoint) = sz
+  enddo
+  !$OMP END DO
+  deallocate(tx, ty, tz)
+  !$OMP END PARALLEL
+
+  deallocate(wn)
+  call wall_time(time1)
+  print *, ' Wall time for j1e Charge_Harmonizer direct (min) = ', (time1 - time0) / 60.d0
+
+end
+
+! ---

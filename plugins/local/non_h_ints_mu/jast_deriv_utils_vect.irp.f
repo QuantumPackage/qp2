@@ -358,17 +358,9 @@ subroutine grad1_j12_r1_seq(r1, n_grid2, gradx, grady, gradz)
     ! d/dx1 j(mu(r1,r2),r12) = exp(-(mu(r1,r2)*r12)**2) /(2 *sqrt(pi) * mu(r1,r2)**2 ) d/dx1 mu(r1,r2) 
     !                        + 0.5 * (1 - erf(mu(r1,r2) *r12))/r12 * (x1 - x2)
 
-    do jpoint = 1, n_points_extra_final_grid ! r2 
-
-      r2(1) = final_grid_points_extra(1,jpoint)
-      r2(2) = final_grid_points_extra(2,jpoint)
-      r2(3) = final_grid_points_extra(3,jpoint)
-      double precision :: jast, grad_jast(3)
-      call grad_j_sum_mu_of_r(r1,r2,jast,grad_jast)
-      gradx(jpoint) = grad_jast(1)
-      grady(jpoint) = grad_jast(2)
-      gradz(jpoint) = grad_jast(3)
-    enddo
+    ! mu(r2) tabulated on the extra grid (|mur_extra_mu|)
+    call grad1_j12_mur_r1_seq(r1, n_grid2, gradx, grady, gradz)
+    double precision :: grad_jast(3)  ! used by the Bump branch
   elseif(j2e_type .eq. "Bump") then
 
     ! d/dx1 jbump(r1,r2)
@@ -660,14 +652,8 @@ subroutine j12_r1_seq(r1, n_grid2, res)
 
     ! j(mu(r1,r2),r12), mu(r1,r2) combined according to murho_type
 
-    do jpoint = 1, n_points_extra_final_grid ! r2
-
-      r2(1) = final_grid_points_extra(1,jpoint)
-      r2(2) = final_grid_points_extra(2,jpoint)
-      r2(3) = final_grid_points_extra(3,jpoint)
-
-      call get_j_sum_mu_of_r(r1, r2, res(jpoint))
-    enddo
+    ! mu(r2) tabulated on the extra grid (|mur_extra_mu|)
+    call j12_mur_r1_seq(r1, n_grid2, res)
 
   else
 
