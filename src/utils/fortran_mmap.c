@@ -7,6 +7,20 @@
 #include <sys/mman.h>
 
 
+/* Creates an empty file with a unique name. The last six characters of
+   filename have to be XXXXXX: they are replaced. */
+void unique_file_fortran(char* filename)
+{
+    int fd = mkstemp(filename);
+    if (fd == -1) {
+        printf("%s:\n", filename);
+        perror("Error creating a temporary mmap file");
+        exit(EXIT_FAILURE);
+    }
+    close(fd);
+}
+
+
 void* mmap_fortran(char* filename, size_t bytes, int* file_descr, int read_only, int single_node)
 {
     int fd;
