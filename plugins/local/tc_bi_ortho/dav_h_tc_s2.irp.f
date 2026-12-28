@@ -1,7 +1,7 @@
 
 ! ---
 
-subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N_st_diag_in, n_it_max_dav, converged, hcalc)
+subroutine davidson_hs2_nonsym_b1space(u_in, n_guess, H_jj, s2_out,energies, sze, N_st, N_st_diag_in, n_it_max_dav, converged, hcalc)
 
   use mmap_module
 
@@ -12,11 +12,17 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   !
   ! u_in : guess coefficients on the various states. Overwritten on exit by right eigenvectors
   !
+  ! n_guess : number of guess vectors in u_in, at least N_st. The next ones are random.
+  ! On exit, it is N_st, or N_st+1 if the state N_st is the first column of a
+  ! complex pair: with this value, the next call restarts from the whole pair.
+  !
   ! sze : Number of determinants
   !
   ! N_st : Number of eigenstates
   !
-  ! N_st_diag_in : Number of states in which H is diagonalized. Assumed > N_st
+  ! N_st_diag_in : Number of states in which H is diagonalized. Assumed >= N_st.
+  ! One more vector is kept when a complex pair starts at N_st_diag_in, so that
+  ! a pair is never cut. This is why u_in has N_st_diag_in+1 columns.
   !
   ! Initial guess vectors are not necessarily orthonormal
   !
@@ -33,8 +39,9 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   integer,           intent(in)   :: sze, N_st, N_st_diag_in, n_it_max_dav
   double precision,  intent(in)   :: H_jj(sze)
+  integer,          intent(inout) :: n_guess
   logical,          intent(inout) :: converged
-  double precision, intent(inout) :: u_in(sze,N_st_diag_in)
+  double precision, intent(inout) :: u_in(sze,N_st_diag_in+1)
   double precision, intent(out)   :: energies(N_st)
   double precision,  intent(inout) :: s2_out(N_st)
   external                           hcalc
@@ -46,12 +53,10 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   logical                         :: disk_based
   integer                         :: shift, shift2, itermax
   integer                         :: nproc_target
-  integer                         :: order(N_st_diag_in)
   double precision                :: to_print(3,N_st)
   double precision                :: r1, r2, alpha
   double precision                :: cpu, wall
   double precision                :: cmax
-  double precision                :: energy_shift(N_st_diag_in*davidson_sze_max)
   double precision, allocatable   :: U(:,:)
   double precision, allocatable   :: y(:,:), h(:,:), lambda(:), h_p(:,:), s2(:)
   real, allocatable               :: y_s(:,:)
@@ -60,9 +65,10 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   double precision                :: lambda_tmp
   integer,          allocatable   :: i_omax(:)
-  integer                         :: n_ok
+  integer                         :: n_ok, n_keep, n_max, n_check
   integer,          allocatable   :: kind_y(:)
   logical                         :: filter_s2
+  logical,          allocatable   :: is_real(:)
   double precision                :: b_pair(0:1,0:1)
   double precision, allocatable   :: U_tmp(:), overlap(:), S_d(:,:)
 
@@ -89,13 +95,14 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   !DIR$ ATTRIBUTES ALIGN : $IRP_ALIGN :: U, W, S, y, y_s, S_d, h, lambda
 
-  if(N_st_diag*3 > sze) then
+  ! two blocks of N_st_diag+1 vectors must fit in the space
+  if(max(N_st_diag*3, 2*(N_st_diag+1)) > sze) then
     print *,  'error in Davidson :'
-    print *,  'Increase n_det_max_full to ', N_st_diag*3
+    print *,  'Increase n_det_max_full to ', max(N_st_diag*3, 2*(N_st_diag+1))
     stop -1
   endif
 
-  itermax = max(2, min(davidson_sze_max, sze/N_st_diag)) + 1
+  itermax = max(2, min(davidson_sze_max, sze/(N_st_diag+1))) + 1
 
   provide threshold_nonsym_davidson 
   call write_time(6)
@@ -118,14 +125,14 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   call resident_memory(rss)
   do
     r1 = 8.d0 *                                   &! bytes
-         ( dble(sze)*(N_st_diag*itermax)          &! U
-         + 1.5d0*dble(sze*m)*(N_st_diag*itermax)  &! W, S
-         + 4.5d0*(N_st_diag*itermax)**2           &! h,y,y_s,s_, s_tmp
-         + 2.d0*(N_st_diag*itermax)               &! s2,lambda
+         ( dble(sze)*((N_st_diag+1)*itermax)      &! U
+         + 1.5d0*dble(sze*m)*((N_st_diag+1)*itermax)&! W, S
+         + 4.5d0*((N_st_diag+1)*itermax)**2       &! h,y,y_s,s_, s_tmp
+         + 2.d0*((N_st_diag+1)*itermax)           &! s2,lambda
          + 1.d0*(N_st_diag)                       &! residual_norm
                                                    ! In H_S2_u_0_nstates_zmq
-         + 3.d0*(N_st_diag*N_det)                 &! u_t, v_t, s_t on collector
-         + 3.d0*(N_st_diag*N_det)                 &! u_t, v_t, s_t on slave
+         + 3.d0*((N_st_diag+1)*N_det)             &! u_t, v_t, s_t on collector
+         + 3.d0*((N_st_diag+1)*N_det)             &! u_t, v_t, s_t on slave
          + 0.5d0*maxab                            &! idx0 in H_S2_u_0_nstates_openmp_work_*
          + nproc_target *                         &! In OMP section
            ( 1.d0*(N_int*maxab)                   &! buffer
@@ -189,25 +196,29 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   ! ---
 
 
-  allocate( W(sze,N_st_diag*itermax), S(sze,N_st_diag*itermax) )
+  ! Each block has N_st_diag vectors, or N_st_diag+1 to keep a complex pair whole
+  n_max = (N_st_diag+1)*itermax
+
+  allocate( W(sze,n_max), S(sze,n_max) )
 
   allocate(                                                          &
       ! Large
-      U(sze,N_st_diag*itermax),                                      &
-      S_d(sze,N_st_diag),                                            &
+      U(sze,n_max),                                                  &
+      S_d(sze,N_st_diag+1),                                          &
 
       ! Small
-      h(N_st_diag*itermax,N_st_diag*itermax),                        &
-      h_p(N_st_diag*itermax,N_st_diag*itermax),                      &
-      y(N_st_diag*itermax,N_st_diag*itermax),                        &
-      s_(N_st_diag*itermax,N_st_diag*itermax),                       &
-      s_tmp(N_st_diag*itermax,N_st_diag*itermax),                    &                                                                                  
-      lambda(N_st_diag*itermax),                                     &
-      residual_norm(N_st_diag),                                      &
+      h(n_max,n_max),                                                &
+      h_p(n_max,n_max),                                              &
+      y(n_max,n_max),                                                &
+      s_(n_max,n_max),                                               &
+      s_tmp(n_max,n_max),                                            &
+      lambda(n_max),                                                 &
+      residual_norm(N_st_diag+1),                                    &
       i_omax(N_st),                                                  &
-      kind_y(N_st_diag*itermax),                                     &
-      s2(N_st_diag*itermax),                                         &
-      y_s(N_st_diag*itermax,N_st_diag*itermax)                       &
+      kind_y(n_max),                                                 &
+      is_real(n_max),                                                &
+      s2(n_max),                                                     &
+      y_s(n_max,n_max)                                               &
   )
 
   U = 0.d0
@@ -229,9 +240,9 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
   converged = .False.
 
-  ! Initialize from N_st to N_st_diag with gaussian random numbers
+  ! Initialize from n_guess to N_st_diag with gaussian random numbers
   ! to be sure to have overlap with any eigenvectors
-  do k = N_st+1, N_st_diag
+  do k = n_guess+1, N_st_diag
     u_in(k,k) = 10.d0
     do i = 1, sze
       call random_number(r1)
@@ -241,13 +252,14 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       u_in(i,k) = r1*dcos(r2)
     enddo
   enddo
+  n_keep = max(N_st_diag, n_guess)
   ! Normalize all states 
-  do k = 1, N_st_diag
+  do k = 1, n_keep
     call normalize(u_in(1,k), sze)
   enddo
 
   ! Copy from the guess input "u_in" to the working vectors "U"
-  do k = 1, N_st_diag
+  do k = 1, n_keep
     do i = 1, sze
       U(i,k) = u_in(i,k)
     enddo
@@ -266,10 +278,12 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       exit
     endif
 
+    shift2 = 0
     do iter = 1, itermax-1
 
-      shift  = N_st_diag * (iter-1)
-      shift2 = N_st_diag * iter
+      ! The new vectors are those kept in the previous iteration
+      shift  = shift2
+      shift2 = shift + n_keep
 
       if( (iter > 1) .or. (itertot == 1) ) then
 
@@ -279,8 +293,8 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
         ! W = H U
 !        call hcalc(W(1,shift+1), U(1,shift+1), N_st_diag, sze)
-        call hcalc(W(1,shift+1),S_d,U(1,shift+1),N_st_diag,sze)
-        S(1:sze,shift+1:shift+N_st_diag) = real(S_d(1:sze,1:N_st_diag))
+        call hcalc(W(1,shift+1),S_d,U(1,shift+1),n_keep,sze)
+        S(1:sze,shift+1:shift+n_keep) = real(S_d(1:sze,1:n_keep))
       else
 
         ! Already computed in update below
@@ -329,7 +343,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
       ! Diagonalize h y = lambda y
       ! ---------------------------
-      call ritz_right_vectors(shift2, size(h,1), h_p, y, lambda, kind_y)
+      call ritz_right_vectors(shift2, size(h,1), h_p, y, lambda, kind_y, is_real)
 
       ! Compute S2 for each eigenvector                                                                                                                 
       ! -------------------------------
@@ -346,11 +360,12 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
         s2(k) = s_(k,k)
       enddo
 
-      ! Put first the real vectors with the expected value of S^2
-      ! --------------------------------------------------------
+      ! Put first the real vectors with the expected value of S^2, and choose the
+      ! number of vectors to keep (n_keep) without cutting a complex pair
+      ! ------------------------------------------------------------------------
 
       filter_s2 = s2_eig .and. only_expected_s2
-      call ritz_order(shift2, size(h,1), N_st, N_st_diag, filter_s2, y, lambda, s2, kind_y, n_ok)
+      call ritz_order(shift2, size(h,1), N_st, N_st_diag, filter_s2, y, lambda, s2, kind_y, is_real, n_keep, n_ok)
 
       ! Express eigenvectors of h in the determinant basis:
       ! ---------------------------------------------------
@@ -358,11 +373,11 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! y(:,k) = rk
       ! U(:,k) = Bk 
       ! U(:,shift2+k) = Rk = Bk x rk
-      call dgemm( 'N', 'N', sze, N_st_diag, shift2, 1.d0 &
+      call dgemm( 'N', 'N', sze, n_keep, shift2, 1.d0 &
                 , U, size(U, 1), y, size(y, 1)           & 
                 , 0.d0, U(1,shift2+1), size(U, 1) )
 
-      do k = 1, N_st_diag
+      do k = 1, n_keep
         call normalize(U(1,shift2+k), sze)
       enddo
 
@@ -402,9 +417,9 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! state_following is more efficient
       do l = 1, N_st
 
-        allocate( overlap(N_st_diag) )
+        allocate( overlap(n_keep) )
 
-        do k = 1, N_st_diag
+        do k = 1, n_keep
           overlap(k) = 0.d0
           do i = 1, sze
             overlap(k) = overlap(k) + U(i,shift2+k) * u_in(i,l)
@@ -414,7 +429,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
         enddo
 
         lambda_tmp = 0.d0 
-        do k = 1, N_st_diag
+        do k = 1, n_keep
           if(overlap(k) .gt. lambda_tmp) then 
             i_omax(l)  = k
             lambda_tmp = overlap(k)
@@ -439,7 +454,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! W(:,k) = H x Bk 
       ! W(:,shift2+k) = H x Bk x rk
       !               = Wk
-      call dgemm( 'N', 'N', sze, N_st_diag, shift2, 1.d0 &
+      call dgemm( 'N', 'N', sze, n_keep, shift2, 1.d0 &
                 , W, size(W, 1), y, size(y, 1)           &
                 , 0.d0, W(1,shift2+1), size(W, 1) )
 
@@ -448,7 +463,7 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! The two columns C of a complex pair are not eigenvectors, but H C = C B with
       ! B = C^T H C (2 x 2). W is changed such that the residual below is C B - H C,
       ! which vanishes when the pair is converged.
-      do k = 1, N_st_diag-1
+      do k = 1, n_keep-1
         if (kind_y(k) /= 1) cycle
         do m = 0, 1
           do l = 0, 1
@@ -470,14 +485,14 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
       ! Compute residual vector and davidson step
       ! -----------------------------------------
 
-      !$OMP PARALLEL DO DEFAULT(SHARED) PRIVATE(i,k)
-      do k = 1, N_st_diag
+      !$OMP PARALLEL DO DEFAULT(SHARED) PRIVATE(i,k,l)
+      do k = 1, n_keep
         do i = 1, sze
           U(i,shift2+k) = (lambda(k) * U(i,shift2+k) - W(i,shift2+k)) / max(H_jj(i)-lambda(k), 1.d-2)
         enddo
+        residual_norm(k) = u_dot_u(U(1,shift2+k), sze)
         if(k <= N_st) then
           l = k
-          residual_norm(k) = u_dot_u(U(1,shift2+l), sze)
           to_print(1,k)    = lambda(l) 
           to_print(2,k)    = s2(l)
           to_print(3,k)    = residual_norm(l)
@@ -498,8 +513,11 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
 
       ! Check convergence
       if(iter > 1) then
-        converged = dabs(maxval(residual_norm(1:N_st))) < threshold_nonsym_davidson
-        ! with the filter, a complex state or a state of another spin is not accepted
+        ! both columns of a complex pair have to be converged
+        n_check = N_st
+        if (kind_y(N_st) == 1) n_check = N_st+1
+        converged = dabs(maxval(residual_norm(1:n_check))) < threshold_nonsym_davidson
+        ! with the filter, a state which is not real or has another spin is not accepted
         if (filter_s2) converged = converged .and. (n_ok >= N_st)
       endif   
       
@@ -525,27 +543,28 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
     ! Re-contract U and update W
     ! --------------------------------
 
-    call dgemm( 'N', 'N', sze, N_st_diag, shift2, 1.d0  &
+    call dgemm( 'N', 'N', sze, n_keep, shift2, 1.d0  &
               , W, size(W, 1), y, size(y, 1)            &
-              , 0.d0, u_in, size(u_in, 1) )
-    do k = 1, N_st_diag
+              , 0.d0, S_d, size(S_d, 1) )
+    do k = 1, n_keep
       do i = 1, sze
-        W(i,k) = u_in(i,k)
+        W(i,k) = S_d(i,k)
       enddo
     enddo
 
-    call dgemm( 'N', 'N', sze, N_st_diag, shift2, 1.d0 &
+    call dgemm( 'N', 'N', sze, n_keep, shift2, 1.d0 &
               , U, size(U, 1), y, size(y, 1)           &
-              , 0.d0, u_in, size(u_in, 1) )
-    do k = 1, N_st_diag
+              , 0.d0, S_d, size(S_d, 1) )
+    do k = 1, n_keep
       do i = 1, sze
-        U(i,k) = u_in(i,k)
+        U(i,k)    = S_d(i,k)
+        u_in(i,k) = S_d(i,k)
       enddo
     enddo
 
-    call ortho_qr(U, size(U, 1), sze, N_st_diag)
-    call ortho_qr(U, size(U, 1), sze, N_st_diag)
-    do j = 1, N_st_diag
+    call ortho_qr(U, size(U, 1), sze, n_keep)
+    call ortho_qr(U, size(U, 1), sze, n_keep)
+    do j = 1, n_keep
       k = 1
       do while( (k < sze) .and. (U(k,j) == 0.d0) )
         k = k+1
@@ -566,10 +585,10 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
     print *, '!!!!!!!!   WARNING  !!!!!!!!!'
     if (filter_s2) then
       print *, '  The Davidson diagonalization found', n_ok, 'real state(s) with S^2 close to', expected_s2
-      print *, '  and', N_st, 'are requested: the last state(s) have another spin or are complex.'
+      print *, '  and', N_st, 'are requested: the last state(s) have another spin or are not real.'
     else
       print *, '  The Davidson diagonalization found', n_ok, 'real state(s) among the', N_st, 'lowest ones:'
-      print *, '  the others belong to complex pairs, only the real part of the energy is given.'
+      print *, '  the others belong to complex or defective pairs. The energy is the real part of the eigenvalue.'
     endif
     print *, '  You should consider a larger n_states_diag or a larger CI space.'
     print *, ''
@@ -579,6 +598,10 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
     energies(k) = lambda(k)
     s2_out(k) = s2(k)
   enddo
+
+  n_guess = N_st
+  if (kind_y(N_st) == 1) n_guess = N_st+1
+
   write_buffer = '====='
   do i = 1, N_st
     write_buffer = trim(write_buffer)//' ================  ==========='
@@ -587,8 +610,8 @@ subroutine davidson_hs2_nonsym_b1space(u_in, H_jj, s2_out,energies, sze, N_st, N
   write(6,'(A)') ''
   call write_time(6)
 
-  deallocate(W)
-  deallocate(U, h, y, lambda, residual_norm, i_omax, kind_y)
+  deallocate(W, S)
+  deallocate(U, S_d, h, y, lambda, residual_norm, i_omax, kind_y, is_real)
 
   FREE nthreads_davidson
 
@@ -596,22 +619,25 @@ end subroutine davidson_general_ext_rout_nonsym_b1space
 
 ! ---
 
-subroutine ritz_right_vectors(n, ldh, h, y, lambda, kind_y)
+subroutine ritz_right_vectors(n, ldh, h, y, lambda, kind_y, is_real)
 
   BEGIN_DOC
   ! Right eigenvectors y of the real nonsymmetric matrix h, as n real unit
   ! columns, in increasing order of the real part of the eigenvalue, which is
   ! returned in lambda.
   !
-  ! kind_y(k) = 0 : real eigenvector.
+  ! kind_y(k) = 0 : eigenvector of a real eigenvalue (WI = 0).
   !
-  ! kind_y(k) = 1, 2 : first and second columns of a complex pair
-  ! (|Im| > 1.d-7, as in diag_nonsym_right). They are adjacent, and are an
-  ! orthonormal basis of the space spanned by the real and imaginary parts of the
-  ! eigenvector. This space is stable by h, but its vectors are not eigenvectors.
+  ! kind_y(k) = 1, 2 : first and second columns of a pair (any WI /= 0). They are
+  ! adjacent, and are an orthonormal basis of the space stable by h which is
+  ! spanned by the real and imaginary parts of the eigenvector. The columns
+  ! are in general not eigenvectors, so their residual is that of the pair.
   !
-  ! A pair with a smaller imaginary part is a degenerate real eigenvalue: its
-  ! columns are orthonormalized in the same way, with kind_y = 0.
+  ! is_real(k) : the column can be used as a real eigenvector. It is always true
+  ! if WI = 0. In a pair, it needs |WI| < 1.d-7 (as in diag_nonsym_right) and
+  ! |h y - lambda y|^2 < threshold_nonsym_davidson. For a degenerate real
+  ! eigenvalue, where WI is only noise, it is true for the two columns. If the pair
+  ! is close to a defective one (only one eigenvector), it is false for the second.
   END_DOC
 
   implicit none
@@ -619,10 +645,11 @@ subroutine ritz_right_vectors(n, ldh, h, y, lambda, kind_y)
   double precision, intent(in)  :: h(ldh,n)
   double precision, intent(out) :: y(ldh,n), lambda(n)
   integer, intent(out)          :: kind_y(n)
+  logical, intent(out)          :: is_real(n)
 
-  integer                       :: i, j, k, m, n_block
+  integer                       :: i, j, k, l, m, n_block, i_row
   integer, allocatable          :: first(:), iorder(:)
-  double precision              :: c
+  double precision              :: c, r
   double precision, allocatable :: A(:,:), WR(:), WI(:), VL(:,:), VR(:,:), key(:)
   double precision, external    :: u_dot_v, u_dot_u
 
@@ -655,37 +682,54 @@ subroutine ritz_right_vectors(n, ldh, h, y, lambda, kind_y)
     i = first(iorder(m))
 
     k = k + 1
-    lambda(k) = WR(i)
-    kind_y(k) = 0
+    lambda(k)  = WR(i)
+    kind_y(k)  = 0
+    is_real(k) = .True.
     call normalize(VR(1,i), n)
     do j = 1, n
       y(j,k) = VR(j,i)
     enddo
     if (WI(i) == 0.d0) cycle
 
-    k = k + 1
-    lambda(k) = WR(i)
-    kind_y(k) = 0
+    kind_y(k)   = 1
+    kind_y(k+1) = 2
+    lambda(k+1) = WR(i)
+
+    ! Second column: imaginary part, orthogonalized to the first column
     c = u_dot_v(VR(1,i), VR(1,i+1), n)
     do j = 1, n
-      VL(j,1) = VR(j,i+1) - c * VR(j,i)
+      y(j,k+1) = VR(j,i+1) - c * VR(j,i)
     enddo
-    if (u_dot_u(VL(1,1), n) > 1.d-28) then
-      call normalize(VL(1,1), n)
+    if (u_dot_u(y(1,k+1), n) > 1.d-14) then
+      call normalize(y(1,k+1), n)
+      ! remove what the normalization has amplified
+      c = u_dot_v(y(1,k), y(1,k+1), n)
       do j = 1, n
-        y(j,k) = VL(j,1)
+        y(j,k+1) = y(j,k+1) - c * y(j,k)
       enddo
+      call normalize(y(1,k+1), n)
     else
-      ! the two eigenvectors are the same
-      do j = 1, n
-        y(j,k) = VR(j,i)
+      ! The real and imaginary parts are parallel
+      call ritz_second_vector(n, ldh, h, WR(i), y(1,k), y(1,k+1))
+    endif
+
+    do l = k, k+1
+      ! r = |h y - lambda y|^2
+      r = 0.d0
+      do i_row = 1, n
+        c = -lambda(l) * y(i_row,l)
+        do j = 1, n
+          c = c + h(i_row,j) * y(j,l)
+        enddo
+        r = r + c*c
       enddo
-    endif
-    if (dabs(WI(i)) > 1.d-7) then
+      is_real(l) = (dabs(WI(i)) < 1.d-7) .and. (r < threshold_nonsym_davidson)
+    enddo
+
+    if (dabs(WI(i)) >= 1.d-7) then
       print *, ' Found a complex pair of eigenvalues: Re, |Im| =', WR(i), dabs(WI(i))
-      kind_y(k-1) = 1
-      kind_y(k)   = 2
     endif
+    k = k + 1
   enddo
 
   deallocate(A, WR, WI, VL, VR, key, first, iorder)
@@ -694,18 +738,85 @@ end
 
 ! ---
 
-subroutine ritz_order(n, ldh, n_st, n_keep, filter_s2, y, lambda, s2, kind_y, n_ok)
+subroutine ritz_second_vector(n, ldh, h, e, y1, y2)
 
   BEGIN_DOC
-  ! Reorders the output of ritz_right_vectors (y, lambda, s2, kind_y). The order
-  ! is kept inside each group, and the two columns of a complex pair stay adjacent.
+  ! y1 is a unit eigenvector of h, and e is a double eigenvalue. Returns the unit
+  ! vector y2, orthogonal to y1, such that the space (y1,y2) is stable by h:
+  ! P (h - e) P y2 = 0, with P = 1 - y1 y1^T.
   !
-  ! If filter_s2 is true, the real vectors with |s2 - expected_s2| < 0.6
-  ! (the criterion of davidson_diag_hjj_sjj) are put first. n_ok is their number.
-  ! Otherwise n_ok is the number of real vectors among the n_st first ones.
+  ! It is the right singular vector of the smallest singular value of
+  ! P (h - e) P + c y1 y1^T, where c is large to exclude y1.
+  END_DOC
+
+  implicit none
+  integer, intent(in)           :: n, ldh
+  double precision, intent(in)  :: h(ldh,n), e, y1(n)
+  double precision, intent(out) :: y2(n)
+
+  integer                       :: i, j
+  double precision              :: c, a11
+  double precision, allocatable :: A(:,:), U(:,:), D(:), Vt(:,:), a_l(:), a_r(:)
+  double precision, external    :: u_dot_v
+
+  allocate(A(n,n), U(n,n), D(n), Vt(n,n), a_l(n), a_r(n))
+
+  c = 1.d0
+  do j = 1, n
+    do i = 1, n
+      A(i,j) = h(i,j)
+      if (i == j) A(i,j) = A(i,j) - e
+      c = c + dabs(A(i,j))
+    enddo
+  enddo
+
+  ! a_l = y1^T A, a_r = A y1, a11 = y1^T A y1
+  a_r = 0.d0
+  do j = 1, n
+    a_l(j) = u_dot_v(y1, A(1,j), n)
+    do i = 1, n
+      a_r(i) = a_r(i) + A(i,j) * y1(j)
+    enddo
+  enddo
+  a11 = u_dot_v(y1, a_r, n)
+  do j = 1, n
+    do i = 1, n
+      A(i,j) = A(i,j) - y1(i)*a_l(j) - a_r(i)*y1(j) + (a11 + c)*y1(i)*y1(j)
+    enddo
+  enddo
+
+  call svd(A, n, U, n, D, Vt, n, n, n)
+
+  do i = 1, n
+    y2(i) = Vt(n,i)
+  enddo
+  c = u_dot_v(y1, y2, n)
+  do i = 1, n
+    y2(i) = y2(i) - c * y1(i)
+  enddo
+  call normalize(y2, n)
+
+  deallocate(A, U, D, Vt, a_l, a_r)
+
+end
+
+! ---
+
+subroutine ritz_order(n, ldh, n_st, n_diag, filter_s2, y, lambda, s2, kind_y, is_real, n_keep, n_ok)
+
+  BEGIN_DOC
+  ! Reorders the output of ritz_right_vectors (y, lambda, s2, kind_y, is_real). The
+  ! order is kept inside each group, and a pair is always moved as one block.
   !
-  ! The n_keep first vectors are used to restart: if a complex pair is cut there,
-  ! the next real vector is put before it.
+  ! If filter_s2 is true, the accepted vectors are put first: the real ones with
+  ! |s2 - expected_s2| < 0.6 (the criterion of davidson_diag_hjj_sjj). A pair
+  ! is put there if its first column is accepted.
+  !
+  ! n_ok is the number of accepted vectors among the n_st first ones. Without the
+  ! filter, all the real vectors are accepted.
+  !
+  ! n_keep is the number of vectors to keep: n_diag, or n_diag+1 if a pair starts
+  ! at n_diag. A pair is therefore never cut.
   !
   ! s2 is the one-sided value r^T S^2 r / r^T r: the left and right
   ! eigenvectors are computed by separate calls, so that l^T S^2 r / l^T r is
@@ -713,77 +824,67 @@ subroutine ritz_order(n, ldh, n_st, n_keep, filter_s2, y, lambda, s2, kind_y, n_
   END_DOC
 
   implicit none
-  integer, intent(in)             :: n, ldh, n_st, n_keep
+  integer, intent(in)             :: n, ldh, n_st, n_diag
   logical, intent(in)             :: filter_s2
   double precision, intent(inout) :: y(ldh,n), lambda(n), s2(n)
   integer, intent(inout)          :: kind_y(n)
-  integer, intent(out)            :: n_ok
+  logical, intent(inout)          :: is_real(n)
+  integer, intent(out)            :: n_keep, n_ok
 
-  integer                         :: i, k, m
+  integer                         :: i, k, m, i_group
   integer, allocatable            :: order(:), kind0(:)
-  logical, allocatable            :: ok(:)
+  logical, allocatable            :: ok(:), front(:), is_real0(:)
   double precision, allocatable   :: y0(:,:), lambda0(:), s20(:)
 
-  allocate(order(n), ok(n), kind0(n), y0(n,n), lambda0(n), s20(n))
+  allocate(order(n), ok(n), front(n), kind0(n), is_real0(n))
+  allocate(y0(n,n), lambda0(n), s20(n))
 
   do k = 1, n
-    ok(k) = filter_s2 .and. (kind_y(k) == 0) .and. (dabs(s2(k) - expected_s2) < 0.6d0)
+    ok(k) = is_real(k)
+    if (filter_s2) ok(k) = ok(k) .and. (dabs(s2(k) - expected_s2) < 0.6d0)
+    front(k) = ok(k) .or. (.not. filter_s2)
+    ! the second column of a pair follows the first one
+    if (kind_y(k) == 2) front(k) = front(k-1)
   enddo
+
   m = 0
-  do k = 1, n
-    if (ok(k)) then
-      m = m + 1
-      order(m) = k
-    endif
-  enddo
-  n_ok = m
-  do k = 1, n
-    if (.not. ok(k)) then
-      m = m + 1
-      order(m) = k
-    endif
+  do i_group = 1, 2
+    do k = 1, n
+      if (front(k) .eqv. (i_group == 1)) then
+        m = m + 1
+        order(m) = k
+      endif
+    enddo
   enddo
 
-  if ((n_keep > n_st) .and. (n_keep < n)) then
-    if (kind_y(order(n_keep)) == 1) then
-      do k = n_keep+2, n
-        if (kind_y(order(k)) == 0) then
-          m = order(k)
-          do i = k, n_keep+1, -1
-            order(i) = order(i-1)
-          enddo
-          order(n_keep) = m
-          exit
-        endif
-      enddo
-    endif
-  endif
-
   do k = 1, n
-    lambda0(k) = lambda(k)
-    s20(k)     = s2(k)
-    kind0(k)   = kind_y(k)
+    lambda0(k)  = lambda(k)
+    s20(k)      = s2(k)
+    kind0(k)    = kind_y(k)
+    is_real0(k) = is_real(k)
     do i = 1, n
       y0(i,k) = y(i,k)
     enddo
   enddo
   do k = 1, n
-    lambda(k) = lambda0(order(k))
-    s2(k)     = s20(order(k))
-    kind_y(k) = kind0(order(k))
+    lambda(k)  = lambda0(order(k))
+    s2(k)      = s20(order(k))
+    kind_y(k)  = kind0(order(k))
+    is_real(k) = is_real0(order(k))
     do i = 1, n
       y(i,k) = y0(i,order(k))
     enddo
   enddo
 
-  if (.not. filter_s2) then
-    n_ok = 0
-    do k = 1, n_st
-      if (kind_y(k) == 0) n_ok = n_ok + 1
-    enddo
-  endif
+  n_ok = 0
+  do k = 1, n_st
+    if (ok(order(k))) n_ok = n_ok + 1
+  enddo
 
-  deallocate(order, ok, kind0, y0, lambda0, s20)
+  n_keep = n_diag
+  if (kind_y(n_diag) == 1) n_keep = n_diag + 1
+
+  deallocate(order, ok, front, kind0, is_real0, y0, lambda0, s20)
 
 end
 
