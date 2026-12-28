@@ -810,7 +810,8 @@ Subroutines / functions
     beta masks): duplicates are removed keeping the smallest val,
     and the result is sorted by increasing val.
     The configurations are then expanded back into determinants with
-    configuration_to_dets, at most the original b%cur of them.
+    configuration_to_dets, retaining only whole configurations that fit
+    within the original b%cur.
 
     Needs:
 

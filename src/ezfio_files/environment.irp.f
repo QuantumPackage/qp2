@@ -1,7 +1,7 @@
 BEGIN_PROVIDER [ integer, nthreads_pt2 ]
  implicit none
  BEGIN_DOC
- ! Number of threads for Davidson
+ ! Number of threads for PT2
  END_DOC
  nthreads_pt2 = nproc
  character*(32) :: env
@@ -10,6 +10,10 @@ BEGIN_PROVIDER [ integer, nthreads_pt2 ]
    call lock_io()
    read(env,*) nthreads_pt2
    call unlock_io()
+   if (nthreads_pt2 < 0) then
+     write(6,'(A)') 'QP_NTHREADS_PT2 must be non-negative'
+     stop 1
+   endif
    call write_int(6,nthreads_pt2,'Target number of threads for PT2')
  endif
 END_PROVIDER

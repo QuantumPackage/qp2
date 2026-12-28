@@ -53,24 +53,27 @@ subroutine write_cipsi_json_full(pt2_data, pt2_data_err, history_length, rollbac
     endif
 
     nh = nh + 1
-    h_energy = [h_energy(1:nh-1), psi_energy_with_nucl_rep(1:n)]
-    h_s2 = [h_s2(1:nh-1), psi_s2(1:n)]
-    h_pt2 = [h_pt2(1:nh-1), pt2_data % variance(1:n) + pt2_data % pt2(1:n)]
-    h_pt2_err = [h_pt2_err(1:nh-1), sqrt(pt2_data_err % pt2(1:n)**2 + &
-        pt2_data_err % variance(1:n)**2)]
-    h_rpt2 = [h_rpt2(1:nh-1), pt2_data % rpt2(1:n)]
-    h_rpt2_err = [h_rpt2_err(1:nh-1), pt2_data_err % rpt2(1:n)]
-    h_plus = [h_plus(1:nh-1), pt2_data % variance(1:n)]
-    h_minus = [h_minus(1:nh-1), pt2_data % pt2(1:n)]
-    h_abs = [h_abs(1:nh-1), pt2_data % variance(1:n) - pt2_data % pt2(1:n)]
-    h_plus_err = [h_plus_err(1:nh-1), pt2_data_err % variance(1:n)]
-    h_minus_err = [h_minus_err(1:nh-1), pt2_data_err % pt2(1:n)]
-    h_abs_err = [h_abs_err(1:nh-1), sqrt(pt2_data_err % pt2(1:n)**2 + &
-        pt2_data_err % variance(1:n)**2)]
+    h_energy = [h_energy(1:(nh-1)*n), psi_energy_with_nucl_rep(1:n)]
+    h_s2 = [h_s2(1:(nh-1)*n), psi_s2(1:n)]
+    h_pt2 = [h_pt2(1:(nh-1)*n), &
+        pt2_data % variance(1:n) + pt2_data % pt2(1:n)]
+    h_pt2_err = [h_pt2_err(1:(nh-1)*n), &
+        sqrt(pt2_data_err % pt2(1:n)**2 + pt2_data_err % variance(1:n)**2)]
+    h_rpt2 = [h_rpt2(1:(nh-1)*n), pt2_data % rpt2(1:n)]
+    h_rpt2_err = [h_rpt2_err(1:(nh-1)*n), pt2_data_err % rpt2(1:n)]
+    h_plus = [h_plus(1:(nh-1)*n), pt2_data % variance(1:n)]
+    h_minus = [h_minus(1:(nh-1)*n), pt2_data % pt2(1:n)]
+    h_abs = [h_abs(1:(nh-1)*n), &
+        pt2_data % variance(1:n) - pt2_data % pt2(1:n)]
+    h_plus_err = [h_plus_err(1:(nh-1)*n), pt2_data_err % variance(1:n)]
+    h_minus_err = [h_minus_err(1:(nh-1)*n), pt2_data_err % pt2(1:n)]
+    h_abs_err = [h_abs_err(1:(nh-1)*n), &
+        sqrt(pt2_data_err % pt2(1:n)**2 + pt2_data_err % variance(1:n)**2)]
     if (N_iter > 0) then
-      h_extrapolated = [h_extrapolated(1:nh-1), extrapolated_energy(N_iter,1:n)]
+      h_extrapolated = [h_extrapolated(1:(nh-1)*n), &
+          extrapolated_energy(N_iter,1:n)]
     else
-      h_extrapolated = [h_extrapolated(1:nh-1), &
+      h_extrapolated = [h_extrapolated(1:(nh-1)*n), &
           psi_energy_with_nucl_rep(1:n) + pt2_data % rpt2(1:n)]
     endif
     h_samp = [h_samp(1:nh-1), pt2_data % samples]
@@ -127,19 +130,21 @@ subroutine write_cipsi_json_full(pt2_data, pt2_data_err, history_length, rollbac
       call json_add('/results/cipsi_tc/history/n_iter_max', N_iter_max)
     endif
     call json_add('/results/cipsi_tc/history/shape', (/ n, nh /))
-    call json_add('/results/cipsi_tc/history/energy', h_energy(1:nh))
-    call json_add('/results/cipsi_tc/history/s2', h_s2(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2', h_pt2(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_err', h_pt2_err(1:nh))
-    call json_add('/results/cipsi_tc/history/rpt2', h_rpt2(1:nh))
-    call json_add('/results/cipsi_tc/history/rpt2_err', h_rpt2_err(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_plus', h_plus(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_minus', h_minus(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_abs', h_abs(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_plus_err', h_plus_err(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_minus_err', h_minus_err(1:nh))
-    call json_add('/results/cipsi_tc/history/pt2_abs_err', h_abs_err(1:nh))
-    call json_add('/results/cipsi_tc/history/extrapolated_energy', h_extrapolated(1:nh))
+    call json_add('/results/cipsi_tc/history/energy', h_energy(1:nh*n))
+    call json_add('/results/cipsi_tc/history/s2', h_s2(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2', h_pt2(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_err', h_pt2_err(1:nh*n))
+    call json_add('/results/cipsi_tc/history/rpt2', h_rpt2(1:nh*n))
+    call json_add('/results/cipsi_tc/history/rpt2_err', h_rpt2_err(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_plus', h_plus(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_minus', h_minus(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_abs', h_abs(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_plus_err', h_plus_err(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_minus_err', &
+        h_minus_err(1:nh*n))
+    call json_add('/results/cipsi_tc/history/pt2_abs_err', h_abs_err(1:nh*n))
+    call json_add('/results/cipsi_tc/history/extrapolated_energy', &
+        h_extrapolated(1:nh*n))
     call json_add('/results/cipsi_tc/history/n_det', h_ndet(1:nh))
     if (s2_eig) call json_add('/results/cipsi_tc/history/n_cfg', h_ncfg(1:nh))
     call json_add('/results/cipsi_tc/history/pt2_windows', h_win(1:nh))

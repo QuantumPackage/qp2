@@ -2507,6 +2507,7 @@ Index of Subroutines/Functions
     * :c:func:`test_dav_dress`
     * :c:func:`test_ecp`
     * :c:func:`test_ecp_kernel`
+    * :c:func:`test_ecp_ylm`
     * :c:func:`test_f_hf_valence_ab`
     * :c:func:`test_f_ia_valence_ab`
     * :c:func:`test_f_ii_ia_aa_valence_ab`

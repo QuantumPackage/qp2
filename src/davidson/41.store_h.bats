@@ -54,6 +54,8 @@ doc = json.loads(files[-1].read_text())
 keywords = doc['input']['davidson_keywords']
 assert keywords['store_h_io'] == 0
 assert keywords['store_h_file'].endswith('store_h_case.fmtR')
+assert doc['run']['status'] == 'completed'
+assert doc['run'].get('stop_reason', '') == ''
 PY
   python3 - <<'PY'
 import json
@@ -129,6 +131,25 @@ PY
   printf '%s\n' "$output" > store_h_case_second.log
   [ "$status" -eq 0 ]
   grep -q 'invalid store header' store_h_case_second.log
+  grep -q 'store_h: wrote' store_h_case_second.log
+}
+
+@test "overflowing block count is ignored on initial load" {
+  setup_store_case
+  run qp run diagonalize_h
+  [ "$status" -eq 0 ]
+  [ -f store_h_case.fmtR ]
+  python3 - <<'PY'
+import struct
+with open('store_h_case.fmtR', 'r+b') as stream:
+    stream.seek(7 * 8)  # header slot 8: number of blocks
+    stream.write(struct.pack('<q', 1 << 62))
+PY
+  reset_store_case
+  run qp run diagonalize_h
+  printf '%s\n' "$output" > store_h_case_second.log
+  [ "$status" -eq 0 ]
+  grep -q 'block count overflow' store_h_case_second.log
   grep -q 'store_h: wrote' store_h_case_second.log
 }
 

@@ -360,7 +360,9 @@ module h_store_mod
   logical, save :: h_stream = .false.        ! streaming writer armed
   logical, save :: h_auto = .false.          ! store_h_file was empty
   logical, save :: h_replay_allowed = .false. ! current call may replay its file
+  logical, save :: h_attempt_published = .false. ! current attempt published
   character(len=PATH_LEN), save :: h_part_path = ''
+  logical, save :: h_part_active = .false.  ! current attempt owns a part path
   character(len=PATH_LEN), save :: h_part_base = ''
   character(len=PATH_LEN), save :: h_scratch_dir = ''
   integer, save :: f_win = WIN_DEF           ! reorder window, in blocks
@@ -464,7 +466,8 @@ contains
     integer(size_t), intent(in) :: N_det
     h_store_fingerprint_needed = h_kw_on .and. h_in_davidson .and. &
          .not. h_det_fp_set .and. .not. h_tier_fail .and. &
-         .not. h_writer_disabled .and. N_det > int(n_det_max_full, size_t)
+         .not. h_store_writer_disabled() .and. &
+         N_det > int(n_det_max_full, size_t)
   end function h_store_fingerprint_needed
 
   integer*8 function h_store_det_fingerprint(keys, nint, ndet, mo_num)
@@ -518,7 +521,8 @@ contains
     call h_store_read_config(file_kw, io_kw, ezfio_dir)
     if (h_state_i /= HS_STATE_IDLE) then
        ! Defensive: the previous exit was missed (should not happen --
-       ! the driver has a single exit point).
+       ! the driver has a single exit point).  Clean its artifacts first.
+       call h_store_cleanup_abort()
        call h_store_free_all()
     endif
     h_kw_on = store_h
@@ -531,15 +535,22 @@ contains
     h_det_fp_set = .false.
     h_generation = 0_8
     h_replay_allowed = .false.
+    h_attempt_published = .false.
+    h_part_active = .false.
     h_tier_fail = .false.
-    h_writer_fail = .false.
-    h_writer_disabled = .false.
+    call h_store_set_writer_fail(.false.)
+    call h_store_set_writer_disabled(.false.)
   end subroutine h_store_davidson_enter
 
-  subroutine h_store_davidson_exit()
+  subroutine h_store_davidson_exit(abort)
     ! Driver: right after the outer iteration loop's enddo, the
     ! single exit point of the call: free all store arrays +
     ! per-thread buffers, return the memory to the OS, reset.
+    ! The optional abort branch cleans artifacts without publishing success.
+    logical, optional, intent(in) :: abort
+    logical :: aborted
+    aborted = .false.
+    if (present(abort)) aborted = abort
     if (allocated(hbuf) .or. allocated(deg) .or. &
         allocated(hrowcount) .or. allocated(hsr_row_start) .or. &
         allocated(hsr_col) .or. allocated(wblk) .or. allocated(f_tab) .or. &
@@ -558,12 +569,18 @@ contains
     h_reject_live = .false.
     h_det_fp = 0_8
     h_det_fp_set = .false.
-    h_generation = 0_8
     h_replay_allowed = .false.
-    call h_store_cleanup_call()
+    if (aborted) then
+       call h_store_cleanup_abort()
+    else
+       call h_store_cleanup_call()
+    endif
+    h_generation = 0_8
+    h_attempt_published = .false.
+    h_part_active = .false.
     h_tier_fail = .false.
-    h_writer_fail = .false.
-    h_writer_disabled = .false.
+    call h_store_set_writer_fail(.false.)
+    call h_store_set_writer_disabled(.false.)
   end subroutine h_store_davidson_exit
 
   subroutine h_store_cleanup_call()
@@ -572,7 +589,7 @@ contains
     ! are kept, but are never reused across calls.  Disabled storage and
     ! tier failures preserve every file and temporary.
     if (.not. h_kw_on) return
-    if (h_tier_fail .or. h_writer_fail .or. h_writer_disabled) return
+    if (h_tier_fail .or. h_store_writer_stopped()) return
     if (len_trim(h_file_path) == 0) return
     if (len_trim(h_part_path) > 0) then
        call h_store_unlink_best(h_part_path)
@@ -586,6 +603,25 @@ contains
        call h_store_rm_dir(h_scratch_dir)
     endif
   end subroutine h_store_cleanup_call
+
+  subroutine h_store_cleanup_abort()
+    ! Abort policy: remove the current attempt's temporary and any default
+    ! file it published.  Explicit store_h_file paths are preserved
+    ! deliberately, as on a normal exit.  Replay is disabled for the next
+    ! attempt, so they cannot be mistaken for a current store.  Each abort
+    ! cleans its own generation immediately, preventing older part files
+    ! from accumulating across retries.
+    if (.not. h_kw_on) return
+    if (h_part_active .and. len_trim(h_part_path) > 0) then
+       call h_store_unlink_best(h_part_path)
+    endif
+    if (h_attempt_published .and. h_auto .and. len_trim(h_file_path) > 0) then
+       call h_store_unlink_best(h_file_path)
+    endif
+    call h_store_rm_dir(h_scratch_dir)
+    h_attempt_published = .false.
+    h_part_active = .false.
+  end subroutine h_store_cleanup_abort
 
   logical function h_store_maybe_begin(N_st, N_det, N_int, u_t, cholesky, &
        n_det_max_full, qp_max_mem, nthreads)
@@ -643,7 +679,7 @@ contains
     if (.not. h_kw_on) return
     if (.not. h_in_davidson) return
     if (h_tier_fail) return
-    if (h_writer_disabled) return
+    if (h_store_writer_disabled()) return
     if (h_state_i == HS_STATE_BUILDING) return
     if (N_det <= n_det_max_full) return
     if (h_state_i == HS_STATE_READY .and. &
@@ -671,11 +707,16 @@ contains
        endif
        call h_store_free_all()
        n_threads = max(1, nthreads)
-       cap_bytes = int(n_threads, 8)*(4_8*BUF_INIT*16_8) + &
-            int(max(2, n_threads), 8)*(int(BLK_ROWS, 8)*41_8 + 4_8*BUF_INIT*16_8) + &
-            int(BLK_REC, 8)*8_8*((N_det + int(BLK_ROWS, 8) - 1_8)/int(BLK_ROWS, 8))
+       if (.not. h_win_env) f_win = max(2, n_threads)
+       if (.not. h_store_streaming_cap(N_det, n_threads, f_win, cap_bytes)) then
+          write(6,'(A)') 'store_h: streaming allocation size overflow'
+          call h_store_set_writer_disabled(.true.)
+          call h_store_free_all()
+          return
+       endif
        if (.not. h_store_alloc_allowed(cap_bytes)) then
           write(6,'(A,I0,A)') 'store_h: initial streaming allocation exceeds memory budget: ', cap_bytes, ' bytes'
+          call h_store_set_writer_disabled(.true.)
           call h_store_free_all()
           return
        endif
@@ -689,12 +730,13 @@ contains
        endif
        if (ios /= 0) then
           write(6,'(A,I0)') 'store_h: streaming buffer allocation failed, ios=', ios
-          h_writer_disabled = .true.
+          call h_store_set_writer_disabled(.true.)
           call h_store_free_all()
           return
        endif
        call h_store_writer_arm(N_det, N_int, N_st, repr, nthreads, ierr_arm)
        if (ierr_arm /= 0) then
+          call h_store_set_writer_disabled(.true.)
           call h_store_free_all()
           return
        endif
@@ -781,7 +823,7 @@ contains
     if (ios == 0) allocate(hrowcount(N_det), hsr_diag_h(N_det), hsr_diag_s2(N_det), stat=ios)
     if (ios /= 0) then
        write(6,'(A,I0)') 'store_h: build buffer allocation failed, ios=', ios
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        call h_store_free_all()
        return
     endif
@@ -790,7 +832,7 @@ contains
     hsr_diag_s2 = 0.d0
     h_total_appended = 0_8
     h_diag_count = 0
-    h_overflow = .false.
+    call h_store_set_overflow(.false.)
     h_conn_acc = 0_8
     h_t_build = omp_get_wtime()
     h_state_i = HS_STATE_BUILDING
@@ -866,7 +908,7 @@ contains
        return
     endif
 
-    if (h_overflow) then
+    if (h_store_overflowed()) then
        write(6,'(A)') 'store_h: overflow (appended > nnz_est) - on-the-fly'
        call h_store_discard()
        return
@@ -968,7 +1010,7 @@ contains
     double precision, intent(in) :: val, sval
     integer :: t, e
 
-    if (h_overflow .or. h_writer_fail .or. h_writer_disabled) return
+    if (h_store_record_stopped()) return
     if (row == col) then
        write(6,'(A,I0)') 'store_h: ASSERT failed: row == col ', row
        stop 1
@@ -1009,7 +1051,7 @@ contains
     hrowcount(row) = hrowcount(row) + 1
     !$OMP ATOMIC
     h_total_appended = h_total_appended + 1_8
-    if (h_total_appended > nnz_est) h_overflow = .true.
+    call h_store_check_overflow()
   end subroutine h_store_add
 
   logical function h_store_buf_grow(t)
@@ -1023,17 +1065,17 @@ contains
     h_store_buf_grow = .false.
     c = hbuf(t)%count
     if (hbuf(t)%cap > huge(1)/2) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
-       h_overflow = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
+       call h_store_set_overflow(.true.)
        return
     endif
     ncap = 2*hbuf(t)%cap
     allocate(nrow(ncap), ncol(ncap), nval(ncap), nsval(ncap), stat=ios)
     if (ios /= 0) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
-       h_overflow = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
+       call h_store_set_overflow(.true.)
        return
     endif
     nrow(1:c) = hbuf(t)%row(1:c)
@@ -1067,7 +1109,7 @@ contains
        ! The diagonal is the last site the walk visits for a row: flush
        ! the row into its block here (writer side).  Once the optional
        ! writer has failed, recording is disabled but the walk continues.
-       if (h_writer_fail .or. h_writer_disabled) return
+       if (h_store_writer_stopped()) return
        call h_store_flush_row(omp_get_thread_num() + 1, row, h, s)
        return
     endif
@@ -1085,7 +1127,7 @@ contains
     integer, intent(in) :: N_st, ishift, istep
     integer(size_t), intent(in) :: sze, istart, iend
     double precision, intent(in) :: u_t(:,:)
-    double precision, intent(out) :: v_t(:,:), s_t(:,:)
+    double precision, intent(inout) :: v_t(:,:), s_t(:,:)
     integer :: c, l, n_rows
     integer(size_t) :: k_a
     integer*8 :: kk
@@ -1151,6 +1193,10 @@ contains
     h_hook_record = .false.
     h_hook_estimate = .false.
     call h_store_free_all()
+    ! This path deliberately preserves the current artifacts.  Clear the
+    ! ownership flags so a later cleanup cannot mistake them for a new attempt.
+    h_part_active = .false.
+    h_attempt_published = .false.
   end subroutine h_store_apply_abort
 
   subroutine h_store_discard()
@@ -1160,6 +1206,7 @@ contains
     h_state_i = HS_STATE_IDLE
     h_mode_i = HS_OFF
     h_hook_record = .false.
+    call h_store_cleanup_abort()
     call h_store_free_all()
   end subroutine h_store_discard
 
@@ -1187,7 +1234,7 @@ contains
     bytes_peak = 0_8
     h_total_appended = 0_8
     h_diag_count = 0
-    h_overflow = .false.
+    call h_store_set_overflow(.false.)
     h_conn_acc = 0_8
   end subroutine h_store_free_all
 
@@ -1342,11 +1389,207 @@ contains
     h_store_alloc_allowed = .true.
   end function h_store_alloc_allowed
 
+  logical function h_store_writer_failed()
+    ! Atomic snapshot of the sticky writer-failure flag.
+    logical :: value
+    !$OMP ATOMIC READ
+    value = h_writer_fail
+    h_store_writer_failed = value
+  end function h_store_writer_failed
+
+  logical function h_store_writer_disabled()
+    ! Atomic snapshot of the sticky writer-disabled flag.
+    logical :: value
+    !$OMP ATOMIC READ
+    value = h_writer_disabled
+    h_store_writer_disabled = value
+  end function h_store_writer_disabled
+
+  logical function h_store_writer_stopped()
+    ! Snapshot both writer flags without an unsynchronized read.
+    logical :: fail, disabled
+    !$OMP ATOMIC READ
+    fail = h_writer_fail
+    !$OMP ATOMIC READ
+    disabled = h_writer_disabled
+    h_store_writer_stopped = fail .or. disabled
+  end function h_store_writer_stopped
+
+  logical function h_store_record_stopped()
+    ! Recording stops for any sticky overflow or writer failure.
+    logical :: overflow
+    h_store_record_stopped = h_store_writer_stopped()
+    !$OMP ATOMIC READ
+    overflow = h_overflow
+    h_store_record_stopped = h_store_record_stopped .or. overflow
+  end function h_store_record_stopped
+
+  logical function h_store_overflowed()
+    logical :: value
+    !$OMP ATOMIC READ
+    value = h_overflow
+    h_store_overflowed = value
+  end function h_store_overflowed
+
+  subroutine h_store_set_writer_fail(value)
+    logical, intent(in) :: value
+    !$OMP ATOMIC WRITE
+    h_writer_fail = value
+  end subroutine h_store_set_writer_fail
+
+  subroutine h_store_set_writer_disabled(value)
+    logical, intent(in) :: value
+    !$OMP ATOMIC WRITE
+    h_writer_disabled = value
+  end subroutine h_store_set_writer_disabled
+
+  subroutine h_store_set_overflow(value)
+    logical, intent(in) :: value
+    !$OMP ATOMIC WRITE
+    h_overflow = value
+  end subroutine h_store_set_overflow
+
+  subroutine h_store_check_overflow()
+    ! The counter is incremented atomically; read it atomically before
+    ! publishing the sticky overflow flag.
+    integer*8 :: total
+    !$OMP ATOMIC READ
+    total = h_total_appended
+    if (total > nnz_est) call h_store_set_overflow(.true.)
+  end subroutine h_store_check_overflow
+
+  logical function h_store_checked_add_bytes(a, b, result)
+    ! Checked nonnegative int64 addition for allocation sizes.
+    integer*8, intent(in) :: a, b
+    integer*8, intent(out) :: result
+    h_store_checked_add_bytes = .false.
+    if (a < 0_8 .or. b < 0_8) return
+    if (a > huge(1_8) - b) return
+    result = a + b
+    h_store_checked_add_bytes = .true.
+  end function h_store_checked_add_bytes
+
+  logical function h_store_checked_mul_bytes(a, b, result)
+    ! Checked nonnegative int64 multiplication for allocation sizes.
+    integer*8, intent(in) :: a, b
+    integer*8, intent(out) :: result
+    h_store_checked_mul_bytes = .false.
+    if (a < 0_8 .or. b < 0_8) return
+    if (a /= 0_8) then
+       if (b > huge(1_8)/a) return
+    endif
+    result = a * b
+    h_store_checked_mul_bytes = .true.
+  end function h_store_checked_mul_bytes
+
+  logical function h_store_tier_request(nm, decode_max, need)
+    ! Checked size of the replay tier's retained buffers.  The header
+    ! validator fixes nm to BLK_ROWS; the explicit bound also keeps the
+    ! alignment arithmetic itself in range for direct callers.
+    integer*8, intent(in) :: nm, decode_max
+    integer*8, intent(out) :: need
+    integer*8 :: term, next, decode
+    h_store_tier_request = .false.
+    need = 0_8
+    if (nm < 1_8 .or. decode_max < 1_8) return
+    if (nm > (huge(1_8)-DIRECT_ALIGN+1_8)/8_8) return
+
+    if (.not. h_store_checked_mul_bytes(4_8, h_store_al(8_8*nm), term)) return
+    if (.not. h_store_checked_add_bytes(need, term, next)) return
+    need = next
+    if (.not. h_store_checked_mul_bytes(2_8, h_store_al(4_8*nm), term)) return
+    if (.not. h_store_checked_add_bytes(need, term, next)) return
+    need = next
+    if (.not. h_store_checked_add_bytes(need, h_store_al(nm), next)) return
+    need = next
+    if (.not. h_store_checked_add_bytes(need, &
+         max(f_max_c, DIRECT_ALIGN), next)) return
+    need = next
+    if (.not. h_store_checked_add_bytes(need, &
+         max(f_max_v, DIRECT_ALIGN), next)) return
+    need = next
+    if (.not. h_store_checked_mul_bytes(2_8, &
+         max(f_max_s2, DIRECT_ALIGN), term)) return
+    if (.not. h_store_checked_add_bytes(need, term, next)) return
+    need = next
+
+    if (.not. h_store_checked_mul_bytes(int(h_replay_threads, 8), &
+         decode_max, decode)) return
+    if (.not. h_store_checked_mul_bytes(decode, 20_8, term)) return
+    if (.not. h_store_checked_add_bytes(need, term, next)) return
+    need = next
+    h_store_tier_request = .true.
+  end function h_store_tier_request
+
+  logical function h_store_streaming_cap(N_det, n_threads, window, cap_bytes)
+    ! Compute the pre-arm streaming estimate without default-integer
+    ! overflow.  The thread-based buffer reserve is unchanged; only fixed
+    ! per-row slot storage scales with the actual window.  Dynamic payload
+    ! growth remains a separate charge, as in the original budget protocol.
+    integer(size_t), intent(in) :: N_det
+    integer, intent(in) :: n_threads, window
+    integer*8, intent(out) :: cap_bytes
+    integer*8 :: nblocks_plus, nblocks
+    integer*8 :: buf_total, slot_total, win_total, table_total
+    integer*8 :: term, total, next_total
+
+    h_store_streaming_cap = .false.
+    cap_bytes = 0_8
+    if (N_det < 1 .or. n_threads < 1 .or. window < 1) return
+    if (.not. h_store_checked_add_bytes(int(N_det, 8), &
+         int(BLK_ROWS - 1, 8), nblocks_plus)) return
+    nblocks = nblocks_plus/int(BLK_ROWS, 8)
+
+    term = 4_8*int(BUF_INIT, 8)*16_8
+    if (.not. h_store_checked_mul_bytes(int(n_threads, 8), term, &
+         buf_total)) return
+    if (.not. h_store_checked_mul_bytes(int(max(2, n_threads), 8), term, &
+         slot_total)) return
+    term = int(BLK_ROWS, 8)*41_8
+    if (.not. h_store_checked_mul_bytes(int(window, 8), term, &
+         win_total)) return
+    if (.not. h_store_checked_mul_bytes(int(BLK_REC, 8)*8_8, nblocks, &
+         table_total)) return
+
+    total = buf_total
+    if (.not. h_store_checked_add_bytes(total, slot_total, next_total)) &
+         return
+    total = next_total
+    if (.not. h_store_checked_add_bytes(total, win_total, next_total)) &
+         return
+    total = next_total
+    if (.not. h_store_checked_add_bytes(total, table_total, next_total)) &
+         return
+    cap_bytes = next_total
+    h_store_streaming_cap = .true.
+  end function h_store_streaming_cap
+
+  logical function h_store_loader_request(nblocks, request_bytes)
+    ! Bytes retained by the loader's block table and two prefix arrays.
+    ! The guard also protects the header validator's table-size product.
+    integer*8, intent(in) :: nblocks
+    integer*8, intent(out) :: request_bytes
+    integer*8 :: table_bytes, prefix_bytes
+
+    h_store_loader_request = .false.
+    request_bytes = 0_8
+    if (nblocks < 0_8) return
+    if (nblocks > (huge(1_8) - 16_8*int(BLK_ROWS, 8))/ &
+         (int(BLK_REC, 8)*8_8)) return
+    if (.not. h_store_checked_mul_bytes(int(BLK_REC, 8)*8_8, &
+         nblocks, table_bytes)) return
+    if (.not. h_store_checked_mul_bytes(16_8, int(BLK_ROWS, 8), &
+         prefix_bytes)) return
+    if (.not. h_store_checked_add_bytes(table_bytes, prefix_bytes, &
+         request_bytes)) return
+    h_store_loader_request = .true.
+  end function h_store_loader_request
+
   subroutine h_store_io_fail(what, ios)
     character(len=*), intent(in) :: what
     integer, intent(in) :: ios
-    h_writer_fail = .true.
-    h_writer_disabled = .true.
+    call h_store_set_writer_fail(.true.)
+    call h_store_set_writer_disabled(.true.)
     write(6,'(A,A,A,I0)') 'store_h: write failed on section ', what, &
          ' iostat=', ios
   end subroutine h_store_io_fail
@@ -1390,11 +1633,11 @@ contains
     integer :: i, ios
     character(len=PATH_LEN) :: temp_path
     ierr = 0
-    if (h_writer_disabled) then
+    if (h_store_writer_disabled()) then
        ierr = 1
        return
     endif
-    h_writer_fail = .false.
+    call h_store_set_writer_fail(.false.)
     nd = int(N_det, 8)
     if (nd > N_DET_INDEX_MAX) then
        write(6,'(A,I0,A,I0,A)') 'store_h: refusing N_det = ', nd, &
@@ -1415,7 +1658,7 @@ contains
     f_nblocks = nblk
     allocate(f_tab(BLK_REC*nblk), stat=ios)
     if (ios /= 0) then
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        ierr = 1
        return
     endif
@@ -1442,7 +1685,7 @@ contains
     endif
     allocate(wblk(f_win), stat=ios)
     if (ios /= 0) then
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        ierr = 1
        return
     endif
@@ -1460,8 +1703,8 @@ contains
     ! directory and is renamed only when the header and block table are
     ! complete, so a killed run leaves no partially published file.
     call h_store_make_dir(h_scratch_dir)
-    if (h_writer_fail) then
-       h_writer_disabled = .true.
+    if (h_store_writer_failed()) then
+       call h_store_set_writer_disabled(.true.)
        ierr = 2
        return
     endif
@@ -1473,13 +1716,14 @@ contains
          form='unformatted', status='new', action='write', iostat=ios)
     if (ios /= 0) then
        write(6,'(A,A)') 'store_h: cannot open for write ', trim(h_part_path)
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        ierr = 2
        return
     endif
     write(6,'(A,A,A,A)') 'store_h: writer scratch ', trim(h_scratch_dir), &
          ' part file ', trim(h_part_path)
     w_unit_open = .true.
+    h_part_active = .true.
     h_stream = .true.
   end subroutine h_store_writer_arm
 
@@ -1534,8 +1778,8 @@ contains
        if (ios == 0) allocate(wblk(slot)%Lrow(BLK_ROWS), stat=ios)
        if (ios == 0) allocate(wblk(slot)%dh(BLK_ROWS), wblk(slot)%ds(BLK_ROWS), stat=ios)
        if (ios /= 0) then
-          h_writer_fail = .true.
-          h_writer_disabled = .true.
+          call h_store_set_writer_fail(.true.)
+          call h_store_set_writer_disabled(.true.)
           return
        endif
     endif
@@ -1605,13 +1849,13 @@ contains
        if (slot == 0) then
           write(6,'(A,I0,A,I0,A)') 'store_h: reorder window full (', f_win, &
                ' blocks) at row ', row, ' -- optional store disabled'
-          h_writer_fail = .true.
-          h_writer_disabled = .true.
+          call h_store_set_writer_fail(.true.)
+          call h_store_set_writer_disabled(.true.)
        else
           call h_store_slot_open(slot, int(b))
        endif
     endif
-    if (h_writer_fail) then
+    if (h_store_writer_failed()) then
        ok = .false.
        return
     endif
@@ -1643,7 +1887,7 @@ contains
     endif
     base = wblk(slot)%ncols
     call h_store_grow_cols(slot, base + lowB + highB)
-    if (h_writer_fail) then
+    if (h_store_writer_failed()) then
        ok = .false.
        return
     endif
@@ -1687,7 +1931,7 @@ contains
     wblk(slot)%ncols = base + lowB + highB
     voff = wblk(slot)%nvals
     call h_store_grow_vals(slot, voff + d)
-    if (h_writer_fail) then
+    if (h_store_writer_failed()) then
        ok = .false.
        return
     endif
@@ -1701,7 +1945,7 @@ contains
     enddo
     soff = wblk(slot)%ns2
     call h_store_grow_s2(slot, soff + nsv)
-    if (h_writer_fail) then
+    if (h_store_writer_failed()) then
        ok = .false.
        return
     endif
@@ -1805,14 +2049,14 @@ contains
     if (n <= c) return
     cap = max(2_8*c, h_store_al(n))
     if (.not. h_store_alloc_allowed(cap)) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        return
     endif
     allocate(nc(1:cap), stat=ios)
     if (ios /= 0) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        return
     endif
     if (c > 0_8) nc(1:c) = wblk(slot)%cols
@@ -1834,14 +2078,14 @@ contains
     if (n <= c) return
     cap = max(2_8*c, h_store_al(8_8*n)/8_8)
     if (.not. h_store_alloc_allowed(8_8*cap)) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        return
     endif
     allocate(nv(1:cap), stat=ios)
     if (ios /= 0) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        return
     endif
     if (c > 0_8) nv(1:c) = wblk(slot)%vals
@@ -1864,14 +2108,14 @@ contains
     if (n <= c) return
     cap = max(2_8*c, h_store_al(4_8*n)/4_8)
     if (.not. h_store_alloc_allowed(8_8*cap + 4_8*cap)) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        return
     endif
     allocate(nc(1:cap), nv(1:cap), stat=ios)
     if (ios /= 0) then
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        return
     endif
     if (c > 0_8) then
@@ -1956,7 +2200,7 @@ contains
           if (ios == 0) write(w_unit, pos=base + o_s2v + 1_8, iostat=ios) wblk(slot)%s2v(1:ns2)
           if (ios /= 0) call h_store_io_fail('s2_val', ios)
        endif
-        if (h_writer_fail) then
+        if (h_store_writer_failed()) then
            w_cur_off = base
            f_tab(i + 1_8:i + 8_8) = 0_8
         else
@@ -1984,7 +2228,7 @@ contains
     integer :: ios, i, pend
     integer(c_int8_t) :: z(1)
     ok = .false.
-    if (h_writer_fail .or. h_writer_disabled) then
+    if (h_store_writer_stopped()) then
        if (w_unit_open) then
           close(w_unit, iostat=ios)
           w_unit = -1
@@ -1992,7 +2236,7 @@ contains
           if (ios /= 0) call h_store_io_fail('close', ios)
        endif
        h_stream = .false.
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        call h_store_unlink_best(h_part_path)
        return
     endif
@@ -2009,7 +2253,7 @@ contains
           w_unit_open = .false.
        endif
        h_stream = .false.
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        call h_store_unlink_best(h_part_path)
        return
     endif
@@ -2022,7 +2266,7 @@ contains
           w_unit_open = .false.
        endif
        h_stream = .false.
-       h_writer_disabled = .true.
+       call h_store_set_writer_disabled(.true.)
        call h_store_unlink_best(h_part_path)
        return
     endif
@@ -2049,8 +2293,8 @@ contains
        w_unit_open = .false.
        if (ios /= 0) call h_store_io_fail('close', ios)
     endif
-    if (h_writer_fail) then
-       h_writer_disabled = .true.
+    if (h_store_writer_failed()) then
+       call h_store_set_writer_disabled(.true.)
        h_stream = .false.
        call h_store_unlink_best(h_part_path)
        return
@@ -2058,8 +2302,8 @@ contains
     inquire(file=trim(h_part_path), size=fsize)
     if (fsize /= total) then
        write(6,'(A,I0,A,I0,A)') 'store_h: temporary size ', fsize, ' /= ', total, ' -- abandoning store'
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        h_stream = .false.
        call h_store_unlink_best(h_part_path)
        return
@@ -2068,8 +2312,8 @@ contains
          form='unformatted', status='old', action='readwrite', iostat=ios)
     if (ios /= 0) then
        write(6,'(A,A)') 'store_h: cannot reopen temporary store ', trim(h_part_path)
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        h_stream = .false.
        call h_store_unlink_best(h_part_path)
        return
@@ -2080,8 +2324,8 @@ contains
        close(w_unit, iostat=ios)
        w_unit = -1
        w_unit_open = .false.
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        h_stream = .false.
        call h_store_unlink_best(h_part_path)
        return
@@ -2118,17 +2362,18 @@ contains
        if (ios /= 0) call h_store_io_fail('close', ios)
     endif
     h_stream = .false.
-    if (h_writer_fail) then
+    if (h_store_writer_failed()) then
        call h_store_unlink_best(h_part_path)
        return
     endif
     call h_store_rename(h_part_path, h_file_path)
-    if (h_writer_fail) then
-       h_writer_disabled = .true.
+    if (h_store_writer_failed()) then
+       call h_store_set_writer_disabled(.true.)
        call h_store_unlink_best(h_part_path)
        return
     endif
     h_replay_allowed = .true.
+    h_attempt_published = .true.
     write(6,'(A,A,A,I0,A,I0,A,I0)') 'store_h: wrote ', trim(h_file_path), &
          ' blocks=', f_nblocks, ' nnz=', w_nnz, ' bytes=', total
     write(6,'(A,F10.3,A,I0,A,I0)') 'store_h: writer retained slot high-water = ', &
@@ -2148,13 +2393,14 @@ contains
     ! particular, nblocks must cover exactly N_det rows; a small nblocks
     ! value must never turn into a small allocation and a partial replay.
     integer*8, intent(in) :: actual_bytes
-    integer*8 :: expected_blocks
+    integer*8 :: expected_blocks, request_bytes
 
     h_store_validate_header = .false.
     if (actual_bytes < 256_8) return
     if (actual_bytes > huge(1_8)/2_8) return
     if (f_ndet <= 0_8 .or. f_ndet > N_DET_INDEX_MAX) return
     if (f_blk_rows /= int(BLK_ROWS, 8)) return
+    if (.not. h_store_loader_request(f_nblocks, request_bytes)) return
     expected_blocks = (f_ndet + int(BLK_ROWS, 8) - 1_8)/int(BLK_ROWS, 8)
     if (f_nblocks /= expected_blocks .or. f_nblocks < 1_8) return
     if (f_len_btab /= int(BLK_REC, 8)*8_8*f_nblocks) return
@@ -2194,8 +2440,8 @@ contains
     if (.not. h_store_validate_header(actual_bytes)) return
     if (.not. h_store_alloc_allowed(32_8*f_nblocks)) then
        if (writing) then
-          h_writer_fail = .true.
-          h_writer_disabled = .true.
+          call h_store_set_writer_fail(.true.)
+          call h_store_set_writer_disabled(.true.)
        else
           h_tier_fail = .true.
        endif
@@ -2205,8 +2451,8 @@ contains
          tmp_base(f_nblocks), tmp_span(f_nblocks), stat=ios)
     if (ios /= 0) then
        if (writing) then
-          h_writer_fail = .true.
-          h_writer_disabled = .true.
+          call h_store_set_writer_fail(.true.)
+          call h_store_set_writer_disabled(.true.)
        else
           h_tier_fail = .true.
        endif
@@ -2318,8 +2564,8 @@ contains
           if (ios == 0) read(unit, pos=base + o_rl + 1_8, iostat=ios) rlen(1:int(rows, 4))
           if (ios /= 0) then
              if (writing) then
-                h_writer_fail = .true.
-                h_writer_disabled = .true.
+                call h_store_set_writer_fail(.true.)
+                call h_store_set_writer_disabled(.true.)
              else if (h_replay_allowed) then
                 h_tier_fail = .true.
              endif
@@ -2409,7 +2655,7 @@ contains
     integer*8 :: hdr(HDR_I64), magic1_i, magic_i, magic2_i
     character(len=8) :: magic, magic1, magic2
     integer :: u, ios, ierr
-    integer*8 :: fsize
+    integer*8 :: fsize, request_bytes
     integer(c_int) :: rc, g_fd
     double precision :: t0, t1
 
@@ -2525,17 +2771,35 @@ contains
     f_max_c = hdr(14)
     f_max_v = hdr(15)
     f_max_s2 = hdr(16)
+    if (.not. h_store_loader_request(f_nblocks, request_bytes)) then
+       write(6,'(A)') 'store_h: invalid store header -- block count overflow'
+       if (h_replay_allowed) h_tier_fail = .true.
+       close(u)
+       call h_store_free_tiers()
+       return
+    endif
     if (.not. h_store_validate_header(fsize)) then
        write(6,'(A)') 'store_h: invalid store header -- file ignored'
        if (h_replay_allowed) h_tier_fail = .true.
        close(u)
        return
     endif
-    allocate(f_tab(BLK_REC*f_nblocks), f_voff(BLK_ROWS), f_soff(BLK_ROWS), stat=ios)
+    if (.not. h_store_alloc_allowed(request_bytes)) then
+       write(6,'(A,I0,A)') &
+            'store_h: loader allocation exceeds memory budget: ', &
+            request_bytes, ' bytes'
+       h_tier_fail = .true.
+       close(u)
+       call h_store_free_tiers()
+       return
+    endif
+    allocate(f_tab(int(BLK_REC, 8)*f_nblocks), f_voff(BLK_ROWS), &
+         f_soff(BLK_ROWS), stat=ios)
     if (ios /= 0) then
        write(6,'(A,I0)') 'store_h: block table allocation failed, ios=', ios
        h_tier_fail = .true.
        close(u)
+       call h_store_free_tiers()
        return
     endif
     read(u, pos=f_off_btab + 1_8, iostat=ios) f_tab
@@ -2543,12 +2807,14 @@ contains
        write(6,'(A)') 'store_h: block table read failed'
        if (h_replay_allowed) h_tier_fail = .true.
        close(u)
+       call h_store_free_tiers()
        return
     endif
     if (.not. h_store_validate_geometry(f_total_bytes, fsize, u)) then
        write(6,'(A)') 'store_h: invalid block geometry -- file ignored'
        if (h_replay_allowed) h_tier_fail = .true.
        close(u)
+       call h_store_free_tiers()
        return
     endif
     close(u)
@@ -2694,10 +2960,11 @@ contains
     ierr = 0
     nm = max(f_blk_rows, 1_8)
     decode_max = max(1_8, f_max_v/8_8)
-    need = 4_8*h_store_al(8_8*nm) + 2_8*h_store_al(4_8*nm) + h_store_al(nm) + &
-         max(f_max_c, DIRECT_ALIGN) + max(f_max_v, DIRECT_ALIGN) + &
-         2_8*max(f_max_s2, DIRECT_ALIGN) + &
-         int(h_replay_threads, 8)*decode_max*20_8
+    if (.not. h_store_tier_request(nm, decode_max, need)) then
+       write(6,'(A)') 'store_h: replay allocation size overflow'
+       ierr = 12
+       return
+    endif
     if (.not. h_store_alloc_allowed(need)) then
        ierr = 12
        write(6,'(A,I0,A)') 'store_h: replay allocation exceeds memory budget: ', need, ' bytes'
@@ -2834,7 +3101,7 @@ contains
     integer, allocatable :: col_s(:,:)
     double precision, allocatable :: val_s(:,:), sval_s(:,:)
     integer*8 :: b, nb, r0, r1, lo, hi, r, kr, d, voff, soff, k
-    integer*8 :: rstart, istep8, decode_bytes
+    integer*8 :: rstart, istep8, decode_bytes, decode_next
     integer :: L, s2q, dmax, ios, t
     logical :: tier_failed
 
@@ -2862,7 +3129,19 @@ contains
           f_voff(k + 1_8) = f_voff(k) + int(dg(k), 8)
           f_soff(k + 1_8) = f_soff(k) + int(s2n(k), 8)
        enddo
-       decode_bytes = int(h_replay_threads, 8)*int(max(dmax, 1), 8)*20_8
+       if (.not. h_store_checked_mul_bytes(int(h_replay_threads, 8), &
+            int(max(dmax, 1), 8), decode_bytes)) then
+          write(6,'(A)') 'store_h: replay decode allocation size overflow'
+          h_tier_fail = .true.
+          return
+       endif
+       if (.not. h_store_checked_mul_bytes(decode_bytes, 20_8, &
+            decode_next)) then
+          write(6,'(A)') 'store_h: replay decode allocation size overflow'
+          h_tier_fail = .true.
+          return
+       endif
+       decode_bytes = decode_next
        if (.not. h_store_alloc_allowed(decode_bytes)) then
           write(6,'(A,I0,A)') 'store_h: replay decode allocation exceeds memory budget: ', &
                decode_bytes, ' bytes'
@@ -2985,7 +3264,7 @@ contains
     n = len_trim(d)
     if (n == 0) return
     if (n > PATH_LEN) then
-       h_writer_fail = .true.
+       call h_store_set_writer_fail(.true.)
        write(6,'(A,A)') 'store_h: scratch path too long: ', trim(d)
        return
     endif
@@ -2996,7 +3275,7 @@ contains
           if (rc /= 0) then
              e = h_store_errno()
              if (e /= EEXIST) then
-                h_writer_fail = .true.
+                call h_store_set_writer_fail(.true.)
                 write(6,'(A,A,A,I0)') 'store_h: cannot create scratch ', &
                      trim(p(1:i-1)), ' errno=', e
                 return
@@ -3009,7 +3288,7 @@ contains
        if (rc /= 0) then
           e = h_store_errno()
           if (e /= EEXIST) then
-             h_writer_fail = .true.
+             call h_store_set_writer_fail(.true.)
              write(6,'(A,A,A,I0)') 'store_h: cannot create scratch ', &
                   trim(p), ' errno=', e
           endif
@@ -3037,8 +3316,8 @@ contains
     rc = c_rename(trim(from)//c_null_char, trim(to)//c_null_char)
     if (rc /= 0) then
        e = h_store_errno()
-       h_writer_fail = .true.
-       h_writer_disabled = .true.
+       call h_store_set_writer_fail(.true.)
+       call h_store_set_writer_disabled(.true.)
        write(6,'(A,A,A,A,A,I0)') 'store_h: rename ', trim(from), &
             ' -> ', trim(to), ' failed errno=', e
     endif

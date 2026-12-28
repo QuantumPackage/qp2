@@ -80,6 +80,7 @@ subroutine omp_selection(N_in, pt2_data)
   use pt2_stats_mod
   use c_functions, only: qp_epoch_c
   implicit none
+  integer*8, external :: qp_mem_budget
   BEGIN_DOC
   ! Performs the deterministic determinant selection.
   !
@@ -102,6 +103,7 @@ subroutine omp_selection(N_in, pt2_data)
   type(pt2_type), allocatable    :: pt2_sub(:,:)
   double precision               :: f(N_states), mem
   double precision               :: time0, time1
+  integer*8                      :: nh_budget_bytes
   integer(size_t)                :: gend
   integer                        :: kstart, maxF
 
@@ -110,7 +112,7 @@ subroutine omp_selection(N_in, pt2_data)
   pt2_data % samples = 0.d0
 
   N = max(N_in, int(1, size_t))
-  N = min(N, int((elec_alpha_num * (mo_num-elec_alpha_num))**2, size_t))
+  N = min(N, selection_cap(mo_num, elec_alpha_num))
 
   ! Every provider that select_connected (and its callees) PROVIDEs
   ! must be built HERE, before the parallel regions.  The list is the
@@ -121,7 +123,7 @@ subroutine omp_selection(N_in, pt2_data)
   ! statements in its body).
   ! Task 3: read QP_PT2_STATS once (latched; a no-op when unset).
   call pt2_stats_init()
-  PROVIDE pt2_e0_denominator nproc
+  PROVIDE pt2_e0_denominator nproc qp_max_mem
   PROVIDE psi_bilinear_matrix_columns_loc psi_det_alpha_unique psi_det_beta_unique
   PROVIDE psi_bilinear_matrix_rows psi_det_sorted_order psi_bilinear_matrix_order
   PROVIDE psi_bilinear_matrix_transp_rows_loc psi_bilinear_matrix_transp_columns
@@ -204,7 +206,8 @@ subroutine omp_selection(N_in, pt2_data)
 
   ! Task 2b: neighbourhood cache phase entry (serial, once per
   ! call).  nproc_target (the team size) was computed above.
-  call nh_phase_begin(nproc_target, neighbourhood_cache)
+  nh_budget_bytes = qp_mem_budget(int(qp_max_mem,8) * 1073741824_8)
+  call nh_phase_begin(nproc_target, neighbourhood_cache, nh_budget_bytes)
 
   ! Task 3: phase wall time around the window loop.
   call wall_time(time0)
@@ -302,7 +305,6 @@ subroutine omp_selection(N_in, pt2_data)
     pt2_data % variance(k) = pt2_data % variance(k) * f(k)
     do l=1,N_states
       pt2_data % overlap(k,l) = pt2_data % overlap(k,l) * dsqrt(f(k)*f(l))
-      pt2_data % overlap(l,k) = pt2_data % overlap(l,k) * dsqrt(f(k)*f(l))
     enddo
 
     pt2_data % rpt2(k) =  &
