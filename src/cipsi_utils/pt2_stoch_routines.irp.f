@@ -170,6 +170,10 @@ subroutine ZMQ_pt2(E, pt2_data, pt2_data_err, relative_error, N_in)
     PROVIDE psi_configuration_hii det_to_configuration
   endif
 
+  ! Standard CIPSI can change N_det between iterations.  Finalize the
+  ! generator count and its PT2 dependents before choosing the path.
+  PROVIDE N_det_generators pt2_N_teeth pt2_F
+
   if (N_det <= max(4,N_states) .or. pt2_N_teeth < 2) then
     call ZMQ_selection(N_in, pt2_data)
   else
