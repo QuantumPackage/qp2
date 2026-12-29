@@ -35,6 +35,35 @@ Programs
 Subroutines / functions
 -----------------------
 
+.. c:function:: void abort_cc_open_shell_not_implemented(void)
+
+
+    File : :file:`ccsd.irp.f`
+
+    .. code:: fortran
+
+        subroutine abort_cc_open_shell_not_implemented(method)
+
+
+    Aborts for a spin-restricted spatial-orbital CCSD variant whose
+    driver is not implemented yet. It never falls through to another
+    method.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_sr_space`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`abort`
+
+
 .. c:function:: void binary_search(void)
 
 
@@ -114,6 +143,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
 
 .. c:function:: void ccsd_par_t_space(void)
@@ -338,6 +368,55 @@ Subroutines / functions
        * :c:func:`form_w_abc`
 
 
+.. c:function:: void check_cc_open_shell(void)
+
+
+    File : :file:`ccsd_sr_space_sub.irp.f`
+
+    .. code:: fortran
+
+        subroutine check_cc_open_shell(method)
+
+
+    Guards of the spin-restricted spatial-orbital CCSD (PSA, SR), and
+    of that path only: the spin-orbital code accepts all of these
+    references and must keep accepting them. They only read cheap
+    quantities (the reference determinant, the partition counts and
+    the Cholesky flag), so they abort before any two-electron
+    integral is computed:
+    1) the reference must be a high-spin single determinant,
+    2) $n_{Oo}\le 3$: high-spin doublet, triplet or quartet, as in
+       the active-orbital detection of CFour (osinic2.f),
+    3) do_mo_cholesky must be false: the spin-restricted
+       spatial-orbital path has no Cholesky variant,
+    4) $n_V>0$: there must be a virtual orbital to correlate.
+    Both SR and PSA are restricted to the high-spin doublet for which
+    the spin-adapted maps are defined.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_nc`
+       * :c:data:`cc_ref_is_high_spin`
+       * :c:data:`do_mo_cholesky`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_sr_space`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`abort`
+
+
 .. c:function:: void compute_a1(void)
 
 
@@ -529,6 +608,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
        * :c:func:`use_cf_oo`
 
     Calls:
@@ -559,6 +639,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
        * :c:func:`use_cf_ov`
 
 
@@ -591,6 +672,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
     Calls:
 
@@ -624,6 +706,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
     Calls:
 
@@ -664,6 +747,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
     Calls:
 
@@ -1479,6 +1563,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
     Calls:
 
@@ -1653,6 +1738,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
     Calls:
 
@@ -1686,6 +1772,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
 
 .. c:function:: void compute_tau_t_spin(void)
@@ -1709,6 +1796,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
 
 .. c:function:: void form_v(void)
@@ -1884,6 +1972,54 @@ Subroutines / functions
        * :c:func:`dgemm`
 
 
+.. c:function:: void run_ccsd_open_shell(void)
+
+
+    File : :file:`ccsd.irp.f`
+
+    .. code:: fortran
+
+        subroutine run_ccsd_open_shell
+
+
+    Open-shell branch of the CCSD program. Prints the (core, open,
+    virtual) partition of the CC space (print_cc_partition) and
+    dispatches on cc_open_shell:
+    SPIN_ORBITAL, the default, runs the spin-orbital code that has
+    always been used for open shells -- unchanged, with no guard, so
+    that its numbers and its accepted inputs do not move;
+    PSA and SR name the spin-restricted spatial-orbital variants:
+    they are the only ones that need the high-spin reference, the
+    nOo<=3 and the no-Cholesky guards (check_cc_open_shell), which
+    therefore run here, after the method is known and before the
+    variant is entered. PSA and SR then enter their respective doublet
+    drivers.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`cc_open_shell`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ccsd`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`abort`
+       * :c:func:`print_cc_partition`
+       * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_space`
+
+
 .. c:function:: void run_ccsd_space_orb(void)
 
 
@@ -2042,8 +2178,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`ccsd`
        * :c:func:`ccsd_spin_orb`
+       * :c:func:`run_ccsd_open_shell`
 
     Calls:
 
@@ -2078,6 +2214,141 @@ Subroutines / functions
        * :c:func:`write_t2`
 
 
+.. c:function:: void run_ccsd_sr_driver(void)
+
+
+    File : :file:`ccsd_sr_space_sub.irp.f`
+
+    .. code:: fortran
+
+        subroutine run_ccsd_sr_driver(method)
+
+
+    PSA-CCSD and SR-CCSD for a high-spin doublet.  PSA uses the linear
+    spin-adapted map; SR retains the full Table II(b) map.  Independent
+    amplitudes are packed in srtab.py order.  Dense spin-orbital amplitudes
+    are formed, the existing spin-orbital kernels compute D*t-R, and Table
+    II(a) projects the residual back to the independent space.  The update
+    is t~ <- t~ - F/diag(c D c^T), optionally with DIIS.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`all_mo_integrals`
+       * :c:data:`cc_diis_depth`
+       * :c:data:`cc_level_shift`
+       * :c:data:`cc_list_c`
+       * :c:data:`cc_list_occ`
+       * :c:data:`cc_list_occ_spin`
+       * :c:data:`cc_max_iter`
+       * :c:data:`cc_nc`
+       * :c:data:`cc_no_m`
+       * :c:data:`cc_par_t`
+       * :c:data:`cc_ref`
+       * :c:data:`cc_spin_f_oo`
+       * :c:data:`cc_spin_f_ov`
+       * :c:data:`cc_spin_f_vv`
+       * :c:data:`cc_spin_v_oooo`
+       * :c:data:`cc_spin_v_ooov`
+       * :c:data:`cc_spin_v_oovo`
+       * :c:data:`cc_spin_v_oovv`
+       * :c:data:`cc_spin_v_ovoo`
+       * :c:data:`cc_spin_v_ovov`
+       * :c:data:`cc_spin_v_ovvo`
+       * :c:data:`cc_thresh_conv`
+       * :c:data:`cc_update_method`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`do_mo_cholesky`
+       * :c:data:`n_int`
+       * :c:data:`psi_det`
+       * :c:data:`read_amplitudes`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_sr_space`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`ccsd_energy_spin`
+       * :c:func:`compute_cf_oo`
+       * :c:func:`compute_cf_ov`
+       * :c:func:`compute_cf_vv`
+       * :c:func:`compute_cw_oooo`
+       * :c:func:`compute_cw_ovvo`
+       * :c:func:`compute_r1_spin`
+       * :c:func:`compute_r2_spin`
+       * :c:func:`compute_tau_spin`
+       * :c:func:`compute_tau_t_spin`
+       * :c:func:`det_energy`
+       * :c:func:`ezfio_set_utils_cc_io_amplitudes`
+       * :c:func:`gpu_allocate`
+       * :c:func:`gpu_deallocate`
+       * :c:func:`gpu_download`
+       * :c:func:`gpu_upload`
+       * :c:func:`guess_t1`
+       * :c:func:`guess_t2`
+       * :c:func:`print_det`
+       * :c:func:`save_energy`
+       * :c:func:`sr_build`
+       * :c:func:`sr_build_linear`
+       * :c:func:`sr_check_ierr`
+       * :c:func:`sr_dense_extract`
+       * :c:func:`sr_dense_fill`
+       * :c:func:`sr_diis_extrapolate`
+       * :c:func:`sr_fail`
+       * :c:func:`sr_independent_denominators`
+       * :c:func:`sr_index_map_build`
+       * :c:func:`sr_index_map_destroy`
+       * :c:func:`sr_pack`
+       * :c:func:`sr_project`
+       * :c:func:`sr_unpack`
+       * :c:func:`update_all_err`
+       * :c:func:`update_all_t`
+       * :c:func:`wall_time`
+       * :c:func:`write_t1`
+       * :c:func:`write_t2`
+
+
+.. c:function:: void run_ccsd_sr_space(void)
+
+
+    File : :file:`ccsd_sr_space_sub.irp.f`
+
+    .. code:: fortran
+
+        subroutine run_ccsd_sr_space(method)
+
+
+    Dispatch the spin-restricted spatial-orbital CCSD variants.
+    The guards and partition print are shared by PSA and SR.  Both enter
+    the computational routine, which selects the linear or full map.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_open_shell`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`abort_cc_open_shell_not_implemented`
+       * :c:func:`check_cc_open_shell`
+       * :c:func:`print_cc_blocks`
+       * :c:func:`run_ccsd_sr_driver`
+
+
 .. c:function:: void save_energy(void)
 
 
@@ -2097,6 +2368,7 @@ Subroutines / functions
 
        * :c:func:`run_ccsd_space_orb`
        * :c:func:`run_ccsd_spin_orb`
+       * :c:func:`run_ccsd_sr_driver`
 
     Calls:
 
@@ -2105,6 +2377,91 @@ Subroutines / functions
 
        * :c:func:`ezfio_set_ccsd_energy`
        * :c:func:`ezfio_set_ccsd_energy_t`
+
+
+.. c:function:: void sr_check_ierr(void)
+
+
+    File : :file:`ccsd_sr_space_sub.irp.f`
+
+    .. code:: fortran
+
+        subroutine sr_check_ierr(ierr, where)
+
+
+    Report a map-helper error and stop instead of using a partial array.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_sr_driver`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`abort`
+
+
+.. c:function:: void sr_diis_extrapolate(void)
+
+
+    File : :file:`ccsd_sr_space_sub.irp.f`
+
+    .. code:: fortran
+
+        subroutine sr_diis_extrapolate(all_t, all_err, ndim, depth, n_hist, &
+             tnew, tnext)
+
+
+    Pulay extrapolation on packed independent amplitudes and projected
+    residuals.  The last n_hist columns are chronological because the QP
+    update_all_* helpers shift the history.  A singular or non-finite solve
+    falls back to the direct-substitution vector tnew, as in srccsd.py.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_sr_driver`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dgesv`
+
+
+.. c:function:: void sr_fail(void)
+
+
+    File : :file:`ccsd_sr_space_sub.irp.f`
+
+    .. code:: fortran
+
+        subroutine sr_fail(message)
+
+
+    Fatal SR-driver error with a specific diagnostic.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`run_ccsd_sr_driver`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`abort`
 
 
 .. c:function:: void update_tau_space(void)
