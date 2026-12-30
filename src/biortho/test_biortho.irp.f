@@ -9,7 +9,7 @@ program test_biortho
   ! src/bi_ortho/biortho.irp.f. It needs no EZFIO file and reads no
   ! keyword: the binary is run directly, see src/biortho/05.biortho.bats.
   !
-  ! Four cases, each printing one 'PASS case_x' line:
+  ! Nine cases, each printing one 'PASS case_x' line:
   !
   !   a. diagonalisable non-symmetric 2 by 2 matrices ([[1,2],[0,3]] and
   !      [[4,2],[1,3]]): analytic eigenvalues, right and left residuals,
@@ -33,11 +33,21 @@ program test_biortho
   !      between Re(lambda)=0.5 and Im(lambda)=2 of the pair, so the old
   !      flat sort separated the pair's two columns. Asserts adjacency
   !      and the lambda*v reconstruction.
+  !   f. normalization gauge: positive and negative unit overlaps, an
+  !      idempotent second normalization, unchanged right Euclidean norm
+  !      and sign, and no second normalization of solver output;
+  !   g. ordinary and small-imaginary complex pairs in both solvers:
+  !      `col_pair`, pair adjacency, lambda*v residuals and right norms;
+  !   h. a sorted Jordan-plus-real spectrum: per-mode RCONDE/RCONDV,
+  !      the defective overlap and the sorted warning mode;
+  !   i. a safe zero-dimensional dgeevx INFO call and a NaN input: the
+  !      INFO sentinel and all non-finite-case outputs are zeroed.
   !
-  ! Every WARNING printed by the routines is part of the expected output
-  ! of cases c and d; cases a and b fail if any conditioning warning is
-  ! raised. The exit status is 0 only when all four cases pass (`stop 1`
-  ! otherwise), so the bats wrapper is a real gate.
+  ! Warnings from cases c, d, g and h are expected; the small pair in g
+  ! has RCONDV below 1e-8. Case i also expects an INFO warning and a
+  ! non-finite-input warning. Cases a, b and f fail if an unexpected
+  ! conditioning warning is raised. The exit status is 0 only when all nine
+  ! cases pass (`stop 1` otherwise), so the bats wrapper is a real gate.
   END_DOC
 
   integer :: n_fail
@@ -48,6 +58,10 @@ program test_biortho
   call tb_case_c(n_fail)
   call tb_case_d(n_fail)
   call tb_case_e(n_fail)
+  call tb_case_f(n_fail)
+  call tb_case_g(n_fail)
+  call tb_case_h(n_fail)
+  call tb_case_i(n_fail)
 
   if (n_fail /= 0) then
     print *, 'FAIL ', n_fail, ' case(s) failed'
@@ -494,6 +508,337 @@ subroutine tb_case_e(n_fail)
   endif
 
 end subroutine tb_case_e
+
+! ---
+
+subroutine tb_case_f(n_fail)
+  use sizet
+
+  implicit none
+  BEGIN_DOC
+  ! Case f: pin the normalization gauge. With unit-magnitude overlaps the
+  ! utility must flip a negative left vector but leave both right vectors
+  ! unchanged; a second call must be a no-op. The solver output is also
+  ! checked against `diag_nonsym_right`, so its right norm and sign are the
+  ! raw LAPACK gauge and a further normalization cannot change them.
+  END_DOC
+
+  integer, intent(inout)       :: n_fail
+  integer(size_t), parameter   :: n = 2
+  double precision             :: A(n,n), Vl(n,n), Vr(n,n)
+  double precision             :: Vl0(n,n), Vr0(n,n)
+  double precision             :: Lbi(n,n), Vbi(n,n), Vright(n,n)
+  double precision             :: ebi(n), er(n), rce(n), rcv(n)
+  double precision             :: dev
+  integer                      :: pair(n)
+  integer(size_t)              :: i
+  logical                      :: ok
+
+  ok = .True.
+
+  ! Two independent columns with s = +1 and s = -1. Since |s| = 1,
+  ! normalization changes only the sign of the negative left column.
+
+  Vr(:,1) = (/ 0.6d0, 0.8d0 /)
+  Vl(:,1) = Vr(:,1)
+  Vr(:,2) = (/ 0.6d0, 0.8d0 /)
+  Vl(:,2) = -Vr(:,2)
+  Vl0 = Vl
+  Vr0 = Vr
+
+  call bi_ortho_normalize(n, n, Vl, n, Vr, n, 1.d-14)
+
+  do i = 1, n
+    if (dabs(dot_product(Vl(:,i), Vr(:,i)) - 1.d0) > 1.d-14) then
+      ok = .False.
+    endif
+    if (dabs(dot_product(Vr(:,i), Vr(:,i)) - 1.d0) > 1.d-14) then
+      ok = .False.
+    endif
+    if (maxval(dabs(Vr(:,i) - Vr0(:,i))) > 1.d-14) ok = .False.
+  enddo
+  if (maxval(dabs(Vl(:,1) - Vl0(:,1))) > 1.d-14) ok = .False.
+  if (maxval(dabs(Vl(:,2) + Vl0(:,2))) > 1.d-14) ok = .False.
+
+  ! A second normalization must not rescale either vector again.
+
+  Vl0 = Vl
+  Vr0 = Vr
+  call bi_ortho_normalize(n, n, Vl, n, Vr, n, 1.d-14)
+  if (maxval(dabs(Vl - Vl0)) > 1.d-14) ok = .False.
+  if (maxval(dabs(Vr - Vr0)) > 1.d-14) ok = .False.
+
+  ! The core solver leaves the right vector in LAPACK's gauge. In
+  ! particular, applying the utility afterwards is idempotent because
+  ! diag_nonsym_bi has already made each diagonal overlap one.
+
+  A = 0.d0
+  A(1,1) = 4.d0
+  A(1,2) = 2.d0
+  A(2,1) = 1.d0
+  A(2,2) = 3.d0
+
+  call diag_nonsym_bi(n, A, n, Vbi, n, Lbi, n, ebi, n, rce, rcv, pair)
+  call diag_nonsym_right(n, A, n, Vright, n, er, n)
+
+  do i = 1, n
+    if (dabs(ebi(i) - er(i)) > 1.d-12) ok = .False.
+    if (maxval(dabs(Vbi(:,i) - Vright(:,i))) > 1.d-12) ok = .False.
+    if (dabs(dot_product(Lbi(:,i), Vbi(:,i)) - 1.d0) > 1.d-12) then
+      ok = .False.
+    endif
+    if (dabs(dot_product(Vbi(:,i), Vbi(:,i)) - 1.d0) > 1.d-12) then
+      ok = .False.
+    endif
+    if (pair(i) /= 0) ok = .False.
+  enddo
+
+  Vl0 = Lbi
+  Vr0 = Vbi
+  call bi_ortho_normalize(n, n, Lbi, n, Vbi, n, 1.d-14)
+  if (maxval(dabs(Lbi - Vl0)) > 1.d-12) ok = .False.
+  if (maxval(dabs(Vbi - Vr0)) > 1.d-12) ok = .False.
+
+  call bi_ortho_check(n, n, Lbi, n, Vbi, n, dev, 1.d-12)
+  if (dev > 1.d-12) ok = .False.
+  write(6,'(A,1X,ES24.16)') 'INFO case_f final overlap deviation', dev
+
+  if (ok) then
+    print *, 'PASS case_f normalization gauge and idempotence'
+  else
+    print *, 'FAIL case_f normalization gauge and idempotence'
+    n_fail = n_fail + 1
+  endif
+
+end subroutine tb_case_f
+
+! ---
+
+subroutine tb_case_g(n_fail)
+  use sizet
+
+  implicit none
+  BEGIN_DOC
+  ! Case g: an ordinary pair and a pair with |Im(lambda)| below the old
+  ! absolute filter must both remain two-column complex pairs. Check the
+  ! explicit map, the stored lambda*v convention, left/right residuals,
+  ! biorthogonality and the unit norm of the reconstructed right vector.
+  ! The same two matrices are run through `diag_nonsym_right`.
+  END_DOC
+
+  integer, intent(inout)       :: n_fail
+  integer(size_t), parameter   :: n = 2
+  double precision             :: A(n,n), Vl(n,n), Vr(n,n), V(n,n)
+  double precision             :: e(n), er(n), rce(n), rcv(n)
+  double precision             :: res_r, res_l, res_right, dev, norm_z
+  double precision             :: areal, bimag
+  double complex               :: lam_c, z_c(n), vl_c(n), w_c(n)
+  integer                      :: col_pair(n)
+  integer                      :: icase
+  logical                      :: ok
+
+  ok = .True.
+
+  do icase = 1, 2
+
+    A = 0.d0
+    if (icase == 1) then
+      areal = 0.d0
+      bimag = 1.d0
+    else
+      areal = 0.25d0
+      bimag = 1.d-9
+    endif
+    A(1,1) = areal
+    A(2,2) = areal
+    A(1,2) = -bimag
+    A(2,1) = bimag
+
+    call diag_nonsym_bi(n, A, n, Vr, n, Vl, n, e, n, rce, rcv, col_pair)
+
+    if (col_pair(1) /= 1 .or. col_pair(2) /= 2) ok = .False.
+    if (dabs(e(1) - areal) > 1.d-12) ok = .False.
+    if (dabs(e(2) - bimag) > 1.d-12) ok = .False.
+    if (dabs(rce(1) - rce(2)) > 1.d-10) ok = .False.
+    if (dabs(rcv(1) - rcv(2)) > 1.d-10) ok = .False.
+
+    lam_c = dcmplx(e(1), e(2))
+    z_c(:) = dcmplx(Vr(:,1), Vr(:,2)) / lam_c
+    vl_c(:) = dcmplx(Vl(:,1), Vl(:,2)) / lam_c
+    w_c(:) = dconjg(vl_c(:))
+    call tb_res_right_c(n, A, z_c, lam_c, res_r)
+    call tb_res_left_c(n, A, w_c, lam_c, res_l)
+    norm_z = dsqrt(sum(dble(dconjg(z_c) * z_c)))
+    if (res_r > 1.d-10) ok = .False.
+    if (res_l > 1.d-10) ok = .False.
+    if (dabs(norm_z - 1.d0) > 1.d-10) ok = .False.
+
+    call bi_ortho_check(n, n, Vl, n, Vr, n, dev, 1.d-10)
+    if (dev > 1.d-10) ok = .False.
+
+    call diag_nonsym_right(n, A, n, V, n, er, n)
+    if (dabs(er(1) - areal) > 1.d-12) ok = .False.
+    if (dabs(er(2) - bimag) > 1.d-12) ok = .False.
+    lam_c = dcmplx(er(1), er(2))
+    z_c(:) = dcmplx(V(:,1), V(:,2)) / lam_c
+    call tb_res_right_c(n, A, z_c, lam_c, res_right)
+    norm_z = dsqrt(sum(dble(dconjg(z_c) * z_c)))
+    if (res_right > 1.d-10) ok = .False.
+    if (dabs(norm_z - 1.d0) > 1.d-10) ok = .False.
+
+    write(6,'(A,I2,3(1X,ES24.16))') 'INFO case_g residuals', icase, &
+                                    res_r, res_l, res_right
+    write(6,'(A,I2,2(1X,I2))') 'INFO case_g col_pair', icase, &
+                                col_pair(1), col_pair(2)
+
+  enddo
+
+  if (ok) then
+    print *, 'PASS case_g complex and small-imaginary pairs'
+  else
+    print *, 'FAIL case_g complex and small-imaginary pairs'
+    n_fail = n_fail + 1
+  endif
+
+end subroutine tb_case_g
+
+! ---
+
+subroutine tb_case_h(n_fail)
+  use sizet
+
+  implicit none
+  BEGIN_DOC
+  ! Case h: [[3,1,0],[0,3,0],[0,0,1]] has LAPACK order (3,3,1)
+  ! but stored order (1,3,3). The healthy mode must have large RCOND;
+  ! both Jordan modes must have small RCOND. The warning must name the
+  ! sorted defective energy 3, not the healthy energy 1, and the defective
+  ! block must still fail the biorthogonality check.
+  END_DOC
+
+  integer, intent(inout)       :: n_fail
+  integer(size_t), parameter   :: n = 3
+  double precision             :: A(n,n), Vl(n,n), Vr(n,n)
+  double precision             :: e(n), rce(n), rcv(n)
+  double precision             :: dev, res_r, res_l
+  integer                      :: col_pair(n)
+  integer(size_t)              :: i
+  logical                      :: ok
+
+  ok = .True.
+
+  A = 0.d0
+  A(1,1) = 3.d0
+  A(1,2) = 1.d0
+  A(2,2) = 3.d0
+  A(3,3) = 1.d0
+
+  call diag_nonsym_bi(n, A, n, Vr, n, Vl, n, e, n, rce, rcv, col_pair)
+
+  if (dabs(e(1) - 1.d0) > 1.d-12) ok = .False.
+  if (dabs(e(2) - 3.d0) > 1.d-12) ok = .False.
+  if (dabs(e(3) - 3.d0) > 1.d-12) ok = .False.
+  do i = 1, n
+    if (col_pair(i) /= 0) ok = .False.
+    if (rce(i) < 0.d0 .or. rcv(i) < 0.d0) ok = .False.
+  enddo
+
+  ! Mode 1 is the healthy eigenvalue 1; modes 2 and 3 are the Jordan
+  ! block at eigenvalue 3 in the sorted output.
+
+  if (rce(1) < 1.d-8 .or. rcv(1) < 1.d-8) ok = .False.
+  do i = 2, n
+    if (rce(i) >= 1.d-8 .or. rcv(i) >= 1.d-8) ok = .False.
+  enddo
+
+  call tb_res_right(n, A, Vr(1,1), e(1), res_r)
+  call tb_res_left(n, A, Vl(1,1), e(1), res_l)
+  if (res_r > 1.d-12 .or. res_l > 1.d-12) ok = .False.
+
+  call bi_ortho_check(n, n, Vl, n, Vr, n, dev, 1.d-10)
+  if (dev < 1.d-2) ok = .False.
+
+  do i = 1, n
+    write(6,'(A,I2,3(1X,ES24.16))') 'INFO case_h mode', int(i,4), &
+                                    e(i), rce(i), rcv(i)
+  enddo
+  write(6,'(A,2(1X,ES24.16))') 'INFO case_h healthy residuals', res_r, res_l
+  write(6,'(A,1X,ES24.16)') 'INFO case_h overlap deviation', dev
+
+  if (ok) then
+    print *, 'PASS case_h sorted defective per-mode RCOND'
+  else
+    print *, 'FAIL case_h sorted defective per-mode RCOND'
+    n_fail = n_fail + 1
+  endif
+
+end subroutine tb_case_h
+
+! ---
+
+subroutine tb_case_i(n_fail)
+  use sizet
+  use ieee_arithmetic, only : ieee_value, ieee_quiet_nan
+
+  implicit none
+  BEGIN_DOC
+  ! Case i: N=0 with zero leading dimensions makes dgeevx reject an
+  ! argument without any invalid array access. E_ldim=1 keeps a nonempty
+  ! energy sentinel so the INFO zeroing path is checked by value. A NaN
+  ! input must likewise return finite zero outputs, including col_pair.
+  END_DOC
+
+  integer, intent(inout)       :: n_fail
+  integer(size_t), parameter   :: n0 = 0
+  integer(size_t), parameter   :: ld0 = 1
+  integer(size_t), parameter   :: n = 2
+  double precision             :: A0(ld0,n0), Vr0(ld0,n0), Vl0(ld0,n0)
+  double precision             :: e0(ld0), rce0(n0), rcv0(n0)
+  integer                      :: pair0(n0)
+  double precision             :: A(n,n), Vl(n,n), Vr(n,n)
+  double precision             :: e(n), rce(n), rcv(n)
+  integer                      :: col_pair(n)
+  logical                      :: ok
+
+  ok = .True.
+
+  ! The nonempty energy array is intentional: it verifies that the INFO
+  ! branch executed rather than merely returning from a zero-sized call.
+
+  e0(1) = 123.d0
+  call diag_nonsym_bi(n0, A0, ld0, Vr0, ld0, Vl0, ld0, e0, ld0, &
+                      rce0, rcv0, pair0)
+  if (e0(1) /= 0.d0) ok = .False.
+  write(6,'(A,1X,ES24.16)') 'INFO case_i INFO zeroed energy', e0(1)
+
+  A = 0.d0
+  A(1,1) = ieee_value(1.d0, ieee_quiet_nan)
+  A(2,2) = 1.d0
+  Vr = 1.d0
+  Vl = 2.d0
+  e = 3.d0
+  rce = 4.d0
+  rcv = 5.d0
+  col_pair = 6
+
+  call diag_nonsym_bi(n, A, n, Vr, n, Vl, n, e, n, rce, rcv, col_pair)
+
+  if (any(Vr /= 0.d0) .or. any(Vl /= 0.d0)) ok = .False.
+  if (any(e /= 0.d0) .or. any(rce /= 0.d0) .or. any(rcv /= 0.d0)) then
+    ok = .False.
+  endif
+  if (any(col_pair /= 0)) ok = .False.
+  write(6,'(A,2(1X,ES24.16))') 'INFO case_i non-finite maxima', &
+                                maxval(dabs(Vr)), maxval(dabs(Vl))
+
+  if (ok) then
+    print *, 'PASS case_i INFO and non-finite handling'
+  else
+    print *, 'FAIL case_i INFO and non-finite handling'
+    n_fail = n_fail + 1
+  endif
+
+end subroutine tb_case_i
 
 ! ---
 

@@ -57,9 +57,11 @@ Programs
 
  * :ref:`audit_sorted_tc`
  * :ref:`bi_ort_ints`
+ * :ref:`consumer_check_tc`
  * :ref:`diagonalize_tc_h`
  * :ref:`fci_tc_bi_ortho`
  * :ref:`kernel_check_tc`
+ * :ref:`lifecycle_check_tc`
  * :ref:`pt2_tc`
  * :ref:`spher_harm`
 
@@ -1575,6 +1577,7 @@ Subroutines / functions
        * :c:func:`kernel_cipsi_diag_first`
        * :c:func:`kernel_cipsi_final_pt2`
        * :c:func:`kernel_cipsi_truncate`
+       * :c:func:`lifecycle_check_tc`
        * :c:func:`tc_pt2_status`
 
     Calls:

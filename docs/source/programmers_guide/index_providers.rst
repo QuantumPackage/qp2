@@ -1991,6 +1991,7 @@ Index of Subroutines/Functions
     * :c:func:`connected_to_hf`
     * :c:func:`connected_to_ref`
     * :c:func:`connected_to_ref_by_single`
+    * :c:func:`consumer_check_tc`
     * :c:func:`contrib_3e_soo`
     * :c:func:`contrib_3e_sos`
     * :c:func:`contrib_3e_sss`
@@ -2100,6 +2101,7 @@ Index of Subroutines/Functions
     * :c:func:`diag_mat_per_fock_degen`
     * :c:func:`diag_mat_per_fock_degen_core`
     * :c:func:`diag_nonsym_bi`
+    * :c:func:`diag_nonsym_bi_finite`
     * :c:func:`diag_nonsym_right`
     * :c:func:`diag_s_mat_elem`
     * :c:func:`diag_wee_mat_elem`
@@ -2774,6 +2776,7 @@ Index of Subroutines/Functions
     * :c:func:`libcint_ao_one_e`
     * :c:func:`libcint_ao_overlap`
     * :c:func:`libcint_ao_two_e_integral`
+    * :c:func:`lifecycle_check_tc`
     * :c:func:`list_to_bitstring`
     * :c:func:`load_ao_integrals_erf`
     * :c:func:`load_ao_tc_sym_two_e_pot`
@@ -3344,6 +3347,9 @@ Index of Subroutines/Functions
     * :c:func:`tb_case_d`
     * :c:func:`tb_case_e`
     * :c:func:`tb_case_f`
+    * :c:func:`tb_case_g`
+    * :c:func:`tb_case_h`
+    * :c:func:`tb_case_i`
     * :c:func:`tb_res_left`
     * :c:func:`tb_res_left_c`
     * :c:func:`tb_res_right`

@@ -1582,7 +1582,9 @@ Subroutines / functions
     and of the right eigenvectors are those of `diag_nonsym_right`:
     `energy(i)` and `Vr(:,i)` hold the eigenvalues and right
     eigenvectors sorted in increasing order of Re(lambda), and a complex
-    pair (|Im(lambda)| > 1.d-7) is stored as two consecutive columns.
+    pair (any nonzero Im(lambda)) is stored as two consecutive columns.
+    No absolute imaginary-part filter is applied: a tiny nonzero pair is
+    still a pair, and `col_pair` is the explicit mode-classification map.
 
     Storage of a complex pair. Let lambda = a + i b with b > 0, let
     z = x + i y be LAPACK's right eigenvector (A z = lambda z) and
@@ -1650,11 +1652,14 @@ Subroutines / functions
     unscaled with a WARNING naming the column: u^T v = 1 is then not
     achievable and the caller must test it, see `bi_ortho_check`. If
     dgeevx returns INFO /= 0 a WARNING carries INFO, every output is
-    zero and rconde = rcondv = 0.
+    zero and rconde = rcondv = 0; an optional col_pair is zeroed too.
+    Non-finite input or raw LAPACK output follows the same zeroing path
+    with a WARNING, so no NaN or infinity reaches the stored columns.
 
     Cost: one dgeevx, O(n^3), then O(n^2) for the scaling and the
     permutation; memory is six n by n matrices, six n-vectors and
-    dgeevx's workspace. n >= 1.
+    dgeevx's workspace. n >= 1 for a solve; n = 0 is used by the regression
+    to exercise LAPACK's INFO path.
 
     Calls:
 
@@ -1663,6 +1668,21 @@ Subroutines / functions
 
        * :c:func:`dgeevx`
        * :c:func:`dsort_big`
+
+
+.. c:function:: void diag_nonsym_bi_finite(void)
+
+
+    File : :file:`utils/linear_algebra.irp.f`
+
+    .. code:: fortran
+
+        logical function diag_nonsym_bi_finite(x)
+
+
+    Return .false. for a NaN or an infinity in IEEE-754 binary64. The
+    exponent-bit test is intentional: QP is built with -ffast-math, under
+    which ieee_is_finite may be optimized to .true..
 
 
 .. c:function:: void diag_nonsym_right(void)
@@ -1679,8 +1699,8 @@ Subroutines / functions
     LAPACK dgeevx (right eigenvectors, balancing). On exit, energy(i)
     and V(:, i) (V(V_ldim, n)) hold the eigenvalues and eigenvectors,
     sorted in increasing order of the stored eigenvalue; a complex
-    pair (|Im| > 1.d-7) is stored as two columns: (Re, Im) of the
-    eigenvalue and of the eigenvalue times the eigenvector.
+    pair (any nonzero Im(lambda)) is stored as two columns: (Re, Im) of
+    the eigenvalue and of the eigenvalue times the eigenvector.
 
     Calls:
 

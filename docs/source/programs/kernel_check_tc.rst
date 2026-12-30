@@ -42,7 +42,8 @@ kernel_check_tc
     psi_det_sorted where the fork read psi_det_sorted_tc, and pairs it
     with psi_selectors_coef_l; at tau = 0 with N_states = 1 the two
     sort keys are monotone transforms of each other, so the two
-    permutations must be identical;
+    permutations must be identical. For N_states > 1, determinant
+    identity and both sort keys are checked through their order maps;
   * the singles route of splash_p (T5b, D-SING option b): with a
     one-hole mask of det_i and one particle p, the values the
     transcorrelated arm accumulates are kernel_elem_l/_r(det_i,
@@ -69,8 +70,14 @@ kernel_check_tc
     * :c:data:`n_det`
     * :c:data:`n_int`
     * :c:data:`n_states`
+    * :c:data:`psi_average_norm_contrib`
+    * :c:data:`psi_det_sorted`
+    * :c:data:`psi_det_sorted_tc`
+    * :c:data:`psi_average_norm_contrib_tc`
     * :c:data:`psi_det`
     * :c:data:`psi_det_sorted`
+    * :c:data:`psi_det_sorted`
+    * :c:data:`psi_det_sorted_tc`
     * :c:data:`psi_det_sorted_tc`
     * :c:data:`psi_selectors_coef_l`
     * :c:data:`psi_selectors_coef_r`

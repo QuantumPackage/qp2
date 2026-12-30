@@ -32,7 +32,7 @@ function have_prog() {
 }
 
 @test "hermitian kernel: element symmetry and Fock diagonal" {
-  have_prog kernel_check_h || skip
+  have_prog kernel_check_h || { echo 'kernel_check_h is not built'; return 1; }
   rm -rf kcheck_h.ezfio
   qp create_ezfio -b cc-pVDZ "$QP_ROOT"/tests/input/h2o.xyz \
     -o kcheck_h.ezfio > create_h.log 2>&1
@@ -52,7 +52,7 @@ function have_prog() {
 }
 
 @test "transcorrelated kernel at tau=0" {
-  have_prog kernel_check_tc || skip
+  have_prog kernel_check_tc || { echo 'kernel_check_tc is not built'; return 1; }
   rm -rf kcheck_tc.ezfio
   qp create_ezfio -b cc-pVDZ "$QP_ROOT"/tests/input/h2o.xyz \
     -o kcheck_tc.ezfio > create_tc.log 2>&1

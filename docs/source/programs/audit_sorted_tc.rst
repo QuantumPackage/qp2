@@ -9,27 +9,22 @@ audit_sorted_tc
 
 
 
- Data-source audit of the T5b rewire, on the wave function stored in
- the EZFIO directory given to `qp run audit_sorted_tc <ezfio>` (use
- read_wf = True; typically a post-run O_tc_scf fixture, N_det ~ 32k).
+ T6d restart audit of the wave function stored in the EZFIO directory
+ given to `qp run audit_sorted_tc <ezfio>` (read_wf = True).
 
- The rewired driver (core selection.irp.f) reads psi_det_sorted /
- psi_det_sorted_order / psi_selectors where the deleted fork read the
- _tc arrays. Two equalities must hold for the driver to see what the
- fork saw:
+ The saved determinants/psi_coef artefact is the right vector, whereas
+ the in-memory diagonalization contract is psi_coef = abs(l*r). This
+ program checks the restart arrays and both sort maps explicitly, then
+ reports that restart as UNSUPPORTED rather than silently accepting the
+ different coefficient semantics. Exit 0 is reserved for a supported
+ restart; exit 2 means the structural checks passed but the known
+ restart mismatch remains unsupported; exit 1 means a structural check
+ failed. With the current save format, a structurally valid audit exits 2.
 
-  * psi_det_sorted == psi_det_sorted_tc element-wise (the two sorts
-    key on psi_coef^2 = |l.r|^2 and |l.r|; monotone transforms of
-    each other for N_states = 1, so the permutations must coincide up
-    to sort-stability on ties -- a differing position is a structural
-    suspect for a selection-trajectory shift);
-  * psi_selectors == psi_det_sorted_tc element-wise for
-    i <= N_det_selectors (the fci_tc_bi/selectors.irp.f binding at
-    N_det_selectors = N_det), which is the minilist alias the driver
-    relies on.
-
- Prints the differing-position counts; exit status 0 only when both
- are zero (`stop 1` otherwise).
+ For each sorted array, the order provider maps an original determinant
+ to its sorted position. The checks below compare determinant bitmasks
+ and sort keys through that map, so they remain meaningful for N_states
+ > 1, where the generic and TC keys need not be monotone transforms.
 
  Needs:
 
@@ -39,11 +34,36 @@ audit_sorted_tc
     * :c:data:`n_det`
     * :c:data:`n_det_selectors`
     * :c:data:`n_int`
-    * :c:data:`psi_det`
+    * :c:data:`n_states`
+    * :c:data:`psi_average_norm_contrib`
     * :c:data:`psi_det_sorted`
     * :c:data:`psi_det_sorted_tc`
+    * :c:data:`psi_average_norm_contrib_tc`
+    * :c:data:`psi_coef`
+    * :c:data:`psi_det_sorted`
+    * :c:data:`psi_det_sorted_tc`
+    * :c:data:`psi_det`
+    * :c:data:`psi_det_sorted`
+    * :c:data:`psi_det_sorted`
+    * :c:data:`psi_det_sorted_tc`
+    * :c:data:`psi_det_sorted_tc`
+    * :c:data:`psi_l_coef_bi_ortho`
+    * :c:data:`psi_r_coef_bi_ortho`
     * :c:data:`psi_selectors`
     * :c:data:`read_wf`
+
+ Calls:
+
+ .. hlist::
+    :columns: 3
+
+    * :c:func:`ezfio_get_bi_ortho_psi_l_coef_bi_ortho`
+    * :c:func:`ezfio_get_bi_ortho_psi_r_coef_bi_ortho`
+    * :c:func:`ezfio_get_determinants_psi_coef`
+    * :c:func:`ezfio_has_bi_ortho_psi_l_coef_bi_ortho`
+    * :c:func:`ezfio_has_bi_ortho_psi_r_coef_bi_ortho`
+    * :c:func:`ezfio_has_determinants_psi_coef`
+    * :c:func:`read_dets`
 
  Touches:
 

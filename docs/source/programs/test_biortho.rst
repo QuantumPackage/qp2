@@ -14,7 +14,7 @@ test_biortho
  src/bi_ortho/biortho.irp.f. It needs no EZFIO file and reads no
  keyword: the binary is run directly, see src/biortho/05.biortho.bats.
 
- Four cases, each printing one 'PASS case_x' line:
+ Nine cases, each printing one 'PASS case_x' line:
 
    a. diagonalisable non-symmetric 2 by 2 matrices ([[1,2],[0,3]] and
       [[4,2],[1,3]]): analytic eigenvalues, right and left residuals,
@@ -38,11 +38,21 @@ test_biortho
       between Re(lambda)=0.5 and Im(lambda)=2 of the pair, so the old
       flat sort separated the pair's two columns. Asserts adjacency
       and the lambda*v reconstruction.
+   f. normalization gauge: positive and negative unit overlaps, an
+      idempotent second normalization, unchanged right Euclidean norm
+      and sign, and no second normalization of solver output;
+   g. ordinary and small-imaginary complex pairs in both solvers:
+      `col_pair`, pair adjacency, lambda*v residuals and right norms;
+   h. a sorted Jordan-plus-real spectrum: per-mode RCONDE/RCONDV,
+      the defective overlap and the sorted warning mode;
+   i. a safe zero-dimensional dgeevx INFO call and a NaN input: the
+      INFO sentinel and all non-finite-case outputs are zeroed.
 
- Every WARNING printed by the routines is part of the expected output
- of cases c and d; cases a and b fail if any conditioning warning is
- raised. The exit status is 0 only when all four cases pass (`stop 1`
- otherwise), so the bats wrapper is a real gate.
+ Warnings from cases c, d, g and h are expected; the small pair in g
+ has RCONDV below 1e-8. Case i also expects an INFO warning and a
+ non-finite-input warning. Cases a, b and f fail if an unexpected
+ conditioning warning is raised. The exit status is 0 only when all nine
+ cases pass (`stop 1` otherwise), so the bats wrapper is a real gate.
 
  Calls:
 
@@ -54,3 +64,7 @@ test_biortho
     * :c:func:`tb_case_c`
     * :c:func:`tb_case_d`
     * :c:func:`tb_case_e`
+    * :c:func:`tb_case_f`
+    * :c:func:`tb_case_g`
+    * :c:func:`tb_case_h`
+    * :c:func:`tb_case_i`

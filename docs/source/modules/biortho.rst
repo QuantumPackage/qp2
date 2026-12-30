@@ -14,17 +14,18 @@ Unit test module for the biorthogonal (left and right) eigensolver utilities.
 ``src/bi_ortho/biortho.irp.f``. The module contains no library code, only the
 program ``test_biortho``.
 
-The program builds five synthetic cases (a-e): diagonalisable non-symmetric
-matrices, a complex pair, a defective Jordan block, degenerate eigenvalues,
-and ``diag_nonsym_right`` pair adjacency. It prints one ``PASS case_x`` line
-per case and exits non-zero when one fails. It reads no EZFIO file and no
-keyword; ``src/biortho/05.biortho.bats`` runs the binary directly.
+The program builds nine synthetic cases (a-i): diagonalisable non-symmetric
+matrices, complex pairs, defective Jordan blocks, degenerate eigenvalues,
+``diag_nonsym_right`` pair adjacency, normalization gauge and idempotence,
+small-imaginary pairs, sorted per-mode RCOND diagnostics, and INFO/non-finite
+handling. It prints one ``PASS case_x`` line per case and exits non-zero when
+one fails. It reads no EZFIO file and no keyword;
+``src/biortho/05.biortho.bats`` runs the binary directly without skips.
 
 ``biortho`` NEEDs ``bi_ortho ezfio_files tc_keywords``. ``bi_ortho`` carries
 ``utils`` transitively, so the linear-algebra routines remain available.
 ``tc_keywords`` is the interim provider carrier for the ``bi_ortho`` library
-until T7; the former ``non_hermit_dav`` dependency and the stale case-f text
-were removed because no such case exists.
+until T7; the former ``non_hermit_dav`` dependency was removed.
 
 The test module stays separate from ``utils`` directly: ``src/utils/NEED`` is
 empty while ``src/utils/EZFIO.cfg`` exists, and adding ``ezfio_files`` to
@@ -236,13 +237,113 @@ Subroutines / functions
         subroutine tb_case_f(n_fail)
 
 
-    Case f: the legacy scaling contract of `non_hrmt_real_diag`, which
-    feeds save_wavefunction_general_*_unormalized. Every left column it
-    returns must carry LAPACK's own normalisation (measured on this
-    LAPACK with tests/tc/t3a/lapack_norm.f90: unit Euclidean norm), the
-    right columns and eigenvalues must be the core routine's bit for
-    bit, and leigvec must be lscale times the core left column: that is
-    the only scaling the wrapper is allowed to apply.
+    Case f: pin the normalization gauge. With unit-magnitude overlaps the
+    utility must flip a negative left vector but leave both right vectors
+    unchanged; a second call must be a no-op. The solver output is also
+    checked against `diag_nonsym_right`, so its right norm and sign are the
+    raw LAPACK gauge and a further normalization cannot change them.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`bi_ortho_normalize`
+       * :c:func:`diag_nonsym_bi`
+       * :c:func:`diag_nonsym_right`
+
+
+.. c:function:: void tb_case_g(void)
+
+
+    File : :file:`test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_g(n_fail)
+
+
+    Case g: an ordinary pair and a pair with |Im(lambda)| below the old
+    absolute filter must both remain two-column complex pairs. Check the
+    explicit map, the stored lambda*v convention, left/right residuals,
+    biorthogonality and the unit norm of the reconstructed right vector.
+    The same two matrices are run through `diag_nonsym_right`.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`diag_nonsym_bi`
+       * :c:func:`diag_nonsym_right`
+       * :c:func:`tb_res_left_c`
+       * :c:func:`tb_res_right_c`
+
+
+.. c:function:: void tb_case_h(void)
+
+
+    File : :file:`test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_h(n_fail)
+
+
+    Case h: [[3,1,0],[0,3,0],[0,0,1]] has LAPACK order (3,3,1)
+    but stored order (1,3,3). The healthy mode must have large RCOND;
+    both Jordan modes must have small RCOND. The warning must name the
+    sorted defective energy 3, not the healthy energy 1, and the defective
+    block must still fail the biorthogonality check.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`diag_nonsym_bi`
+       * :c:func:`tb_res_left`
+       * :c:func:`tb_res_right`
+
+
+.. c:function:: void tb_case_i(void)
+
+
+    File : :file:`test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_i(n_fail)
+
+
+    Case i: N=0 with zero leading dimensions makes dgeevx reject an
+    argument without any invalid array access. E_ldim=1 keeps a nonempty
+    energy sentinel so the INFO zeroing path is checked by value. A NaN
+    input must likewise return finite zero outputs, including col_pair.
 
     Called by:
 
@@ -257,7 +358,6 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`diag_nonsym_bi`
-       * :c:func:`non_hrmt_real_diag`
 
 
 .. c:function:: void tb_res_left(void)
@@ -279,6 +379,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`tb_case_a`
+       * :c:func:`tb_case_h`
 
 
 .. c:function:: void tb_res_left_c(void)
@@ -300,6 +401,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`tb_case_b`
+       * :c:func:`tb_case_g`
 
 
 .. c:function:: void tb_res_right(void)
@@ -322,6 +424,7 @@ Subroutines / functions
        * :c:func:`tb_case_a`
        * :c:func:`tb_case_d`
        * :c:func:`tb_case_e`
+       * :c:func:`tb_case_h`
 
 
 .. c:function:: void tb_res_right_c(void)
@@ -345,3 +448,4 @@ Subroutines / functions
        * :c:func:`tb_case_b`
        * :c:func:`tb_case_d`
        * :c:func:`tb_case_e`
+       * :c:func:`tb_case_g`

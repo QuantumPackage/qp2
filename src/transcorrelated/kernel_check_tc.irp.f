@@ -39,7 +39,8 @@ program kernel_check_tc
  !    psi_det_sorted where the fork read psi_det_sorted_tc, and pairs it
  !    with psi_selectors_coef_l; at tau = 0 with N_states = 1 the two
  !    sort keys are monotone transforms of each other, so the two
- !    permutations must be identical;
+ !    permutations must be identical. For N_states > 1, determinant
+ !    identity and both sort keys are checked through their order maps;
  !  * the singles route of splash_p (T5b, D-SING option b): with a
  !    one-hole mask of det_i and one particle p, the values the
  !    transcorrelated arm accumulates are kernel_elem_l/_r(det_i,
@@ -57,8 +58,8 @@ program kernel_check_tc
 
  integer, parameter :: n_check = 10
 
- integer(size_t) :: i, j, n
- integer :: k, n_fail
+ integer(size_t) :: i, j, n, pos
+ integer :: k, n_fail, n_map
  integer :: kw, kb, n_sing
  integer(size_t) :: h1, p1
  integer(bit_kind), allocatable :: dets(:,:,:)
@@ -69,6 +70,7 @@ program kernel_check_tc
  double precision :: err, max_lr, max_fl, max_fr, max_diag
  double precision :: max_e0, max_cl, max_cr, max_norm
  double precision :: max_sl, max_sfl, max_sfr
+ double precision :: max_map_tc, max_map_generic, max_cross_key
  integer :: n_perm
  logical :: ok
  type(pt2_type) :: pt2_ref, pt2_hook
@@ -88,6 +90,9 @@ program kernel_check_tc
  PROVIDE psi_selectors_coef_l psi_selectors_coef_r kernel_e0
  PROVIDE psi_selectors_coef_transp_tc
  PROVIDE psi_det_sorted psi_det_sorted_tc
+ PROVIDE psi_det_sorted_order psi_det_sorted_tc_order
+ PROVIDE psi_average_norm_contrib psi_average_norm_contrib_tc
+ PROVIDE psi_average_norm_contrib_sorted psi_average_norm_contrib_sorted_tc
  PROVIDE N_states weight_selection c0_weight pt2_en_root
 
  if (N_det < 1) then
@@ -164,16 +169,60 @@ program kernel_check_tc
  enddo
 
   ! T5b data-source audit: the rewired driver reads psi_det_sorted
-  ! (core provider, key psi_coef**2 = |l.r|**2 at tau = 0) where the
-  ! fork read psi_det_sorted_tc (key |l.r|); with N_states = 1 the two
-  ! keys are monotone transforms of each other, so the permutations
-  ! must be identical, determinant by determinant.
+  ! (core provider, key psi_coef**2) where the fork read
+  ! psi_det_sorted_tc (key |l.r|). For N_states = 1 at tau = 0 the
+  ! keys are monotone transforms and the permutations must coincide.
+  ! For multiple states we instead check each order map and its keys.
   n_perm = 0
+  n_map = 0
+  max_map_tc = 0.d0
+  max_map_generic = 0.d0
+  max_cross_key = 0.d0
   do i = 1, N_det
     do k = 1, N_int
-      if (psi_det_sorted(k,1,i) /= psi_det_sorted_tc(k,1,i)) n_perm = n_perm + 1
-      if (psi_det_sorted(k,2,i) /= psi_det_sorted_tc(k,2,i)) n_perm = n_perm + 1
+      if (psi_det_sorted(k,1,i) /= psi_det_sorted_tc(k,1,i)) then
+        n_perm = n_perm + 1
+      endif
+      if (psi_det_sorted(k,2,i) /= psi_det_sorted_tc(k,2,i)) then
+        n_perm = n_perm + 1
+      endif
     enddo
+    max_cross_key = max(max_cross_key, dabs(&
+      psi_average_norm_contrib_sorted(i) - &
+      psi_average_norm_contrib_sorted_tc(i)))
+  enddo
+
+  ! The order arrays map original determinant i to sorted position pos.
+  ! Check bit identity and the key transported by that map explicitly.
+  do i = 1, N_det
+    pos = int(psi_det_sorted_tc_order(i), size_t)
+    if (pos < 1_size_t .or. pos > N_det) then
+      n_map = n_map + 1
+      cycle
+    endif
+    do k = 1, N_int
+      if (psi_det_sorted_tc(k,1,pos) /= psi_det(k,1,i)) n_map = n_map + 1
+      if (psi_det_sorted_tc(k,2,pos) /= psi_det(k,2,i)) n_map = n_map + 1
+    enddo
+    err = dabs(psi_average_norm_contrib_sorted_tc(pos) - &
+      psi_average_norm_contrib_tc(i))
+    max_map_tc = max(max_map_tc, err)
+    if (err > 1.d-12) n_map = n_map + 1
+  enddo
+  do i = 1, N_det
+    pos = psi_det_sorted_order(i)
+    if (pos < 1_size_t .or. pos > N_det) then
+      n_map = n_map + 1
+      cycle
+    endif
+    do k = 1, N_int
+      if (psi_det_sorted(k,1,pos) /= psi_det(k,1,i)) n_map = n_map + 1
+      if (psi_det_sorted(k,2,pos) /= psi_det(k,2,i)) n_map = n_map + 1
+    enddo
+    err = dabs(psi_average_norm_contrib_sorted(pos) - &
+      psi_average_norm_contrib(i))
+    max_map_generic = max(max_map_generic, err)
+    if (err > 1.d-12) n_map = n_map + 1
   enddo
 
   ! T5b, D-SING option b: the singles route of splash_p.  A one-hole
@@ -227,7 +276,13 @@ program kernel_check_tc
  print '(A,ES24.16)', 'max |coef_l - transp_tc slab 1|           = ', max_cl
  print '(A,ES24.16)', 'max |coef_r - transp_tc slab 2|           = ', max_cr
   print '(A,ES24.16)', 'max |sum_i l_i r_i - 1|                   = ', max_norm
-  print '(A,I0,A)', 'psi_det_sorted /= psi_det_sorted_tc at ', n_perm, ' positions'
+  print '(A,I0,A)', 'psi_det_sorted /= psi_det_sorted_tc at ', &
+    n_perm, ' positions'
+  print '(A,ES24.16)', 'max TC order-map key error = ', max_map_tc
+  print '(A,ES24.16)', 'max generic order-map key error = ', &
+    max_map_generic
+  print '(A,ES24.16)', 'max cross-source sort-key difference = ', &
+    max_cross_key
   print '(A,I0,A)', 'singles-element pairs checked              = ', n_sing
   print '(A,ES24.16)', 'max |sing elem_l - elem_r|                 = ', max_sl
   print '(A,ES24.16)', 'max |sing fork mat_l - elem_l|             = ', max_sfl
@@ -261,8 +316,12 @@ program kernel_check_tc
    print *, 'FAIL sum_i l_i r_i /= 1'
    n_fail = n_fail + 1
  endif
-  if (n_perm > 0) then
+  if (N_states == 1 .and. n_perm > 0) then
     print *, 'FAIL psi_det_sorted is not psi_det_sorted_tc'
+    n_fail = n_fail + 1
+  endif
+  if (n_map > 0) then
+    print *, 'FAIL determinant identity or sort-key order map'
     n_fail = n_fail + 1
   endif
   if (max_sl > 1.d-14 .or. max_sfl > 1.d-14 .or. max_sfr > 1.d-14) then
@@ -276,7 +335,13 @@ program kernel_check_tc
  endif
  print *, 'PASS kernel_elem_l == kernel_elem_r at tau=0'
  print *, 'PASS the kernel reproduces the fork values'
- print *, 'PASS psi_det_sorted == psi_det_sorted_tc and the singles elements reproduce the fork values'
+ if (N_states == 1) then
+   print *, 'PASS psi_det_sorted == psi_det_sorted_tc and the singles ' // &
+     'elements reproduce the fork values'
+ else
+   print *, 'PASS determinant and sort-key maps for N_states > 1'
+   print *, 'PASS the singles elements reproduce the fork values'
+ endif
 
  ! Ruling 5: the two hooks the driver calls per candidate and state.
  ! The transcorrelated bodies must reproduce the fork's block, bit for

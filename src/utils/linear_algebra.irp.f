@@ -1805,8 +1805,8 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
   ! LAPACK dgeevx (right eigenvectors, balancing). On exit, energy(i)
   ! and V(:, i) (V(V_ldim, n)) hold the eigenvalues and eigenvectors,
   ! sorted in increasing order of the stored eigenvalue; a complex
-  ! pair (|Im| > 1.d-7) is stored as two columns: (Re, Im) of the
-  ! eigenvalue and of the eigenvalue times the eigenvector.
+  ! pair (any nonzero Im(lambda)) is stored as two columns: (Re, Im) of
+  ! the eigenvalue and of the eigenvalue times the eigenvector.
   END_DOC
 
   integer(size_t), intent(in)   :: n, A_ldim, V_ldim, E_ldim
@@ -1888,7 +1888,7 @@ subroutine diag_nonsym_right(n, A, A_ldim, V, V_ldim, energy, E_ldim)
     blk_first(n_blk) = i
     blk_key(n_blk)   = WR(i)
 
-    if( dabs(WI(i)) .gt. 1e-7 ) then
+    if (WI(i) /= 0.d0) then
 
       print*, ' Found an imaginary component to eigenvalue'
       print*, ' Re(i) + Im(i)', i, WR(i), WI(i)
@@ -1948,6 +1948,25 @@ end subroutine diag_nonsym_right
 
 ! ---
 
+logical function diag_nonsym_bi_finite(x)
+  implicit none
+  BEGIN_DOC
+  ! Return .false. for a NaN or an infinity in IEEE-754 binary64. The
+  ! exponent-bit test is intentional: QP is built with -ffast-math, under
+  ! which ieee_is_finite may be optimized to .true..
+  END_DOC
+
+  double precision, intent(in) :: x
+  integer(8) :: bits
+  integer(8), parameter :: exponent_mask = 9218868437227405312_8
+
+  bits = transfer(x, 0_8)
+  diag_nonsym_bi_finite = iand(bits, exponent_mask) /= exponent_mask
+
+end function diag_nonsym_bi_finite
+
+! ---
+
 subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
                         , energy, E_ldim, rconde, rcondv, col_pair)
   use sizet
@@ -1962,7 +1981,9 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
   ! and of the right eigenvectors are those of `diag_nonsym_right`:
   ! `energy(i)` and `Vr(:,i)` hold the eigenvalues and right
   ! eigenvectors sorted in increasing order of Re(lambda), and a complex
-  ! pair (|Im(lambda)| > 1.d-7) is stored as two consecutive columns.
+  ! pair (any nonzero Im(lambda)) is stored as two consecutive columns.
+  ! No absolute imaginary-part filter is applied: a tiny nonzero pair is
+  ! still a pair, and `col_pair` is the explicit mode-classification map.
   !
   ! Storage of a complex pair. Let lambda = a + i b with b > 0, let
   ! z = x + i y be LAPACK's right eigenvector (A z = lambda z) and
@@ -2030,14 +2051,16 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
   ! unscaled with a WARNING naming the column: u^T v = 1 is then not
   ! achievable and the caller must test it, see `bi_ortho_check`. If
   ! dgeevx returns INFO /= 0 a WARNING carries INFO, every output is
-  ! zero and rconde = rcondv = 0.
+  ! zero and rconde = rcondv = 0; an optional col_pair is zeroed too.
+  ! Non-finite input or raw LAPACK output follows the same zeroing path
+  ! with a WARNING, so no NaN or infinity reaches the stored columns.
   !
   ! Cost: one dgeevx, O(n^3), then O(n^2) for the scaling and the
   ! permutation; memory is six n by n matrices, six n-vectors and
-  ! dgeevx's workspace. n >= 1.
+  ! dgeevx's workspace. n >= 1 for a solve; n = 0 is used by the regression
+  ! to exercise LAPACK's INFO path.
   END_DOC
 
-  double precision, parameter   :: thr_im    = 1.d-7
   double precision, parameter   :: thr_rcond = 1.d-8
   double precision, parameter   :: thr_s     = 1.d-14
   double precision, parameter   :: thr_det   = 1.d-280
@@ -2062,6 +2085,29 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
   integer(size_t)               :: i, j, k, n_blk, ib, ie, iv
   double precision              :: lam_r, lam_i, s, b11, b12, b21, b22, det
   double precision              :: rce_min, rcv_min
+  logical                       :: finite_ok
+  logical, external             :: diag_nonsym_bi_finite
+
+  ! Reject non-finite input before LAPACK. The exponent-bit helper remains
+  ! valid under the production -ffast-math flags.
+
+  finite_ok = .True.
+  do j = 1, n
+    do i = 1, n
+      if (.not. diag_nonsym_bi_finite(A(i,j))) finite_ok = .False.
+    enddo
+  enddo
+  if (.not. finite_ok) then
+    print *, ' WARNING diag_nonsym_bi: non-finite input matrix'
+    print *, '   outputs are zero'
+    Vr = 0.d0
+    Vl = 0.d0
+    energy = 0.d0
+    rconde = 0.d0
+    rcondv = 0.d0
+    if (present(col_pair)) col_pair = 0
+    return
+  endif
 
   ! --- LAPACK
 
@@ -2113,6 +2159,34 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
     energy = 0.d0
     rconde = 0.d0
     rcondv = 0.d0
+    if (present(col_pair)) col_pair = 0
+    deallocate( WR, WI, VLr, VRr, RCDE, RCDV )
+    return
+  endif
+
+  ! Check the raw LAPACK outputs before any scaling or sorting. Finite
+  ! input can still overflow, and NaNs must not reach the stored arrays.
+
+  finite_ok = .True.
+  do i = 1, n
+    if (.not. diag_nonsym_bi_finite(WR(i)) .or. &
+        .not. diag_nonsym_bi_finite(WI(i))) finite_ok = .False.
+    if (.not. diag_nonsym_bi_finite(RCDE(i)) .or. &
+        .not. diag_nonsym_bi_finite(RCDV(i))) finite_ok = .False.
+    do j = 1, n
+      if (.not. diag_nonsym_bi_finite(VLr(j,i)) .or. &
+          .not. diag_nonsym_bi_finite(VRr(j,i))) finite_ok = .False.
+    enddo
+  enddo
+  if (.not. finite_ok) then
+    print *, ' WARNING diag_nonsym_bi: non-finite LAPACK output'
+    print *, '   outputs are zero'
+    Vr = 0.d0
+    Vl = 0.d0
+    energy = 0.d0
+    rconde = 0.d0
+    rcondv = 0.d0
+    if (present(col_pair)) col_pair = 0
     deallocate( WR, WI, VLr, VRr, RCDE, RCDV )
     return
   endif
@@ -2131,7 +2205,7 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
   i = 1
   do while (i <= n)
 
-    if (dabs(WI(i)) > thr_im) then
+    if (WI(i) /= 0.d0) then
 
       ! complex pair, lambda = a + i b
 
@@ -2256,12 +2330,12 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
   ie = 1
   iv = 1
   do i = 1, n
-    if (RCDE(i) < rce_min) then
-      rce_min = RCDE(i)
+    if (rconde(i) < rce_min) then
+      rce_min = rconde(i)
       ie = i
     endif
-    if (RCDV(i) < rcv_min) then
-      rcv_min = RCDV(i)
+    if (rcondv(i) < rcv_min) then
+      rcv_min = rcondv(i)
       iv = i
     endif
   enddo
@@ -2269,8 +2343,8 @@ subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
   if ((rce_min < thr_rcond) .or. (rcv_min < thr_rcond)) then
     print *, ' WARNING diag_nonsym_bi: ill-conditioned eigenproblem'
     print *, '   n, min(RCONDE), min(RCONDV)', n, rce_min, rcv_min
-    print *, '   eigenvalue ', ie, energy(ie), ' RCONDE ', rce_min
-    print *, '   eigenvector', iv, energy(iv), ' RCONDV ', rcv_min
+    print *, '   eigenvalue ', ie, energy(ie), ' RCONDE ', rconde(ie)
+    print *, '   eigenvector', iv, energy(iv), ' RCONDV ', rcondv(iv)
     print *, '   vectors returned as computed, u^T v = 1 may be lost'
   endif
 
