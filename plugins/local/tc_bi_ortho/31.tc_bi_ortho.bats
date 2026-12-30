@@ -51,3 +51,19 @@ function run_O() {
  run_O
 }
 
+# Complex pairs of eigenvalues in the nonsymmetric Davidson: a pair is never cut
+# at n_states_diag, and pairs with a small imaginary part or almost defective.
+# The model matrices do not depend on the EZFIO file.
+function run_complex_pairs() {
+  rm -rf He_davidson_pairs
+  echo He > He_davidson_pairs.xyz
+  qp create_ezfio -b 6-31g He_davidson_pairs.xyz -o He_davidson_pairs
+  file=He_davidson_pairs.out
+  qp run test_tc_davidson_pairs | tee $file
+  n_failed="$(grep 'Number of failed tests' $file | cut -d '=' -f 2 | xargs)"
+  test "$n_failed" = 0
+}
+
+@test "Davidson complex pairs" {
+ run_complex_pairs
+}
