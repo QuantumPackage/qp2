@@ -155,7 +155,7 @@ end
           enddo
           eigval_right_tc_bi_orth(i_state+i_other_state) = eigval_right_tmp(j)
           eigval_left_tc_bi_orth (i_state+i_other_state) = eigval_right_tmp(j)
-          s2_eigvec_tc_bi_orth(i_state+i_other_state)    = s2_values_tmp(i_state+i_other_state)
+          s2_eigvec_tc_bi_orth(i_state+i_other_state)    = s2_values_tmp(j)
         enddo
       else ! istate == 0
         print*,''
@@ -242,7 +242,7 @@ end
     external                         H_tc_s2_dagger_u_0_with_pure_three_omp
     external                         H_tc_s2_u_0_with_pure_three_omp
 
-    allocate(H_jj(N_det),vec_tmp(N_det,n_states_diag))
+    allocate(H_jj(N_det),vec_tmp(N_det,n_states_diag+1))
 
     ! TODO : OPEN-MP
     do i = 1, N_det
@@ -262,15 +262,16 @@ end
     do istate = N_states+1, n_states_diag
       vec_tmp(istate,istate) = 1.d0
     enddo
-    integer :: n_it_max,i_it
+    integer :: n_it_max,i_it,n_guess
     n_it_max = 1
     converged = .False.
     i_it = 0
+    n_guess = N_states
     do while (.not.converged)
       if(.not.pure_three_body_h_tc)then
-       call davidson_hs2_nonsym_b1space(vec_tmp, H_jj, s2_eigvec_tc_bi_orth, eigval_left_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_dagger_u_0_opt)
+       call davidson_hs2_nonsym_b1space(vec_tmp, n_guess, H_jj, s2_eigvec_tc_bi_orth, eigval_left_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_dagger_u_0_opt)
       else 
-       call davidson_hs2_nonsym_b1space(vec_tmp, H_jj, s2_eigvec_tc_bi_orth, eigval_left_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_dagger_u_0_with_pure_three_omp)
+       call davidson_hs2_nonsym_b1space(vec_tmp, n_guess, H_jj, s2_eigvec_tc_bi_orth, eigval_left_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_dagger_u_0_with_pure_three_omp)
       endif
       i_it += 1
       if(i_it .gt. 5) exit
@@ -294,11 +295,12 @@ end
     enddo
     converged = .False.
     i_it = 0
+    n_guess = N_states
     do while (.not. converged)
       if(.not.pure_three_body_h_tc)then
-       call davidson_hs2_nonsym_b1space(vec_tmp, H_jj, s2_eigvec_tc_bi_orth, eigval_right_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_u_0_opt)
+       call davidson_hs2_nonsym_b1space(vec_tmp, n_guess, H_jj, s2_eigvec_tc_bi_orth, eigval_right_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_u_0_opt)
       else
-       call davidson_hs2_nonsym_b1space(vec_tmp, H_jj, s2_eigvec_tc_bi_orth, eigval_right_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_u_0_with_pure_three_omp)
+       call davidson_hs2_nonsym_b1space(vec_tmp, n_guess, H_jj, s2_eigvec_tc_bi_orth, eigval_right_tc_bi_orth, N_det, n_states, n_states_diag, n_it_max, converged, H_tc_s2_u_0_with_pure_three_omp)
       endif
       i_it += 1
       if(i_it .gt. 5) exit
@@ -312,6 +314,14 @@ end
 
   call bi_normalize(leigvec_tc_bi_orth, reigvec_tc_bi_orth, &
        int(size(reigvec_tc_bi_orth, 1), size_t), N_det, N_states)
+
+  if(N_det .gt. N_det_max_full) then
+    ! The Davidson passes give r^T S^2 r and l^T S^2 l. As in the full
+    ! diagonalization, the final value is l^T S^2 r / l^T r.
+    allocate(expect_e(N_states))
+    call get_H_tc_s2_l0_r0(leigvec_tc_bi_orth, reigvec_tc_bi_orth, N_states, N_det, expect_e, s2_eigvec_tc_bi_orth)
+    deallocate(expect_e)
+  endif
   ! check bi-orthogonality
   allocate(Stmp(N_states,N_states))
     call dgemm('T', 'N', N_states, N_states, int(N_det,4), 1.d0, &
