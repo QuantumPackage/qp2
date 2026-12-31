@@ -33,6 +33,8 @@ BEGIN_PROVIDER [double precision, int2_u2e_ao, (ao_num, ao_num, n_points_final_g
   if(tc_integ_type .eq. "numeric") then
 
     PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra
+    ! mu(r) tables of j2e_type Mur, outside the parallel regions
+    call provide_mur_tables()
 
     allocate(tmp(n_points_extra_final_grid,ao_num,ao_num))
     !$OMP PARALLEL               &
@@ -222,6 +224,8 @@ BEGIN_PROVIDER [double precision, int2_grad1_u2e_ao, (ao_num, ao_num, n_points_f
   if(tc_integ_type .eq. "numeric") then
 
     PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra
+    ! mu(r) tables of j2e_type Mur, outside the parallel regions
+    call provide_mur_tables()
 
     ! r1 by blocks of points for the gradient, r2 by blocks for the products
     ! of AOs

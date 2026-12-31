@@ -13,6 +13,9 @@
     normal-ordered two-body term by batches, buffers of at most 4 GB)
   - TC-SCF: rounding errors no longer prevent the balancing of the norms of the
     left and right orbitals ("balancing skipped, status = 6")
+  - TC Jastrow: range mu(r) from the HF density (mu_of_r_tc = Rpa_density),
+    factor j1e_ch_scale on the Charge_Harmonizer one-body term, faster
+    numeric integrals for j2e_type = Mur
   - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - TC-CIPSI: the Davidson diagonalization takes only_expected_s2 into account
   - Introduced DFT-based basis set correction

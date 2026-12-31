@@ -27,6 +27,8 @@
   call wall_time(time0)
 
   PROVIDE final_weight_at_r_vector_extra aos_in_r_array_extra
+  ! mu(r) tables of j2e_type Mur, outside the parallel regions
+  call provide_mur_tables()
 
   ! r2 is treated by blocks of points, to limit the size of tmp
   n_r2 = min(2048, n_points_extra_final_grid)
