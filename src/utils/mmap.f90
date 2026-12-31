@@ -6,7 +6,7 @@ module mmap_module
 
   type mmap_type
     type(c_ptr)     :: ptr          ! Pointer to the data
-    character*(128) :: filename     ! Name of the file
+    character*(1024) :: filename    ! Name of the file
     integer*8       :: length       ! Size of the array in bytes
     integer         :: fd           ! File descriptor
 
@@ -45,6 +45,11 @@ module mmap_module
       integer(c_int), intent(in), value    :: read_only
       integer(c_int), intent(in), value    :: single_node
     end function
+
+    subroutine c_unique_file_fortran(filename) bind(c,name='unique_file_fortran')
+      use iso_c_binding
+      character(c_char), intent(inout) :: filename(*)
+    end subroutine
 
     subroutine c_munmap_fortran(length, fd, map) bind(c,name='munmap_fortran')
       use iso_c_binding
@@ -165,7 +170,10 @@ module mmap_module
             map%filename = '/tmp/'
           endif
         endif
-        map%filename = trim(map%filename) // '/tmpfile'
+        ! The name is unique: several programs can use the same directory
+        map%filename = trim(map%filename) // '/tmpfile_XXXXXX' // char(0)
+        call c_unique_file_fortran(map%filename)
+        map%filename = map%filename(1:index(map%filename, char(0))-1)
       endif
 
       map%length = int(bytes,8)

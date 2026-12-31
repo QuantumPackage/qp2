@@ -25,6 +25,8 @@
   - Added Cholesky decomposition of AO integrals
   - AO Cholesky decomposition: no endless loop when more than half of
     qp_max_mem is already used
+  - Temporary mmap files have unique names: several programs can run in the
+    same directory
   - Added CCSD and CCSD(T)
   - Added MO localization
   - Changed coupling parameters for ROHF
