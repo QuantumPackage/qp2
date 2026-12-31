@@ -1158,13 +1158,10 @@ end
 !        IMPLICIT DOUBLE PRECISION (P,X)
         integer :: MM, N, I, J, M
         double precision :: PM(0:MM,0:(N+1)), X, XQ, XS
-        DOUBLE PRECISION, SAVE ::  INVERSE(100) = 0.D0
+        ! Constant table: filled at the first call, it was read by other
+        ! threads before it was complete
+        DOUBLE PRECISION, PARAMETER :: INVERSE(100) = (/ (1.D0/DBLE(I), I=1,100) /)
         DOUBLE PRECISION       :: LS, II, JJ
-        IF (INVERSE(1) == 0.d0) THEN
-          DO I=1,100
-            INVERSE(I) = 1.D0/DBLE(I)
-          ENDDO
-        ENDIF
         DO I=0,N
           DO J=0,M
             PM(J,I)=0.0D0

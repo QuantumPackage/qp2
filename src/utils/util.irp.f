@@ -29,23 +29,8 @@ double precision function binom_func(i,j)
   END_DOC
   integer,intent(in)             :: i,j
   double precision               :: logfact
-  integer, save                  :: ifirst
-  double precision, save         :: memo(0:15,0:15)
-  !DIR$ ATTRIBUTES ALIGN : $IRP_ALIGN :: memo
-  integer                        :: k,l
-  if (ifirst == 0) then
-    ifirst = 1
-    do k=0,15
-      do l=0,15
-        memo(k,l) = dexp( logfact(k)-logfact(l)-logfact(k-l) )
-      enddo
-    enddo
-  endif
-  if ( (i<=15).and.(j<=15) ) then
-    binom_func = memo(i,j)
-  else
-    binom_func = dexp( logfact(i)-logfact(j)-logfact(i-j) )
-  endif
+
+  binom_func = dexp( logfact(i)-logfact(j)-logfact(i-j) )
 
   ! To avoid .999999 numbers
   binom_func = floor(binom_func + 0.5d0)
@@ -92,27 +77,17 @@ double precision function fact(n)
   BEGIN_DOC
   ! n!
   END_DOC
+  include 'utils/factorials.include.F'
   integer                        :: n
-  double precision, save         :: memo(1:100)
-  integer, save                  :: memomax = 1
+  double precision               :: logfact
 
-  if (n<=memomax) then
-    if (n<2) then
-      fact = 1.d0
-    else
-      fact = memo(n)
-    endif
-    return
+  if (n < 2) then
+    fact = 1.d0
+  else if (n <= 100) then
+    fact = fact_tab(n)
+  else
+    fact = dexp(logfact(n))
   endif
-
-  integer                        :: i
-  memo(1) = 1.d0
-  do i=memomax+1,min(n,100)
-    memo(i) = memo(i-1)*dble(i)
-  enddo
-  memomax = min(n,100)
-  double precision :: logfact
-  fact = dexp(logfact(n))
 end function
 
 double precision function logfact(n)
@@ -120,29 +95,18 @@ double precision function logfact(n)
   BEGIN_DOC
   ! n!
   END_DOC
+  include 'utils/factorials.include.F'
   integer                        :: n
-  double precision, save         :: memo(1:100)
-  integer, save                  :: memomax = 1
-
-  if (n<=memomax) then
-    if (n<2) then
-      logfact = 0.d0
-    else
-      logfact = memo(n)
-    endif
-    return
-  endif
-
   integer                        :: i
-  memo(1) = 0.d0
-  do i=memomax+1,min(n,100)
-    memo(i) = memo(i-1)+dlog(dble(i))
-  enddo
-  memomax = min(n,100)
-  logfact = memo(memomax)
-  do i=101,n
-    logfact += dlog(dble(i))
-  enddo
+
+  if (n < 2) then
+    logfact = 0.d0
+  else
+    logfact = logfact_tab(min(n,100))
+    do i=101,n
+      logfact += dlog(dble(i))
+    enddo
+  endif
 end function
 
 ! ---
@@ -205,40 +169,17 @@ double precision function dble_fact_even(n) result(fact2)
   BEGIN_DOC
   ! n!!
   END_DOC
-  integer                        :: n,k
-  double precision, save         :: memo(0:100)
-  integer, save                  :: memomax = 0
-  double precision               :: prod
+  include 'utils/factorials.include.F'
+  integer                        :: n
+  double precision               :: dble_logfact
 
   ASSERT (iand(n,1) /= 1)
 
-!  prod=1.d0
-!  do k=2,n,2
-!   prod=prod*dfloat(k)
-!  enddo
-!  fact2=prod
-!  return
-!
-  if (n <= memomax) then
-    if (n < 2) then
-      fact2 = 1.d0
-    else
-      fact2 = memo(n)
-    endif
-    return
-  endif
-
-  integer                        :: i
-  memo(0)=1.d0
-  memo(1)=1.d0
-  do i=memomax+2,min(n,100),2
-    memo(i) = memo(i-2)* dble(i)
-  enddo
-  memomax = min(n,100)
-  fact2 = memo(memomax)
-
-  if (n > 100) then
-    double precision :: dble_logfact
+  if (n < 2) then
+    fact2 = 1.d0
+  else if (n <= 100) then
+    fact2 = dble_fact_tab(n)
+  else
     fact2 = dexp(dble_logfact(n))
   endif
 
@@ -249,30 +190,17 @@ double precision function dble_fact_odd(n) result(fact2)
   BEGIN_DOC
   ! n!!
   END_DOC
+  include 'utils/factorials.include.F'
   integer                        :: n
-  double precision, save         :: memo(1:100)
-  integer, save                  :: memomax = 1
+  double precision               :: dble_logfact
 
   ASSERT (iand(n,1) /= 0)
-  if (n<=memomax) then
-    if (n<3) then
-      fact2 = 1.d0
-    else
-      fact2 = memo(n)
-    endif
-    return
-  endif
 
-  integer                        :: i
-  memo(1) = 1.d0
-  do i=memomax+2,min(n,99),2
-    memo(i) = memo(i-2)* dble(i)
-  enddo
-  memomax = min(n,99)
-  fact2 = memo(memomax)
-
-  if (n > 99) then
-    double precision :: dble_logfact
+  if (n < 3) then
+    fact2 = 1.d0
+  else if (n <= 100) then
+    fact2 = dble_fact_tab(n)
+  else
     fact2 = dexp(dble_logfact(n))
   endif
 
