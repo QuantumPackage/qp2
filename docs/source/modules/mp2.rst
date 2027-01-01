@@ -596,4 +596,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`compute_mp2`
-

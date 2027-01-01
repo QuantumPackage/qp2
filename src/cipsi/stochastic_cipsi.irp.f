@@ -6,15 +6,21 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
   implicit none
   BEGIN_DOC
 ! Selected Full Configuration Interaction with Stochastic selection and PT2.
+!
+! The only stochastic CIPSI loop implementation (T6a).  The
+! transcorrelated blocks of the fork live in per-closure bodies of the
+! kernel_cipsi_* hooks, like kernel_weight/kernel_accumulate (Ruling 5):
+! this body keeps no physics branch, and the Hermitian bodies it links
+! are in src/selectors_kernel/cipsi_loop_hooks.irp.f.
   END_DOC
   character(len=*), intent(out) :: status, reason
   integer                        :: i,j,k
   integer                        :: json_status
   logical                        :: stop_requested, converged, json_error
+  logical                        :: final_iteration
   logical                        :: target_reached, ratio_stop
   character(len=32)              :: final_status, final_reason
   double precision, intent(out)  :: Ev(*), PT2(*)
-  double precision, allocatable  :: zeros(:)
   integer(size_t)                :: to_select
   type(pt2_type)                 :: pt2_data, pt2_data_err
   logical, external              :: qp_stop
@@ -22,7 +28,11 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
 
   double precision :: rss
   double precision, external :: memory_of_double
-  PROVIDE H_apply_buffer_allocated all_mo_integrals
+  double precision :: E_denom(N_states), E_tc(N_states), norm(N_states)
+  integer(size_t)  :: ndet
+  PROVIDE H_apply_buffer_allocated
+
+  call kernel_cipsi_stochastic_setup()
 
   status = 'failed'
   reason = 'cipsi_not_finished'
@@ -36,7 +46,6 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
   rss = memory_of_double(int(N_states, size_t))*4.d0
   call check_mem(rss,irp_here)
 
-  allocate (zeros(N_states))
   call pt2_alloc(pt2_data, N_states)
   call pt2_alloc(pt2_data_err, N_states)
 
@@ -46,17 +55,12 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
 
   relative_error=PT2_relative_error
 
-  zeros = 0.d0
   pt2_data % pt2   = -huge(1.e0)
   pt2_data % rpt2  = -huge(1.e0)
   pt2_data % overlap= 0.d0
   pt2_data % variance = huge(1.e0)
 
-  if (s2_eig) then
-    call make_s2_eigenfunction
-  endif
-  call diagonalize_CI
-  call save_wavefunction
+  call kernel_cipsi_diag_first(ndet, E_tc, norm)
 
   call ezfio_has_hartree_fock_energy(has)
   if (has) then
@@ -65,17 +69,7 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
     hf_energy_ref = ref_bitmask_energy
   endif
 
-  if (N_det > N_det_max) then
-    psi_det = psi_det_sorted
-    psi_coef = psi_coef_sorted
-    N_det = N_det_max
-    soft_touch N_det psi_det psi_coef
-    if (s2_eig) then
-      call make_s2_eigenfunction
-    endif
-    call diagonalize_CI
-    call save_wavefunction
-  endif
+  call kernel_cipsi_truncate(ndet, E_tc, norm)
 
   double precision :: correlation_energy_ratio
 
@@ -107,27 +101,23 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
     to_select = max(int(N_states_diag, size_t), to_select)
 
 
-    Ev(1:N_states) = psi_energy_with_nucl_rep(1:N_states)
     call pt2_dealloc(pt2_data)
     call pt2_dealloc(pt2_data_err)
     call pt2_alloc(pt2_data, N_states)
     call pt2_alloc(pt2_data_err, N_states)
-    call pt2_stochastic(psi_energy_with_nucl_rep,pt2_data,pt2_data_err,relative_error,to_select) ! Stochastic PT2 and selection
+    call kernel_cipsi_prepare_pt2(pt2_data, ndet, E_tc, E_denom)
+    Ev(1:N_states) = E_denom(1:N_states)
+    call pt2_stochastic(E_denom,pt2_data,pt2_data_err,relative_error,to_select) ! Stochastic PT2 and selection
 
     PT2(1:N_states) = pt2_data % pt2(1:N_states)
-    correlation_energy_ratio = (psi_energy_with_nucl_rep(1) - hf_energy_ref)  /     &
-                    (psi_energy_with_nucl_rep(1) + pt2_data % rpt2(1) - hf_energy_ref)
-    correlation_energy_ratio = min(1.d0,correlation_energy_ratio)
+    call kernel_cipsi_print_summary(E_denom, hf_energy_ref, &
+        correlation_energy_ratio, pt2_data, pt2_data_err)
 
-    call write_double(6,correlation_energy_ratio, 'Correlation ratio')
-    call print_summary(psi_energy_with_nucl_rep, &
-       pt2_data, pt2_data_err, int(N_det,4),int(N_configuration,4),N_states,psi_s2)
+    call save_energy(E_denom, pt2_data % pt2)
 
-    call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
-
-    call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+    call increment_n_iter(E_denom, pt2_data)
     call print_extrapolated_energy()
-    call print_mol_properties()
+    call kernel_cipsi_after_iter(pt2_data, pt2_data_err)
     target_reached = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
         (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max)
     ratio_stop = correlation_energy_ratio > correlation_energy_ratio_max
@@ -137,7 +127,8 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
       n_below = 0
     endif
     converged = ratio_stop .or. (target_reached .and. n_below >= n_target)
-    call cipsi_json_iteration('stochastic', pt2_data, pt2_data_err, converged, json_status)
+    call cipsi_json_iteration_energy('stochastic', pt2_data, pt2_data_err, &
+        converged, json_status, E_denom)
     if (json_status /= 0) json_error = .true.
 
     if (qp_stop()) then
@@ -146,18 +137,9 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
     endif
 
     ! Add selected determinants
-    call copy_H_apply_buffer_to_wf()
-    if (save_wf_after_selection) then
-      call save_wavefunction
-    endif
+    call kernel_cipsi_copy()
 
-    PROVIDE  psi_coef
-    PROVIDE  psi_det
-    PROVIDE  psi_det_sorted
-
-    call diagonalize_CI
-    call save_wavefunction
-    call save_energy(psi_energy_with_nucl_rep, zeros)
+    call kernel_cipsi_diag(ndet, E_tc, norm)
     if (qp_stop()) then
       stop_requested = .true.
       exit
@@ -166,26 +148,17 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
 
   if (.not. stop_requested) stop_requested = qp_stop()
 
-  ! If stopped because N_det > N_det_max, do an extra iteration to compute the PT2
-  if ((.not. stop_requested).and.                                     &
-        (N_det > N_det_max) .and.                                    &
-        (maxval(abs(pt2_data % pt2(1:N_states))) > pt2_max) .and.    &
-        (maxval(abs(pt2_data % variance(1:N_states))) > variance_max) .and.&
-        (correlation_energy_ratio <= correlation_energy_ratio_max)   &
-        ) then
-    call pt2_dealloc(pt2_data)
-    call pt2_dealloc(pt2_data_err)
-    call pt2_alloc(pt2_data, N_states)
-    call pt2_alloc(pt2_data_err, N_states)
-    call pt2_stochastic(psi_energy_with_nucl_rep, pt2_data, pt2_data_err, &
-                        relative_error, int(0,size_t)) ! Stochastic PT2
+  call kernel_cipsi_final_pt2(stop_requested, relative_error, &
+      correlation_energy_ratio, ndet, E_tc, norm, E_denom, pt2_data, &
+      pt2_data_err, final_iteration)
 
-    call save_energy(psi_energy_with_nucl_rep, pt2_data % pt2)
-    call print_summary(psi_energy_with_nucl_rep, &
-       pt2_data , pt2_data_err, int(N_det,4), int(N_configuration,4), N_states, psi_s2)
-    call increment_n_iter(psi_energy_with_nucl_rep, pt2_data)
+  if (final_iteration) then
+    call save_energy(E_denom, pt2_data % pt2)
+    call kernel_cipsi_print_summary(E_denom, hf_energy_ref, &
+        correlation_energy_ratio, pt2_data, pt2_data_err)
+    call increment_n_iter(E_denom, pt2_data)
     call print_extrapolated_energy()
-    call print_mol_properties()
+    call kernel_cipsi_after_iter(pt2_data, pt2_data_err)
     target_reached = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
         (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max)
     ratio_stop = correlation_energy_ratio > correlation_energy_ratio_max
@@ -195,10 +168,18 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
       n_below = 0
     endif
     converged = ratio_stop .or. (target_reached .and. n_below >= n_target)
-    call cipsi_json_iteration('stochastic', pt2_data, pt2_data_err, converged, json_status)
-    if (json_status /= 0) json_error = .true.
-    if (.not. stop_requested) stop_requested = qp_stop()
+    call cipsi_json_iteration_energy('stochastic', pt2_data, pt2_data_err, &
+        converged, json_status, E_denom)
+    if (json_status /= 0) then
+      json_error = .true.
+    else
+      call kernel_cipsi_final_json(E_denom, psi_s2, norm, pt2_data, &
+          pt2_data_err, converged, json_status)
+      if (json_status /= 0) json_error = .true.
+    endif
   endif
+
+  if (.not. stop_requested) stop_requested = qp_stop()
 
   target_reached = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
       (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max)

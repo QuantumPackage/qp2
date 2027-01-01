@@ -209,4 +209,3 @@ Providers
 
        * :c:data:`threshold_davidson`
 
-

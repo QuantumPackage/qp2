@@ -1,5 +1,12 @@
 #!/usr/bin/env bats
 
+# T1b repair (base c9af922d67dae7a5d25bc4a4a52abeda7b2017dc): the extraction
+# key was `bitc_energy`, which exists in no EZFIO group anywhere in the tree;
+# T6c: assertions read results/tc_scf/scf_tc_energy from the tc_scf JSON
+# record; the EZFIO scalar remains only the fixture-completion marker.
+# This file is the *producer* of Ne/C/O/ch2_tc_scf for 31 and 13: it is run
+# first in the spec A2 order and keeps that role. The upstream reference
+# refresh is integrated with the local extraction repair.
 source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
@@ -31,23 +38,32 @@ PY
 }
 
 
+function get_tc_scf_energy() {
+  python3 "$QP_ROOT/tests/tc/tools/json_extract.py" "$EZFIO_FILE" \
+    tc_scf results/tc_scf/scf_tc_energy
+}
+
+
 function run_Ne() {
   rm -rf Ne_tc_scf
   echo Ne > Ne.xyz
   qp create_ezfio -b cc-pcvdz Ne.xyz -o Ne_tc_scf
   qp run scf
 
-  qp set tc_keywords tc_integ_type numeric
-  qp set jastrow env_type Sum_Gauss
+  qp set tc_hamiltonian tc_integ_type numeric
+  qp set tc_hamiltonian env_type Sum_Gauss
   qp set hamiltonian mu_erf 0.87
-  qp set jastrow j1e_type None
-  qp set jastrow env_coef "[1.]"
-  qp set jastrow env_expo "[1.5]"
+  qp set tc_hamiltonian j1e_type None
+  qp set tc_hamiltonian env_coef "[1.]"
+  qp set tc_hamiltonian env_expo "[1.5]"
 
-  qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out || return $?
+  qp run tc_scf > "${EZFIO_FILE}.tc_scf.out" 2>&1
+  rc=$?
+  cat "${EZFIO_FILE}.tc_scf.out"
+  test "$rc" -eq 0
   check_tc_scf_run || return 1
   eref=-128.552172718688
-  energy="$(qp get tc_scf tcscf_energy)"
+  energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -62,17 +78,20 @@ function run_C() {
   qp create_ezfio -b cc-pcvdz C.xyz -o C_tc_scf -m 3
   qp run scf
 
-  qp set tc_keywords tc_integ_type numeric
-  qp set jastrow env_type Sum_Gauss
+  qp set tc_hamiltonian tc_integ_type numeric
+  qp set tc_hamiltonian env_type Sum_Gauss
   qp set hamiltonian mu_erf 0.87
-  qp set jastrow j1e_type None
-  qp set jastrow env_coef "[1.]"
-  qp set jastrow env_expo "[1.5]"
+  qp set tc_hamiltonian j1e_type None
+  qp set tc_hamiltonian env_coef "[1.]"
+  qp set tc_hamiltonian env_expo "[1.5]"
 
-  qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out || return $?
+  qp run tc_scf > "${EZFIO_FILE}.tc_scf.out" 2>&1
+  rc=$?
+  cat "${EZFIO_FILE}.tc_scf.out"
+  test "$rc" -eq 0
   check_tc_scf_run || return 1
   eref=-37.691251454597
-  energy="$(qp get tc_scf tcscf_energy)"
+  energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -88,17 +107,20 @@ function run_O() {
   qp create_ezfio -b cc-pcvdz O.xyz -o O_tc_scf -m 3
   qp run scf
 
-  qp set tc_keywords tc_integ_type numeric
-  qp set jastrow env_type Sum_Gauss
-  qp set jastrow j1e_type None
-  qp set jastrow env_coef "[1.]"
-  qp set jastrow env_expo "[1.5]"
+  qp set tc_hamiltonian tc_integ_type numeric
+  qp set tc_hamiltonian env_type Sum_Gauss
+  qp set tc_hamiltonian j1e_type None
+  qp set tc_hamiltonian env_coef "[1.]"
+  qp set tc_hamiltonian env_expo "[1.5]"
   qp set hamiltonian mu_erf 0.87
 
-  qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out || return $?
+  qp run tc_scf > "${EZFIO_FILE}.tc_scf.out" 2>&1
+  rc=$?
+  cat "${EZFIO_FILE}.tc_scf.out"
+  test "$rc" -eq 0
   check_tc_scf_run || return 1
   eref=-74.814695221100
-  energy="$(qp get tc_scf tcscf_energy)"
+  energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
 }
 
@@ -115,17 +137,20 @@ function run_ch2() {
   qp create_ezfio -b "C:cc-pcvdz|H:cc-pvdz" ch2.xyz -o ch2_tc_scf
   qp run scf
 
-  qp set tc_keywords tc_integ_type numeric
-  qp set jastrow env_type Sum_Gauss
-  qp set jastrow j1e_type None
-  qp set jastrow env_coef "[1., 1., 1.]"
-  qp set jastrow env_expo '[1.5,10000,10000]'
+  qp set tc_hamiltonian tc_integ_type numeric
+  qp set tc_hamiltonian env_type Sum_Gauss
+  qp set tc_hamiltonian j1e_type None
+  qp set tc_hamiltonian env_coef "[1., 1., 1.]"
+  qp set tc_hamiltonian env_expo '[1.5,10000,10000]'
   qp set hamiltonian mu_erf 0.87
 
-  qp run tc_scf | tee ${EZFIO_FILE}.tc_scf.out || return $?
+  qp run tc_scf > "${EZFIO_FILE}.tc_scf.out" 2>&1
+  rc=$?
+  cat "${EZFIO_FILE}.tc_scf.out"
+  test "$rc" -eq 0
   check_tc_scf_run || return 1
   eref=-38.903238089847
-  energy="$(qp get tc_scf tcscf_energy)"
+  energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
 }
 

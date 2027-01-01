@@ -208,7 +208,10 @@ subroutine make_selection_buffer_s2(b)
 ! and the result is sorted by increasing val.
 ! The configurations are then expanded back into determinants with
 ! configuration_to_dets, retaining only whole configurations that fit
-! within the original b%cur.
+! within the original b%cur.  The best configuration is always kept
+! whole, even if it alone exceeds b%cur: otherwise a spin-complete
+! configuration larger than the round's cap (to_select = N_det) would
+! return zero determinants and the CIPSI loop would never grow or stop.
   END_DOC
   type(selection_buffer), intent(inout) :: b
 
@@ -326,13 +329,16 @@ subroutine make_selection_buffer_s2(b)
 
   ! Create determinants.  Save the original cap and count only whole
   ! configurations that fit; the first rejected configuration is not
-  ! included in n_d or in the expansion pass below.
+  ! included in n_d or in the expansion pass below.  The best
+  ! configuration (i=1) is kept even when it alone exceeds the cap:
+  ! returning zero determinants would stall the CIPSI loop forever
+  ! (to_select = N_det < size of the best spin-complete configuration).
   cap = b%cur
   n_d = 0
   n_keep = 0
   do i=1,n_p
     call configuration_to_dets_size(o(1,1,i),sze,elec_alpha_num,int(N_int,4))
-    if (n_d + int(sze,size_t) > cap) exit
+    if (n_keep > 0 .and. n_d + int(sze,size_t) > cap) exit
     n_d = n_d + int(sze,size_t)
     n_keep = n_keep + 1
   enddo

@@ -2967,4 +2967,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`generators_bitmask`
-

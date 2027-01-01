@@ -89,6 +89,27 @@ Root keys, all written by ``qp_json_begin``:
   plugin and unknown-method objects.  Iteration blocks carry commit metadata
   with sequence, iteration/history row, history length and completion flag.
 
+TC drivers
+----------
+``fci_tc_bi_ortho`` initializes with ``json_init('fci_tc_bi_ortho')``.  The
+shared CIPSI loop writes the usual ``/results/cipsi`` raw per-state values and
+index-aligned history.  The final TC tail additionally writes
+``/results/tc_bi_ortho``: ``n_det``, ``epoch``, per-state ``energy``, ``s2``,
+``pt2`` (PT2 plus variance), ``rpt2`` (the TC overlap-renormalized sum),
+``variance``, their errors, and ``extrapolated_energy`` (the final E+rPT2).
+The raw components are retained as ``pt2_minus``, ``pt2_plus`` and
+``rpt2_raw``.  This group also holds the CI left/right overlap and the MO
+left/right angles; it is deliberately richer than the Hermitian record.
+
+``diagonalize_tc_h`` initializes with ``json_init('diagonalize_tc_h')`` and
+writes the same method group.  It re-diagonalizes a stored wave function and
+can use either the full LAPACK path or the TC Davidson path, so a single
+``/results/davidson/calls/NNNN`` record would not describe every run.  Its
+contract is therefore ``/results/tc_bi_ortho/states/{energy,s2,lr_overlap,
+abs_lr_overlap}``, plus ``n_det``, ``epoch`` and the angle arrays.  Energies
+are in hartree and angles in degrees.  The JSON, not the human stdout table,
+is the extraction contract for both drivers.
+
 ``null`` means "not finite or not available": NaN and Inf are logged as
 ``null``, and a consumer must treat a missing key as unavailable rather
 than assume it exists.
@@ -264,4 +285,3 @@ Subroutines / functions
 
        * :c:func:`json_add`
        * :c:func:`qp_json_begin`
-

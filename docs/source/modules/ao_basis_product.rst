@@ -218,4 +218,3 @@ Subroutines / functions
 
 
     Computes the overlap integral <p|q> where p,q are products of primitives
-

@@ -2293,4 +2293,3 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`gen_v_spin_3idx`
        * :c:func:`wall_time`
-

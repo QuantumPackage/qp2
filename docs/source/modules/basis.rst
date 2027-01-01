@@ -146,4 +146,3 @@ Providers
 
        * :c:data:`ao_coef_norm_cgtos`
        * :c:data:`ao_coef_normalized`
-

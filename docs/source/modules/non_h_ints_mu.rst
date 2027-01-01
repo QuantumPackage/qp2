@@ -1,9 +1,9 @@
-.. _module_non_h_ints_mu: 
- 
-.. program:: non_h_ints_mu 
- 
-.. default-role:: option 
- 
+.. _module_non_h_ints_mu:
+
+.. program:: non_h_ints_mu
+
+.. default-role:: option
+
 =============
 non_h_ints_mu
 =============
@@ -27,32 +27,12 @@ The integrals are built from the Jastrow derivative routines
 two-body J-mu integral kernels, in the bump (`j_bump.irp.f`) and
 Gaussian (`deb_j_gauss.irp.f`) forms. The `deb_*.irp.f` files are
 debug programs for the individual pieces.
- 
- 
- 
-Programs 
--------- 
- 
- * :ref:`deb_aos` 
- * :ref:`deb_deriv_mu` 
- * :ref:`deb_j_bump` 
- * :ref:`deb_j_gauss` 
- * :ref:`deb_j_mu_of_r` 
- * :ref:`deb_j_psi` 
- * :ref:`deb_mos` 
- * :ref:`debug_fit` 
- * :ref:`debug_integ_jmu_modif` 
- * :ref:`plot_j_gauss` 
- * :ref:`plot_mo` 
- * :ref:`plot_mu_of_r` 
- * :ref:`print_j1ecoef_info` 
- * :ref:`print_jastrow_psi` 
- * :ref:`test_mu_of_r_tc` 
- * :ref:`test_non_h_ints` 
- 
-Providers 
---------- 
- 
+
+
+
+Providers
+---------
+
 .. c:var:: double ao_non_hermit_term_chemist
 
 
@@ -64,9 +44,9 @@ Providers
 
 
                                1 1 2 2      1 2                                1 2
-    
+
     ao_non_hermit_term_chemist(k,i,l,j) = < k l | [erf( mu r12) - 1] d/d_r12 | i j > on the AO basis
-    
+
 
     Needs:
 
@@ -88,7 +68,7 @@ Providers
 
        * :c:data:`mo_non_hermit_term_chemist`
 
- 
+
 .. c:var:: double ao_two_e_tc_tot
 
 
@@ -99,28 +79,28 @@ Providers
         double precision, allocatable	:: ao_two_e_tc_tot	(ao_num,ao_num,ao_num,ao_num)
 
 
-    
+
     CHEMIST NOTATION IS USED
-    
+
     ao_two_e_tc_tot(k,i,l,j) = (ki|V^TC(r_12)|lj)
                              = <lk| V^TC(r_12) |ji> where V^TC(r_12) is the total TC operator
                              = tc_grad_and_lapl_ao(k,i,l,j) + tc_grad_square_ao(k,i,l,j) + ao_two_e_coul(k,i,l,j)
     AND IF(var_tc):
-    
+
     ao_two_e_tot(k,i,l,j) = (ki|V^TC(r_12) + [(V^TC)(r_12)]^\dagger|lj) / 2.0
                           = tc_grad_square_ao(k,i,l,j) + ao_two_e_coul(k,i,l,j)
-    
-    
+
+
     where:
-    
+
     tc_grad_and_lapl_ao(k,i,l,j) = < k l | -1/2 \Delta_1 u(r1,r2) - \grad_1 u(r1,r2) . \grad_1 | ij >
                                  = -1/2 \int dr1 (phi_k(r1) \grad_r1 phi_i(r1) - phi_i(r1) \grad_r1 phi_k(r1)) . \int dr2      \grad_r1 u(r1,r2) \phi_l(r2) \phi_j(r2)
                                  =  1/2 \int dr1 (phi_k(r1) \grad_r1 phi_i(r1) - phi_i(r1) \grad_r1 phi_k(r1)) . \int dr2 (-1) \grad_r1 u(r1,r2) \phi_l(r2) \phi_j(r2)
-    
+
     tc_grad_square_ao(k,i,l,j) = -1/2 <kl | |\grad_1 u(r1,r2)|^2 + |\grad_2 u(r1,r2)|^2 | ij>
-    
+
     ao_two_e_coul(k,i,l,j) = < l k | 1/r12 | j i > = ( k i | 1/r12 | l j )
-    
+
 
     Needs:
 
@@ -136,6 +116,7 @@ Providers
        * :c:data:`ao_power`
        * :c:data:`ao_prim_num`
        * :c:data:`ao_two_e_integral_schwartz`
+       * :c:data:`ao_two_e_integral_schwartz_cgtos`
        * :c:data:`aos_grad_in_r_array_transp_bis`
        * :c:data:`aos_in_r_array_transp`
        * :c:data:`cholesky_ao_num`
@@ -164,7 +145,7 @@ Providers
        * :c:data:`var_tc`
 
 
- 
+
 .. c:var:: double aos_grad_in_r_array_qmckl
 
 
@@ -191,7 +172,7 @@ Providers
        * :c:data:`trexio_filename`
 
 
- 
+
 .. c:var:: double aos_in_r_array_qmckl
 
 
@@ -218,7 +199,7 @@ Providers
        * :c:data:`trexio_filename`
 
 
- 
+
 .. c:var:: double aos_lapl_in_r_array_qmckl
 
 
@@ -245,7 +226,7 @@ Providers
        * :c:data:`trexio_filename`
 
 
- 
+
 .. c:var:: double c_ij_ab_jastrow
 
 
@@ -268,7 +249,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double env_grad
 
 
@@ -307,7 +288,7 @@ Providers
        * :c:data:`u12sq_envsq`
        * :c:data:`u12sq_envsq_test`
 
- 
+
 .. c:var:: double env_square_grad
 
 
@@ -341,7 +322,7 @@ Providers
        * :c:data:`ao_two_e_tc_tot`
        * :c:data:`tc_grad_square_ao_new`
 
- 
+
 .. c:var:: double env_square_lapl
 
 
@@ -375,7 +356,7 @@ Providers
        * :c:data:`ao_two_e_tc_tot`
        * :c:data:`tc_grad_square_ao_new`
 
- 
+
 .. c:var:: double env_val
 
 
@@ -413,7 +394,7 @@ Providers
        * :c:data:`u12_grad1_u12_env_grad1_env`
        * :c:data:`u12_grad1_u12_env_grad1_env_test`
 
- 
+
 .. c:var:: double grad12_j12
 
 
@@ -442,7 +423,7 @@ Providers
 
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double grad12_j12_test
 
 
@@ -474,7 +455,7 @@ Providers
        * :c:data:`tc_grad_square_ao_test`
        * :c:data:`tc_grad_square_ao_test_ref`
 
- 
+
 .. c:var:: double grad1_u12_num
 
 
@@ -486,11 +467,11 @@ Providers
         double precision, allocatable	:: grad1_u12_squared_num	(n_points_extra_final_grid,n_points_final_grid)
 
 
-    
-    
+
+
     grad_1 u(r1,r2)
     numerical integration over r1 & r2
-    
+
 
     Needs:
 
@@ -519,7 +500,7 @@ Providers
 
        * :c:data:`int2_grad1_u12_ao_num_1shot`
 
- 
+
 .. c:var:: double grad1_u12_squared_num
 
 
@@ -531,11 +512,11 @@ Providers
         double precision, allocatable	:: grad1_u12_squared_num	(n_points_extra_final_grid,n_points_final_grid)
 
 
-    
-    
+
+
     grad_1 u(r1,r2)
     numerical integration over r1 & r2
-    
+
 
     Needs:
 
@@ -564,7 +545,7 @@ Providers
 
        * :c:data:`int2_grad1_u12_ao_num_1shot`
 
- 
+
 .. c:var:: double int2_grad1_u12_ao
 
 
@@ -575,51 +556,36 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_ao	(ao_num,ao_num,n_points_final_grid,3)
 
 
-    
+
     int2_grad1_u12_ao(i,j,ipoint,:) = \int dr2 [\grad_r1 J(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     where r1 = r(ipoint)
-    
+
 
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`a_boys`
        * :c:data:`ao_num`
        * :c:data:`ao_overlap`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_in_r_array_extra_transp`
        * :c:data:`elec_num`
        * :c:data:`env_type`
        * :c:data:`ezfio_filename`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
-       * :c:data:`final_grid_points_extra`
+       * :c:data:`int2_grad1_u12_ao_num`
        * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u12_square_ao`
        * :c:data:`int2_grad1_u2e_ao`
        * :c:data:`j1e_gradx`
        * :c:data:`j1e_gradx`
        * :c:data:`j1e_gradx`
        * :c:data:`j1e_type`
        * :c:data:`j2e_type`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_size`
        * :c:data:`mpi_master`
-       * :c:data:`mu_erf`
-       * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_final_grid`
-       * :c:data:`nu_erf`
-       * :c:data:`qp_max_mem`
        * :c:data:`read_tc_integ`
+       * :c:data:`tc_integ_num_seq`
        * :c:data:`tc_integ_type`
-       * :c:data:`tc_save_mem`
 
     Needed by:
 
@@ -629,7 +595,7 @@ Providers
        * :c:data:`ao_two_e_tc_tot`
        * :c:data:`tc_grad_and_lapl_ao_new`
 
- 
+
 .. c:var:: double int2_grad1_u12_ao_num
 
 
@@ -641,11 +607,11 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_square_ao_num	(ao_num,ao_num,n_points_final_grid)
 
 
-    
+
     int2_grad1_u12_ao_num(i,j,ipoint,:) = \int dr2 [\grad_r1 J(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     int2_grad1_u12_square_ao_num = -(1/2) x int dr2 chi_l(r2) chi_j(r2) [grad_1 u(r1,r2)]^2
-    
+
 
     Needs:
 
@@ -678,10 +644,18 @@ Providers
        * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_final_grid`
        * :c:data:`nu_erf`
+       * :c:data:`qmckl_ctx_jastrow`
        * :c:data:`qp_max_mem`
 
+    Needed by:
 
- 
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao`
+       * :c:data:`int2_grad1_u12_square_ao`
+
+
 .. c:var:: double int2_grad1_u12_ao_num_1shot
 
 
@@ -693,11 +667,11 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_square_ao_num_1shot	(ao_num,ao_num,n_points_final_grid)
 
 
-    
+
     int2_grad1_u12_ao_num_1shot(i,j,ipoint,:) = \int dr2 [\grad_r1 J(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     int2_grad1_u12_square_ao_num_1shot = -(1/2) x int dr2 chi_l(r2) chi_j(r2) [grad_1 u(r1,r2)]^2
-    
+
 
     Needs:
 
@@ -722,7 +696,7 @@ Providers
        * :c:data:`int2_grad1_u12_ao`
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double int2_grad1_u12_ao_test
 
 
@@ -733,34 +707,34 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_ao_test	(ao_num,ao_num,n_points_final_grid,3)
 
 
-    
+
                                            !!!!!! WARNING !!!!!!!!!
-    
+
                                              DEFINED WITH - SIGN
-    
+
                                       FOR 3e-iontegrals this doesn't matter
-    
+
                                            !!!!!! WARNING !!!!!!!!!
-    
-    
+
+
     int2_grad1_u12_ao_test(i,j,ipoint,:) = \int dr2 [-1 * \grad_r1 J(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     where r1 = r(ipoint)
-    
+
     if J(r1,r2) = u12:
-    
+
     int2_grad1_u12_ao_test(i,j,ipoint,:) = 0.5 x \int dr2 [(r1 - r2) (erf(mu * r12)-1)r_12] \phi_i(r2) \phi_j(r2)
                                     = 0.5 * [ v_ij_erf_rk_cst_mu(i,j,ipoint) * r(:) - x_v_ij_erf_rk_cst_mu(i,j,ipoint,:) ]
-    
+
     if J(r1,r2) = u12 x v1 x v2
-    
+
     int2_grad1_u12_ao_test(i,j,ipoint,:) =      v1    x [ 0.5 x \int dr2 [(r1 - r2) (erf(mu * r12)-1)r_12] v2 \phi_i(r2) \phi_j(r2) ]
                                     - \grad_1 v1 x [       \int dr2                  u12              v2 \phi_i(r2) \phi_j(r2) ]
                                     =  0.5 env_val(ipoint) * v_ij_erf_rk_cst_mu_env(i,j,ipoint) * r(:)
                                     -  0.5 env_val(ipoint) * x_v_ij_erf_rk_cst_mu_env(i,j,ipoint,:)
                                     -  env_grad[:,ipoint] * v_ij_u_cst_mu_env(i,j,ipoint)
-    
-    
+
+
 
     Needs:
 
@@ -788,7 +762,7 @@ Providers
 
        * :c:data:`tc_grad_and_lapl_ao_test`
 
- 
+
 .. c:var:: double int2_grad1_u12_square_ao
 
 
@@ -799,29 +773,25 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_square_ao	(ao_num,ao_num,n_points_final_grid)
 
 
-    
+
     int2_grad1_u12_square_ao = -(1/2) x int dr2 chi_l(r2) chi_j(r2) [grad_1 u(r1,r2)]^2
-    
+
 
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`a_boys`
        * :c:data:`ao_num`
        * :c:data:`ao_overlap`
-       * :c:data:`aos_in_r_array_extra`
-       * :c:data:`aos_in_r_array_extra_transp`
        * :c:data:`elec_num`
        * :c:data:`env_grad`
        * :c:data:`env_type`
        * :c:data:`env_val`
-       * :c:data:`final_grid_points`
-       * :c:data:`final_grid_points_extra`
-       * :c:data:`final_grid_points_extra`
        * :c:data:`grad12_j12`
+       * :c:data:`int2_grad1_u12_ao_num`
        * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u12_ao_num`
        * :c:data:`int2_grad1_u12_ao_num_1shot`
        * :c:data:`int2_grad1_u2e_ao`
        * :c:data:`int2_grad1u2_grad2u2`
@@ -832,24 +802,14 @@ Providers
        * :c:data:`j1e_gradx`
        * :c:data:`j1e_type`
        * :c:data:`j2e_type`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_ee`
-       * :c:data:`jbh_size`
-       * :c:data:`mpi_master`
        * :c:data:`mu_erf`
-       * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_final_grid`
-       * :c:data:`nu_erf`
-       * :c:data:`qp_max_mem`
+       * :c:data:`tc_integ_num_seq`
        * :c:data:`tc_integ_type`
-       * :c:data:`tc_save_mem`
        * :c:data:`u12_grad1_u12_env_grad1_env`
        * :c:data:`u12sq_envsq`
        * :c:data:`use_ipp`
+       * :c:data:`var_tc`
 
     Needed by:
 
@@ -857,9 +817,10 @@ Providers
        :columns: 3
 
        * :c:data:`ao_two_e_tc_tot`
+       * :c:data:`int2_grad1_u12_ao`
        * :c:data:`tc_grad_square_ao_new`
 
- 
+
 .. c:var:: double int2_grad1_u12_square_ao_num
 
 
@@ -871,11 +832,11 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_square_ao_num	(ao_num,ao_num,n_points_final_grid)
 
 
-    
+
     int2_grad1_u12_ao_num(i,j,ipoint,:) = \int dr2 [\grad_r1 J(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     int2_grad1_u12_square_ao_num = -(1/2) x int dr2 chi_l(r2) chi_j(r2) [grad_1 u(r1,r2)]^2
-    
+
 
     Needs:
 
@@ -908,10 +869,18 @@ Providers
        * :c:data:`n_points_extra_final_grid`
        * :c:data:`n_points_final_grid`
        * :c:data:`nu_erf`
+       * :c:data:`qmckl_ctx_jastrow`
        * :c:data:`qp_max_mem`
 
+    Needed by:
 
- 
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao`
+       * :c:data:`int2_grad1_u12_square_ao`
+
+
 .. c:var:: double int2_grad1_u12_square_ao_num_1shot
 
 
@@ -923,11 +892,11 @@ Providers
         double precision, allocatable	:: int2_grad1_u12_square_ao_num_1shot	(ao_num,ao_num,n_points_final_grid)
 
 
-    
+
     int2_grad1_u12_ao_num_1shot(i,j,ipoint,:) = \int dr2 [\grad_r1 J(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     int2_grad1_u12_square_ao_num_1shot = -(1/2) x int dr2 chi_l(r2) chi_j(r2) [grad_1 u(r1,r2)]^2
-    
+
 
     Needs:
 
@@ -952,7 +921,7 @@ Providers
        * :c:data:`int2_grad1_u12_ao`
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double int2_grad1_u2e_ao
 
 
@@ -963,11 +932,11 @@ Providers
         double precision, allocatable	:: int2_grad1_u2e_ao	(ao_num,ao_num,n_points_final_grid,3)
 
 
-    
+
     int2_grad1_u2e_ao(i,j,ipoint,:) = \int dr2 [\grad_r1 J_2e(r1,r2)] \phi_i(r2) \phi_j(r2)
-    
+
     where r1 = r(ipoint)
-    
+
 
     Needs:
 
@@ -1008,7 +977,7 @@ Providers
        * :c:data:`int2_grad1_u12_square_ao`
        * :c:data:`j1e_gradx`
 
- 
+
 .. c:var:: double int2_u2e_ao
 
 
@@ -1019,11 +988,11 @@ Providers
         double precision, allocatable	:: int2_u2e_ao	(ao_num,ao_num,n_points_final_grid)
 
 
-    
+
     int2_u2e_ao(i,j,ipoint,:) = \int dr2 J_2e(r1,r2) \phi_i(r2) \phi_j(r2)
-    
+
     where r1 = r(ipoint)
-    
+
 
     Needs:
 
@@ -1061,7 +1030,7 @@ Providers
 
        * :c:data:`j1e_gradx`
 
- 
+
 .. c:var:: double j1e_gradx
 
 
@@ -1109,7 +1078,7 @@ Providers
        * :c:data:`int2_grad1_u12_ao_num`
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double j1e_grady
 
 
@@ -1157,7 +1126,7 @@ Providers
        * :c:data:`int2_grad1_u12_ao_num`
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double j1e_gradz
 
 
@@ -1205,7 +1174,7 @@ Providers
        * :c:data:`int2_grad1_u12_ao_num`
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double j1e_lapl
 
 
@@ -1232,7 +1201,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double j1e_val
 
 
@@ -1259,7 +1228,7 @@ Providers
        * :c:data:`nucl_num`
 
 
- 
+
 .. c:var:: double mo_non_hermit_term
 
 
@@ -1271,7 +1240,7 @@ Providers
 
 
                        1 2 1 2      1 2                                1 2
-    
+
     mo_non_hermit_term(k,l,i,j) = < k l | [erf( mu r12) - 1] d/d_r12 | i j > on the MO basis
 
     Needs:
@@ -1283,7 +1252,7 @@ Providers
        * :c:data:`mo_num`
 
 
- 
+
 .. c:var:: double mo_non_hermit_term_chemist
 
 
@@ -1295,7 +1264,7 @@ Providers
 
 
                                1 1 2 2      1 2                                1 2
-    
+
     mo_non_hermit_term_chemist(k,i,l,j) = < k l | [erf( mu r12) - 1] d/d_r12 | i j > on the MO basis
 
     Needs:
@@ -1315,7 +1284,7 @@ Providers
 
        * :c:data:`mo_non_hermit_term`
 
- 
+
 .. c:var:: double mos_grad_in_r_array_qmckl
 
 
@@ -1342,7 +1311,7 @@ Providers
        * :c:data:`trexio_filename`
 
 
- 
+
 .. c:var:: double mos_in_r_array_qmckl
 
 
@@ -1369,7 +1338,7 @@ Providers
        * :c:data:`trexio_filename`
 
 
- 
+
 .. c:var:: double mos_lapl_in_r_array_qmckl
 
 
@@ -1396,7 +1365,7 @@ Providers
        * :c:data:`trexio_filename`
 
 
- 
+
 .. c:var:: long qmckl_ctx_jastrow
 
 
@@ -1404,7 +1373,7 @@ Providers
 
     .. code:: fortran
 
-        integer*8	:: qmckl_ctx_jastrow	
+        integer*8	:: qmckl_ctx_jastrow
 
 
     Context for the QMCKL library
@@ -1436,8 +1405,9 @@ Providers
        :columns: 3
 
        * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
 
- 
+
 .. c:var:: double tc_grad_and_lapl_ao_new
 
 
@@ -1466,7 +1436,7 @@ Providers
        * :c:data:`tc_integ_type`
 
 
- 
+
 .. c:var:: double tc_grad_and_lapl_ao_test
 
 
@@ -1477,13 +1447,13 @@ Providers
         double precision, allocatable	:: tc_grad_and_lapl_ao_test	(ao_num,ao_num,ao_num,ao_num)
 
 
-    
+
     tc_grad_and_lapl_ao_test(k,i,l,j) = < k l | -1/2 \Delta_1 u(r1,r2) - \grad_1 u(r1,r2) | ij >
-    
+
     = 1/2 \int dr1 (phi_k(r1) \grad_r1 phi_i(r1) - phi_i(r1) \grad_r1 phi_k(r1)) . \int dr2 \grad_r1 u(r1,r2) \phi_l(r2) \phi_j(r2)
-    
+
     This is obtained by integration by parts.
-    
+
 
     Needs:
 
@@ -1501,7 +1471,7 @@ Providers
        * :c:data:`read_tc_integ`
 
 
- 
+
 .. c:var:: double tc_grad_square_ao_new
 
 
@@ -1533,7 +1503,7 @@ Providers
        * :c:data:`use_ipp`
 
 
- 
+
 .. c:var:: double tc_grad_square_ao_test
 
 
@@ -1544,9 +1514,9 @@ Providers
         double precision, allocatable	:: tc_grad_square_ao_test	(ao_num,ao_num,ao_num,ao_num)
 
 
-    
+
     tc_grad_square_ao_test(k,i,l,j) = -1/2 <kl | |\grad_1 u(r1,r2)|^2 + |\grad_1 u(r1,r2)|^2 | ij>
-    
+
 
     Needs:
 
@@ -1565,7 +1535,7 @@ Providers
        * :c:data:`u12sq_envsq_test`
 
 
- 
+
 .. c:var:: double tc_grad_square_ao_test_ref
 
 
@@ -1576,9 +1546,9 @@ Providers
         double precision, allocatable	:: tc_grad_square_ao_test_ref	(ao_num,ao_num,ao_num,ao_num)
 
 
-    
+
     tc_grad_square_ao_test_ref(k,i,l,j) = -1/2 <kl | |\grad_1 u(r1,r2)|^2 + |\grad_1 u(r1,r2)|^2 | ij>
-    
+
 
     Needs:
 
@@ -1594,7 +1564,45 @@ Providers
        * :c:data:`u12sq_envsq_test`
 
 
- 
+
+.. c:var:: bool tc_integ_num_seq
+
+
+    File : :file:`tc_integ.irp.f`
+
+    .. code:: fortran
+
+        logical	:: tc_integ_num_seq
+
+
+    If |true|, the numeric TC integrals int2_grad1_u12_ao and
+    int2_grad1_u12_square_ao are built point by point
+    (get_grad1_u12_withsq_r1_seq), else in one shot from grad1_u12_num.
+    The one-shot path gives :math:`\nabla_2 J(r_2,r_1)` , which is
+    :math:`-\nabla_1 J(r_1,r_2)`  (the TC Hamiltonian of :math:`-J` , same spectrum)
+    only when J depends on :math:`r_{12}`  alone, and has no one-body term:
+    the point-by-point path is used whenever |tc_save_mem| is true, the
+    two-body Jastrow depends on the positions (Mur, Murgauss), or a
+    one-body Jastrow is present.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`j1e_type`
+       * :c:data:`j2e_type`
+       * :c:data:`tc_save_mem`
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao`
+       * :c:data:`int2_grad1_u12_square_ao`
+
+
 .. c:var:: double two_e_int_mf
 
 
@@ -1627,7 +1635,7 @@ Providers
        * :c:data:`mo_two_e_integrals_in_map`
 
 
- 
+
 .. c:var:: double u12_grad1_u12_env_grad1_env
 
 
@@ -1659,7 +1667,7 @@ Providers
 
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double u12_grad1_u12_env_grad1_env_test
 
 
@@ -1692,7 +1700,7 @@ Providers
        * :c:data:`tc_grad_square_ao_test`
        * :c:data:`tc_grad_square_ao_test_ref`
 
- 
+
 .. c:var:: double u12sq_envsq
 
 
@@ -1721,7 +1729,7 @@ Providers
 
        * :c:data:`int2_grad1_u12_square_ao`
 
- 
+
 .. c:var:: double u12sq_envsq_test
 
 
@@ -1751,11 +1759,78 @@ Providers
        * :c:data:`tc_grad_square_ao_test`
        * :c:data:`tc_grad_square_ao_test_ref`
 
- 
- 
-Subroutines / functions 
------------------------ 
- 
+
+
+Subroutines / functions
+-----------------------
+
+.. c:function:: void ao_pairs_to_square(void)
+
+
+    File : :file:`tc_integ_num.irp.f`
+
+    .. code:: fortran
+
+        subroutine ao_pairs_to_square(n, A)
+
+
+
+    In: the first ao_num (ao_num+1)/2 elements of each column of A are the
+    pairs i <= j of a symmetric matrix. Out: the columns are full matrices.
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+
+
+.. c:function:: void ao_products_extra_grid(void)
+
+
+    File : :file:`tc_integ_num.irp.f`
+
+    .. code:: fortran
+
+        subroutine ao_products_extra_grid(jj, n_j, LDA, tmp)
+
+
+
+    tmp(jpoint,ij) = w(r2) \phi_i(r2) \phi_j(r2) for the n_j points of the
+    extra grid that start at jj, and the pairs i <= j, ij = j(j-1)/2 + i
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_num`
+       * :c:data:`aos_in_r_array_extra_transp`
+       * :c:data:`final_grid_points_extra`
+       * :c:data:`final_grid_points_extra`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+
+
 .. c:function:: void aos_ik_grad1_esquare(void)
 
 
@@ -1789,7 +1864,287 @@ Subroutines / functions
        * :c:func:`give_all_aos_and_grad_at_r`
        * :c:func:`grad1_env_nucl_square_num`
 
- 
+
+.. c:function:: void deb_aos(void)
+
+
+    File : :file:`deb_aos.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_aos
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_aos`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void deb_deriv_mu(void)
+
+
+    File : :file:`deb_deriv_mu.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_deriv_mu
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_deriv_mu_j12`
+
+
+.. c:function:: void deb_j_bump(void)
+
+
+    File : :file:`deb_j_bump.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_bump
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_test_mu_of_r_tot`
+
+
+.. c:function:: void deb_j_gauss(void)
+
+
+    File : :file:`deb_j_gauss.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_gauss
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_test_mu_of_r_tot`
+
+
+.. c:function:: void deb_j_mu_of_r(void)
+
+
+    File : :file:`deb_j_mu_of_r.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_mu_of_r
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_test_mu_of_r_tot`
+
+
+.. c:function:: void deb_j_psi(void)
+
+
+    File : :file:`deb_j_psi.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_j_psi
+
+
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_deb_j_psi`
+
+
+.. c:function:: void deb_mos(void)
+
+
+    File : :file:`deb_mos.irp.f`
+
+    .. code:: fortran
+
+        subroutine deb_mos
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_mos`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void debug_fit(void)
+
+
+    File : :file:`debug_fit.irp.f`
+
+    .. code:: fortran
+
+        subroutine debug_fit
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`env_expo`
+       * :c:data:`env_expo`
+       * :c:data:`env_type`
+       * :c:data:`j1e_expo`
+       * :c:data:`j1e_expo`
+       * :c:data:`j1e_type`
+       * :c:data:`j2e_type`
+       * :c:data:`mu_erf`
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_grad1_u12_withsq_num`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void debug_integ_jmu_modif(void)
+
+
+    File : :file:`debug_integ_jmu_modif.irp.f`
+
+    .. code:: fortran
+
+        subroutine debug_integ_jmu_modif
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mu_erf`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
 .. c:function:: void denom_jpsi(void)
 
 
@@ -1816,7 +2171,7 @@ Subroutines / functions
        * :c:func:`get_grad_r1_jastrow_psi`
        * :c:func:`routine_deb_denom`
 
- 
+
 .. c:function:: void env_nucl(void)
 
 
@@ -1838,7 +2193,7 @@ Subroutines / functions
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
 
- 
+
 .. c:function:: void env_nucl_r1_seq(void)
 
 
@@ -1871,7 +2226,7 @@ Subroutines / functions
        * :c:func:`get_grad1_u12_withsq_r1_seq`
        * :c:func:`get_u12_2e_r1_seq`
 
- 
+
 .. c:function:: void env_nucl_square(void)
 
 
@@ -1893,7 +2248,7 @@ Subroutines / functions
        * :c:data:`nucl_coord`
        * :c:data:`nucl_num`
 
- 
+
 .. c:function:: void f_mu_and_deriv_mu(void)
 
 
@@ -1905,9 +2260,9 @@ Subroutines / functions
 
 
     function giving mu as a function of rho
-    
+
     f_mu = alpha * rho**beta + mu0 * exp(-rho)
-    
+
     and its derivative with respect to rho d_drho_f_mu
 
     Called by:
@@ -1917,7 +2272,7 @@ Subroutines / functions
 
        * :c:func:`get_all_f_rho`
 
- 
+
 .. c:function:: void f_mu_and_deriv_mu_erf(void)
 
 
@@ -1929,11 +2284,11 @@ Subroutines / functions
 
 
     function giving mu as a function of rho
-    
+
     f_mu = (alpha * rho)**zeta * erf(beta * rho) + mu0 * (1 - erf(beta*rho))
-    
+
     and its derivative with respect to rho d_drho_f_mu
-    
+
     d_drho_f_mu = 2 beta/sqrt(pi) * exp(-(beta*rho)**2) * ( (alpha*rho)**zeta - mu0)
                   + alpha * zeta * (alpha *rho)**(zeta-1)  * erf(beta*rho)
 
@@ -1944,7 +2299,7 @@ Subroutines / functions
 
        * :c:func:`get_all_f_rho_erf`
 
- 
+
 .. c:function:: void f_mu_and_deriv_mu_simple(void)
 
 
@@ -1956,9 +2311,9 @@ Subroutines / functions
 
 
     function giving mu as a function of rho
-    
+
     f_mu = alpha * rho**beta + mu0
-    
+
     and its derivative with respect to rho d_drho_f_mu
 
     Called by:
@@ -1968,7 +2323,7 @@ Subroutines / functions
 
        * :c:func:`get_all_f_rho_simple`
 
- 
+
 .. c:function:: void get_all_f_rho(void)
 
 
@@ -1995,7 +2350,7 @@ Subroutines / functions
 
        * :c:func:`f_mu_and_deriv_mu`
 
- 
+
 .. c:function:: void get_all_f_rho_erf(void)
 
 
@@ -2030,7 +2385,7 @@ Subroutines / functions
 
        * :c:func:`f_mu_and_deriv_mu_erf`
 
- 
+
 .. c:function:: void get_all_f_rho_simple(void)
 
 
@@ -2057,7 +2412,7 @@ Subroutines / functions
 
        * :c:func:`f_mu_and_deriv_mu_simple`
 
- 
+
 .. c:function:: void get_all_rho_grad_rho(void)
 
 
@@ -2084,7 +2439,7 @@ Subroutines / functions
 
        * :c:func:`density_and_grad_alpha_beta`
 
- 
+
 .. c:function:: void get_d_da_j_bump(void)
 
 
@@ -2096,12 +2451,12 @@ Subroutines / functions
 
 
     Derivative with respect by to the parameter "a" of the Jastrow with a bump
-    
+
     j(x,a) = 1/2 * (x-a)* exp[-(x/(a*sqrt(pi)))^2]
-    
+
     d/da j(x,a) = - 1/(pi*a^3) * exp[-(x/(a*sqrt(pi)))^2] * (-2 x^3 + 2 a x^2 + pi a^x3)
 
- 
+
 .. c:function:: void get_deriv_mu_j12(void)
 
 
@@ -2129,7 +2484,7 @@ Subroutines / functions
        * :c:func:`deb_deriv_mu`
        * :c:func:`grad_j_sum_mu_of_r`
 
- 
+
 .. c:function:: void get_deriv_r12_j12(void)
 
 
@@ -2157,7 +2512,7 @@ Subroutines / functions
        * :c:func:`grad1_j12_mu`
        * :c:func:`grad_j_sum_mu_of_r`
 
- 
+
 .. c:function:: void get_f_mf_ab(void)
 
 
@@ -2195,7 +2550,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void get_grad1_u12_2e_r1_seq(void)
 
 
@@ -2206,11 +2561,11 @@ Subroutines / functions
         subroutine get_grad1_u12_2e_r1_seq(ipoint, n_grid2, resx, resy, resz)
 
 
-    
+
     grad_1 u_2e(r1,r2)
-    
+
     we use grid for r1 and extra_grid for r2
-    
+
 
     Needs:
 
@@ -2245,7 +2600,38 @@ Subroutines / functions
        * :c:func:`j12_r1_seq`
        * :c:func:`jmu_r1_seq`
 
- 
+
+.. c:function:: void get_grad1_u12_withsq_qmckl_block(void)
+
+
+    File : :file:`jast_deriv_utils_vect.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_grad1_u12_withsq_qmckl_block(ipoint_first, n_grid1, n_grid2, resx, resy, resz, res)
+
+
+    QMCkl gradient for a contiguous block of r1 grid points.
+    The shared QMCkl context is updated once, outside OpenMP regions.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`elec_num`
+       * :c:data:`final_grid_points`
+       * :c:data:`final_grid_points_extra`
+       * :c:data:`qmckl_ctx_jastrow`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao_num`
+
+
 .. c:function:: void get_grad1_u12_withsq_r1_seq(void)
 
 
@@ -2256,11 +2642,11 @@ Subroutines / functions
         subroutine get_grad1_u12_withsq_r1_seq(ipoint, n_grid2, resx, resy, resz, res)
 
 
-    
+
     grad_1 u(r1,r2)
-    
+
     we use grid for r1 and extra_grid for r2
-    
+
 
     Needs:
 
@@ -2293,9 +2679,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`int2_grad1_u12_ao`
        * :c:data:`int2_grad1_u12_ao_num`
-       * :c:data:`int2_grad1_u12_square_ao`
        * :c:func:`test_grad1_u12_withsq_num`
 
     Calls:
@@ -2310,7 +2694,7 @@ Subroutines / functions
        * :c:func:`j12_r1_seq`
        * :c:func:`jmu_r1_seq`
 
- 
+
 .. c:function:: void get_grad_f_mf_ab(void)
 
 
@@ -2348,7 +2732,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_and_grad_at_r`
 
- 
+
 .. c:function:: void get_grad_j_bump(void)
 
 
@@ -2360,9 +2744,9 @@ Subroutines / functions
 
 
     gradient of the Jastrow with a bump
-    
+
     j(x,a) = 1/2 * (x-a)* exp[-(x/(a*sqrt(pi)))^2]
-    
+
     d/dx j(x,a) = 1/(2 pi a^2) * exp[-(x/(a*sqrt(pi)))^2] * (pi a^2 + 2 a x - 2x^2)
 
     Called by:
@@ -2372,7 +2756,7 @@ Subroutines / functions
 
        * :c:func:`get_grad_j_bump_mu_of_r`
 
- 
+
 .. c:function:: void get_grad_j_bump_mu_of_r(void)
 
 
@@ -2384,11 +2768,11 @@ Subroutines / functions
 
 
     d/dx1 j(x,a(r1,r2)) where j(x,a) is the Jastrow with a bump
-    
+
     j(x,a) = 1/2 * (x-a)* exp[-(x/(a*sqrt(pi)))^2]
-    
+
     a(r1,r2) = [rho(r1) a(r1) + rho(r2) a(r2)]/[rho(r1) + rho(r2)]
-    
+
     d/dx1 j(x,a) = d/dx1 j(x,a(r1,r2))
 
     Needs:
@@ -2413,7 +2797,7 @@ Subroutines / functions
 
        * :c:func:`get_grad_j_bump`
 
- 
+
 .. c:function:: void get_grad_r1_jastrow_psi(void)
 
 
@@ -2454,7 +2838,7 @@ Subroutines / functions
        * :c:func:`give_all_mos_and_grad_at_r`
        * :c:func:`numerator_psi`
 
- 
+
 .. c:function:: void get_j1e_coef_fit_ao(void)
 
 
@@ -2500,7 +2884,7 @@ Subroutines / functions
        * :c:func:`get_inverse`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void get_j1e_coef_fit_ao2(void)
 
 
@@ -2546,7 +2930,7 @@ Subroutines / functions
        * :c:func:`dgesvd`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void get_j1e_coef_fit_ao3(void)
 
 
@@ -2585,7 +2969,7 @@ Subroutines / functions
        * :c:func:`get_inverse`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void get_j_sum_mu_of_r(void)
 
 
@@ -2611,6 +2995,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`j12_r1_seq`
        * :c:func:`routine_test_mu_of_r_tot`
 
     Calls:
@@ -2620,7 +3005,7 @@ Subroutines / functions
 
        * :c:func:`grad_mu_of_r_mean_field`
 
- 
+
 .. c:function:: void get_u12_2e_r1_seq(void)
 
 
@@ -2631,11 +3016,11 @@ Subroutines / functions
         subroutine get_u12_2e_r1_seq(ipoint, n_grid2, res)
 
 
-    
+
     u_2e(r1,r2)
-    
+
     we use grid for r1 and extra_grid for r2
-    
+
 
     Needs:
 
@@ -2667,7 +3052,7 @@ Subroutines / functions
        * :c:func:`j12_r1_seq`
        * :c:func:`jmu_r1_seq`
 
- 
+
 .. c:function:: void grad1_aos_ik_grad1_esquare(void)
 
 
@@ -2693,7 +3078,7 @@ Subroutines / functions
 
        * :c:func:`aos_ik_grad1_esquare`
 
- 
+
 .. c:function:: void grad1_env_nucl(void)
 
 
@@ -2727,7 +3112,7 @@ Subroutines / functions
        * :c:data:`grad1_u12_num`
        * :c:func:`i_grade_gradu_naive1`
 
- 
+
 .. c:function:: void grad1_env_nucl_square_num(void)
 
 
@@ -2747,7 +3132,7 @@ Subroutines / functions
        * :c:func:`aos_ik_grad1_esquare`
        * :c:func:`i_grade_gradu_naive2`
 
- 
+
 .. c:function:: void grad1_j12_mu(void)
 
 
@@ -2758,18 +3143,18 @@ Subroutines / functions
         subroutine grad1_j12_mu(r1, r2, grad)
 
 
-    
+
      gradient of j(mu(r1,r2),r12) form of jastrow.
-    
+
     if mu(r1,r2) = cst --->
-    
+
      d/dx1 j(mu,r12) = 0.5 * (1 - erf(mu *r12))/r12 * (x1 - x2)
-    
+
     if mu(r1,r2) /= cst --->
-    
+
     d/dx1 j(mu(r1,r2),r12) = exp(-(mu(r1,r2)*r12)**2) /(2 *sqrt(pi) * mu(r1,r2)**2 ) d/dx1 mu(r1,r2)
                            + 0.5 * (1 - erf(mu(r1,r2) *r12))/r12 * (x1 - x2)
-    
+
 
     Needs:
 
@@ -2801,7 +3186,7 @@ Subroutines / functions
        * :c:func:`get_grad_j_bump_mu_of_r`
        * :c:func:`grad_j_sum_mu_of_r`
 
- 
+
 .. c:function:: void grad1_j12_mu_square_num(void)
 
 
@@ -2820,7 +3205,7 @@ Subroutines / functions
 
        * :c:func:`i_grade_gradu_naive2`
 
- 
+
 .. c:function:: void grad1_j12_r1_seq(void)
 
 
@@ -2831,11 +3216,11 @@ Subroutines / functions
         subroutine grad1_j12_r1_seq(r1, n_grid2, gradx, grady, gradz)
 
 
-    
+
     d/dx1 j_2e(1,2)
     d/dy1 j_2e(1,2)
     d/dz1 j_2e(1,2)
-    
+
 
     Needs:
 
@@ -2870,7 +3255,7 @@ Subroutines / functions
        * :c:func:`grad_j_sum_mu_of_r`
        * :c:func:`jbh_elem_fct_grad`
 
- 
+
 .. c:function:: void grad1_jmu_modif_num(void)
 
 
@@ -2896,7 +3281,7 @@ Subroutines / functions
 
        * :c:func:`grad1_j12_mu`
 
- 
+
 .. c:function:: void grad1_jmu_r1_seq(void)
 
 
@@ -2907,11 +3292,11 @@ Subroutines / functions
         subroutine grad1_jmu_r1_seq(mu, r1, n_grid2, gradx, grady, gradz)
 
 
-    
+
     d/dx1 jmu(r12) = 0.5 * [(1 - erf(mu * r12)) / r12] * (x1 - x2)
     d/dy1 jmu(r12) = 0.5 * [(1 - erf(mu * r12)) / r12] * (y1 - y2)
     d/dz1 jmu(r12) = 0.5 * [(1 - erf(mu * r12)) / r12] * (z1 - z2)
-    
+
 
     Needs:
 
@@ -2929,7 +3314,7 @@ Subroutines / functions
        * :c:func:`get_grad1_u12_2e_r1_seq`
        * :c:func:`get_grad1_u12_withsq_r1_seq`
 
- 
+
 .. c:function:: void grad1_x_j12_mu_num(void)
 
 
@@ -2941,7 +3326,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad1_x_jmu_modif(void)
 
 
@@ -2953,7 +3338,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad1_y_j12_mu_num(void)
 
 
@@ -2965,7 +3350,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad1_y_jmu_modif(void)
 
 
@@ -2977,7 +3362,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad1_z_j12_mu_num(void)
 
 
@@ -2989,7 +3374,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad1_z_jmu_modif(void)
 
 
@@ -3001,7 +3386,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad_j12_mu_input(void)
 
 
@@ -3013,7 +3398,7 @@ Subroutines / functions
 
 
     grad_jmu = d/dx1 j(mu,r12) assuming mu=cst(r1)
-    
+
              = 0.5/r_12 * (x_1 - x_2) * [1 - erf(mu*r12)]
 
     Called by:
@@ -3023,7 +3408,7 @@ Subroutines / functions
 
        * :c:func:`grad_j_sum_mu_of_r`
 
- 
+
 .. c:function:: void grad_j_mu_of_r_1(void)
 
 
@@ -3035,19 +3420,19 @@ Subroutines / functions
 
 
     grad_r1 of j(mu(r1),r12)
-    
-    
+
+
     d/dx1 j(mu(r1),r12) = exp(-(mu(r1)*r12)**2) /(2 *sqrt(pi) * mu(r1)**2 ) d/dx1 mu(r1)
                         + d/dx1 j(mu(r1),r12)
-    
+
     with
-    
+
               j(mu,r12) = 1/2 r12 (1 - erf(mu r12)) - 1/2 (sqrt(pi) * mu) e^{-(mu*r12)^2}
-    
+
     and d/dx1 j(mu,r12) = 0.5 * (1 - erf(mu *r12))/r12 * (x1 - x2)
-    
+
         d/d mu j(mu,r12) = e^{-(r12*mu)^2}/(2 sqrt(pi) * mu^2)
-    
+
     here mu(r1) is obtained by MU MEAN FIELD
 
     Called by:
@@ -3064,7 +3449,7 @@ Subroutines / functions
 
        * :c:func:`grad_mu_of_r_mean_field`
 
- 
+
 .. c:function:: void grad_j_sum_mu_of_r(void)
 
 
@@ -3105,7 +3490,7 @@ Subroutines / functions
        * :c:func:`grad_j_mu_of_r_1`
        * :c:func:`grad_mu_of_r_mean_field`
 
- 
+
 .. c:function:: void grad_mu_of_r_mean_field(void)
 
 
@@ -3145,7 +3530,7 @@ Subroutines / functions
 
        * :c:func:`get_grad_f_mf_ab`
 
- 
+
 .. c:function:: void grad_x_env_nucl_num(void)
 
 
@@ -3157,7 +3542,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad_y_env_nucl_num(void)
 
 
@@ -3169,7 +3554,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void grad_z_env_nucl_num(void)
 
 
@@ -3181,7 +3566,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void i_grade_gradu_naive1(void)
 
 
@@ -3220,7 +3605,7 @@ Subroutines / functions
        * :c:func:`grad1_env_nucl`
        * :c:func:`grad1_j12_mu`
 
- 
+
 .. c:function:: void i_grade_gradu_naive2(void)
 
 
@@ -3259,7 +3644,7 @@ Subroutines / functions
        * :c:func:`grad1_env_nucl_square_num`
        * :c:func:`grad1_j12_mu_square_num`
 
- 
+
 .. c:function:: void i_grade_gradu_naive3(void)
 
 
@@ -3296,7 +3681,7 @@ Subroutines / functions
 
        * :c:func:`grad1_aos_ik_grad1_esquare`
 
- 
+
 .. c:function:: void i_grade_gradu_naive4(void)
 
 
@@ -3329,7 +3714,7 @@ Subroutines / functions
 
        * :c:func:`test_ipp`
 
- 
+
 .. c:function:: void i_grade_gradu_seminaive(void)
 
 
@@ -3360,7 +3745,7 @@ Subroutines / functions
 
        * :c:func:`test_ipp`
 
- 
+
 .. c:function:: void j12_and_grad_j12_mu_input(void)
 
 
@@ -3373,10 +3758,10 @@ Subroutines / functions
 
     jmu = j(mu,r12)
     grad_jmu = d/dx1 j(mu,r12) assuming mu=cst(r1)
-    
+
              = 0.5/r_12 * (x_1 - x_2) * [1 - erf(mu*r12)]
 
- 
+
 .. c:function:: void j12_mu(void)
 
 
@@ -3397,7 +3782,7 @@ Subroutines / functions
        * :c:data:`j2e_type`
        * :c:data:`mu_erf`
 
- 
+
 .. c:function:: void j12_mu_gauss(void)
 
 
@@ -3417,7 +3802,7 @@ Subroutines / functions
        * :c:data:`expo_gauss_j_mu_x`
        * :c:data:`n_max_fit_slat`
 
- 
+
 .. c:function:: void j12_mu_input(void)
 
 
@@ -3430,7 +3815,7 @@ Subroutines / functions
 
     j(mu,r12) = 1/2 r12 (1 - erf(mu r12)) - 1/2 (sqrt(pi) * mu) e^{-(mu*r12)^2}
 
- 
+
 .. c:function:: void j12_mu_r12(void)
 
 
@@ -3449,7 +3834,7 @@ Subroutines / functions
 
        * :c:data:`mu_erf`
 
- 
+
 .. c:function:: void j12_mu_square(void)
 
 
@@ -3461,7 +3846,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void j12_nucl(void)
 
 
@@ -3473,7 +3858,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void j12_r1_seq(void)
 
 
@@ -3505,7 +3890,14 @@ Subroutines / functions
        * :c:func:`get_grad1_u12_withsq_r1_seq`
        * :c:func:`get_u12_2e_r1_seq`
 
- 
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_j_sum_mu_of_r`
+
+
 .. c:function:: void j_bump(void)
 
 
@@ -3517,7 +3909,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void j_erf_gauss_deriv(void)
 
 
@@ -3530,7 +3922,7 @@ Subroutines / functions
 
     d/dx (j_gauss(mu,x)+j_mu(mu,x))
 
- 
+
 .. c:function:: void j_erf_gauss_deriv_2(void)
 
 
@@ -3543,7 +3935,7 @@ Subroutines / functions
 
     d^2/dx^2 (j_gauss(mu,x)+j_mu(mu,x))
 
- 
+
 .. c:function:: void j_gauss_deriv(void)
 
 
@@ -3558,7 +3950,7 @@ Subroutines / functions
          with c = 27/(8 sqrt(pi)), alpha=3/2
                        = -0.5 * mu *  c * x * exp(-(alpha * mu * x)^2)
 
- 
+
 .. c:function:: void j_gauss_deriv_2(void)
 
 
@@ -3573,7 +3965,7 @@ Subroutines / functions
          with c = 27/(8 sqrt(pi)), alpha=3/2
                        = 0.5 * mu *  c * exp(-(alpha * mu * x)^2) * (2 (alpha*mu*x)^2 - 1)
 
- 
+
 .. c:function:: void j_gauss_simple(void)
 
 
@@ -3587,7 +3979,7 @@ Subroutines / functions
     j_mu(mu,x) = c/[4 alpha^2 mu] exp(-(alpha * mu * x)^2)
          with c = 27/(8 sqrt(pi)), alpha=3/2
 
- 
+
 .. c:function:: void j_mu_deriv(void)
 
 
@@ -3601,7 +3993,7 @@ Subroutines / functions
     d/dx j_mu(mu,x) = d/dx 0.5 x (1 - erf(mu x)) - 1/[2 sqrt(pi)mu] exp(-(x*mu)^2)
                  = 0.5*(1 - erf(mu x))
 
- 
+
 .. c:function:: void j_mu_deriv_2(void)
 
 
@@ -3615,7 +4007,7 @@ Subroutines / functions
     d^2/dx^2 j_mu(mu,x) = d^2/dx^2 0.5 x (1 - erf(mu x)) - 1/[2 sqrt(pi)mu] exp(-(x*mu)^2)
                      = -mu/sqrt(pi) * exp(-(mu x)^2)
 
- 
+
 .. c:function:: void j_mu_simple(void)
 
 
@@ -3628,7 +4020,7 @@ Subroutines / functions
 
     j_mu(mu,x) = 0.5 x (1 - erf(mu x)) - 1/[2 sqrt(pi)mu] exp(-(x*mu)^2)
 
- 
+
 .. c:function:: void j_simple(void)
 
 
@@ -3647,7 +4039,7 @@ Subroutines / functions
 
        * :c:data:`j2e_type`
 
- 
+
 .. c:function:: void jastrow_psi(void)
 
 
@@ -3677,7 +4069,7 @@ Subroutines / functions
 
        * :c:func:`give_all_mos_at_r`
 
- 
+
 .. c:function:: void jbh_elem_fct_grad(void)
 
 
@@ -3696,7 +4088,7 @@ Subroutines / functions
 
        * :c:func:`grad1_j12_r1_seq`
 
- 
+
 .. c:function:: void jmu_modif(void)
 
 
@@ -3708,7 +4100,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void jmu_r1_seq(void)
 
 
@@ -3737,7 +4129,7 @@ Subroutines / functions
        * :c:func:`get_grad1_u12_withsq_r1_seq`
        * :c:func:`get_u12_2e_r1_seq`
 
- 
+
 .. c:function:: void lapl_env_nucl(void)
 
 
@@ -3749,7 +4141,7 @@ Subroutines / functions
 
 
 
- 
+
 .. c:function:: void mu_of_r_mean_field(void)
 
 
@@ -3776,7 +4168,7 @@ Subroutines / functions
 
        * :c:func:`get_f_mf_ab`
 
- 
+
 .. c:function:: void mu_of_r_mean_field_tc(void)
 
 
@@ -3802,7 +4194,7 @@ Subroutines / functions
 
        * :c:func:`get_f_mf_ab`
 
- 
+
 .. c:function:: void mu_r_val_and_grad(void)
 
 
@@ -3815,13 +4207,13 @@ Subroutines / functions
 
     various flavours of mu(r1,r2)
     depends on essentially the density and other related quantities
-    
+
     change the variable "murho_type" to change type
-    
+
      murho_type == -1 :: mu(r1,r2) = (rho(r1) mu_mf(r1) + rho(r2) mu_mf(r2))/[rho(r1)+rho(r2)]
-    
+
                 ==  0 :: mu(r1,r2) = (sqrt(rho(r1)) mu_mf(r1) + sqrt(rho(r2)) mu_mf(r2))/[sqrt(rho(r1))+sqrt(rho(r2))]
-    
+
                 == -2 :: mu(r1,r2) = 0.5(mu_mf(r1) + mu_mf(r2))
 
     Needs:
@@ -3848,7 +4240,7 @@ Subroutines / functions
        * :c:func:`get_all_rho_grad_rho`
        * :c:func:`grad_mu_of_r_mean_field`
 
- 
+
 .. c:function:: void num_grad12_j12(void)
 
 
@@ -3859,9 +4251,9 @@ Subroutines / functions
         double precision function num_grad12_j12(i, j, ipoint)
 
 
-    
+
     -0.50 x \int r2 \phi_i(2) \phi_j(2) x v2^2 [v1^2 ((grad_1 u12)^2 + (grad_2 u12^2)]) ]
-    
+
 
     Needs:
 
@@ -3879,7 +4271,7 @@ Subroutines / functions
 
        * :c:func:`grad1_j12_mu`
 
- 
+
 .. c:function:: void num_int2_grad1_u12_ao(void)
 
 
@@ -3890,9 +4282,9 @@ Subroutines / functions
         subroutine num_int2_grad1_u12_ao(i, j, ipoint, integ)
 
 
-    
+
     \int dr2 [-grad_1 u12] \phi_i(r2) \phi_j(r2) x v12_env(r1, r2)
-    
+
 
     Needs:
 
@@ -3916,7 +4308,7 @@ Subroutines / functions
 
        * :c:func:`grad1_jmu_modif_num`
 
- 
+
 .. c:function:: void num_int2_grad1u2_grad2u2_env2(void)
 
 
@@ -3927,9 +4319,9 @@ Subroutines / functions
         double precision function num_int2_grad1u2_grad2u2_env2(i, j, ipoint)
 
 
-    
+
     \int dr2 \frac{-[erf(mu r12) -1]^2}{4} \phi_i(r2) \phi_j(r2) x v_env(r2)^2
-    
+
 
     Needs:
 
@@ -3940,7 +4332,7 @@ Subroutines / functions
        * :c:data:`mu_erf`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void num_int2_u2_env2(void)
 
 
@@ -3951,9 +4343,9 @@ Subroutines / functions
         double precision function num_int2_u2_env2(i, j, ipoint)
 
 
-    
+
     \int dr2 u12^2 \phi_i(r2) \phi_j(r2) x v_env(r2)^2
-    
+
 
     Needs:
 
@@ -3963,7 +4355,7 @@ Subroutines / functions
        * :c:data:`final_grid_points`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void num_int2_u_grad1u_total_env2(void)
 
 
@@ -3974,9 +4366,9 @@ Subroutines / functions
         subroutine num_int2_u_grad1u_total_env2(i, j, ipoint, integ)
 
 
-    
+
     \int dr2 u12 (grad_1 u12) \phi_i(r2) \phi_j(r2) x v_env(r2)^2
-    
+
 
     Needs:
 
@@ -3994,7 +4386,7 @@ Subroutines / functions
 
        * :c:func:`test_int2_u_grad1u_total_env2`
 
- 
+
 .. c:function:: void num_u12_grad1_u12_env_grad1_env(void)
 
 
@@ -4005,9 +4397,9 @@ Subroutines / functions
         double precision function num_u12_grad1_u12_env_grad1_env(i, j, ipoint)
 
 
-    
+
     -0.50 x \int r2 \phi_i(2) \phi_j(2) x v2^2 [ 2 u12 v1 (grad_1 u12) . (grad_1 v1) ]
-    
+
 
     Needs:
 
@@ -4025,7 +4417,7 @@ Subroutines / functions
 
        * :c:func:`grad1_j12_mu`
 
- 
+
 .. c:function:: void num_u12sq_envsq(void)
 
 
@@ -4036,9 +4428,9 @@ Subroutines / functions
         double precision function num_u12sq_envsq(i, j, ipoint)
 
 
-    
+
     -0.50 x \int r2 \phi_i(2) \phi_j(2) x v2^2 [ u12^2 (grad_1 v1)^2 ]
-    
+
 
     Needs:
 
@@ -4056,7 +4448,7 @@ Subroutines / functions
 
        * :c:func:`grad1_j12_mu`
 
- 
+
 .. c:function:: void num_v_ij_erf_rk_cst_mu_env(void)
 
 
@@ -4067,9 +4459,9 @@ Subroutines / functions
         double precision function num_v_ij_erf_rk_cst_mu_env(i, j, ipoint)
 
 
-    
+
     \int dr2 [erf(mu r12) -1]/r12 \phi_i(r2) \phi_j(r2) x v_env(r2)
-    
+
 
     Needs:
 
@@ -4080,7 +4472,7 @@ Subroutines / functions
        * :c:data:`mu_erf`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void num_v_ij_u_cst_mu_env(void)
 
 
@@ -4091,9 +4483,9 @@ Subroutines / functions
         double precision function num_v_ij_u_cst_mu_env(i, j, ipoint)
 
 
-    
+
     \int dr2 u12 \phi_i(r2) \phi_j(r2) x v_env(r2)
-    
+
 
     Needs:
 
@@ -4103,7 +4495,7 @@ Subroutines / functions
        * :c:data:`final_grid_points`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void num_x_v_ij_erf_rk_cst_mu_env(void)
 
 
@@ -4114,9 +4506,9 @@ Subroutines / functions
         subroutine num_x_v_ij_erf_rk_cst_mu_env(i, j, ipoint, integ)
 
 
-    
+
     \int dr2 [erf(mu r12) -1]/r12 \phi_i(r2) \phi_j(r2) x v_env(r2) x r2
-    
+
 
     Needs:
 
@@ -4134,7 +4526,7 @@ Subroutines / functions
 
        * :c:func:`test_x_v_ij_erf_rk_cst_mu_env`
 
- 
+
 .. c:function:: void numerator_psi(void)
 
 
@@ -4160,7 +4552,85 @@ Subroutines / functions
 
        * :c:func:`get_grad_r1_jastrow_psi`
 
- 
+
+.. c:function:: void plot_j_gauss(void)
+
+
+    File : :file:`plot_j_gauss.irp.f`
+
+    .. code:: fortran
+
+        subroutine plot_j_gauss
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ezfio_filename`
+
+
+.. c:function:: void plot_mo(void)
+
+
+    File : :file:`plot_mo.irp.f`
+
+    .. code:: fortran
+
+        subroutine plot_mo
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mo_num`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`give_all_mos_at_r`
+
+
+.. c:function:: void plot_mu_of_r(void)
+
+
+    File : :file:`plot_mu_of_r.irp.f`
+
+    .. code:: fortran
+
+        subroutine plot_mu_of_r
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`read_wf`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`routine_print`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`read_wf`
+
+
 .. c:function:: void plot_mu_of_r_mf(void)
 
 
@@ -4194,7 +4664,7 @@ Subroutines / functions
        * :c:func:`mu_of_r_mean_field`
        * :c:func:`mu_of_r_mean_field_tc`
 
- 
+
 .. c:function:: void pot_j_gauss(void)
 
 
@@ -4206,10 +4676,10 @@ Subroutines / functions
 
 
     effective scalar potential associated with the erf_gauss correlation factor
-    
+
     1/x( 1 - 2 * d/dx j_erf_gauss(x,mu)) - d^2/dx^2 j_erf_gauss(x,mu)) - d/dx d/dx (j_erf_gauss(x,mu))^2
 
- 
+
 .. c:function:: void pot_j_mu(void)
 
 
@@ -4221,10 +4691,10 @@ Subroutines / functions
 
 
     effective scalar potential associated with the correlation factor
-    
+
     1/x( 1 - 2 * d/dx j_erf(x,mu)) - d^2/dx^2 j_erf(x,mu)) - d/dx d/dx (j_erf(x,mu))^2
 
- 
+
 .. c:function:: void print_aos(void)
 
 
@@ -4256,7 +4726,7 @@ Subroutines / functions
 
        * :c:func:`deb_aos`
 
- 
+
 .. c:function:: void print_j1ecoef(void)
 
 
@@ -4295,7 +4765,77 @@ Subroutines / functions
        * :c:func:`ezfio_set_jastrow_j1e_coef_ao2`
        * :c:func:`get_j1e_coef_fit_ao2`
 
- 
+
+.. c:function:: void print_j1ecoef_info(void)
+
+
+    File : :file:`print_j1ecoef_info.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_j1ecoef_info
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`print_j1ecoef`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
+.. c:function:: void print_jastrow_psi(void)
+
+
+    File : :file:`print_jastrow_psi.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_jastrow_psi
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`c_ij_ab_jastrow`
+       * :c:data:`elec_alpha_num`
+       * :c:data:`elec_beta_num`
+       * :c:data:`mo_num`
+
+
 .. c:function:: void print_mos(void)
 
 
@@ -4327,7 +4867,7 @@ Subroutines / functions
 
        * :c:func:`deb_mos`
 
- 
+
 .. c:function:: void routine_deb_denom(void)
 
 
@@ -4357,7 +4897,7 @@ Subroutines / functions
        * :c:func:`denom_jpsi`
        * :c:func:`give_all_mos_and_grad_at_r`
 
- 
+
 .. c:function:: void routine_deb_j_psi(void)
 
 
@@ -4391,7 +4931,7 @@ Subroutines / functions
 
        * :c:func:`get_grad_r1_jastrow_psi`
 
- 
+
 .. c:function:: void routine_fit(void)
 
 
@@ -4410,7 +4950,7 @@ Subroutines / functions
 
        * :c:data:`mu_erf`
 
- 
+
 .. c:function:: void routine_print(void)
 
 
@@ -4443,7 +4983,7 @@ Subroutines / functions
 
        * :c:func:`grad_mu_of_r_mean_field`
 
- 
+
 .. c:function:: void routine_test_mu_of_r(void)
 
 
@@ -4470,7 +5010,7 @@ Subroutines / functions
 
        * :c:func:`grad_mu_of_r_mean_field`
 
- 
+
 .. c:function:: void routine_test_mu_of_r_tot(void)
 
 
@@ -4507,7 +5047,42 @@ Subroutines / functions
        * :c:func:`get_j_sum_mu_of_r`
        * :c:func:`grad_j_sum_mu_of_r`
 
- 
+
+.. c:function:: void tc_grid_block_size(void)
+
+
+    File : :file:`tc_integ_num.irp.f`
+
+    .. code:: fortran
+
+        integer*8 function tc_grid_block_size(n)
+
+
+
+    Number of points r1 treated together when n arrays of size
+    n_points_extra_final_grid are needed for each r1.
+
+    The buffers use at most 4 GB, and less if the memory left by
+    qp_max_mem is smaller.
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_points_extra_final_grid`
+       * :c:data:`n_points_final_grid`
+       * :c:data:`qp_max_mem`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`total_memory`
+
+
 .. c:function:: void test_env_nucl(void)
 
 
@@ -4528,7 +5103,7 @@ Subroutines / functions
        * :c:data:`final_grid_points`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_fit_coef_a1(void)
 
 
@@ -4558,7 +5133,7 @@ Subroutines / functions
        * :c:func:`dgemm`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void test_fit_coef_inv(void)
 
 
@@ -4590,7 +5165,7 @@ Subroutines / functions
        * :c:func:`get_pseudo_inverse`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void test_fit_coef_testinva(void)
 
 
@@ -4627,7 +5202,7 @@ Subroutines / functions
        * :c:func:`get_pseudo_inverse`
        * :c:func:`wall_time`
 
- 
+
 .. c:function:: void test_fit_u(void)
 
 
@@ -4649,7 +5224,7 @@ Subroutines / functions
        * :c:data:`n_max_fit_slat`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_fit_u2(void)
 
 
@@ -4671,7 +5246,7 @@ Subroutines / functions
        * :c:data:`n_max_fit_slat`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_fit_ugradu(void)
 
 
@@ -4700,7 +5275,7 @@ Subroutines / functions
 
        * :c:func:`grad1_j12_mu`
 
- 
+
 .. c:function:: void test_grad12_j12(void)
 
 
@@ -4721,7 +5296,7 @@ Subroutines / functions
        * :c:data:`grad12_j12`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_grad1_u12_withsq_num(void)
 
 
@@ -4757,7 +5332,7 @@ Subroutines / functions
 
        * :c:func:`get_grad1_u12_withsq_r1_seq`
 
- 
+
 .. c:function:: void test_grad_env_nucl(void)
 
 
@@ -4778,7 +5353,7 @@ Subroutines / functions
        * :c:data:`final_grid_points`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_grad_f_mean_field(void)
 
 
@@ -4813,7 +5388,7 @@ Subroutines / functions
        * :c:func:`get_f_mf_ab`
        * :c:func:`get_grad_f_mf_ab`
 
- 
+
 .. c:function:: void test_grad_mu_mf(void)
 
 
@@ -4848,7 +5423,7 @@ Subroutines / functions
        * :c:func:`grad_mu_of_r_mean_field`
        * :c:func:`mu_of_r_mean_field`
 
- 
+
 .. c:function:: void test_int2_grad1_u12_ao(void)
 
 
@@ -4870,7 +5445,7 @@ Subroutines / functions
        * :c:data:`int2_grad1_u12_ao_num_1shot`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_int2_grad1_u12_ao_num(void)
 
 
@@ -4898,7 +5473,7 @@ Subroutines / functions
 
        * :c:func:`num_int2_grad1_u12_ao`
 
- 
+
 .. c:function:: void test_int2_grad1_u12_square_ao(void)
 
 
@@ -4921,7 +5496,7 @@ Subroutines / functions
        * :c:data:`int2_grad1_u12_ao_num_1shot`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_int2_grad1u2_grad2u2_env2(void)
 
 
@@ -4942,7 +5517,7 @@ Subroutines / functions
        * :c:data:`int2_grad1u2_grad2u2_env2`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_int2_u2_env2(void)
 
 
@@ -4963,7 +5538,7 @@ Subroutines / functions
        * :c:data:`int2_u2_env2`
        * :c:data:`n_points_final_grid`
 
- 
+
 .. c:function:: void test_int2_u_grad1u_total_env2(void)
 
 
@@ -4993,7 +5568,7 @@ Subroutines / functions
 
        * :c:func:`num_int2_u_grad1u_total_env2`
 
- 
+
 .. c:function:: void test_ipp(void)
 
 
@@ -5031,7 +5606,7 @@ Subroutines / functions
        * :c:func:`i_grade_gradu_naive4`
        * :c:func:`i_grade_gradu_seminaive`
 
- 
+
 .. c:function:: void test_ir2_mu_long_du_0(void)
 
 
@@ -5053,7 +5628,7 @@ Subroutines / functions
        * :c:data:`n_points_final_grid`
        * :c:data:`v_ij_erf_rk_cst_mu_env`
 
- 
+
 .. c:function:: void test_j1e_fit_ao(void)
 
 
@@ -5088,7 +5663,7 @@ Subroutines / functions
        * :c:func:`dgemv`
        * :c:func:`get_j1e_coef_fit_ao`
 
- 
+
 .. c:function:: void test_j1e_grad(void)
 
 
@@ -5121,7 +5696,80 @@ Subroutines / functions
 
        * :c:func:`dgemm`
 
- 
+
+.. c:function:: void test_mu_of_r_tc(void)
+
+
+    File : :file:`test_mu_of_r_tc.irp.f`
+
+    .. code:: fortran
+
+        subroutine test_mu_of_r_tc
+
+
+    TODO
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`plot_mu_of_r_mf`
+       * :c:func:`test_grad_f_mean_field`
+       * :c:func:`test_grad_mu_mf`
+
+
+.. c:function:: void test_non_h_ints(void)
+
+
+    File : :file:`test_non_h_ints.irp.f`
+
+    .. code:: fortran
+
+        subroutine test_non_h_ints
+
+
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`env_type`
+       * :c:data:`j1e_type`
+       * :c:data:`j2e_type`
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+       * :c:data:`tc_grid1_a`
+       * :c:data:`tc_grid1_r`
+       * :c:data:`tc_grid2_a`
+       * :c:data:`tc_grid2_r`
+       * :c:data:`tc_integ_type`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_fit_coef_testinva`
+
+    Touches:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`my_extra_grid_becke`
+       * :c:data:`my_grid_becke`
+       * :c:data:`my_n_pt_a_extra_grid`
+       * :c:data:`my_n_pt_a_grid`
+       * :c:data:`my_n_pt_r_extra_grid`
+       * :c:data:`my_n_pt_r_grid`
+
+
 .. c:function:: void test_tc_grad_and_lapl_ao_new(void)
 
 
@@ -5142,7 +5790,7 @@ Subroutines / functions
        * :c:data:`ezfio_filename`
        * :c:data:`tc_grad_and_lapl_ao_new`
 
- 
+
 .. c:function:: void test_tc_grad_square_ao_new(void)
 
 
@@ -5176,7 +5824,7 @@ Subroutines / functions
        * :c:data:`tc_integ_type`
        * :c:data:`use_ipp`
 
- 
+
 .. c:function:: void test_u12_grad1_u12_env_grad1_env(void)
 
 
@@ -5197,7 +5845,7 @@ Subroutines / functions
        * :c:data:`n_points_final_grid`
        * :c:data:`u12_grad1_u12_env_grad1_env`
 
- 
+
 .. c:function:: void test_u12sq_envsq(void)
 
 
@@ -5218,7 +5866,7 @@ Subroutines / functions
        * :c:data:`n_points_final_grid`
        * :c:data:`u12sq_envsq`
 
- 
+
 .. c:function:: void test_v_ij_erf_rk_cst_mu_env(void)
 
 
@@ -5239,7 +5887,7 @@ Subroutines / functions
        * :c:data:`n_points_final_grid`
        * :c:data:`v_ij_erf_rk_cst_mu_env`
 
- 
+
 .. c:function:: void test_v_ij_u_cst_mu_env(void)
 
 
@@ -5260,7 +5908,7 @@ Subroutines / functions
        * :c:data:`n_points_final_grid`
        * :c:data:`v_ij_u_cst_mu_env_fit`
 
- 
+
 .. c:function:: void test_v_ij_u_cst_mu_env_an(void)
 
 
@@ -5282,7 +5930,7 @@ Subroutines / functions
        * :c:data:`v_ij_u_cst_mu_env_an`
        * :c:data:`v_ij_u_cst_mu_env_an_old`
 
- 
+
 .. c:function:: void test_vect_overlap_gauss_r12_ao(void)
 
 
@@ -5313,7 +5961,7 @@ Subroutines / functions
 
        * :c:func:`overlap_gauss_r12_ao_v`
 
- 
+
 .. c:function:: void test_vect_overlap_gauss_r12_ao_with1s(void)
 
 
@@ -5345,7 +5993,7 @@ Subroutines / functions
 
        * :c:func:`overlap_gauss_r12_ao_with1s_v`
 
- 
+
 .. c:function:: void test_x_v_ij_erf_rk_cst_mu_env(void)
 
 
@@ -5373,7 +6021,7 @@ Subroutines / functions
 
        * :c:func:`num_x_v_ij_erf_rk_cst_mu_env`
 
- 
+
 .. c:function:: void wigner_radius(void)
 
 
@@ -5382,6 +6030,5 @@ Subroutines / functions
     .. code:: fortran
 
         double precision function wigner_radius(rho)
-
 
 

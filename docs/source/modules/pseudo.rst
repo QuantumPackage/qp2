@@ -107,4 +107,3 @@ EZFIO parameters
 .. option:: mo_pseudo_grid
 
     Grid for the QMC interface
-

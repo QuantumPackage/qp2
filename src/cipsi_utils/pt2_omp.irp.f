@@ -55,7 +55,7 @@ END_PROVIDER
 ! a walk position < n (lemma 1 below).
 !
 ! Legacy tasks.  One task = (generator g, subset j), j = 1..pt2_F(g).
-! select_connected(g, pt2_e0_denominator, pt2_data, b, j, pt2_F(g))
+! select_connected(g, kernel_e0, pt2_data, b, j, pt2_F(g))
 ! processes the excitations with mod(maskInd,pt2_F(g)) == j-1, so the
 ! union over j covers each excitation exactly once and there is no 1/p
 ! rescaling.  The sum over subsets is the *exact* PT2 contribution of g;
@@ -342,6 +342,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     PROVIDE psi_bilinear_matrix_columns_loc
     PROVIDE psi_bilinear_matrix_transp_rows_loc psi_bilinear_matrix_transp_columns
     PROVIDE psi_selectors_coef_transp psi_det_sorted_order psi_det_sorted
+    PROVIDE psi_selectors_coef_lr
     PROVIDE banned_excitation mo_integrals_threshold mo_integrals_map
     ! Pair-block cache table (PAIR_BLOCK_CACHE.md): sized from qp_max_mem
     ! (half of qp_max_mem) and allocated once, here, before the
@@ -437,6 +438,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     call write_int(6,nproc_target,'Number of threads for PT2')
     call write_double(6,mem,'Memory (Gb)')
 
+    PROVIDE kernel_e0 kernel_is_hermitian
     ! A fresh phase per state invalidates state-weighted neighbourhood
     ! lists.  The budget is in bytes and is checked by nh_store.
     nh_budget_bytes = qp_mem_budget(int(qp_max_mem,8) * 1073741824_8)
@@ -947,7 +949,7 @@ subroutine pt2_omp_task(pos, j, b_workers, b, pt2_out)
   ! a per-task launch is hopeless; it would only pay as a batched kernel
   ! over many subsets, at >= ~10^6 candidate excitations per launch (the
   ! fixture produces ~10^2-10^3 per subset).
-  call select_connected(g, pt2_e0_denominator, pt2_out, b_workers(it), j, pt2_F(g))
+  call select_connected(g, kernel_e0, pt2_out, b_workers(it), j, pt2_F(g))
 
   if (b_workers(it) % cur > 0) then
     ! Task 3: wall-time bracket around the merge CRITICAL.

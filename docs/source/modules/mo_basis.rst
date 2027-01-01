@@ -989,4 +989,3 @@ Subroutines / functions
        * :c:func:`ezfio_set_mo_basis_mo_label`
        * :c:func:`ezfio_set_mo_basis_mo_num`
        * :c:func:`ezfio_set_mo_basis_mo_occ`
-

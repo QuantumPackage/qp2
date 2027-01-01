@@ -4144,4 +4144,3 @@ Subroutines / functions
 
        * :c:data:`ezfio_filename`
        * :c:data:`read_amplitudes`
-

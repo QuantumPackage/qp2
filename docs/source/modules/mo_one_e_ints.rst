@@ -897,4 +897,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`mo_coef`
-

@@ -2930,4 +2930,3 @@ Subroutines / functions
 
        * :c:func:`ao_idx2_sq_rev`
        * :c:func:`ao_idx2_tri_rev_key`
-

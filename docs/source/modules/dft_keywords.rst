@@ -113,4 +113,3 @@ Providers
        * :c:data:`correlation_functional`
        * :c:data:`exchange_functional`
 
-

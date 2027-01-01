@@ -749,4 +749,3 @@ Subroutines / functions
        * :c:func:`cpu_time`
        * :c:func:`print_memory_usage`
        * :c:func:`wall_time`
-

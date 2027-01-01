@@ -17,7 +17,8 @@ subroutine select_singles(i_gen,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_dat
   type(selection_buffer), intent(inout) :: buf
 
   logical, allocatable            :: banned(:,:), bannedOrb(:)
-  double precision, allocatable   :: mat(:,:,:)
+  double precision, allocatable, target :: mat(:,:,:), mat_r(:,:,:)
+  double precision, pointer             :: mat_r_p(:,:,:)
   integer                         :: i, j
   integer(size_t)                 :: k
   integer                         :: h1
@@ -35,6 +36,15 @@ subroutine select_singles(i_gen,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_dat
 
   allocate(banned(mo_num,mo_num), bannedOrb(mo_num), mat(N_states, mo_num, 1))
   banned = .False.
+  ! The second numerator of the selection kernel (T5b): Hermitian, it is
+  ! the same object as mat and splash_p's Hermitian arm never writes it;
+  ! transcorrelated, it is distinct and the TC arm of splash_p fills it.
+  if (kernel_is_hermitian) then
+    mat_r_p => mat
+  else
+    allocate(mat_r(N_states, mo_num, 1))
+    mat_r_p => mat_r
+  endif
 
   ! Create lists of holes and particles
   ! -----------------------------------
@@ -58,11 +68,13 @@ subroutine select_singles(i_gen,hole_mask,particle_mask,fock_diag_tmp,E0,pt2_dat
       call spot_hasBeen(mask, sp, psi_det_sorted, i_gen, N_det, bannedOrb, fullMatch)
       if(fullMatch) cycle
       mat = 0d0
-      call splash_p(mask, sp, psi_selectors(1,1,i_gen), psi_selectors_coef_transp(1,i_gen), N_det_selectors - i_gen + 1, bannedOrb, mat(1,1,1))
+      if (.not. kernel_is_hermitian) mat_r_p = 0d0
+      call splash_p(mask, sp, psi_selectors(1,1,i_gen), psi_selectors_coef_transp(1,i_gen), N_det_selectors - i_gen + 1, bannedOrb, mat(1,1,1), mat_r_p(1,1,1), i_gen)
       call fill_buffer_single(i_gen, sp, int(h1,size_t), int(0,size_t), &
-          bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+          bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat, mat_r_p)
     end do
   enddo
+  if (.not. kernel_is_hermitian) deallocate(mat_r)
 end subroutine
 
 
@@ -133,7 +145,7 @@ subroutine spot_hasBeen(mask, sp, det, i_gen, N, banned, fullMatch)
 end subroutine
 
 
-subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
+subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect, vect_r, i_gen)
  use sizet
   use bitmasks
   implicit none
@@ -144,14 +156,27 @@ subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
   ! det(i) with at most 3 occupied orbitals not in the
   ! mask; the count nt of such orbitals selects get_m2
   ! (nt == 3), get_m1 (nt == 2) or get_m0 (otherwise).
+  !
+  ! vect_r carries the second numerator of a non-Hermitian
+  ! kernel; the Hermitian arm never writes it (the caller
+  ! binds it to vect), the transcorrelated arm fills it.
+  ! In the transcorrelated arm (T5b, D-SING option b) the
+  ! Hermitian decomposition into two-electron integrals has
+  ! no transcorrelated analogue, so each candidate element
+  ! is taken whole through kernel_elem_l/kernel_elem_r --
+  ! correct but slower; the performance pass is T9. i_gen is
+  ! the generator index: det(:,:,i) is selector i_gen+i-1,
+  ! whose metric coefficients are the psi_selectors_coef_l
+  ! and psi_selectors_coef_r slabs at that index.
   END_DOC
 
   integer(bit_kind),intent(in) :: mask(N_int, 2), det(N_int,2,N_sel)
   double precision, intent(in) :: coefs(N_states, N_sel)
   integer, intent(in) :: sp
-  integer(size_t), intent(in) :: N_sel
+  integer(size_t), intent(in) :: N_sel, i_gen
   logical, intent(inout) :: bannedOrb(mo_num)
   double precision, intent(inout)     :: vect(N_states, mo_num)
+  double precision, intent(inout)     :: vect_r(N_states, mo_num)
 
   integer(size_t) :: i, j
   integer(size_t) :: h(0:2,2), p(0:3,2)
@@ -159,6 +184,11 @@ subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
   integer :: nt
   integer(bit_kind) :: perMask(N_int, 2), mobMask(N_int, 2), negMask(N_int, 2)
   integer(bit_kind) :: phasemask(N_int, 2)
+  integer(bit_kind) :: det_a(N_int, 2)
+  integer :: istate
+  logical :: is_same, ok
+  integer(size_t) :: idx, ip
+  double precision :: val_l, val_r
 
   do i=1,N_int
     negMask(i,1) = not(mask(i,1))
@@ -192,12 +222,38 @@ subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
 
     call get_mask_phase(psi_det_sorted(1,1,i), phasemask, N_int)
 
-    if(nt == 3) then
-      call get_m2(det(1,1,i), phasemask, bannedOrb, vect, mask, h, p, sp, coefs(1, i))
-    else if(nt == 2) then
-      call get_m1(det(1,1,i), phasemask, bannedOrb, vect, mask, h, p, sp, coefs(1, i))
+    if (kernel_is_hermitian) then
+      if(nt == 3) then
+        call get_m2(det(1,1,i), phasemask, bannedOrb, vect, mask, h, p, sp, coefs(1, i))
+      else if(nt == 2) then
+        call get_m1(det(1,1,i), phasemask, bannedOrb, vect, mask, h, p, sp, coefs(1, i))
+      else
+        call get_m0(det(1,1,i), phasemask, bannedOrb, vect, mask, h, p, sp, coefs(1, i))
+      end if
     else
-      call get_m0(det(1,1,i), phasemask, bannedOrb, vect, mask, h, p, sp, coefs(1, i))
+      ! Transcorrelated arm (T5b, D-SING option b): each candidate
+      ! element whole through the selection kernel.  The candidates are
+      ! the orbitals not banned by spot_hasBeen; the one where the
+      ! candidate is the selector itself is skipped, as get_m0 skips it.
+      idx = i_gen + i - 1_size_t
+      do ip=1_size_t,mo_num
+        if (bannedOrb(ip)) cycle
+        call apply_particle(mask, sp, ip, det_a, ok, N_int)
+        is_same = .true.
+        do j=1,N_int
+          if (det_a(j,1) /= det(j,1,i)) is_same = .false.
+          if (det_a(j,2) /= det(j,2,i)) is_same = .false.
+        end do
+        if (is_same) cycle
+        call kernel_elem_l(det(1,1,i), det_a, val_l)
+        call kernel_elem_r(det(1,1,i), det_a, val_r)
+        do istate=1,N_states
+          vect(istate, ip)   = vect(istate, ip) &
+             + psi_selectors_coef_l(istate, idx) * val_l
+          vect_r(istate, ip) = vect_r(istate, ip) &
+             + psi_selectors_coef_r(istate, idx) * val_r
+        end do
+      end do
     end if
   end do
 end subroutine

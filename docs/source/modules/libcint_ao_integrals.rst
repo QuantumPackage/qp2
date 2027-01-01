@@ -668,4 +668,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`libcint_two_e_block`
-

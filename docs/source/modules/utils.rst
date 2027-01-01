@@ -29,6 +29,12 @@ General purpose utilities.
   :c:func:`ortho_canonical`, :c:func:`pivoted_cholesky`,
   :c:func:`randomized_svd`, :c:func:`exp_matrix`,
   :c:func:`get_inverse` and its variants
+* biorthogonal (left and right, bilinear ``Vl^T Vr = 1``)
+  non-symmetric eigensolvers and their utilities:
+  :c:func:`diag_nonsym_bi`, :c:func:`bi_ortho_check`,
+  :c:func:`bi_ortho_normalize`, :c:func:`bi_ortho_qr`,
+  :c:func:`bi_ortho_degen`, :c:func:`bi_ortho_get_degen`,
+  :c:func:`bi_ortho_orthogonalize`
 * maps for the sparse storage of the integrals
   (:c:func:`map_load_from_disk`, :c:func:`map_save_to_disk`)
 * the Lebedev grids for the angular integration
@@ -277,6 +283,69 @@ Providers
 
     Some conversion between different units
 
+
+
+.. c:var:: bool human_quiet
+
+
+    File : :file:`utils/human.irp.f`
+
+    .. code:: fortran
+
+        logical	:: human_quiet
+        double precision	:: human_t0
+
+
+    Human-facing output.
+
+    `human_quiet` is true unless QP_VERBOSE is set to a non-empty value.
+    The summary stream (SCF table, CIPSI table, extrapolation, final box)
+    is always printed; the legacy dump (startup provenance, per-iteration
+    separators, MO and symmetry reports, time stamps) is printed only when
+    human_quiet is false.
+
+    `human_t0` is the wall-clock origin of the summary. It is built with
+    human_quiet, i.e. the first time a silenced writer runs, which is the
+    beginning of the program's output. Elapsed times are
+    `wall_time() - human_t0`.
+
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_ortho_canonical_coef`
+       * :c:data:`cholesky_ao_num`
+       * :c:data:`cholesky_mo_transp`
+       * :c:data:`list_act`
+       * :c:data:`list_core_inact`
+       * :c:data:`list_core_inact_act`
+       * :c:data:`list_inact_act`
+       * :c:data:`mo_class`
+       * :c:data:`mo_coef`
+       * :c:data:`mo_coef_aux`
+       * :c:data:`mo_coef_imag`
+       * :c:data:`mo_integrals_cache_min`
+       * :c:data:`mo_integrals_map`
+       * :c:data:`mo_label`
+       * :c:data:`mo_num`
+       * :c:data:`mo_occ`
+       * :c:data:`mo_one_e_integrals`
+       * :c:data:`mo_two_e_integrals_erf_in_map`
+       * :c:data:`mo_two_e_integrals_in_map`
+       * :c:data:`n_act_orb`
+       * :c:data:`n_core_orb`
+       * :c:data:`n_del_orb`
+       * :c:data:`n_inact_orb`
+       * :c:data:`n_int`
+       * :c:data:`n_pts_charge`
+       * :c:data:`n_virt_orb`
+       * :c:data:`nthreads_davidson`
+       * :c:data:`nthreads_pt2`
+       * :c:data:`nucl_coord`
+       * :c:data:`nuclear_repulsion`
+       * :c:data:`prim_normalization_factor`
+       * :c:data:`qp_max_mem`
 
 
 .. c:var:: double human_t0
@@ -667,6 +736,277 @@ Subroutines / functions
         double precision function approx_dble(a,n)
 
 
+
+
+.. c:function:: void bi_ortho_check(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_check(n, m, Vl, Vl_ldim, Vr, Vr_ldim, max_dev, thr)
+
+
+    max_dev = max_{ij} | Vl(:,i)^T Vr(:,j) - delta_ij | for Vl and Vr of
+    size n by m (leading dimensions Vl_ldim and Vr_ldim): the largest
+    deviation of the biorthogonal overlap from the identity.
+
+    The bilinear (transpose, not conjugate-transpose) product is formed
+    with one dgemm, so this is exactly the quantity that must vanish for
+    a biorthonormal left/right basis. When max_dev > thr a WARNING line
+    is printed; the vectors are never modified, and the value is
+    returned in every case so that a caller can assert on it. m = 0
+    returns 0.
+
+    Cost: 2 n m^2 flops, m by m workspace.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_degen`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dgemm`
+
+
+.. c:function:: void bi_ortho_degen(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_degen(n, m, ereal, Vl, Vl_ldim, Vr, Vr_ldim &
+                                , thr_degen, thr)
+
+
+    Make every degenerate block of the m stored columns biorthonormal.
+
+    ereal(1:m) holds the real part of the eigenvalue of each stored
+    column, with the SAME value for the two columns of a complex pair
+    (that pair is then one block, which `bi_ortho_qr` leaves untouched
+    when it is already biorthonormal). Columns whose ereal differ by
+    less than thr_degen form a block, see `bi_ortho_get_degen`. Inside
+    a block, `bi_ortho_qr` mixes the left and right columns to impose
+    Vl_block^T Vr_block = 1, which is the only freedom left when the
+    eigenvalues coincide; outside a block the eigenvectors are
+    untouched.
+
+    Port of `reorder_degen_eigvec` + `impose_biorthog_degen_eigvec` of
+    non_hermit_dav. Two deliberate differences: the columns are not
+    reordered (the input is assumed sorted, as `diag_nonsym_bi` returns
+    it, so a block is a contiguous range), and the block is
+    biorthonormalised with `bi_ortho_qr` instead of the SVD variant, so
+    that a rank deficient block is REPORTED instead of stopping the run.
+
+    PRECONDITION: a block must span an invariant subspace, i.e. the
+    degenerate eigenvalue must be diagonalisable. When it is not
+    (defective, a Jordan block) the columns are independent enough for
+    the overlap to stay invertible, so nothing here can detect it and
+    the mixing destroys the eigenvector property silently: measured on a
+    4 by 4 matrix with a defective double complex eigenvalue, the right
+    residual of the stored pairs goes from 1.6e-16 to 2.0 while the
+    overlap becomes the identity to 2e-17. The only signal is RCONDE /
+    RCONDV from `diag_nonsym_bi`, which the caller must test before
+    calling this routine.
+
+    After the blocks, `bi_ortho_check` is called on the whole set and
+    prints its WARNING when the result is still not the identity (a
+    defective spectrum): the caller must not assume success. Cost:
+    O(n m^2 + m^3) in the worst case, O(n m) when no block is
+    degenerate.
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`bi_ortho_get_degen`
+       * :c:func:`bi_ortho_qr`
+
+
+.. c:function:: void bi_ortho_get_degen(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_get_degen(energies, thr, n, deg_num)
+
+
+    deg_num(i) is the number of columns of the degenerate block that
+    starts at i, and 0 for a column already counted in the block of a
+    smaller index; energies(1:n) must be sorted in increasing order and
+    two eigenvalues closer than thr belong to the same block.
+
+    Port of `get_degen` of non_hermit_dav/biorthog. Cost: O(n^2).
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_degen`
+
+
+.. c:function:: void bi_ortho_gram_schmidt(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_gram_schmidt(wi, vi, n, ni, wk, wk_schmidt)
+
+
+    Biorthogonal Gram-Schmidt. In: a biorthonormal set of ni vectors
+    vi(:,1:ni) and wi(:,1:ni) of length n, with vi_j^T wi_k =
+    delta_jk S_kk and S_kk = vi_k^T wi_k, and one vector wk. Out:
+
+      |wk_schmidt> = |wk> - sum_k (<vi_k|wk> / S_kk) |wi_k>
+
+    normalised to unit Euclidean norm, so that vi_k^T wk_schmidt = 0 for
+    every k. Note the bilinear (transpose) product via u_dot_v, not a
+    Hermitian one.
+
+    Port of `bi_ortho_gram_schmidt` of non_hermit_dav/gram_schmit, which
+    follows Eqs. (5)-(6) of Computers and Structures 56 (1995) 605. One
+    deliberate difference: a column with |S_kk| < 1.d-14 cannot be
+    projected out, and the port REPORTS it with a WARNING line and skips
+    that term, where the original divided by zero and produced an Inf.
+    A wk_schmidt of zero norm is returned zero with a WARNING. Never a
+    stop.
+
+    Cost: 3 ni n flops, one n-vector of workspace.
+
+
+.. c:function:: void bi_ortho_normalize(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_normalize(n, m, Vl, Vl_ldim, Vr, Vr_ldim, thr)
+
+
+    Biorthogonal normalisation of real modes, given Vl and Vr of size n
+    by m (leading dimensions Vl_ldim, Vr_ldim). For each column i, with
+    s = Vl(:,i)^T Vr(:,i), the sign of Vl(:,i) is flipped when s < 0 and
+    then BOTH Vl(:,i) and Vr(:,i) are scaled by 1/sqrt(|s|), so that
+    Vl(:,i)^T Vr(:,i) = 1 and the left/right pair is unchanged as a
+    biorthogonal pair.
+
+    This is the port of `check_biorthog_binormalize` of non_hermit_dav,
+    restricted to what its name says: it rescales columns, it does not
+    mix them, so the off-diagonal overlap is left as it was found. Use
+    `bi_ortho_qr` (or `bi_ortho_degen` for a degenerate block) to impose
+    the off-diagonal zeros, and `bi_ortho_check` to report the result.
+
+    A column with |s| < thr is a biorthogonally singular mode: a WARNING
+    line names it and the column is left untouched. Never a stop, never
+    a silent skip.
+
+    Cost: 2 n m flops, no workspace.
+
+
+.. c:function:: void bi_ortho_orthogonalize(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_orthogonalize(wi, vi, n, ni, wk, wk_schmidt)
+
+
+    Biorthogonal Gram-Schmidt. In: a biorthonormal set of ni vectors
+    vi(:,1:ni) and wi(:,1:ni) of length n, with vi_j^T wi_k =
+    delta_jk S_kk and S_kk = vi_k^T wi_k, and one vector wk. Out:
+
+      |wk_schmidt> = |wk> - sum_k (<vi_k|wk> / S_kk) |wi_k>
+
+    normalised to unit Euclidean norm, so that vi_k^T wk_schmidt = 0 for
+    every k. Note the bilinear (transpose) product via u_dot_v, not a
+    Hermitian one.
+
+    This is the future canonical implementation of the plugin's
+    `bi_ortho_gram_schmidt` (non_hermit_dav/gram_schmit.irp.f), which
+    follows Eqs. (5)-(6) of Computers and Structures 56 (1995) 605. It
+    is named `bi_ortho_orthogonalize` only because the plugin copy is
+    still in the tree and a second definition of the same external name
+    would not link; T6 renames it back when the plugin goes away. One
+    deliberate difference: a column with |S_kk| < 1.d-14 cannot be
+    projected out, and the port REPORTS it with a WARNING line and skips
+    that term, where the original divided by zero and produced an Inf.
+    A wk_schmidt of zero norm is returned zero with a WARNING. Never a
+    stop.
+
+    Cost: 3 ni n flops, one n-vector of workspace.
+
+
+.. c:function:: void bi_ortho_qr(void)
+
+
+    File : :file:`utils/biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine bi_ortho_qr(n, m, Vl, Vl_ldim, Vr, Vr_ldim, thr)
+
+
+    Impose Vl^T Vr = 1 on the m columns of Vl and Vr (n by m, leading
+    dimensions Vl_ldim and Vr_ldim) by a QR factorisation of the overlap
+    S = Vl^T Vr, as `impose_biorthog_qr` of non_hermit_dav does:
+
+      S = Q R        (dgeqrf then dorgqr)
+      Vr <- Vr inv(R) (dtrtri, R upper triangular)
+      Vl <- Vl Q
+
+    which gives Vl^T Vr <- (Q^T Vl)^T (Vr inv(R)) = Q^T Q R inv(R) = 1,
+    since Vl^T Vr inv(R) = Q. Left and right columns are mixed by the
+    same m by m orthogonal and triangular factors, so this is the
+    biorthogonal Gram-Schmidt of the column space: it must be applied to
+    a degenerate block only. Applied across columns of different
+    eigenvalues it would destroy the eigenvectors (their overlap is
+    already zero and is not touched: the routine returns immediately
+    when max |S - 1| <= thr).
+
+    If R is biorthogonally rank deficient (min |R_ii| <= thr times
+    max |R_ii|) the columns do not span m independent left/right pairs,
+    which is what a defective (Jordan) eigenvalue looks like: a WARNING
+    line is printed, Vl and Vr are returned untouched, and the caller
+    must test with `bi_ortho_check`. A LAPACK failure is reported the
+    same way. Never a stop, never a silent skip.
+
+    Cost: 2 n m^2 + O(m^3) flops, workspace (n, m) plus four m by m
+    arrays and 2 m.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_degen`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dgemm`
+       * :c:func:`dgeqrf`
+       * :c:func:`dorgqr`
+       * :c:func:`dtrtri`
 
 
 .. c:function:: void binom_func(void)
@@ -1223,6 +1563,128 @@ Subroutines / functions
        * :c:func:`non_hrmt_bieig`
 
 
+.. c:function:: void diag_nonsym_bi(void)
+
+
+    File : :file:`utils/linear_algebra.irp.f`
+
+    .. code:: fortran
+
+        subroutine diag_nonsym_bi(n, A, A_ldim, Vr, Vr_ldim, Vl, Vl_ldim &
+                                , energy, E_ldim, rconde, rcondv, col_pair)
+
+
+    Left and right eigenvectors of the nonsymmetric real n by n matrix A
+    (A(A_ldim, n)) with LAPACK dgeevx: JOBVL='V', JOBVR='V',
+    BALANC='B', SENSE='B'. A is copied, never modified.
+
+    The first seven arguments, the ordering and the storage of `energy`
+    and of the right eigenvectors are those of `diag_nonsym_right`:
+    `energy(i)` and `Vr(:,i)` hold the eigenvalues and right
+    eigenvectors sorted in increasing order of Re(lambda), and a complex
+    pair (any nonzero Im(lambda)) is stored as two consecutive columns.
+    No absolute imaginary-part filter is applied: a tiny nonzero pair is
+    still a pair, and `col_pair` is the explicit mode-classification map.
+
+    Storage of a complex pair. Let lambda = a + i b with b > 0, let
+    z = x + i y be LAPACK's right eigenvector (A z = lambda z) and
+    vl = p + i q the left one (vl^H A = lambda vl^H). The four stored
+    columns are
+
+      Vr(:,i)   = Re(lambda z)  = a x - b y
+      Vr(:,i+1) = Im(lambda z)  = b x + a y
+      Vl(:,i)   = Re(lambda vl) = a p - b q
+      Vl(:,i+1) = Im(lambda vl) = b p + a q
+
+    The right pair is `diag_nonsym_right`'s convention, unchanged. The
+    left pair follows from the requirement that the stored columns
+    reproduce u_i^T v_j = delta_ij in the bilinear (transpose, not
+    conjugate-transpose) sense. A being real, w = conj(vl) is a left
+    eigenvector in that sense, w^T A = lambda w^T. With s = Re(vl^H z)
+    > 0, the biorthogonality of the eigenvectors of the distinct
+    eigenvalues lambda and conj(lambda) gives vl^H conj(z) = 0, i.e.
+
+      p^T x = q^T y = s/2 ,    p^T y = q^T x = 0 .                (1)
+
+    Inserting (1) in the four scalar products of the stored columns:
+
+      Vl(:,i)^T   Vr(:,i)   = a^2 (p^T x) + b^2 (q^T y) = |l|^2 s/2
+      Vl(:,i)^T   Vr(:,i+1) = a b (p^T x) - a b (q^T y) = 0
+      Vl(:,i+1)^T Vr(:,i)   = a b (p^T x) - a b (q^T y) = 0
+      Vl(:,i+1)^T Vr(:,i+1) = b^2 (p^T x) + a^2 (q^T y) = |l|^2 s/2
+
+    with |l|^2 = |lambda|^2, so the 2 by 2 block is
+    sigma = |lambda|^2 s / 2 times the identity. The same lambda scaling
+    on both sides is what keeps it scalar and diagonal; scaling conj(vl)
+    instead would not. Blocks of different eigenvalues vanish for the
+    same reason. The routine divides the left block by that scalar,
+    computed as Vl_block <- Vl_block (Vl_block^T Vr_block)^{-1}, which is
+    the division whenever the block is sigma times the identity and
+    stays exact otherwise, so that on exit
+
+      u_i^T v_j = Vl(:,i)^T Vr(:,j) = delta_ij
+
+    to machine precision. A real mode is treated alike with
+    s = vl^T vr: only its left vector is divided by s, its right vector
+    is LAPACK's, untouched. Compared with a raw dgeevx output only the
+    scaling of the left vectors changes, never their direction.
+
+    rconde(1:n) and rcondv(1:n) are dgeevx's RCONDE and RCONDV for
+    SENSE='B', in the stored order, like the columns; the two columns of
+    a pair carry the same value.
+
+    The optional col_pair(1:n) makes the pair structure explicit, which
+    `energy` alone does not: col_pair(i) = 0 for a real mode, 1 for the
+    first and 2 for the second column of a complex pair. A caller that
+    keeps the real modes only (a TC or CI Hamiltonian, where the
+    spectrum is real by construction) selects the columns with
+    col_pair = 0 rather than guessing from `energy`.
+
+    The scaling of the left vectors is NOT reversible: a caller that
+    needs LAPACK's own normalisation must renormalise what comes out
+    (see `non_hrmt_real_diag`, which applies unit Euclidean norm and a
+    positive largest component, the rule measured for this LAPACK's
+    dgeev/dgeevx on both left and right vectors).
+    Conditioning is REPORTED, never fatal. A WARNING is printed when
+    min(rconde) or min(rcondv) is below 1.d-8, and the vectors are
+    returned as computed. A block whose bilinear overlap is singular
+    (|s| < 1.d-14 for a real mode, |det| < 1.d-280 for a pair) is left
+    unscaled with a WARNING naming the column: u^T v = 1 is then not
+    achievable and the caller must test it, see `bi_ortho_check`. If
+    dgeevx returns INFO /= 0 a WARNING carries INFO, every output is
+    zero and rconde = rcondv = 0; an optional col_pair is zeroed too.
+    Non-finite input or raw LAPACK output follows the same zeroing path
+    with a WARNING, so no NaN or infinity reaches the stored columns.
+
+    Cost: one dgeevx, O(n^3), then O(n^2) for the scaling and the
+    permutation; memory is six n by n matrices, six n-vectors and
+    dgeevx's workspace. n >= 1 for a solve; n = 0 is used by the regression
+    to exercise LAPACK's INFO path.
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`dgeevx`
+       * :c:func:`dsort_big`
+
+
+.. c:function:: void diag_nonsym_bi_finite(void)
+
+
+    File : :file:`utils/linear_algebra.irp.f`
+
+    .. code:: fortran
+
+        logical function diag_nonsym_bi_finite(x)
+
+
+    Return .false. for a NaN or an infinity in IEEE-754 binary64. The
+    exponent-bit test is intentional: QP is built with -ffast-math, under
+    which ieee_is_finite may be optimized to .true..
+
+
 .. c:function:: void diag_nonsym_right(void)
 
 
@@ -1237,8 +1699,8 @@ Subroutines / functions
     LAPACK dgeevx (right eigenvectors, balancing). On exit, energy(i)
     and V(:, i) (V(V_ldim, n)) hold the eigenvalues and eigenvectors,
     sorted in increasing order of the stored eigenvalue; a complex
-    pair (|Im| > 1.d-7) is stored as two columns: (Re, Im) of the
-    eigenvalue and of the eigenvalue times the eigenvector.
+    pair (any nonzero Im(lambda)) is stored as two columns: (Re, Im) of
+    the eigenvalue and of the eigenvalue times the eigenvector.
 
     Calls:
 
@@ -4111,6 +4573,283 @@ Subroutines / functions
        * :c:func:`restore_symmetry`
 
 
+.. c:function:: void tb_case_a(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_a(n_fail)
+
+
+    Case a: diagonalisable non-symmetric matrices with the analytic
+    eigenvalues 1, 3 and 2, 5. Asserts the eigenvalues, the right and
+    left residual norms, Vl^T Vr = 1 to 1e-10, and that no conditioning
+    warning is raised (min RCONDE and min RCONDV above 1e-8).
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`bi_ortho_normalize`
+       * :c:func:`diag_nonsym_bi`
+       * :c:func:`tb_res_left`
+       * :c:func:`tb_res_right`
+
+
+.. c:function:: void tb_case_b(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_b(n_fail)
+
+
+    Case b: A = [[0,-1],[1,0]], lambda = +-i. Checks the documented
+    storage: energy = (Re lambda, Im lambda) = (0, 1); the right columns
+    are Re and Im of lambda z and the left columns Re and Im of
+    lambda vl, so dividing them by lambda gives back the eigenvectors;
+    the 2 by 2 block is the identity to 1e-10.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`diag_nonsym_bi`
+       * :c:func:`tb_res_left_c`
+       * :c:func:`tb_res_right_c`
+
+
+.. c:function:: void tb_case_c(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_c(n_fail)
+
+
+    Case c: the defective Jordan block [[1,1],[0,1]]. Both eigenvalues
+    are 1 and there is a single eigenvector, so dgeevx reports a tiny
+    RCONDV, `diag_nonsym_bi` prints its WARNING, `bi_ortho_check`
+    reports a large deviation, and none of them stops. Asserts the
+    eigenvalues, min(RCONDV) < 1e-8, the deviation above 1e-2 and that
+    the program goes on.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`diag_nonsym_bi`
+
+
+.. c:function:: void tb_case_d(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_case_d(n_fail)
+
+
+    Case d: degenerate eigenvalues.
+
+    d1: A = identity 2 by 2. The two eigenvectors are arbitrary and
+    LAPACK may pair the left and right ones in either order, so the
+    biorthogonality is asserted after `bi_ortho_degen`, which mixes the
+    block with a QR factorisation.
+
+    d2: the 4 by 4 matrix [[C,I],[0,C]] with C = [[0,-1],[1,0]], whose
+    double eigenvalue +-i has a single eigenvector (a Jordan block over
+    the complexes). The two conjugate pairs must stay on adjacent
+    columns, `bi_ortho_get_degen` must group all four columns, and
+    `bi_ortho_degen` must report a biorthogonally rank deficient block
+    without stopping.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`test_biortho`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`bi_ortho_check`
+       * :c:func:`bi_ortho_degen`
+       * :c:func:`bi_ortho_get_degen`
+       * :c:func:`diag_nonsym_bi`
+       * :c:func:`tb_res_right`
+
+
+.. c:function:: void tb_res_left(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_res_left(n, A, u, lam, res)
+
+
+    res = || u^T A - lambda u^T ||_2 / || u ||_2 for a real u: the
+    bilinear left residual, not the conjugate-transpose one.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`tb_case_a`
+
+
+.. c:function:: void tb_res_left_c(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_res_left_c(n, A, u, lam, res)
+
+
+    res = || u^T A - lambda u^T ||_2 / || u ||_2 for a complex u and a
+    real A: the bilinear left residual.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`tb_case_b`
+
+
+.. c:function:: void tb_res_right(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_res_right(n, A, v, lam, res)
+
+
+    res = || A v - lambda v ||_2 / || v ||_2 for a real v.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`tb_case_a`
+       * :c:func:`tb_case_d`
+
+
+.. c:function:: void tb_res_right_c(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine tb_res_right_c(n, A, v, lam, res)
+
+
+    res = || A v - lambda v ||_2 / || v ||_2 for a complex v and a real
+    A.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`tb_case_b`
+
+
+.. c:function:: void test_biortho(void)
+
+
+    File : :file:`utils/test_biortho.irp.f`
+
+    .. code:: fortran
+
+        subroutine test_biortho
+
+
+    Standalone unit test of `diag_nonsym_bi` (in
+    src/utils/linear_algebra.irp.f) and of the biorthogonal utilities of
+    src/utils/biortho.irp.f. It needs no EZFIO file and reads no
+    keyword: the binary is run directly, see src/utils/05.biortho.bats.
+
+    Four cases, each printing one 'PASS case_x' line:
+
+      a. diagonalisable non-symmetric 2 by 2 matrices ([[1,2],[0,3]] and
+         [[4,2],[1,3]]): analytic eigenvalues, right and left residuals,
+         and Vl^T Vr = 1 to 1e-10;
+      b. a complex pair ([[0,-1],[1,0]], lambda = +-i): the stored
+         columns are checked against the documented convention (Vr and
+         Vl hold the real and imaginary parts of lambda times the
+         eigenvector, and the block is |lambda|^2 s / 2 times the
+         identity times the dividing factor) and Vl^T Vr = 1;
+      c. a defective Jordan block ([[1,1],[0,1]]): RCONDV is small and
+         the program does not stop;
+      d. degenerate eigenvalues ([[1,0],[0,1]] and a 4 by 4 matrix with
+         a defective double complex eigenvalue): the two columns of a
+         complex pair stay adjacent, `bi_ortho_degen` restores
+         Vl^T Vr = 1 on the diagonalisable case and reports without
+         stopping on the defective one.
+
+    Every WARNING printed by the routines is part of the expected output
+    of cases c and d; cases a and b fail if any conditioning warning is
+    raised. The exit status is 0 only when all four cases pass (`stop 1`
+    otherwise), so the bats wrapper is a real gate.
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`tb_case_a`
+       * :c:func:`tb_case_b`
+       * :c:func:`tb_case_c`
+       * :c:func:`tb_case_d`
+
+
 .. c:function:: void total_memory(void)
 
 
@@ -4443,4 +5182,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`zboysfun00nrp`
-

@@ -170,6 +170,7 @@ Subroutines / functions
 
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
     Calls:
 
@@ -177,6 +178,30 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`extrapolate_data`
+
+
+.. c:function:: void print_cipsi_rule(void)
+
+
+    File : :file:`iterations/print_summary.irp.f`
+
+    .. code:: fortran
+
+        subroutine print_cipsi_rule(n_st)
+
+
+    Rule of the CIPSI table of the summary stream.
+
+    The header rule and the rule that closes the table have the width of one
+    row of :c:func:`print_summary`, so the two cannot drift apart.
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`kernel_cipsi_finalize`
+       * :c:func:`print_summary`
 
 
 .. c:function:: void print_extrapolated_energy(void)
@@ -208,6 +233,7 @@ Subroutines / functions
 
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
     Calls:
 
@@ -240,14 +266,6 @@ Subroutines / functions
        * :c:data:`pg_n_col`
        * :c:data:`s2_eig`
 
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`run_cipsi_status`
-       * :c:func:`run_stochastic_cipsi_status`
-
 
 .. c:function:: void print_summary_tc(void)
 
@@ -271,3 +289,10 @@ Subroutines / functions
        * :c:data:`only_expected_s2`
        * :c:data:`s2_eig`
 
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`kernel_cipsi_print_summary`
+       * :c:func:`tc_pt2_status`

@@ -2547,4 +2547,3 @@ Subroutines / functions
 
        * :c:func:`omp_set_lock`
        * :c:func:`omp_unset_lock`
-

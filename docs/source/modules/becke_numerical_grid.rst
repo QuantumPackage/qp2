@@ -367,20 +367,131 @@ Providers
        :columns: 3
 
        * :c:data:`ao_abs_int_grid`
+       * :c:data:`ao_non_hermit_term_chemist`
        * :c:data:`ao_overlap_abs_grid`
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_dist_grid`
+       * :c:data:`ao_two_e_tc_tot`
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`aos_in_r_array`
+       * :c:data:`aos_in_r_array_qmckl`
        * :c:data:`aos_lapl_in_r_array`
+       * :c:data:`average_on_top`
+       * :c:data:`d_dx_v_ij_erf_rk_cst_mu_tmp`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`env_grad`
+       * :c:data:`env_square_grad`
+       * :c:data:`env_val`
+       * :c:data:`f_psi_cas_ab`
+       * :c:data:`f_psi_hf_ab`
        * :c:data:`final_grid_points_transp`
+       * :c:data:`fock_3e_mo_a_os`
+       * :c:data:`fock_3e_mo_cs`
+       * :c:data:`fock_a_tmp1_bi_ortho`
+       * :c:data:`fock_b_tmp1_bi_ortho`
+       * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_test`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_grad1u2_grad2u2`
+       * :c:data:`int2_grad1u2_grad2u2_env2`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test`
+       * :c:data:`int2_u2_env2`
+       * :c:data:`int2_u2_env2_test`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`int2_u_grad1u_env2`
+       * :c:data:`int2_u_grad1u_env2_test`
+       * :c:data:`int2_u_grad1u_x_env2`
+       * :c:data:`int2_u_grad1u_x_env2_test`
+       * :c:data:`ir2_mu_gauss_du`
+       * :c:data:`ir2_mu_gauss_du2`
+       * :c:data:`ir2_mu_long_du2_0`
+       * :c:data:`ir2_mu_long_du_0`
+       * :c:data:`ir2_mu_short_du2_0`
+       * :c:data:`j1e_gradx`
+       * :c:data:`j1e_lapl`
+       * :c:data:`j1e_val`
        * :c:data:`mo_dipole_x_becke`
        * :c:data:`mo_grad_ints`
        * :c:data:`mos_in_r_array`
        * :c:data:`mos_in_r_array_omp`
+       * :c:data:`mos_in_r_array_qmckl`
+       * :c:data:`mos_l_in_r_array`
+       * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`mos_r_in_r_array`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
+       * :c:data:`mu_of_r_psi_cas`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
+       * :c:data:`nol_0e`
+       * :c:data:`nol_0e_naive`
+       * :c:data:`nol_0e_v0`
+       * :c:data:`nol_1e`
+       * :c:data:`nol_1e_naive`
+       * :c:data:`nol_1e_v0`
+       * :c:data:`nol_2e`
+       * :c:data:`nol_2e_naive`
+       * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
+       * :c:data:`tc_grad_square_ao_test`
+       * :c:data:`tc_grad_square_ao_test_ref`
+       * :c:data:`three_body_ints_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_1_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_2_bi_ort`
+       * :c:data:`three_e_3_idx_direct_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort_new`
+       * :c:data:`three_e_3_idx_exch13_bi_ort`
+       * :c:data:`three_e_3_idx_exch23_bi_ort`
+       * :c:data:`three_e_4_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_4_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_4_idx_direct_bi_ort`
+       * :c:data:`three_e_4_idx_direct_bi_ort_n4`
+       * :c:data:`three_e_4_idx_direct_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_n4`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_5_idx_direct_bi_ort`
+       * :c:data:`three_e_5_idx_direct_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`u12_grad1_u12_env_grad1_env`
+       * :c:data:`u12_grad1_u12_env_grad1_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu`
+       * :c:data:`v_ij_erf_rk_cst_mu_env`
+       * :c:data:`v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`v_ij_u_cst_mu_env_an`
+       * :c:data:`v_ij_u_cst_mu_env_an_old`
+       * :c:data:`v_ij_u_cst_mu_env_fit`
+       * :c:data:`v_ij_u_cst_mu_env_ng_1_test`
+       * :c:data:`v_ij_u_cst_mu_env_test`
+       * :c:data:`x_d_dx_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_w_ij_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk_diag`
 
 
 .. c:var:: double final_grid_points_extra
@@ -424,6 +535,15 @@ Providers
 
        * :c:data:`aos_grad_in_r_array_extra`
        * :c:data:`aos_in_r_array_extra`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`list_comb_thr_b2_coef`
+       * :c:data:`list_comb_thr_b2_size`
+       * :c:data:`list_comb_thr_b3_coef`
+       * :c:data:`list_comb_thr_b3_size`
        * :c:data:`mos_in_r_array_extra_omp`
 
 
@@ -492,6 +612,13 @@ Providers
        * :c:data:`final_grid_points`
        * :c:data:`n_points_final_grid`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1u2_grad2u2_env2_test`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test_v`
 
 
 .. c:var:: double final_weight_at_r
@@ -654,20 +781,131 @@ Providers
        :columns: 3
 
        * :c:data:`ao_abs_int_grid`
+       * :c:data:`ao_non_hermit_term_chemist`
        * :c:data:`ao_overlap_abs_grid`
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_dist_grid`
+       * :c:data:`ao_two_e_tc_tot`
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`aos_in_r_array`
+       * :c:data:`aos_in_r_array_qmckl`
        * :c:data:`aos_lapl_in_r_array`
+       * :c:data:`average_on_top`
+       * :c:data:`d_dx_v_ij_erf_rk_cst_mu_tmp`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`env_grad`
+       * :c:data:`env_square_grad`
+       * :c:data:`env_val`
+       * :c:data:`f_psi_cas_ab`
+       * :c:data:`f_psi_hf_ab`
        * :c:data:`final_grid_points_transp`
+       * :c:data:`fock_3e_mo_a_os`
+       * :c:data:`fock_3e_mo_cs`
+       * :c:data:`fock_a_tmp1_bi_ortho`
+       * :c:data:`fock_b_tmp1_bi_ortho`
+       * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_test`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_grad1u2_grad2u2`
+       * :c:data:`int2_grad1u2_grad2u2_env2`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test`
+       * :c:data:`int2_u2_env2`
+       * :c:data:`int2_u2_env2_test`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`int2_u_grad1u_env2`
+       * :c:data:`int2_u_grad1u_env2_test`
+       * :c:data:`int2_u_grad1u_x_env2`
+       * :c:data:`int2_u_grad1u_x_env2_test`
+       * :c:data:`ir2_mu_gauss_du`
+       * :c:data:`ir2_mu_gauss_du2`
+       * :c:data:`ir2_mu_long_du2_0`
+       * :c:data:`ir2_mu_long_du_0`
+       * :c:data:`ir2_mu_short_du2_0`
+       * :c:data:`j1e_gradx`
+       * :c:data:`j1e_lapl`
+       * :c:data:`j1e_val`
        * :c:data:`mo_dipole_x_becke`
        * :c:data:`mo_grad_ints`
        * :c:data:`mos_in_r_array`
        * :c:data:`mos_in_r_array_omp`
+       * :c:data:`mos_in_r_array_qmckl`
+       * :c:data:`mos_l_in_r_array`
+       * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`mos_r_in_r_array`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
+       * :c:data:`mu_of_r_psi_cas`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
+       * :c:data:`nol_0e`
+       * :c:data:`nol_0e_naive`
+       * :c:data:`nol_0e_v0`
+       * :c:data:`nol_1e`
+       * :c:data:`nol_1e_naive`
+       * :c:data:`nol_1e_v0`
+       * :c:data:`nol_2e`
+       * :c:data:`nol_2e_naive`
+       * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
+       * :c:data:`tc_grad_square_ao_test`
+       * :c:data:`tc_grad_square_ao_test_ref`
+       * :c:data:`three_body_ints_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_1_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_2_bi_ort`
+       * :c:data:`three_e_3_idx_direct_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort_new`
+       * :c:data:`three_e_3_idx_exch13_bi_ort`
+       * :c:data:`three_e_3_idx_exch23_bi_ort`
+       * :c:data:`three_e_4_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_4_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_4_idx_direct_bi_ort`
+       * :c:data:`three_e_4_idx_direct_bi_ort_n4`
+       * :c:data:`three_e_4_idx_direct_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_n4`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_5_idx_direct_bi_ort`
+       * :c:data:`three_e_5_idx_direct_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`u12_grad1_u12_env_grad1_env`
+       * :c:data:`u12_grad1_u12_env_grad1_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu`
+       * :c:data:`v_ij_erf_rk_cst_mu_env`
+       * :c:data:`v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`v_ij_u_cst_mu_env_an`
+       * :c:data:`v_ij_u_cst_mu_env_an_old`
+       * :c:data:`v_ij_u_cst_mu_env_fit`
+       * :c:data:`v_ij_u_cst_mu_env_ng_1_test`
+       * :c:data:`v_ij_u_cst_mu_env_test`
+       * :c:data:`x_d_dx_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_w_ij_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk_diag`
 
 
 .. c:var:: double final_weight_at_r_vector_extra
@@ -711,6 +949,15 @@ Providers
 
        * :c:data:`aos_grad_in_r_array_extra`
        * :c:data:`aos_in_r_array_extra`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`list_comb_thr_b2_coef`
+       * :c:data:`list_comb_thr_b2_size`
+       * :c:data:`list_comb_thr_b3_coef`
+       * :c:data:`list_comb_thr_b3_size`
        * :c:data:`mos_in_r_array_extra_omp`
 
 
@@ -917,20 +1164,131 @@ Providers
        :columns: 3
 
        * :c:data:`ao_abs_int_grid`
+       * :c:data:`ao_non_hermit_term_chemist`
        * :c:data:`ao_overlap_abs_grid`
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_dist_grid`
+       * :c:data:`ao_two_e_tc_tot`
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`aos_in_r_array`
+       * :c:data:`aos_in_r_array_qmckl`
        * :c:data:`aos_lapl_in_r_array`
+       * :c:data:`average_on_top`
+       * :c:data:`d_dx_v_ij_erf_rk_cst_mu_tmp`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`env_grad`
+       * :c:data:`env_square_grad`
+       * :c:data:`env_val`
+       * :c:data:`f_psi_cas_ab`
+       * :c:data:`f_psi_hf_ab`
        * :c:data:`final_grid_points_transp`
+       * :c:data:`fock_3e_mo_a_os`
+       * :c:data:`fock_3e_mo_cs`
+       * :c:data:`fock_a_tmp1_bi_ortho`
+       * :c:data:`fock_b_tmp1_bi_ortho`
+       * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_test`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_grad1u2_grad2u2`
+       * :c:data:`int2_grad1u2_grad2u2_env2`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test`
+       * :c:data:`int2_u2_env2`
+       * :c:data:`int2_u2_env2_test`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`int2_u_grad1u_env2`
+       * :c:data:`int2_u_grad1u_env2_test`
+       * :c:data:`int2_u_grad1u_x_env2`
+       * :c:data:`int2_u_grad1u_x_env2_test`
+       * :c:data:`ir2_mu_gauss_du`
+       * :c:data:`ir2_mu_gauss_du2`
+       * :c:data:`ir2_mu_long_du2_0`
+       * :c:data:`ir2_mu_long_du_0`
+       * :c:data:`ir2_mu_short_du2_0`
+       * :c:data:`j1e_gradx`
+       * :c:data:`j1e_lapl`
+       * :c:data:`j1e_val`
        * :c:data:`mo_dipole_x_becke`
        * :c:data:`mo_grad_ints`
        * :c:data:`mos_in_r_array`
        * :c:data:`mos_in_r_array_omp`
+       * :c:data:`mos_in_r_array_qmckl`
+       * :c:data:`mos_l_in_r_array`
+       * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`mos_r_in_r_array`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
+       * :c:data:`mu_of_r_psi_cas`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
+       * :c:data:`nol_0e`
+       * :c:data:`nol_0e_naive`
+       * :c:data:`nol_0e_v0`
+       * :c:data:`nol_1e`
+       * :c:data:`nol_1e_naive`
+       * :c:data:`nol_1e_v0`
+       * :c:data:`nol_2e`
+       * :c:data:`nol_2e_naive`
+       * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
+       * :c:data:`tc_grad_square_ao_test`
+       * :c:data:`tc_grad_square_ao_test_ref`
+       * :c:data:`three_body_ints_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_1_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_2_bi_ort`
+       * :c:data:`three_e_3_idx_direct_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort_new`
+       * :c:data:`three_e_3_idx_exch13_bi_ort`
+       * :c:data:`three_e_3_idx_exch23_bi_ort`
+       * :c:data:`three_e_4_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_4_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_4_idx_direct_bi_ort`
+       * :c:data:`three_e_4_idx_direct_bi_ort_n4`
+       * :c:data:`three_e_4_idx_direct_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_n4`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_5_idx_direct_bi_ort`
+       * :c:data:`three_e_5_idx_direct_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`u12_grad1_u12_env_grad1_env`
+       * :c:data:`u12_grad1_u12_env_grad1_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu`
+       * :c:data:`v_ij_erf_rk_cst_mu_env`
+       * :c:data:`v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`v_ij_u_cst_mu_env_an`
+       * :c:data:`v_ij_u_cst_mu_env_an_old`
+       * :c:data:`v_ij_u_cst_mu_env_fit`
+       * :c:data:`v_ij_u_cst_mu_env_ng_1_test`
+       * :c:data:`v_ij_u_cst_mu_env_test`
+       * :c:data:`x_d_dx_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_w_ij_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk_diag`
 
 
 .. c:var:: int index_final_points_extra
@@ -974,6 +1332,15 @@ Providers
 
        * :c:data:`aos_grad_in_r_array_extra`
        * :c:data:`aos_in_r_array_extra`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`list_comb_thr_b2_coef`
+       * :c:data:`list_comb_thr_b2_size`
+       * :c:data:`list_comb_thr_b3_coef`
+       * :c:data:`list_comb_thr_b3_size`
        * :c:data:`mos_in_r_array_extra_omp`
 
 
@@ -1018,6 +1385,15 @@ Providers
 
        * :c:data:`aos_grad_in_r_array_extra`
        * :c:data:`aos_in_r_array_extra`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`list_comb_thr_b2_coef`
+       * :c:data:`list_comb_thr_b2_size`
+       * :c:data:`list_comb_thr_b3_coef`
+       * :c:data:`list_comb_thr_b3_size`
        * :c:data:`mos_in_r_array_extra_omp`
 
 
@@ -1105,20 +1481,131 @@ Providers
        :columns: 3
 
        * :c:data:`ao_abs_int_grid`
+       * :c:data:`ao_non_hermit_term_chemist`
        * :c:data:`ao_overlap_abs_grid`
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_dist_grid`
+       * :c:data:`ao_two_e_tc_tot`
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`aos_in_r_array`
+       * :c:data:`aos_in_r_array_qmckl`
        * :c:data:`aos_lapl_in_r_array`
+       * :c:data:`average_on_top`
+       * :c:data:`d_dx_v_ij_erf_rk_cst_mu_tmp`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`env_grad`
+       * :c:data:`env_square_grad`
+       * :c:data:`env_val`
+       * :c:data:`f_psi_cas_ab`
+       * :c:data:`f_psi_hf_ab`
        * :c:data:`final_grid_points_transp`
+       * :c:data:`fock_3e_mo_a_os`
+       * :c:data:`fock_3e_mo_cs`
+       * :c:data:`fock_a_tmp1_bi_ortho`
+       * :c:data:`fock_b_tmp1_bi_ortho`
+       * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_test`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_grad1u2_grad2u2`
+       * :c:data:`int2_grad1u2_grad2u2_env2`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test`
+       * :c:data:`int2_u2_env2`
+       * :c:data:`int2_u2_env2_test`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`int2_u_grad1u_env2`
+       * :c:data:`int2_u_grad1u_env2_test`
+       * :c:data:`int2_u_grad1u_x_env2`
+       * :c:data:`int2_u_grad1u_x_env2_test`
+       * :c:data:`ir2_mu_gauss_du`
+       * :c:data:`ir2_mu_gauss_du2`
+       * :c:data:`ir2_mu_long_du2_0`
+       * :c:data:`ir2_mu_long_du_0`
+       * :c:data:`ir2_mu_short_du2_0`
+       * :c:data:`j1e_gradx`
+       * :c:data:`j1e_lapl`
+       * :c:data:`j1e_val`
        * :c:data:`mo_dipole_x_becke`
        * :c:data:`mo_grad_ints`
        * :c:data:`mos_in_r_array`
        * :c:data:`mos_in_r_array_omp`
+       * :c:data:`mos_in_r_array_qmckl`
+       * :c:data:`mos_l_in_r_array`
+       * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`mos_r_in_r_array`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
+       * :c:data:`mu_of_r_psi_cas`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
+       * :c:data:`nol_0e`
+       * :c:data:`nol_0e_naive`
+       * :c:data:`nol_0e_v0`
+       * :c:data:`nol_1e`
+       * :c:data:`nol_1e_naive`
+       * :c:data:`nol_1e_v0`
+       * :c:data:`nol_2e`
+       * :c:data:`nol_2e_naive`
+       * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
+       * :c:data:`tc_grad_square_ao_test`
+       * :c:data:`tc_grad_square_ao_test_ref`
+       * :c:data:`three_body_ints_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_1_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_2_bi_ort`
+       * :c:data:`three_e_3_idx_direct_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort_new`
+       * :c:data:`three_e_3_idx_exch13_bi_ort`
+       * :c:data:`three_e_3_idx_exch23_bi_ort`
+       * :c:data:`three_e_4_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_4_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_4_idx_direct_bi_ort`
+       * :c:data:`three_e_4_idx_direct_bi_ort_n4`
+       * :c:data:`three_e_4_idx_direct_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_n4`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_5_idx_direct_bi_ort`
+       * :c:data:`three_e_5_idx_direct_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`u12_grad1_u12_env_grad1_env`
+       * :c:data:`u12_grad1_u12_env_grad1_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu`
+       * :c:data:`v_ij_erf_rk_cst_mu_env`
+       * :c:data:`v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`v_ij_u_cst_mu_env_an`
+       * :c:data:`v_ij_u_cst_mu_env_an_old`
+       * :c:data:`v_ij_u_cst_mu_env_fit`
+       * :c:data:`v_ij_u_cst_mu_env_ng_1_test`
+       * :c:data:`v_ij_u_cst_mu_env_test`
+       * :c:data:`x_d_dx_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_w_ij_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk_diag`
 
 
 .. c:var:: int index_final_pts_per_atom_rev
@@ -1221,6 +1708,15 @@ Providers
        * :c:data:`aos_in_r_array_extra`
        * :c:data:`aos_in_r_array_extra_transp`
        * :c:data:`final_grid_points_extra`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`list_comb_thr_b2_coef`
+       * :c:data:`list_comb_thr_b2_size`
+       * :c:data:`list_comb_thr_b3_coef`
+       * :c:data:`list_comb_thr_b3_size`
        * :c:data:`mos_in_r_array_extra_omp`
        * :c:data:`mos_in_r_array_extra_transp`
 
@@ -1357,36 +1853,216 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_mos_in_r_array`
        * :c:data:`alpha_dens_kin_in_r`
        * :c:data:`ao_abs_int_grid`
+       * :c:data:`ao_non_hermit_term_chemist`
        * :c:data:`ao_overlap_abs_grid`
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_dist_grid`
+       * :c:data:`ao_two_e_tc_tot`
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`aos_grad_in_r_array_transp`
        * :c:data:`aos_grad_in_r_array_transp_3`
        * :c:data:`aos_grad_in_r_array_transp_bis`
        * :c:data:`aos_in_r_array`
+       * :c:data:`aos_in_r_array_qmckl`
        * :c:data:`aos_in_r_array_transp`
        * :c:data:`aos_lapl_in_r_array`
        * :c:data:`aos_lapl_in_r_array_transp`
+       * :c:data:`average_on_top`
+       * :c:data:`basis_mos_in_r_array`
+       * :c:data:`core_density`
+       * :c:data:`core_inact_act_mos_grad_in_r_array`
+       * :c:data:`core_inact_act_mos_in_r_array`
+       * :c:data:`core_inact_act_v_kl_contracted`
+       * :c:data:`core_mos_in_r_array`
+       * :c:data:`d_dx_v_ij_erf_rk_cst_mu`
+       * :c:data:`d_dx_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`env_grad`
+       * :c:data:`env_square_grad`
+       * :c:data:`env_val`
+       * :c:data:`f_hf_cholesky`
+       * :c:data:`f_hf_cholesky_sparse`
+       * :c:data:`f_hf_cholesky_sparse_bis`
+       * :c:data:`f_psi_cas_ab`
+       * :c:data:`f_psi_cas_ab_old`
+       * :c:data:`f_psi_hf_ab`
        * :c:data:`final_grid_points`
        * :c:data:`final_grid_points_transp`
+       * :c:data:`fock_3e_mo_a_os`
+       * :c:data:`fock_3e_mo_cs`
+       * :c:data:`fock_a_tmp1_bi_ortho`
+       * :c:data:`fock_b_tmp1_bi_ortho`
+       * :c:data:`fock_cs_3e_bi_orth`
+       * :c:data:`full_occ_2_rdm_cntrctd`
+       * :c:data:`full_occ_2_rdm_cntrctd_trans`
+       * :c:data:`full_occ_v_kl_cntrctd`
+       * :c:data:`grad12_j12`
+       * :c:data:`grad12_j12_test`
+       * :c:data:`grad1_u12_num`
+       * :c:data:`grad_total_cas_on_top_density`
+       * :c:data:`inact_density`
+       * :c:data:`inact_mos_in_r_array`
+       * :c:data:`int2_grad1_u12_ao`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u12_ao_t`
+       * :c:data:`int2_grad1_u12_ao_test`
+       * :c:data:`int2_grad1_u12_ao_transp`
+       * :c:data:`int2_grad1_u12_bimo_t`
+       * :c:data:`int2_grad1_u12_bimo_t_old`
+       * :c:data:`int2_grad1_u12_bimo_transp`
+       * :c:data:`int2_grad1_u12_square_ao`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_grad1u2_grad2u2`
+       * :c:data:`int2_grad1u2_grad2u2_env2`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test`
+       * :c:data:`int2_grad1u2_grad2u2_env2_test_v`
+       * :c:data:`int2_u2_env2`
+       * :c:data:`int2_u2_env2_test`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`int2_u_grad1u_env2`
+       * :c:data:`int2_u_grad1u_env2_test`
+       * :c:data:`int2_u_grad1u_x_env2`
+       * :c:data:`int2_u_grad1u_x_env2_test`
+       * :c:data:`ir2_mu_gauss_du`
+       * :c:data:`ir2_mu_gauss_du2`
+       * :c:data:`ir2_mu_long_du2_0`
+       * :c:data:`ir2_mu_long_du_0`
+       * :c:data:`ir2_mu_short_du2_0`
+       * :c:data:`j1e_gradx`
+       * :c:data:`j1e_lapl`
+       * :c:data:`j1e_val`
        * :c:data:`kinetic_density_generalized`
        * :c:data:`mo_dipole_x_becke`
        * :c:data:`mo_grad_ints`
+       * :c:data:`mo_v_ij_erf_rk_cst_mu`
+       * :c:data:`mo_v_ij_erf_rk_cst_mu_naive`
+       * :c:data:`mo_v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`mo_v_ki_bi_ortho_erf_rk_cst_mu`
+       * :c:data:`mo_v_ki_bi_ortho_erf_rk_cst_mu_transp`
+       * :c:data:`mo_x_v_ij_erf_rk_cst_mu`
+       * :c:data:`mo_x_v_ij_erf_rk_cst_mu_naive`
+       * :c:data:`mo_x_v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`mo_x_v_ki_bi_ortho_erf_rk_cst_mu`
+       * :c:data:`mo_x_v_ki_bi_ortho_erf_rk_cst_mu_transp`
        * :c:data:`mos_grad_in_r_array`
        * :c:data:`mos_grad_in_r_array_tranp`
        * :c:data:`mos_grad_in_r_array_transp_3`
        * :c:data:`mos_grad_in_r_array_transp_bis`
        * :c:data:`mos_in_r_array`
        * :c:data:`mos_in_r_array_omp`
+       * :c:data:`mos_in_r_array_qmckl`
        * :c:data:`mos_in_r_array_transp`
+       * :c:data:`mos_l_grad_in_r_array`
+       * :c:data:`mos_l_grad_in_r_array_transp`
+       * :c:data:`mos_l_grad_in_r_array_transp_bis`
+       * :c:data:`mos_l_in_r_array`
+       * :c:data:`mos_l_in_r_array_transp`
+       * :c:data:`mos_l_in_r_array_transp_old`
        * :c:data:`mos_lapl_in_r_array`
        * :c:data:`mos_lapl_in_r_array_tranp`
+       * :c:data:`mos_r_grad_in_r_array`
+       * :c:data:`mos_r_grad_in_r_array_transp`
+       * :c:data:`mos_r_grad_in_r_array_transp_bis`
+       * :c:data:`mos_r_in_r_array`
+       * :c:data:`mos_r_in_r_array_transp_old`
+       * :c:data:`mos_times_cholesky_r1`
+       * :c:data:`mos_times_cholesky_r2`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
+       * :c:data:`mu_of_r_hf`
+       * :c:data:`mu_of_r_hf_old`
+       * :c:data:`mu_of_r_hf_sparse`
+       * :c:data:`mu_of_r_projector_ao_prod`
+       * :c:data:`mu_of_r_projector_mo`
+       * :c:data:`mu_of_r_prov`
+       * :c:data:`mu_of_r_psi_cas`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`no_aaa_contraction`
+       * :c:data:`no_aaa_contraction_v0`
+       * :c:data:`no_aab_contraction`
+       * :c:data:`no_aab_contraction_v0`
+       * :c:data:`no_aba_contraction`
+       * :c:data:`no_aba_contraction_v0`
+       * :c:data:`nol_0e`
+       * :c:data:`nol_0e_naive`
+       * :c:data:`nol_0e_v0`
+       * :c:data:`nol_1e`
+       * :c:data:`nol_1e_naive`
+       * :c:data:`nol_1e_v0`
+       * :c:data:`nol_2e`
+       * :c:data:`nol_2e_naive`
+       * :c:data:`nol_2e_v0`
+       * :c:data:`normal_two_body_bi_orth`
+       * :c:data:`on_top_hf_grid`
+       * :c:data:`one_e_act_density_alpha`
+       * :c:data:`one_e_act_density_beta`
+       * :c:data:`one_e_cas_total_density`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
+       * :c:data:`tc_grad_square_ao_test`
+       * :c:data:`tc_grad_square_ao_test_ref`
+       * :c:data:`three_body_ints_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_1_bi_ort`
+       * :c:data:`three_e_3_idx_cycle_2_bi_ort`
+       * :c:data:`three_e_3_idx_direct_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort`
+       * :c:data:`three_e_3_idx_exch12_bi_ort_new`
+       * :c:data:`three_e_3_idx_exch13_bi_ort`
+       * :c:data:`three_e_3_idx_exch23_bi_ort`
+       * :c:data:`three_e_4_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_4_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_4_idx_direct_bi_ort`
+       * :c:data:`three_e_4_idx_direct_bi_ort_n4`
+       * :c:data:`three_e_4_idx_direct_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_n4`
+       * :c:data:`three_e_4_idx_exch23_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_1_bi_ort_old`
+       * :c:data:`three_e_5_idx_cycle_2_bi_ort_old`
+       * :c:data:`three_e_5_idx_direct_bi_ort`
+       * :c:data:`three_e_5_idx_direct_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch12_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch13_bi_ort_old`
+       * :c:data:`three_e_5_idx_exch23_bi_ort_old`
+       * :c:data:`total_cas_on_top_density`
+       * :c:data:`u12_grad1_u12_env_grad1_env`
+       * :c:data:`u12_grad1_u12_env_grad1_env_test`
+       * :c:data:`u12sq_envsq`
+       * :c:data:`u12sq_envsq_test`
+       * :c:data:`v_ij_erf_rk_cst_mu`
+       * :c:data:`v_ij_erf_rk_cst_mu_env`
+       * :c:data:`v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`v_ij_u_cst_mu_env_an`
+       * :c:data:`v_ij_u_cst_mu_env_an_old`
+       * :c:data:`v_ij_u_cst_mu_env_fit`
+       * :c:data:`v_ij_u_cst_mu_env_ng_1_test`
+       * :c:data:`v_ij_u_cst_mu_env_test`
+       * :c:data:`virt_mos_in_r_array`
+       * :c:data:`x_d_dx_v_ij_erf_rk_cst_mu`
+       * :c:data:`x_d_dx_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_tmp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_transp`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_transp_bis`
+       * :c:data:`x_w_ij_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk`
+       * :c:data:`x_w_ki_bi_ortho_erf_rk_diag`
 
 
 .. c:var:: int n_points_grid_per_atom
@@ -1844,4 +2520,3 @@ Subroutines / functions
 
 
     Step function of the Becke paper (1988, JCP,88(4))
-

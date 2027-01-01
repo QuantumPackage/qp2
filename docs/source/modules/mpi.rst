@@ -222,4 +222,3 @@ Providers
        :columns: 3
 
        * :c:data:`mpi_master`
-

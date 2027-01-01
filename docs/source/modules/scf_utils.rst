@@ -964,4 +964,3 @@ Subroutines / functions
        * :c:data:`mo_coef`
        * :c:data:`level_shift`
        * :c:data:`mo_coef`
-

@@ -486,30 +486,6 @@ Providers
        * :c:data:`coef_hf_selector`
 
 
-.. c:var:: double psi_selectors_coef_transp
-
-
-    File : :file:`selectors_utils/selectors.irp.f`
-
-    .. code:: fortran
-
-        double precision, allocatable	:: psi_selectors_coef_transp	(N_states,psi_selectors_size)
-
-
-    Transposed psi_selectors
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`n_det_selectors`
-       * :c:data:`n_states`
-       * :c:data:`psi_selectors`
-       * :c:data:`psi_selectors_size`
-
-
-
 .. c:var:: double psi_selectors_diag_h_mat
 
 
@@ -534,35 +510,4 @@ Providers
        * :c:data:`psi_selectors_size`
        * :c:data:`ref_bitmask`
        * :c:data:`ref_bitmask_energy`
-
-
-
-.. c:var:: int psi_selectors_size
-
-
-    File : :file:`selectors_utils/selectors.irp.f`
-
-    .. code:: fortran
-
-        integer(size_t)	:: psi_selectors_size
-
-
-    Number of determinants (selectors) in the wave function,
-    equal to psi_det_size.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`psi_det_size`
-
-    Needed by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`psi_selectors`
-       * :c:data:`psi_selectors_coef_transp`
-       * :c:data:`psi_selectors_diag_h_mat`
 

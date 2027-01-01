@@ -110,4 +110,3 @@ Providers
        :columns: 3
 
        * :c:data:`ci_electronic_energy`
-

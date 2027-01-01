@@ -19,4 +19,3 @@ energies `CI_electronic_energy_dressed`, the eigenvectors
 `CI_eigenvectors_dressed` and the diagonal matrix of the dressed
 Hamiltonian `h_matrix_dressed`. The non symmetric variant, which does
 not store the matrix, is in `nonsym_diagonalize_ci.irp.f`.
-

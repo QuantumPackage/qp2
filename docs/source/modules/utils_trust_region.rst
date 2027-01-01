@@ -742,4 +742,3 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`mat_to_vec_index`
-

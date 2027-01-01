@@ -18,4 +18,3 @@ reference determinant in the full wave function.
 
 This module is required for the methods that build on a reference
 wave function: |CAS-SD|, |MRPT| and |MRCC|.
-

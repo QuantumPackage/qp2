@@ -695,6 +695,10 @@ end subroutine
  do i=1,N_det
    psi_configuration_to_psi_det_data(i) = i
    confs(i) = int(det_to_configuration(i),4)
+   ! isort permutes this index vector, it does not create it: left
+   ! uninitialised, the permutation carries malloc garbage into
+   ! psi_configuration_to_psi_det_data and then into psi_det(...,i)
+   iorder32(i) = int(i,4)
  enddo
 
  call isort(confs, iorder32, int(N_det,4))

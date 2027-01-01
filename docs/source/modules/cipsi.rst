@@ -268,13 +268,49 @@ Subroutines / functions
         subroutine cipsi_json_iteration(algorithm, pt2_data, pt2_data_err, converged, istat)
 
 
+    Legacy entry point using the provider energy snapshot.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`cipsi_json_iteration_energy`
+
+
+.. c:function:: void cipsi_json_iteration_energy(void)
+
+
+    File : :file:`cipsi/write_cipsi_json.irp.f`
+
+    .. code:: fortran
+
+        subroutine cipsi_json_iteration_energy(algorithm, pt2_data, pt2_data_err, &
+            converged, istat, energy_in)
+
+
     Publish one complete CIPSI iteration in a single outer transaction.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_states`
 
     Called by:
 
     .. hlist::
        :columns: 3
 
+       * :c:func:`cipsi_json_iteration`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
 
@@ -287,25 +323,27 @@ Subroutines / functions
        * :c:func:`json_txn_abort`
        * :c:func:`json_txn_begin`
        * :c:func:`json_txn_commit`
-       * :c:func:`write_cipsi_json_full`
+       * :c:func:`write_cipsi_json_full_energy`
 
 
 .. c:function:: void fill_buffer_double(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_1004`
+    File : :file:`cipsi/selection.irp.f_template_1041`
 
     .. code:: fortran
 
-        subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+        subroutine fill_buffer_double(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat_l, mat_r)
 
 
     For the excitation (h1[, h2]) of i_generator, loops over
-    the particle orbitals (p1, p2) and, using mat(istate,
-    p1, p2) = <psi(istate)|H|det>, accumulates in pt2_data
-    the PT2 contribution, the variance and the overlap of
-    each state; the determinant is added to buf when its
-    selection weight is below buf%mini.
+    the particle orbitals (p1, p2) and, using mat_l(istate,
+    p1, p2) = <psi(istate)|H|det> and mat_r(istate, p1, p2)
+    = <det|H|psi(istate)> (the two arrays are one in the
+    Hermitian kernel), accumulates in pt2_data the PT2
+    contribution, the variance and the overlap of each state;
+    the determinant is added to buf when its selection weight
+    is below buf%mini.
 
     Needs:
 
@@ -324,6 +362,8 @@ Subroutines / functions
        * :c:data:`excitation_ref`
        * :c:data:`h0_type`
        * :c:data:`hf_bitmask`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
        * :c:data:`n_dominant_dets_of_cfgs`
@@ -333,11 +373,11 @@ Subroutines / functions
        * :c:data:`psi_configuration_hii`
        * :c:data:`psi_det_generators`
        * :c:data:`psi_det_hii`
+       * :c:data:`pt2_en_root`
        * :c:data:`selection_weight`
        * :c:data:`seniority_max`
        * :c:data:`thresh_sym`
        * :c:data:`twice_hierarchy_max`
-       * :c:data:`weight_selection`
 
     Called by:
 
@@ -360,24 +400,29 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
+       * :c:func:`kernel_accumulate`
+       * :c:func:`kernel_diag`
+       * :c:func:`kernel_weight`
 
 
 .. c:function:: void fill_buffer_single(void)
 
 
-    File : :file:`cipsi/selection.irp.f_template_1004`
+    File : :file:`cipsi/selection.irp.f_template_1041`
 
     .. code:: fortran
 
-        subroutine fill_buffer_single(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf)
+        subroutine fill_buffer_single(i_generator, sp, h1, h2, bannedOrb, banned, fock_diag_tmp, E0, pt2_data, mat, buf, mat_l, mat_r)
 
 
     For the excitation (h1[, h2]) of i_generator, loops over
-    the particle orbitals (p1, p2) and, using mat(istate,
-    p1, p2) = <psi(istate)|H|det>, accumulates in pt2_data
-    the PT2 contribution, the variance and the overlap of
-    each state; the determinant is added to buf when its
-    selection weight is below buf%mini.
+    the particle orbitals (p1, p2) and, using mat_l(istate,
+    p1, p2) = <psi(istate)|H|det> and mat_r(istate, p1, p2)
+    = <det|H|psi(istate)> (the two arrays are one in the
+    Hermitian kernel), accumulates in pt2_data the PT2
+    contribution, the variance and the overlap of each state;
+    the determinant is added to buf when its selection weight
+    is below buf%mini.
 
     Needs:
 
@@ -396,6 +441,8 @@ Subroutines / functions
        * :c:data:`excitation_ref`
        * :c:data:`h0_type`
        * :c:data:`hf_bitmask`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
        * :c:data:`n_dominant_dets_of_cfgs`
@@ -405,11 +452,11 @@ Subroutines / functions
        * :c:data:`psi_configuration_hii`
        * :c:data:`psi_det_generators`
        * :c:data:`psi_det_hii`
+       * :c:data:`pt2_en_root`
        * :c:data:`selection_weight`
        * :c:data:`seniority_max`
        * :c:data:`thresh_sym`
        * :c:data:`twice_hierarchy_max`
-       * :c:data:`weight_selection`
 
     Called by:
 
@@ -432,51 +479,9 @@ Subroutines / functions
        * :c:func:`dsyev`
        * :c:func:`get_excitation_degree`
        * :c:func:`get_excitation_degree_spin`
-
-
-.. c:function:: void get_d0(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_d0(gen, phasemask, bannedOrb, banned, mat, hij_cache, mask, h, p, sp, coefs)
-
-
-    Case of splash_pq where the internal determinant has
-    at most 2 orbitals not in the two-hole mask. Adds to
-    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-    alpha = mask + (r, s); the element is a two-electron
-    integral signed by get_phase_bi, or i_h_j when (r, s)
-    overlaps those orbitals.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_map`
-       * :c:data:`mo_integrals_threshold`
-       * :c:data:`mo_num`
-       * :c:data:`n_int`
-       * :c:data:`n_states`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`splash_pq`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`apply_particles`
-       * :c:func:`get_mo_two_e_integrals_ij`
-       * :c:func:`i_h_j`
+       * :c:func:`kernel_accumulate`
+       * :c:func:`kernel_diag`
+       * :c:func:`kernel_weight`
 
 
 .. c:function:: void get_d0_reference(void)
@@ -511,50 +516,6 @@ Subroutines / functions
        * :c:func:`i_h_j`
 
 
-.. c:function:: void get_d1(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_d1(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
-
-
-    nt == 3 case of splash_pq: the internal determinant
-    occupies 3 orbitals not in the two-hole mask. Adds to
-    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-    alpha = mask + (r, s) with one of (r, s) among the 3
-    orbitals; the element is a two-electron integral with
-    a fixed orbital, or i_h_j when both are among them.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_map`
-       * :c:data:`mo_num`
-       * :c:data:`n_int`
-       * :c:data:`n_states`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`splash_pq`
-
-    Calls:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`apply_particles`
-       * :c:func:`get_mo_two_e_integrals`
-       * :c:func:`i_h_j`
-
-
 .. c:function:: void get_d1_reference(void)
 
 
@@ -585,41 +546,6 @@ Subroutines / functions
 
        * :c:func:`apply_particles`
        * :c:func:`i_h_j`
-
-
-.. c:function:: void get_d2(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        subroutine get_d2(gen, phasemask, bannedOrb, banned, mat, mask, h, p, sp, coefs)
-
-
-    nt == 4 case of splash_pq: the internal determinant
-    occupies 4 orbitals not in the two-hole mask. Adds to
-    mat(k, r, s) the contribution coefs(k) * <det|H|alpha>,
-    alpha = mask + (r, s) with (r, s) among the 4 orbitals;
-    the element is a two-electron integral (or difference
-    of two) signed by get_phase_bi.
-
-    Needs:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:data:`mo_integrals_threshold`
-       * :c:data:`mo_num`
-       * :c:data:`n_int`
-       * :c:data:`n_states`
-
-    Called by:
-
-    .. hlist::
-       :columns: 3
-
-       * :c:func:`splash_pq`
 
 
 .. c:function:: void get_d2_reference(void)
@@ -791,18 +717,6 @@ Subroutines / functions
        * :c:func:`splash_pq`
 
 
-.. c:function:: void get_phase_bi(void)
-
-
-    File : :file:`cipsi/selection.irp.f`
-
-    .. code:: fortran
-
-        double precision function get_phase_bi(phasemask, s1, s2, h1, p1, h2, p2, Nint)
-
-
-
-
 .. c:function:: void run_cipsi(void)
 
 
@@ -827,14 +741,13 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -842,11 +755,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -867,6 +786,12 @@ Subroutines / functions
     Selected Full Configuration Interaction with deterministic selection and
     stochastic PT2.
 
+    The only CIPSI loop implementation (T6a).  The transcorrelated
+    blocks of the fork live in per-closure bodies of the kernel_cipsi_*
+    hooks, like kernel_weight/kernel_accumulate (Ruling 5): this body
+    keeps no physics branch, and the Hermitian bodies it links are in
+    src/selectors_kernel/cipsi_loop_hooks.irp.f.
+
     Needs:
 
     .. hlist::
@@ -879,17 +804,10 @@ Subroutines / functions
        * :c:data:`n_det_max`
        * :c:data:`n_states`
        * :c:data:`n_states_diag`
-       * :c:data:`psi_coef`
-       * :c:data:`psi_configuration`
-       * :c:data:`psi_det`
-       * :c:data:`psi_det_sorted`
        * :c:data:`psi_energy`
-       * :c:data:`psi_energy_with_nucl_rep`
        * :c:data:`pt2_max`
        * :c:data:`pt2_relative_error`
        * :c:data:`ref_bitmask_energy`
-       * :c:data:`s2_eig`
-       * :c:data:`save_wf_after_selection`
        * :c:data:`selection_factor`
        * :c:data:`threshold_generators`
        * :c:data:`variance_max`
@@ -899,8 +817,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`fci`
        * :c:func:`run_cipsi`
+       * :c:func:`run_cipsi_tc`
 
     Calls:
 
@@ -908,37 +826,38 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
-       * :c:func:`cipsi_json_iteration`
-       * :c:func:`copy_h_apply_buffer_to_wf`
-       * :c:func:`diagonalize_ci`
+       * :c:func:`cipsi_json_iteration_energy`
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
-       * :c:func:`make_s2_eigenfunction`
+       * :c:func:`kernel_cipsi_after_iter`
+       * :c:func:`kernel_cipsi_copy`
+       * :c:func:`kernel_cipsi_diag`
+       * :c:func:`kernel_cipsi_diag_first`
+       * :c:func:`kernel_cipsi_final_json`
+       * :c:func:`kernel_cipsi_final_pt2`
+       * :c:func:`kernel_cipsi_prepare_pt2`
+       * :c:func:`kernel_cipsi_print_summary`
+       * :c:func:`kernel_cipsi_truncate`
        * :c:func:`omp_selection`
        * :c:func:`print_extrapolated_energy`
-       * :c:func:`print_mol_properties`
-       * :c:func:`print_summary`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
-       * :c:func:`save_wavefunction`
-       * :c:func:`write_double`
 
     Touches:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -946,11 +865,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -982,14 +907,13 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -997,11 +921,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -1021,12 +951,17 @@ Subroutines / functions
 
     Selected Full Configuration Interaction with Stochastic selection and PT2.
 
+    The only stochastic CIPSI loop implementation (T6a).  The
+    transcorrelated blocks of the fork live in per-closure bodies of the
+    kernel_cipsi_* hooks, like kernel_weight/kernel_accumulate (Ruling 5):
+    this body keeps no physics branch, and the Hermitian bodies it links
+    are in src/selectors_kernel/cipsi_loop_hooks.irp.f.
+
     Needs:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`all_mo_integrals`
        * :c:data:`consecutive_target_rounds`
        * :c:data:`correlation_energy_ratio_max`
        * :c:data:`h_apply_buffer_allocated`
@@ -1034,17 +969,10 @@ Subroutines / functions
        * :c:data:`n_det_max`
        * :c:data:`n_states`
        * :c:data:`n_states_diag`
-       * :c:data:`psi_coef`
-       * :c:data:`psi_configuration`
-       * :c:data:`psi_det`
-       * :c:data:`psi_det_sorted`
        * :c:data:`psi_energy`
-       * :c:data:`psi_energy_with_nucl_rep`
        * :c:data:`pt2_max`
        * :c:data:`pt2_relative_error`
        * :c:data:`ref_bitmask_energy`
-       * :c:data:`s2_eig`
-       * :c:data:`save_wf_after_selection`
        * :c:data:`selection_factor`
        * :c:data:`threshold_generators`
        * :c:data:`variance_max`
@@ -1054,7 +982,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`fci`
+       * :c:func:`run_cipsi_tc`
        * :c:func:`run_stochastic_cipsi`
 
     Calls:
@@ -1063,36 +991,38 @@ Subroutines / functions
        :columns: 3
 
        * :c:func:`check_mem`
-       * :c:func:`cipsi_json_iteration`
-       * :c:func:`copy_h_apply_buffer_to_wf`
-       * :c:func:`diagonalize_ci`
+       * :c:func:`cipsi_json_iteration_energy`
        * :c:func:`ezfio_get_hartree_fock_energy`
        * :c:func:`ezfio_has_hartree_fock_energy`
        * :c:func:`increment_n_iter`
-       * :c:func:`make_s2_eigenfunction`
+       * :c:func:`kernel_cipsi_after_iter`
+       * :c:func:`kernel_cipsi_copy`
+       * :c:func:`kernel_cipsi_diag`
+       * :c:func:`kernel_cipsi_diag_first`
+       * :c:func:`kernel_cipsi_final_json`
+       * :c:func:`kernel_cipsi_final_pt2`
+       * :c:func:`kernel_cipsi_prepare_pt2`
+       * :c:func:`kernel_cipsi_print_summary`
+       * :c:func:`kernel_cipsi_stochastic_setup`
+       * :c:func:`kernel_cipsi_truncate`
        * :c:func:`print_extrapolated_energy`
-       * :c:func:`print_mol_properties`
-       * :c:func:`print_summary`
        * :c:func:`pt2_alloc`
        * :c:func:`pt2_dealloc`
        * :c:func:`pt2_stochastic`
        * :c:func:`save_energy`
-       * :c:func:`save_wavefunction`
-       * :c:func:`write_double`
 
     Touches:
 
     .. hlist::
        :columns: 3
 
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_electronic_energy`
-       * :c:data:`ci_energy`
-       * :c:data:`ci_electronic_energy`
        * :c:data:`psi_configuration`
        * :c:data:`n_det`
        * :c:data:`c0_weight`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`psi_coef`
        * :c:data:`psi_det_sorted_bit`
        * :c:data:`psi_det_sorted_bit`
@@ -1100,11 +1030,17 @@ Subroutines / functions
        * :c:data:`psi_det`
        * :c:data:`psi_det_size`
        * :c:data:`psi_det_sorted_bit`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
+       * :c:data:`psi_l_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
+       * :c:data:`psi_r_coef_bi_ortho`
+       * :c:data:`psi_det_sorted_bit_tc`
        * :c:data:`psi_energy`
        * :c:data:`pt2_match_weight`
        * :c:data:`pt2_overlap`
        * :c:data:`pt2_stoch_istate`
+       * :c:data:`eigval_right_tc_bi_orth`
        * :c:data:`selection_weight`
        * :c:data:`state_average_weight`
        * :c:data:`threshold_davidson_pt2`
@@ -1134,6 +1070,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`do_singles_selection`
        * :c:data:`generators_bitmask`
        * :c:data:`mo_num`
        * :c:data:`n_int`
@@ -1175,6 +1112,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_num`
        * :c:data:`n_det`
        * :c:data:`n_det_selectors`
@@ -1222,6 +1160,7 @@ Subroutines / functions
        :columns: 3
 
        * :c:data:`banned_excitation`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_num`
        * :c:data:`n_det`
        * :c:data:`n_det_selectors`
@@ -1272,7 +1211,7 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect)
+        subroutine splash_p(mask, sp, det, coefs, N_sel, bannedOrb, vect, vect_r, i_gen)
 
 
     For the one-hole mask of the generator (hole in spin
@@ -1282,15 +1221,30 @@ Subroutines / functions
     mask; the count nt of such orbitals selects get_m2
     (nt == 3), get_m1 (nt == 2) or get_m0 (otherwise).
 
+    vect_r carries the second numerator of a non-Hermitian
+    kernel; the Hermitian arm never writes it (the caller
+    binds it to vect), the transcorrelated arm fills it.
+    In the transcorrelated arm (T5b, D-SING option b) the
+    Hermitian decomposition into two-electron integrals has
+    no transcorrelated analogue, so each candidate element
+    is taken whole through kernel_elem_l/kernel_elem_r --
+    correct but slower; the performance pass is T9. i_gen is
+    the generator index: det(:,:,i) is selector i_gen+i-1,
+    whose metric coefficients are the psi_selectors_coef_l
+    and psi_selectors_coef_r slabs at that index.
+
     Needs:
 
     .. hlist::
        :columns: 3
 
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_num`
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`psi_det_sorted`
+       * :c:data:`psi_selectors_coef_l`
+       * :c:data:`psi_selectors_coef_r`
 
     Called by:
 
@@ -1304,11 +1258,14 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`apply_particle`
        * :c:func:`bitstring_to_list`
        * :c:func:`get_m0`
        * :c:func:`get_m1`
        * :c:func:`get_m2`
        * :c:func:`get_mask_phase`
+       * :c:func:`kernel_elem_l`
+       * :c:func:`kernel_elem_r`
 
 
 .. c:function:: void splash_pq(void)
@@ -1318,12 +1275,16 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting)
+        subroutine splash_pq(mask, sp, det, i_gen, N_sel, bannedOrb, banned, mat, hij_cache, interesting, mat_r)
 
 
     Computes the contributions A(r,s) by
     comparing the external determinant to all the internal determinants det(i).
     an applying two particles (r,s) to the mask.
+
+    mat_r carries the second numerator of a non-Hermitian kernel; the
+    Hermitian get_d0/get_d1/get_d2 bodies accept it and never write it
+    (the caller binds it to mat), the transcorrelated ones fill it.
 
     Needs:
 
@@ -1334,6 +1295,7 @@ Subroutines / functions
        * :c:data:`n_int`
        * :c:data:`n_states`
        * :c:data:`psi_det_sorted`
+       * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
 
     Called by:
@@ -1462,11 +1424,48 @@ Subroutines / functions
 
     .. code:: fortran
 
-        subroutine write_cipsi_json_full(pt2_data, pt2_data_err, history_length, rollback)
+        subroutine write_cipsi_json_full(pt2_data, pt2_data_err, &
+            history_length, rollback)
 
 
-    Log the current CIPSI iteration.  The caller owns the outer JSON
-    transaction.  Optional rollback discards the last uncommitted history row.
+    Legacy entry point using the provider energy snapshot.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`psi_energy_with_nucl_rep`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`write_cipsi_json`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`write_cipsi_json_full_energy`
+
+
+.. c:function:: void write_cipsi_json_full_energy(void)
+
+
+    File : :file:`cipsi/write_cipsi_json.irp.f`
+
+    .. code:: fortran
+
+        subroutine write_cipsi_json_full_energy(pt2_data, pt2_data_err, &
+            history_length, rollback, energy_in)
+
+
+    Log the current CIPSI iteration with a required energy snapshot.
+    The caller owns the outer JSON transaction.  Rollback discards the last
+    uncommitted history row.
 
     Needs:
 
@@ -1481,7 +1480,6 @@ Subroutines / functions
        * :c:data:`n_states`
        * :c:data:`psi_configuration`
        * :c:data:`psi_energy`
-       * :c:data:`psi_energy_with_nucl_rep`
        * :c:data:`s2_eig`
 
     Called by:
@@ -1489,8 +1487,8 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:func:`cipsi_json_iteration`
-       * :c:func:`write_cipsi_json`
+       * :c:func:`cipsi_json_iteration_energy`
+       * :c:func:`write_cipsi_json_full`
 
     Calls:
 
@@ -1500,4 +1498,3 @@ Subroutines / functions
        * :c:func:`json_add`
        * :c:func:`resident_memory`
        * :c:func:`wall_time`
-

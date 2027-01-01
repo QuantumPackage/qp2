@@ -123,14 +123,14 @@ subroutine omp_selection(N_in, pt2_data)
   ! statements in its body).
   ! Task 3: read QP_PT2_STATS once (latched; a no-op when unset).
   call pt2_stats_init()
-  PROVIDE pt2_e0_denominator nproc qp_max_mem
+  PROVIDE kernel_e0 kernel_is_hermitian pt2_e0_denominator nproc qp_max_mem
   PROVIDE psi_bilinear_matrix_columns_loc psi_det_alpha_unique psi_det_beta_unique
   PROVIDE psi_bilinear_matrix_rows psi_det_sorted_order psi_bilinear_matrix_order
   PROVIDE psi_bilinear_matrix_transp_rows_loc psi_bilinear_matrix_transp_columns
   PROVIDE psi_bilinear_matrix_transp_order selection_weight pseudo_sym
   PROVIDE n_act_orb n_inact_orb n_core_orb n_virt_orb n_del_orb seniority_max
   PROVIDE excitation_beta_max  excitation_alpha_max excitation_max
-  PROVIDE psi_selectors_coef_transp psi_det_sorted
+  PROVIDE psi_selectors_coef_transp psi_det_sorted psi_selectors_coef_lr
   PROVIDE banned_excitation mo_integrals_threshold mo_integrals_map
   PROVIDE generators_bitmask
   ! The providers above can diagonalize the TC Hamiltonian again and change
@@ -367,7 +367,7 @@ subroutine omp_selection_task(g, j, b_workers, b, pt2_out)
   b_workers(it) % cur  = 0
   b_workers(it) % mini = 0.d0
 
-  call select_connected(g, pt2_e0_denominator, pt2_out, b_workers(it), j, pt2_F(g))
+  call select_connected(g, kernel_e0, pt2_out, b_workers(it), j, pt2_F(g))
 
   if (b_workers(it) % cur > 0) then
     ! Task 3: wall-time bracket around the merge CRITICAL.

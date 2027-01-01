@@ -117,6 +117,12 @@ Providers
 
        * :c:data:`ao_prod_center`
        * :c:data:`ao_prod_sigma`
+       * :c:data:`int2_u_grad1u_env2_test`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`v_ij_erf_rk_cst_mu_env_test`
+       * :c:data:`v_ij_u_cst_mu_env_ng_1_test`
+       * :c:data:`v_ij_u_cst_mu_env_test`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
 
 
 .. c:var:: double ao_prod_abs_r
@@ -183,6 +189,8 @@ Providers
 
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_dist_grid`
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
 
 
 .. c:var:: double ao_prod_dist_grid
@@ -232,6 +240,13 @@ Providers
        * :c:data:`ao_overlap_abs_grid`
        * :c:data:`ao_prod_abs_r`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_pts_grid_ao_prod`
+       * :c:data:`x_v_ij_erf_rk_cst_mu_env_test`
 
 
 .. c:var:: double aos_grad_in_r_array
@@ -276,7 +291,10 @@ Providers
        * :c:data:`aos_grad_in_r_array_transp`
        * :c:data:`aos_grad_in_r_array_transp_3`
        * :c:data:`aos_grad_in_r_array_transp_bis`
+       * :c:data:`j1e_gradx`
        * :c:data:`mos_grad_in_r_array`
+       * :c:data:`mos_l_grad_in_r_array`
+       * :c:data:`mos_r_grad_in_r_array`
 
 
 .. c:var:: double aos_grad_in_r_array_extra
@@ -385,6 +403,16 @@ Providers
        * :c:data:`aos_grad_in_r_array`
        * :c:data:`n_points_final_grid`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_non_hermit_term_chemist`
+       * :c:data:`ao_two_e_tc_tot`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
 
 
 .. c:var:: double aos_in_r_array
@@ -427,6 +455,9 @@ Providers
        * :c:data:`ao_prod_abs_r`
        * :c:data:`ao_prod_center`
        * :c:data:`aos_in_r_array_transp`
+       * :c:data:`f_hf_cholesky_sparse_bis`
+       * :c:data:`j1e_gradx`
+       * :c:data:`mu_of_r_projector_ao_prod`
 
 
 .. c:var:: double aos_in_r_array_extra
@@ -465,6 +496,10 @@ Providers
        :columns: 3
 
        * :c:data:`aos_in_r_array_extra_transp`
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
 
 
 .. c:var:: double aos_in_r_array_extra_transp
@@ -488,6 +523,19 @@ Providers
        * :c:data:`aos_in_r_array_extra`
        * :c:data:`n_points_extra_final_grid`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`int2_grad1_u12_ao_num`
+       * :c:data:`int2_grad1_u12_ao_num_1shot`
+       * :c:data:`int2_grad1_u2e_ao`
+       * :c:data:`int2_u2e_ao`
+       * :c:data:`list_comb_thr_b2_coef`
+       * :c:data:`list_comb_thr_b2_size`
+       * :c:data:`list_comb_thr_b3_coef`
+       * :c:data:`list_comb_thr_b3_size`
 
 
 .. c:var:: double aos_in_r_array_transp
@@ -511,6 +559,19 @@ Providers
        * :c:data:`aos_in_r_array`
        * :c:data:`n_points_final_grid`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`ao_non_hermit_term_chemist`
+       * :c:data:`ao_two_e_tc_tot`
+       * :c:data:`j1e_gradx`
+       * :c:data:`tc_grad_and_lapl_ao_new`
+       * :c:data:`tc_grad_and_lapl_ao_test`
+       * :c:data:`tc_grad_square_ao_new`
+       * :c:data:`tc_grad_square_ao_test`
+       * :c:data:`tc_grad_square_ao_test_ref`
 
 
 .. c:var:: double aos_lapl_in_r_array
@@ -640,6 +701,13 @@ Providers
        * :c:data:`n_states`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
 
 
 .. c:var:: double elec_beta_num_grid_becke
@@ -668,6 +736,13 @@ Providers
        * :c:data:`n_states`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
 
 
 .. c:var:: double elec_num_grid_becke
@@ -696,6 +771,13 @@ Providers
        * :c:data:`n_states`
        * :c:data:`one_e_dm_and_grad_alpha_in_r`
 
+    Needed by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
 
 
 .. c:var:: double kinetic_density_generalized
@@ -918,6 +1000,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`core_inact_act_mos_grad_in_r_array`
        * :c:data:`mo_grad_ints`
        * :c:data:`mos_grad_in_r_array_tranp`
        * :c:data:`mos_grad_in_r_array_transp_3`
@@ -1032,6 +1115,7 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`basis_mos_in_r_array`
        * :c:data:`mo_grad_ints`
 
 
@@ -1117,7 +1201,13 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`f_hf_cholesky_sparse`
+       * :c:data:`f_hf_cholesky_sparse_bis`
        * :c:data:`mos_in_r_array_transp`
+       * :c:data:`mos_times_cholesky_r1`
+       * :c:data:`mos_times_cholesky_r2`
+       * :c:data:`mu_of_r_projector_mo`
+       * :c:data:`on_top_hf_grid`
 
 
 .. c:var:: double mos_in_r_array_transp
@@ -1146,7 +1236,12 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`act_mos_in_r_array`
+       * :c:data:`core_inact_act_mos_in_r_array`
+       * :c:data:`core_mos_in_r_array`
+       * :c:data:`inact_mos_in_r_array`
        * :c:data:`mo_dipole_x_becke`
+       * :c:data:`virt_mos_in_r_array`
 
 
 .. c:var:: double mos_lapl_in_r_array
@@ -1254,7 +1349,14 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
 
 
 .. c:var:: double one_e_dm_and_grad_beta_in_r
@@ -1304,7 +1406,14 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
 
 
 .. c:var:: double one_e_grad_2_dm_alpha_at_r
@@ -1354,7 +1463,14 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
 
 
 .. c:var:: double one_e_grad_2_dm_beta_at_r
@@ -1404,7 +1520,14 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
 
 
 .. c:var:: double one_e_stuff_for_pbe
@@ -1454,7 +1577,14 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
 
 
 .. c:var:: double scal_prod_grad_one_e_dm_ab
@@ -1504,7 +1634,14 @@ Providers
     .. hlist::
        :columns: 3
 
+       * :c:data:`effective_alpha_dm`
+       * :c:data:`effective_spin_dm`
        * :c:data:`elec_beta_num_grid_becke`
+       * :c:data:`mu_average_proj`
+       * :c:data:`mu_average_prov`
+       * :c:data:`mu_average_prov2`
+       * :c:data:`mu_average_prov3`
+       * :c:data:`mu_average_prov_ot`
 
 
 
@@ -1583,6 +1720,14 @@ Subroutines / functions
        * :c:data:`ao_num`
        * :c:data:`n_states`
        * :c:data:`one_e_dm_alpha_ao_for_dft`
+
+    Called by:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`get_all_rho_grad_rho`
+       * :c:func:`mu_r_val_and_grad`
 
     Calls:
 
@@ -1779,4 +1924,3 @@ Subroutines / functions
 
        * :c:func:`dgemv`
        * :c:func:`give_all_aos_at_r`
-

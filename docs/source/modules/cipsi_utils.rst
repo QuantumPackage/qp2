@@ -811,7 +811,10 @@ Subroutines / functions
     and the result is sorted by increasing val.
     The configurations are then expanded back into determinants with
     configuration_to_dets, retaining only whole configurations that fit
-    within the original b%cur.
+    within the original b%cur.  The best configuration is always kept
+    whole, even if it alone exceeds b%cur: otherwise a spin-complete
+    configuration larger than the round's cap (to_select = N_det) would
+    return zero determinants and the CIPSI loop would never grow or stop.
 
     Needs:
 
@@ -889,6 +892,8 @@ Subroutines / functions
        * :c:data:`excitation_beta_max`
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -917,6 +922,7 @@ Subroutines / functions
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_selectors`
+       * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
@@ -999,7 +1005,7 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
-       * :c:data:`pt2_e0_denominator`
+       * :c:data:`kernel_e0`
        * :c:data:`pt2_f`
 
     Called by:
@@ -1079,11 +1085,13 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`kernel_check_tc`
        * :c:func:`omp_selection`
        * :c:func:`pt2_omp_walk`
        * :c:func:`pt2_stochastic`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
 
 .. c:function:: void pt2_dealloc(void)
@@ -1109,6 +1117,7 @@ Subroutines / functions
        * :c:func:`pt2_stochastic`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
 
 .. c:function:: void pt2_deserialize(void)
@@ -1382,9 +1391,9 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:data:`kernel_e0`
        * :c:data:`n_det_generators`
        * :c:data:`nthreads_pt2`
-       * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
 
@@ -1515,6 +1524,8 @@ Subroutines / functions
        * :c:data:`excitation_max`
        * :c:data:`generators_bitmask`
        * :c:data:`h0_type`
+       * :c:data:`kernel_e0`
+       * :c:data:`kernel_is_hermitian`
        * :c:data:`mo_integrals_map`
        * :c:data:`mo_integrals_threshold`
        * :c:data:`mo_num`
@@ -1547,6 +1558,7 @@ Subroutines / functions
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_det_sorted`
        * :c:data:`psi_selectors`
+       * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
        * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
@@ -1569,8 +1581,10 @@ Subroutines / functions
     .. hlist::
        :columns: 3
 
+       * :c:func:`kernel_cipsi_final_pt2`
        * :c:func:`run_cipsi_status`
        * :c:func:`run_stochastic_cipsi_status`
+       * :c:func:`tc_pt2_status`
 
     Calls:
 
@@ -1762,4 +1776,3 @@ Subroutines / functions
        * :c:data:`pt2_match_weight`
        * :c:data:`threshold_davidson_pt2`
        * :c:data:`variance_match_weight`
-

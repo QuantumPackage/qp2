@@ -8406,4 +8406,3 @@ Subroutines / functions
        * :c:func:`ezfio_set_spindeterminants_psi_coef_matrix_values`
        * :c:func:`ezfio_set_spindeterminants_psi_det_alpha`
        * :c:func:`ezfio_set_spindeterminants_psi_det_beta`
-
