@@ -15,6 +15,9 @@
     left and right orbitals ("balancing skipped, status = 6")
   - TC-CIPSI: the iteration summaries print and save the TC eigenvalue
   - TC-CIPSI: the Davidson diagonalization takes only_expected_s2 into account
+  - Factorials, binomials and associated Legendre functions are thread safe:
+    in rare runs with several threads, the non-local pseudopotential integrals
+    were wrong
   - Introduced DFT-based basis set correction
   - Use OpamPack for OCaml
   - Configure adapted for ARM
