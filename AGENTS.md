@@ -44,6 +44,10 @@ Online: <https://quantum-package.readthedocs.io> (manual) and
 6. Match `conventions.rst`: no tabs, ≤80 columns, single-quoted Fortran
    strings, `BEGIN_DOC`/`END_DOC` on every provider/subroutine/function,
    LaTeX between `$…$` in doc blocks, program name == file basename.
+7. **No CUDA code in QP.** Do not add CUDA/CUDA-C kernels or CUDA-only
+   dependencies to the QP tree. GPU acceleration must use an external
+   library with a CPU counterpart, such as `simple-gpu` (`simple_gpu` in
+   QP), and the default build and tests must work without a CUDA toolchain.
 
 ## 2. Layout
 

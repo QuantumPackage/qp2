@@ -250,6 +250,7 @@ docs/source/programs/test_chol_bas.rst
 docs/source/programs/test_dav.rst
 docs/source/programs/test_ecp.rst
 docs/source/programs/test_ecp_kernel.rst
+docs/source/programs/test_ecp_ylm.rst
 docs/source/programs/test_libcint.rst
 docs/source/programs/test_mu_of_r_tc.rst
 docs/source/programs/test_non_h_ints.rst

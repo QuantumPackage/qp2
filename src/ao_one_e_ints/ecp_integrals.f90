@@ -2892,9 +2892,9 @@ end
     integer, intent(out) :: status, nq_used, peak_bytes, ncentre_used
     integer, intent(out) :: n_gemm
 
-    integer :: ia, ic, ip, ir, k, l, m, ib, kk, i0, nrow, nrowb, d
+    integer :: ia, ic, ip, ir, k, l, m, ib, kk, i0, nrow, nrowb, d, lm
     integer :: nlam, nk_tot, nlm_tot, npad, nchunk, nloc, nnl, nq
-    integer :: lmax_i, nlm_i, nk_i, col0, nkern, kdim, rb, pmax_ao
+    integer :: lmax_i, nlm_i, nk_i, nkern, kdim, rb, pmax_ao
     integer :: np, nblk, nval, glmax, glam, gpmax, a(3)
     double precision :: rc, dA, almin, ac(3), t1, t2
     double precision, allocatable :: r(:), wr(:), wloc(:), wnl(:,:)
@@ -3044,7 +3044,6 @@ end
         ! ---- U diag(r^2 w) U^T, one dgemm per (l,m) ----
         nkern = nlm_tot*nq_used
         do l = 0, l_loc
-          col0 = l*l*nq_used
           kdim = (2*l+1)*nq_used
           if (nloc > 0) then
             do ir = 1, nq_used
@@ -3052,8 +3051,9 @@ end
             end do
             do ia = 1, ao_num
               do kk = 1, kdim
-                ir = kk-((kk-1)/nq_used)*nq_used
-                us(col0+kk,1,ia) = pp(col0+kk,1,ia)*wq(ir)
+                ir = mod(kk-1,nq_used)+1
+                lm = l*l+(kk-1)/nq_used+1
+                us(ir,lm,ia) = pp(ir,lm,ia)*wq(ir)
               end do
             end do
             n_gemm = n_gemm+(ao_num+nrow-1)/nrow
@@ -3062,7 +3062,7 @@ end
             do i0 = 1, ao_num, nrow
               nrowb = min(nrow,ao_num-i0+1)
               call dgemm('T','N', nrowb, ao_num, kdim, 1.d0, &
-                  us(col0+1,1,i0), nkern, pp(col0+1,1,1), nkern, 1.d0, &
+                  us(1,l*l+1,i0), nkern, pp(1,l*l+1,1), nkern, 1.d0, &
                   local(i0,1), ao_num)
             end do
             !$OMP END PARALLEL DO
@@ -3074,8 +3074,9 @@ end
           end do
           do ia = 1, ao_num
             do kk = 1, kdim
-              ir = kk-((kk-1)/nq_used)*nq_used
-              us(col0+kk,1,ia) = pp(col0+kk,1,ia)*wqn(ir)
+              ir = mod(kk-1,nq_used)+1
+              lm = l*l+(kk-1)/nq_used+1
+              us(ir,lm,ia) = pp(ir,lm,ia)*wqn(ir)
             end do
           end do
           n_gemm = n_gemm+(ao_num+nrow-1)/nrow
@@ -3084,7 +3085,7 @@ end
           do i0 = 1, ao_num, nrow
             nrowb = min(nrow,ao_num-i0+1)
             call dgemm('T','N', nrowb, ao_num, kdim, 1.d0, &
-                us(col0+1,1,i0), nkern, pp(col0+1,1,1), nkern, 1.d0, &
+                us(1,l*l+1,i0), nkern, pp(1,l*l+1,1), nkern, 1.d0, &
                 nonlocal(i0,1), ao_num)
           end do
           !$OMP END PARALLEL DO

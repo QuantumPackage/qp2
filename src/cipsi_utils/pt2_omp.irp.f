@@ -231,6 +231,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   use pt2_stats_mod
   use c_functions, only: qp_epoch_c
   implicit none
+  integer*8, external :: qp_mem_budget
   BEGIN_DOC
 ! Stochastic |PT2| on OpenMP tasks: the only implementation (see the
 ! header of this file for the algorithm).  Loops over the states,
@@ -257,6 +258,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   integer                           :: maxF
   double precision                :: state_average_weight_save(N_states), mem, rss, &
                                      mem_shared, mem_worker
+  integer*8                       :: nh_budget_bytes
 
   pt2_data % epoch_start = qp_epoch_c()
 
@@ -312,20 +314,17 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   ASSERT (associated(b%val))
 
   ! Storage of the per-task local buffers, as in the legacy slave.
-  bsize = min(N, int((elec_alpha_num*(mo_num-elec_alpha_num))**2, size_t))
+  bsize = min(N, selection_cap(mo_num, elec_alpha_num))
 
-  ! Task 2b: neighbourhood cache phase entry (serial, once per
-  ! call; the PROVIDE block is inside the state loop and must stay
-  ! there).  nthreads_pt2 bounds the team size; nproc_target is
-  ! computed from it per state below.
-  call nh_phase_begin(nthreads_pt2, neighbourhood_cache)
-
+  ! The neighbourhood cache phase is entered inside the state loop,
+  ! after the state providers and final thread-count calculation.
   do pt2_stoch_istate=1,N_states
     state_average_weight(:) = 0.d0
     state_average_weight(pt2_stoch_istate) = 1.d0
     TOUCH state_average_weight pt2_stoch_istate selection_weight
 
     PROVIDE nproc pt2_omp_window pt2_F all_mo_integrals mo_one_e_integrals pt2_w
+    PROVIDE qp_max_mem
     PROVIDE psi_selectors pt2_u pt2_J pt2_R
     ! Every provider that select_connected (and its callees) PROVIDEs must
     ! be built HERE, before the parallel region.  A provider built lazily
@@ -394,7 +393,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
           + pt2_omp_window*maxF*pt2_type_size(N_states) & ! per-(position,subset) scratch
           ) / 1024.d0**3
 
-    ii = min(N_det, (elec_alpha_num*(mo_num-elec_alpha_num))**2)
+    ii = min(N_det, selection_cap(mo_num, elec_alpha_num))
 
     ! mem_worker: what each member of the team allocates: one worker
     ! selection buffer (bsize entries in arrays of 2*bsize), the scratch
@@ -440,6 +439,12 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
     call write_double(6,mem,'Memory (Gb)')
 
     PROVIDE kernel_e0 kernel_is_hermitian
+    ! A fresh phase per state invalidates state-weighted neighbourhood
+    ! lists.  The budget is in bytes and is checked by nh_store.
+    nh_budget_bytes = qp_mem_budget(int(qp_max_mem,8) * 1073741824_8)
+    call nh_phase_begin(nproc_target, neighbourhood_cache, nh_budget_bytes)
+
+    PROVIDE pt2_e0_denominator
     print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
     print '(A)', ' Samples           Energy             PT2            Variance          Norm^2       Convergence    Seconds'
     print '(A)', '========== ==================== ================ ================ ================ ============= ==========='
@@ -505,6 +510,7 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
       call pt2_dealloc(pt2_data_S2(i))
     enddo
     deallocate(pt2_data_I,pt2_data_S,pt2_data_S2)
+    call nh_phase_end()
 
   enddo
   FREE pt2_stoch_istate
@@ -543,7 +549,6 @@ subroutine pt2_stochastic(E, pt2_data, pt2_data_err, relative_error, N_in)
   state_average_weight(:) = state_average_weight_save(:)
   TOUCH state_average_weight
   call update_pt2_and_variance_weights(pt2_data, N_states)
-  call nh_phase_end()
 
   pt2_data % epoch_end = qp_epoch_c()
   pt2_data % time = pt2_data % epoch_end - pt2_data % epoch_start

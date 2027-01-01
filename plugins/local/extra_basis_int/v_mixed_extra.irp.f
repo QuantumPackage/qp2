@@ -27,6 +27,7 @@ double precision function v_extra_nucl_extra_ao(i_ao,j_ao)
 end
 
 double precision function v_extra_nucl_ao(i_ao,j_ao)
+ use sizet
  implicit none
   BEGIN_DOC
   !
@@ -46,7 +47,8 @@ double precision function v_extra_nucl_ao(i_ao,j_ao)
  do i = 1, extra_nucl_num
   coord(1:3) = extra_nucl_coord_transp(1:3,i)
   charge = extra_nucl_charge(i)
-  v_extra_nucl_ao += -NAI_pol_mult_erf_ao(i_ao, j_ao, mu_in, coord) * charge
+  v_extra_nucl_ao += -NAI_pol_mult_erf_ao(int(i_ao,size_t), &
+       int(j_ao,size_t), mu_in, coord) * charge
  enddo
 end
 

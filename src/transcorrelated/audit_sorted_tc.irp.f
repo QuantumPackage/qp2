@@ -229,9 +229,21 @@ program audit_sorted_tc
     print *, 'FAIL audit_sorted_tc: selectors are not the TC sorted determinants'
     n_fail = n_fail + 1
   endif
+  ! For N_states=1 the generic key (psi_coef**2) and the TC key (|l*r|)
+  ! are monotone transforms only when psi_coef=abs(l*r) (the in-memory
+  ! contract).  On a restart read, psi_coef is the saved right vector, so
+  ! the two permutations may differ; that is part of the unsupported
+  ! restart mismatch reported below, not a structural map failure (both
+  ! maps are independently checked against their own keys above).
   if (N_states == 1 .and. n_diff_det > 0) then
-    print *, 'FAIL audit_sorted_tc: generic and TC sorts differ for one state'
-    n_fail = n_fail + 1
+    if (max_product <= 1.d-12) then
+      print *, 'FAIL audit_sorted_tc: generic and TC sorts differ for one state'
+      n_fail = n_fail + 1
+    else
+      print *, 'UNSUPPORTED audit_sorted_tc: restart generic and TC sort ' // &
+        'permutations differ'
+      print '(A,I0)', '  differing determinant positions : ', n_diff_det
+    endif
   endif
   if (n_fail > 0) then
     print *, 'FAIL audit_sorted_tc: structural restart check failed'

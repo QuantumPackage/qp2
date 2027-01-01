@@ -262,7 +262,7 @@ stop
 
   call wall_time(time1)
 
-  call sum_A_At(tc_int_2e_ao(1,1,1,1), ao_num*ao_num)
+  call sum_A_At(tc_int_2e_ao(1,1,1,1), int(ao_num,size_t)*ao_num)
 
   call wall_time(time2)
   print*, ' lower- and upper-triangle of tc_int_2e_ao (min) ', (time2 - time1) / 60.d0
@@ -282,7 +282,9 @@ stop
       do i = 1, ao_num
         do k = 1, ao_num
           !                                               < 1:i, 2:j | 1:k, 2:l >
-          tc_int_2e_ao(k,i,l,j) = tc_int_2e_ao(k,i,l,j) + get_ao_two_e_integral(i, j, k, l, ao_integrals_map)
+          tc_int_2e_ao(k,i,l,j) = tc_int_2e_ao(k,i,l,j) + &
+               get_ao_two_e_integral(int(i,size_t),int(j,size_t), &
+         int(k,size_t),int(l,size_t),ao_integrals_map)
         enddo
       enddo
     enddo

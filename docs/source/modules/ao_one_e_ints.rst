@@ -137,6 +137,7 @@ Programs
 
  * :ref:`test_ecp`
  * :ref:`test_ecp_kernel`
+ * :ref:`test_ecp_ylm`
 
 Providers
 ---------

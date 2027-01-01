@@ -90,7 +90,7 @@ subroutine run_localization
   logical                       :: not_act_converged, not_inact_converged, not_virt_converged
   logical                       :: use_trust_region, must_exit, cancel_step,enforce_step_cancellation
 
-  n = mo_num*(mo_num-1)/2
+  n = int(mo_num,size_t)*(int(mo_num,size_t)-1)/2
 
   ! Allocation
   allocate(spatial_extent(mo_num))

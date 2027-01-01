@@ -679,6 +679,7 @@ Index of Providers
     * :c:data:`h_matrix_all_dets`
     * :c:data:`h_matrix_cas`
     * :c:data:`h_matrix_diag_all_dets`
+    * :c:data:`h_model_pairs`
     * :c:data:`h_non_hermit`
     * :c:data:`h_non_hermit_transp`
     * :c:data:`ha_to_ev`
@@ -1095,6 +1096,7 @@ Index of Providers
     * :c:data:`n_max_fit_slat`
     * :c:data:`n_max_occ_val_orb_for_hf`
     * :c:data:`n_max_overlap`
+    * :c:data:`n_model_pairs`
     * :c:data:`n_occ_val_orb_for_hf`
     * :c:data:`n_orb_swap`
     * :c:data:`n_pair_cache`
@@ -1587,6 +1589,7 @@ Index of Providers
     * :c:data:`rs_ks_energy`
     * :c:data:`s2_eigvec_tc_bi_orth`
     * :c:data:`s2_matrix_all_dets`
+    * :c:data:`s2_model_pairs`
     * :c:data:`s2_values`
     * :c:data:`s_half`
     * :c:data:`s_half_inv`
@@ -1925,6 +1928,7 @@ Index of Subroutines/Functions
     * :c:func:`check_mem`
     * :c:func:`check_orthog`
     * :c:func:`check_orthonormality`
+    * :c:func:`check_pairs`
     * :c:func:`check_sym`
     * :c:func:`check_tc_three_e_keywords`
     * :c:func:`check_weighted_biorthog_binormalize`
@@ -2367,6 +2371,7 @@ Index of Subroutines/Functions
     * :c:func:`get_excitation_degree_vector_single_or_exchange`
     * :c:func:`get_excitation_degree_vector_single_or_exchange_verbose`
     * :c:func:`get_excitation_general`
+    * :c:func:`get_excitation_general_cc`
     * :c:func:`get_excitation_spin`
     * :c:func:`get_f_mf_ab`
     * :c:func:`get_fock_matrix_spin`
@@ -2417,6 +2422,7 @@ Index of Subroutines/Functions
     * :c:func:`get_phase`
     * :c:func:`get_phase_bi`
     * :c:func:`get_phase_general`
+    * :c:func:`get_phase_general_cc`
     * :c:func:`get_phasemask_bit`
     * :c:func:`get_pseudo_inverse`
     * :c:func:`get_pseudo_inverse_complex`
@@ -2549,6 +2555,7 @@ Index of Subroutines/Functions
     * :c:func:`h_apply_mp2_selection_diexcp`
     * :c:func:`h_apply_mp2_selection_monoexc`
     * :c:func:`h_func`
+    * :c:func:`h_model_pairs_u_0`
     * :c:func:`h_non_hermite`
     * :c:func:`h_s2_u_0_nstates`
     * :c:func:`h_s2_u_0_nstates_openmp`
@@ -3216,6 +3223,9 @@ Index of Subroutines/Functions
     * :c:func:`rint1`
     * :c:func:`rint_large_n`
     * :c:func:`rint_sum`
+    * :c:func:`ritz_order`
+    * :c:func:`ritz_right_vectors`
+    * :c:func:`ritz_second_vector`
     * :c:func:`roothaan_hall_scf`
     * :c:func:`rotate_mos`
     * :c:func:`rotate_nuclei`
@@ -3326,6 +3336,7 @@ Index of Subroutines/Functions
     * :c:func:`splash_pq`
     * :c:func:`spot_hasbeen`
     * :c:func:`spot_isinwf`
+    * :c:func:`stable_space_error`
     * :c:func:`state_average_energy`
     * :c:func:`state_weight_normalization`
     * :c:func:`step_f`
@@ -3378,8 +3389,10 @@ Index of Subroutines/Functions
     * :c:func:`test_chol`
     * :c:func:`test_dav`
     * :c:func:`test_dav_dress`
+    * :c:func:`test_davidson_pairs`
     * :c:func:`test_ecp`
     * :c:func:`test_ecp_kernel`
+    * :c:func:`test_ecp_ylm`
     * :c:func:`test_env_nucl`
     * :c:func:`test_f_hf_valence_ab`
     * :c:func:`test_f_ia_valence_ab`
@@ -3415,7 +3428,9 @@ Index of Subroutines/Functions
     * :c:func:`test_non_h_ints`
     * :c:func:`test_pol_xyz`
     * :c:func:`test_proj_op`
+    * :c:func:`test_ritz_pairs`
     * :c:func:`test_spher_harm`
+    * :c:func:`test_tc_davidson_pairs`
     * :c:func:`test_tc_grad_and_lapl_ao_new`
     * :c:func:`test_tc_grad_square_ao_new`
     * :c:func:`test_total_fc`

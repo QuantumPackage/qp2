@@ -288,7 +288,49 @@ module spin_excitations
 
   end interface
 
+  ! The public interface uses 64-bit integers, while the C ABI uses
+  ! C int.  Validate every value before allocating workspace or narrowing.
+  integer(c_int64_t), parameter :: c_int_min_64 = &
+      int(-huge(1_c_int), c_int64_t) - 1_c_int64_t
+  integer(c_int64_t), parameter :: c_int_max_64 = &
+      int(huge(1_c_int), c_int64_t)
+
 contains
+
+  logical function c_int_fits(value)
+    implicit none
+    integer(c_int64_t), intent(in) :: value
+    c_int_fits = value >= c_int_min_64 .and. value <= c_int_max_64
+  end function c_int_fits
+
+  integer(c_int) function c_int_from_i64(value)
+    implicit none
+    integer(c_int64_t), intent(in) :: value
+    if (.not. c_int_fits(value)) then
+      error stop 'spin_exc: value outside C int range'
+    endif
+    c_int_from_i64 = int(value, c_int)
+  end function c_int_from_i64
+
+  subroutine check_spin_exc_args(Nint, size_buffer, idx)
+    implicit none
+    integer(c_int64_t), intent(in) :: Nint, size_buffer
+    integer(c_int64_t), intent(in) :: idx(*)
+    integer(c_int64_t) :: i
+
+    if (.not. c_int_fits(Nint) .or. &
+        .not. c_int_fits(size_buffer)) then
+      error stop 'spin_exc: Nint or size_buffer outside C int range'
+    endif
+    if (Nint < 1_c_int64_t .or. size_buffer < 0_c_int64_t) then
+      error stop 'spin_exc: invalid determinant dimensions'
+    endif
+    do i = 1_c_int64_t, size_buffer
+      if (.not. c_int_fits(idx(i)) .or. idx(i) < 1_c_int64_t) then
+        error stop 'spin_exc: invalid determinant index'
+      endif
+    enddo
+  end subroutine check_spin_exc_args
 
   ! ------------------------------------------------------------------
   ! get_all_spin_singles
@@ -316,18 +358,34 @@ contains
     integer(c_int64_t), intent(in)  :: spindet(Nint)
     integer(c_int64_t), intent(out) :: singles(size_buffer)
     integer(c_int64_t), intent(out) :: n_singles
-    integer             :: idx_tmp(size_buffer)
-    integer             :: singles_tmp(size_buffer)
-    integer             :: n_singles_tmp
+    integer(c_int), allocatable :: idx_tmp_4(:), singles_tmp_4(:)
+    integer(c_int) :: n_singles_tmp_4, Nint_4, size_buffer_4
+    integer :: alloc_stat
+    integer(c_int64_t) :: i
 
-    idx_tmp = int(idx(1:size_buffer), c_int)
+    call check_spin_exc_args(Nint, size_buffer, idx)
+    Nint_4 = c_int_from_i64(Nint)
+    size_buffer_4 = c_int_from_i64(size_buffer)
+
+    allocate(idx_tmp_4(size_buffer), singles_tmp_4(size_buffer), &
+        stat=alloc_stat)
+    if (alloc_stat /= 0) then
+      if (allocated(idx_tmp_4)) deallocate(idx_tmp_4)
+      if (allocated(singles_tmp_4)) deallocate(singles_tmp_4)
+      error stop 'spin_exc: workspace allocation failed'
+    endif
+
+    do i = 1_c_int64_t, size_buffer
+      idx_tmp_4(i) = c_int_from_i64(idx(i))
+    enddo
     call c_get_all_spin_singles_raw(           &
-          buffer, idx_tmp, spindet,            &
-          int(Nint, c_int),                    &
-          int(size_buffer, c_int),             &
-          singles_tmp, n_singles_tmp)
-    n_singles = int(n_singles_tmp, c_int64_t)
-    singles(1:n_singles) = int(singles_tmp(1:n_singles), c_int64_t)
+          buffer, idx_tmp_4, spindet,            &
+          Nint_4, size_buffer_4,                 &
+          singles_tmp_4, n_singles_tmp_4)
+    n_singles = int(n_singles_tmp_4, c_int64_t)
+    singles(1:n_singles) = &
+        int(singles_tmp_4(1:n_singles), c_int64_t)
+    deallocate(idx_tmp_4, singles_tmp_4)
   end subroutine
 
   ! ------------------------------------------------------------------
@@ -356,18 +414,34 @@ contains
     integer(c_int64_t), intent(in)  :: spindet(Nint)
     integer(c_int64_t), intent(out) :: doubles(size_buffer)
     integer(c_int64_t), intent(out) :: n_doubles
-    integer             :: idx_tmp(size_buffer)
-    integer             :: doubles_tmp(size_buffer)
-    integer             :: n_doubles_tmp
+    integer(c_int), allocatable :: idx_tmp_4(:), doubles_tmp_4(:)
+    integer(c_int) :: n_doubles_tmp_4, Nint_4, size_buffer_4
+    integer :: alloc_stat
+    integer(c_int64_t) :: i
 
-    idx_tmp = int(idx(1:size_buffer), c_int)
+    call check_spin_exc_args(Nint, size_buffer, idx)
+    Nint_4 = c_int_from_i64(Nint)
+    size_buffer_4 = c_int_from_i64(size_buffer)
+
+    allocate(idx_tmp_4(size_buffer), doubles_tmp_4(size_buffer), &
+        stat=alloc_stat)
+    if (alloc_stat /= 0) then
+      if (allocated(idx_tmp_4)) deallocate(idx_tmp_4)
+      if (allocated(doubles_tmp_4)) deallocate(doubles_tmp_4)
+      error stop 'spin_exc: workspace allocation failed'
+    endif
+
+    do i = 1_c_int64_t, size_buffer
+      idx_tmp_4(i) = c_int_from_i64(idx(i))
+    enddo
     call c_get_all_spin_doubles_raw(           &
-          buffer, idx_tmp, spindet,            &
-          int(Nint, c_int),                    &
-          int(size_buffer, c_int),             &
-          doubles_tmp, n_doubles_tmp)
-    n_doubles = int(n_doubles_tmp, c_int64_t)
-    doubles(1:n_doubles) = int(doubles_tmp(1:n_doubles), c_int64_t)
+          buffer, idx_tmp_4, spindet,            &
+          Nint_4, size_buffer_4,                 &
+          doubles_tmp_4, n_doubles_tmp_4)
+    n_doubles = int(n_doubles_tmp_4, c_int64_t)
+    doubles(1:n_doubles) = &
+        int(doubles_tmp_4(1:n_doubles), c_int64_t)
+    deallocate(idx_tmp_4, doubles_tmp_4)
   end subroutine
 
   ! ------------------------------------------------------------------
@@ -401,23 +475,41 @@ contains
     integer(c_int64_t), intent(out) :: doubles(size_buffer)
     integer(c_int64_t), intent(out) :: n_singles
     integer(c_int64_t), intent(out) :: n_doubles
-    integer             :: idx_tmp(size_buffer)
-    integer             :: singles_tmp(size_buffer)
-    integer             :: doubles_tmp(size_buffer)
-    integer             :: n_singles_tmp
-    integer             :: n_doubles_tmp
+    integer(c_int), allocatable :: idx_tmp_4(:), singles_tmp_4(:), &
+        doubles_tmp_4(:)
+    integer(c_int) :: n_singles_tmp_4, n_doubles_tmp_4
+    integer(c_int) :: Nint_4, size_buffer_4
+    integer :: alloc_stat
+    integer(c_int64_t) :: i
 
-    idx_tmp = int(idx(1:size_buffer), c_int)
+    call check_spin_exc_args(Nint, size_buffer, idx)
+    Nint_4 = c_int_from_i64(Nint)
+    size_buffer_4 = c_int_from_i64(size_buffer)
+
+    allocate(idx_tmp_4(size_buffer), singles_tmp_4(size_buffer), &
+        doubles_tmp_4(size_buffer), stat=alloc_stat)
+    if (alloc_stat /= 0) then
+      if (allocated(idx_tmp_4)) deallocate(idx_tmp_4)
+      if (allocated(singles_tmp_4)) deallocate(singles_tmp_4)
+      if (allocated(doubles_tmp_4)) deallocate(doubles_tmp_4)
+      error stop 'spin_exc: workspace allocation failed'
+    endif
+
+    do i = 1_c_int64_t, size_buffer
+      idx_tmp_4(i) = c_int_from_i64(idx(i))
+    enddo
     call c_get_all_spin_singles_and_doubles_raw( &
-          buffer, idx_tmp, spindet,              &
-          int(Nint, c_int),                      &
-          int(size_buffer, c_int),               &
-          singles_tmp, doubles_tmp,              &
-          n_singles_tmp, n_doubles_tmp)
-    n_singles = int(n_singles_tmp, c_int64_t)
-    n_doubles = int(n_doubles_tmp, c_int64_t)
-    singles(1:n_singles) = int(singles_tmp(1:n_singles), c_int64_t)
-    doubles(1:n_doubles) = int(doubles_tmp(1:n_doubles), c_int64_t)
+          buffer, idx_tmp_4, spindet,              &
+          Nint_4, size_buffer_4,                   &
+          singles_tmp_4, doubles_tmp_4,            &
+          n_singles_tmp_4, n_doubles_tmp_4)
+    n_singles = int(n_singles_tmp_4, c_int64_t)
+    n_doubles = int(n_doubles_tmp_4, c_int64_t)
+    singles(1:n_singles) = &
+        int(singles_tmp_4(1:n_singles), c_int64_t)
+    doubles(1:n_doubles) = &
+        int(doubles_tmp_4(1:n_doubles), c_int64_t)
+    deallocate(idx_tmp_4, singles_tmp_4, doubles_tmp_4)
   end subroutine
 
 end module spin_excitations

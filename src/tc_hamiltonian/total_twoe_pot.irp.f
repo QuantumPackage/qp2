@@ -124,13 +124,13 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_tc_two_e_chemist, (mo_num, mo_num,
   if(core_tc_op)then
    logical :: is_i_in_core, core_i, core_j, core_k, core_l
    do i = 1, mo_num
-    core_i = is_i_in_core(i)
+    core_i = is_i_in_core(int(i,size_t))
     do j = 1, mo_num
-     core_j = is_i_in_core(j)
+     core_j = is_i_in_core(int(j,size_t))
      do k = 1, mo_num
-      core_k = is_i_in_core(k)
+      core_k = is_i_in_core(int(k,size_t))
       do l = 1, mo_num
-       core_l = is_i_in_core(l)
+       core_l = is_i_in_core(int(l,size_t))
        if(core_i.or.core_j.or.core_k.or.core_l)then
         mo_bi_ortho_tc_two_e_chemist(l,k,j,i) = mo_bi_ortho_eri_two_e_chemist(l,k,j,i)
        endif
@@ -382,7 +382,8 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_eri_two_e_chemist, (mo_num, mo_num
     allocate(ao_eri(ao_num,ao_num,ao_num,ao_num))
     print*,'Cholesky vectors will be used '
     double precision :: get_ao_integ_chol,eri
-    eri = get_ao_integ_chol(1,1,1,1) ! FOR OPENMP 
+    eri = get_ao_integ_chol(int(1,size_t),int(1,size_t), &
+         int(1,size_t),int(1,size_t)) ! FOR OPENMP
     !$OMP PARALLEL DEFAULT(NONE)                            &
     !$OMP SHARED(ao_num, ao_eri) &
     !$OMP PRIVATE(i, j, k, l)
@@ -391,7 +392,8 @@ BEGIN_PROVIDER [double precision, mo_bi_ortho_eri_two_e_chemist, (mo_num, mo_num
       do l = 1, ao_num
         do i = 1, ao_num
           do k = 1, ao_num
-            ao_eri(k,i,l,j) = get_ao_integ_chol(k,i,l,j)
+            ao_eri(k,i,l,j) = get_ao_integ_chol( &
+                 int(k,size_t),int(i,size_t),int(l,size_t),int(j,size_t))
           enddo
         enddo
       enddo

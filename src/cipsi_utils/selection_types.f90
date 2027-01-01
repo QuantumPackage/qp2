@@ -22,6 +22,33 @@ module selection_types
 
   contains
 
+  integer(8) function selection_cap(mo_num, elec_alpha_num)
+    ! (elec_alpha_num*(mo_num-elec_alpha_num))**2, evaluated with
+    ! checked 64-bit arithmetic.  Keep the local kind invariant here:
+    ! this plain module must not gain a ninja dependency on sizet.mod.
+    implicit none
+    integer, intent(in) :: mo_num, elec_alpha_num
+    integer(8) :: a, b, cap
+    if (mo_num < 0 .or. elec_alpha_num < 0 .or. &
+        elec_alpha_num > mo_num) then
+       error stop 'selection_cap: invalid orbital/electron counts'
+    endif
+    a = int(elec_alpha_num, 8)
+    b = int(mo_num - elec_alpha_num, 8)
+    if (a > 0_8) then
+       if (b > huge(1_8)/a) then
+          error stop 'selection_cap: product overflow'
+       endif
+    endif
+    cap = a*b
+    if (cap > 0_8) then
+       if (cap > huge(1_8)/cap) then
+          error stop 'selection_cap: square overflow'
+       endif
+    endif
+    selection_cap = cap*cap
+  end function selection_cap
+
   integer function pt2_type_size(N)
     implicit none
     integer, intent(in) :: N

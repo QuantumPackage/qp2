@@ -667,6 +667,7 @@ subroutine davidson_diag_hjj_sjj(dets_in,u_in,H_jj,s2_out,energies,dim_in,sze,N_
         do l=1,N_st
           if (state(l) == 0) then
             call davidson_json_end(itertot, converged)
+            call h_store_davidson_exit(.true.)
             return
           endif
         enddo

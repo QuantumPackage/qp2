@@ -207,14 +207,18 @@ subroutine make_selection_buffer_s2(b)
 ! beta masks): duplicates are removed keeping the smallest val,
 ! and the result is sorted by increasing val.
 ! The configurations are then expanded back into determinants with
-! configuration_to_dets, at most the original b%cur of them.
+! configuration_to_dets, retaining only whole configurations that fit
+! within the original b%cur.  The best configuration is always kept
+! whole, even if it alone exceeds b%cur: otherwise a spin-complete
+! configuration larger than the round's cap (to_select = N_det) would
+! return zero determinants and the CIPSI loop would never grow or stop.
   END_DOC
   type(selection_buffer), intent(inout) :: b
 
   integer(bit_kind), allocatable :: o(:,:,:)
   double precision, allocatable  :: val(:)
 
-  integer(size_t) :: n_d
+  integer(size_t) :: n_d, cap, n_keep
   integer(size_t) :: i,k,j
   integer :: sze,n_alpha,n
   logical                        :: dup
@@ -323,22 +327,27 @@ subroutine make_selection_buffer_s2(b)
     enddo
   enddo
 
-  ! Create determinants
+  ! Create determinants.  Save the original cap and count only whole
+  ! configurations that fit; the first rejected configuration is not
+  ! included in n_d or in the expansion pass below.  The best
+  ! configuration (i=1) is kept even when it alone exceeds the cap:
+  ! returning zero determinants would stall the CIPSI loop forever
+  ! (to_select = N_det < size of the best spin-complete configuration).
+  cap = b%cur
   n_d = 0
+  n_keep = 0
   do i=1,n_p
     call configuration_to_dets_size(o(1,1,i),sze,elec_alpha_num,int(N_int,4))
-    n_d = n_d + sze
-    if (n_d > b%cur) then
-      exit
-    endif
+    if (n_keep > 0 .and. n_d + int(sze,size_t) > cap) exit
+    n_d = n_d + int(sze,size_t)
+    n_keep = n_keep + 1
   enddo
 
   rss = (4*N_int+2)*memory_of_double(n_d)
   call check_mem(rss,irp_here)
   allocate(b%det(N_int,2,2*n_d), b%val(2*n_d))
   k=1
-  do i=1,n_p
-    n=int(n_d, 4)
+  do i=1,n_keep
     call configuration_to_dets_size(o(1,1,i),n,elec_alpha_num,int(N_int,4))
     ! b%det is a POINTER component: an ELEMENT of it cannot be passed to
     ! an array dummy (gfortran: "Element of assumed-shape or pointer
@@ -351,7 +360,6 @@ subroutine make_selection_buffer_s2(b)
       b%val(j) = val(i)
     enddo
     k = k+n
-    if (k > n_d) exit
   enddo
   deallocate(o)
   b%cur = n_d

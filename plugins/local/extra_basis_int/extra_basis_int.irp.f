@@ -183,6 +183,7 @@ subroutine print_v_ne_extra_basis
 end
 
 subroutine print_v_ne_basis
+ use sizet
  implicit none
  integer :: i_ao,j_ao,i
  double precision :: integral, accu, charge, coord(3), coul_full_pq_r_1s,NAI_pol_mult_erf_ao
@@ -193,7 +194,8 @@ subroutine print_v_ne_basis
    do i = 1, nucl_num
     charge = nucl_charge(i)
     coord(1:3) = nucl_coord_transp(1:3,i)
-    integral = NAI_pol_mult_erf_ao(i_ao, j_ao, 1d+10, coord)
+    integral = NAI_pol_mult_erf_ao(int(i_ao,size_t), int(j_ao,size_t), &
+         1d+10, coord)
     accu += -charge * integral * one_e_dm_ao(j_ao,i_ao) 
    enddo
   enddo

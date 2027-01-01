@@ -2,12 +2,12 @@ use sizet
 
 ! phase
 
-subroutine get_phase_general(det1,det2,phase,degree,Nint)
+subroutine get_phase_general_cc(det1,det2,phase,degree,Nint)
  use sizet
   implicit none
   BEGIN_DOC
   ! Phase and degree of the excitation that maps det1 onto det2.
-  ! Thin wrapper around get_excitation_general: the orbital lists
+  ! Thin wrapper around get_excitation_general_cc: the orbital lists
   ! are discarded, only phase and degree are returned. det1 and
   ! det2 must have the same number of electrons per spin,
   ! otherwise the subroutine aborts.
@@ -23,12 +23,14 @@ subroutine get_phase_general(det1,det2,phase,degree,Nint)
   allocate(list_anni(N_int*bit_kind_size,2))
   allocate(list_crea(N_int*bit_kind_size,2))
 
-  call get_excitation_general(det1,det2,degree,n,list_anni,list_crea,phase,Nint)
+  call get_excitation_general_cc(det1,det2,degree,n,list_anni, &
+       list_crea,phase,Nint)
 end
 
 ! Get excitation general
 
-subroutine get_excitation_general(det1,det2,degree,n,list_anni,list_crea,phase,Nint)
+subroutine get_excitation_general_cc(det1,det2,degree,n,list_anni, &
+     list_crea,phase,Nint)
  use sizet
 
   use bitmasks

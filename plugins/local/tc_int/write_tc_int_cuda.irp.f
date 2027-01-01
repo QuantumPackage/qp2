@@ -151,7 +151,8 @@ subroutine do_work_on_gpu()
   call wall_time(t1)
 
   PROVIDE ao_integrals_map
-  tmp = get_ao_two_e_integral(1, 1, 1, 1, ao_integrals_map)
+  tmp = get_ao_two_e_integral(int(1,size_t),int(1,size_t), &
+         int(1,size_t),int(1,size_t),ao_integrals_map)
 
   !$OMP PARALLEL DEFAULT(NONE)                      &
   !$OMP SHARED(ao_num, int_2e_ao, ao_integrals_map) &
@@ -162,7 +163,9 @@ subroutine do_work_on_gpu()
       do i = 1, ao_num
         do k = 1, ao_num
           !                                         < 1:i, 2:j | 1:k, 2:l >
-          int_2e_ao(k,i,l,j) = int_2e_ao(k,i,l,j) + get_ao_two_e_integral(i, j, k, l, ao_integrals_map)
+          int_2e_ao(k,i,l,j) = int_2e_ao(k,i,l,j) + &
+               get_ao_two_e_integral(int(i,size_t),int(j,size_t), &
+         int(k,size_t),int(l,size_t),ao_integrals_map)
         enddo
       enddo
     enddo

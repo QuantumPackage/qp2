@@ -18,6 +18,7 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
   integer                        :: json_status
   logical                        :: stop_requested, converged, json_error
   logical                        :: final_iteration
+  logical                        :: target_reached, ratio_stop
   character(len=32)              :: final_status, final_reason
   double precision, intent(out)  :: Ev(*), PT2(*)
   integer(size_t)                :: to_select
@@ -76,8 +77,8 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
 
   ! Task 5a: number of consecutive rounds that ended "below
   ! target", before the loop stops.  The counter replaces the two
-  ! threshold terms of the loop condition, counted at the end of
-  ! each round from the same pt2_data the condition used to read.
+  ! threshold terms of the loop condition, counted once per round before
+  ! JSON publication from the same pt2_data the condition used to read.
   ! "Below target" here is the OR of the two threshold tests,
   ! exactly mirroring the historical stop: the old loop CONTINUED
   ! only while pt2 > pt2_max AND variance > variance_max, i.e. it
@@ -117,9 +118,15 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
     call increment_n_iter(E_denom, pt2_data)
     call print_extrapolated_energy()
     call kernel_cipsi_after_iter(pt2_data, pt2_data_err)
-    converged = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
-                (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) .or. &
-                (correlation_energy_ratio > correlation_energy_ratio_max)
+    target_reached = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+        (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max)
+    ratio_stop = correlation_energy_ratio > correlation_energy_ratio_max
+    if (target_reached) then
+      n_below = n_below + 1
+    else
+      n_below = 0
+    endif
+    converged = ratio_stop .or. (target_reached .and. n_below >= n_target)
     call cipsi_json_iteration_energy('stochastic', pt2_data, pt2_data_err, &
         converged, json_status, E_denom)
     if (json_status /= 0) json_error = .true.
@@ -133,19 +140,6 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
     call kernel_cipsi_copy()
 
     call kernel_cipsi_diag(ndet, E_tc, norm)
-    ! Task 5a: count this round's estimate against the targets.
-    ! pt2_data here is the same estimate the next condition
-    ! evaluation would have read.  The .or. mirrors the historical
-    ! stop disjunction (the old loop stopped when pt2 fell below
-    ! pt2_max OR the variance fell below variance_max), so at
-    ! n_target = 1 the stop round is unchanged.  The counter
-    ! resets when neither term is below target.
-    if ( (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
-         (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) ) then
-      n_below = n_below + 1
-    else
-      n_below = 0
-    endif
     if (qp_stop()) then
       stop_requested = .true.
       exit
@@ -165,9 +159,15 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
     call increment_n_iter(E_denom, pt2_data)
     call print_extrapolated_energy()
     call kernel_cipsi_after_iter(pt2_data, pt2_data_err)
-    converged = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
-                (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) .or. &
-                (correlation_energy_ratio > correlation_energy_ratio_max)
+    target_reached = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+        (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max)
+    ratio_stop = correlation_energy_ratio > correlation_energy_ratio_max
+    if (target_reached) then
+      n_below = n_below + 1
+    else
+      n_below = 0
+    endif
+    converged = ratio_stop .or. (target_reached .and. n_below >= n_target)
     call cipsi_json_iteration_energy('stochastic', pt2_data, pt2_data_err, &
         converged, json_status, E_denom)
     if (json_status /= 0) then
@@ -181,9 +181,10 @@ subroutine run_stochastic_cipsi_status(Ev,PT2,status,reason)
 
   if (.not. stop_requested) stop_requested = qp_stop()
 
-  converged = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
-              (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max) .or. &
-              (correlation_energy_ratio > correlation_energy_ratio_max)
+  target_reached = (maxval(abs(pt2_data % pt2(1:N_states))) <= pt2_max) .or. &
+      (maxval(abs(pt2_data % variance(1:N_states))) <= variance_max)
+  ratio_stop = correlation_energy_ratio > correlation_energy_ratio_max
+  converged = ratio_stop .or. (target_reached .and. n_below >= n_target)
   final_status = 'failed'
   final_reason = 'cipsi_not_converged'
   if (stop_requested) then

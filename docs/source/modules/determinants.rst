@@ -4739,7 +4739,7 @@ Subroutines / functions
        * :c:func:`example_determinants`
        * :c:data:`fock_operator_closed_shell_ref_bitmask`
        * :c:data:`fock_wee_closed_shell`
-       * :c:func:`get_excitation_general`
+       * :c:func:`get_excitation_general_cc`
        * :c:func:`get_occupation_from_dets`
        * :c:func:`get_single_excitation_from_fock`
        * :c:func:`i_h_j`
@@ -5434,6 +5434,8 @@ Subroutines / functions
 
        * :c:func:`build_singly_excited_wavefunction`
        * :c:func:`example_determinants`
+       * :c:func:`get_excitation_general`
+       * :c:func:`get_phase_general`
 
 
 .. c:function:: void example_determinants(void)
@@ -5993,6 +5995,36 @@ Subroutines / functions
        * :c:func:`debug_det`
 
 
+.. c:function:: void get_excitation_general(void)
+
+
+    File : :file:`determinants/slater_rules_general.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_excitation_general(key_i,key_j, Nint,degree_array,holes_array, particles_array,phase)
+
+
+    returns the array, for each spin, of holes/particles between key_i and key_j
+
+    with the following convention: a^+_{particle} a_{hole}\|key_i> = \|key_j>
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_int`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`do_single_excitation`
+       * :c:func:`get_single_excitation`
+
+
 .. c:function:: void get_excitation_spin(void)
 
 
@@ -6200,6 +6232,40 @@ Subroutines / functions
        * :c:func:`get_excitation`
 
 
+.. c:function:: void get_phase_general(void)
+
+
+    File : :file:`determinants/slater_rules_general.irp.f`
+
+    .. code:: fortran
+
+        subroutine get_phase_general(key_i,Nint,degree, holes_array, particles_array,phase)
+
+
+    Computes the phase of the excitation obtained by applying,
+    successively to the determinant key_i, the single
+    excitations holes_array(i,ispin) ->
+    particles_array(i,ispin) (i = 1..degree(ispin), ispin =
+    1,2), with the convention a^{dagger}_{particle}
+    a_{hole} | key_i > = | key_j > of get_excitation_general.
+    phase is the resulting fermionic phase.
+
+    Needs:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:data:`n_int`
+
+    Calls:
+
+    .. hlist::
+       :columns: 3
+
+       * :c:func:`do_single_excitation`
+       * :c:func:`get_single_excitation`
+
+
 .. c:function:: void get_phasemask_bit(void)
 
 
@@ -6280,6 +6346,8 @@ Subroutines / functions
        * :c:func:`connected_to_hf`
        * :c:func:`diag_h_mat_elem_fock`
        * :c:func:`get_excitation`
+       * :c:func:`get_excitation_general`
+       * :c:func:`get_phase_general`
        * :c:func:`i_h_j`
        * :c:func:`i_h_j_one_e`
        * :c:func:`i_h_j_s2`

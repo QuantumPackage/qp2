@@ -10,6 +10,33 @@
 source $QP_ROOT/tests/bats/common.bats.sh
 source $QP_ROOT/quantum_package.rc
 
+set -o pipefail
+
+
+function check_tc_scf_run() {
+  local converged
+  converged="$(qp get tc_scf converged_tcscf)" || return 1
+  case "$converged" in
+    True|T|true|1) ;;
+    *)
+      echo "TC-SCF did not converge: $converged"
+      return 1
+      ;;
+  esac
+
+  python3 - "$EZFIO_FILE" "$QP_ROOT/scripts/utility" <<'PY'
+import sys
+
+sys.path.insert(0, sys.argv[2])
+import qp_json
+
+doc = qp_json.load_last(sys.argv[1])
+status = (doc.get('run') or {}).get('status')
+if status != 'completed':
+    raise SystemExit('TC-SCF run.status is %r, expected completed' % status)
+PY
+}
+
 
 function get_tc_scf_energy() {
   python3 "$QP_ROOT/tests/tc/tools/json_extract.py" "$EZFIO_FILE" \
@@ -34,6 +61,7 @@ function run_Ne() {
   rc=$?
   cat "${EZFIO_FILE}.tc_scf.out"
   test "$rc" -eq 0
+  check_tc_scf_run || return 1
   eref=-128.552172718688
   energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
@@ -61,6 +89,7 @@ function run_C() {
   rc=$?
   cat "${EZFIO_FILE}.tc_scf.out"
   test "$rc" -eq 0
+  check_tc_scf_run || return 1
   eref=-37.691251454597
   energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
@@ -89,6 +118,7 @@ function run_O() {
   rc=$?
   cat "${EZFIO_FILE}.tc_scf.out"
   test "$rc" -eq 0
+  check_tc_scf_run || return 1
   eref=-74.814695221100
   energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4
@@ -118,6 +148,7 @@ function run_ch2() {
   rc=$?
   cat "${EZFIO_FILE}.tc_scf.out"
   test "$rc" -eq 0
+  check_tc_scf_run || return 1
   eref=-38.903238089847
   energy="$(get_tc_scf_energy)"
   eq $energy $eref 2e-4

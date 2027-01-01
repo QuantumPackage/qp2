@@ -121,7 +121,7 @@ subroutine H_u_0_nstates_openmp_work(v_t,u_t,N_st,sze,istart,iend,ishift,istep)
   integer, intent(in)            :: N_st, ishift, istep
   integer(size_t), intent(in)    :: sze, istart, iend
   double precision, intent(in)   :: u_t(N_st,N_det)
-  double precision, intent(out)  :: v_t(N_st,sze)
+  double precision, intent(inout) :: v_t(N_st,sze)
 
 
   PROVIDE ref_bitmask_energy N_int
@@ -153,7 +153,7 @@ subroutine H_u_0_nstates_openmp_work_$N_int(v_t,u_t,N_st,sze,istart,iend,ishift,
   integer, intent(in)            :: N_st, ishift, istep
   integer(size_t), intent(in)    :: sze, istart, iend
   double precision, intent(in)   :: u_t(N_st,N_det)
-  double precision, intent(out)  :: v_t(N_st,sze)
+  double precision, intent(inout) :: v_t(N_st,sze)
 
   double precision               :: hij
   integer(size_t)                :: i,j,k

@@ -345,7 +345,7 @@ Providers
         integer	:: nthreads_pt2
 
 
-    Number of threads for Davidson
+    Number of threads for PT2
 
     Needs:
 

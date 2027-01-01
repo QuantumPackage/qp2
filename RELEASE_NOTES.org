@@ -7,6 +7,8 @@
   - TC numeric integrals: lower memory peak (grid arrays no longer duplicated,
     second grid treated by blocks, AO to MO transformation in place,
     normal-ordered two-body term by batches, buffers of at most 4 GB)
+  - TC-CIPSI: the Davidson diagonalization takes ~only_expected_s2~ into
+    account, and keeps complex eigenvalue pairs whole
   - AO Cholesky decomposition: no endless loop when more than half of
     qp_max_mem is already used
   - The build system is now GNU make by default: ~./configure -c <cfg>~
@@ -83,6 +85,8 @@
     direct replay, with reuse restricted to the current Davidson call.
     The experimental ~distributed_davidson~ keyword and its chunked
     dispatchers were removed.
+  - Fix review issues #527–#545 in neighbourhood caching, ECP assembly,
+    Davidson/stored-H, CIPSI JSON/convergence, spin wrappers, and Bats tests.
 
 * Version 2.3
 

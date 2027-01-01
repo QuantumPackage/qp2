@@ -810,7 +810,11 @@ Subroutines / functions
     beta masks): duplicates are removed keeping the smallest val,
     and the result is sorted by increasing val.
     The configurations are then expanded back into determinants with
-    configuration_to_dets, at most the original b%cur of them.
+    configuration_to_dets, retaining only whole configurations that fit
+    within the original b%cur.  The best configuration is always kept
+    whole, even if it alone exceeds b%cur: otherwise a spin-complete
+    configuration larger than the round's cap (to_select = N_det) would
+    return zero determinants and the CIPSI loop would never grow or stop.
 
     Needs:
 
@@ -920,6 +924,7 @@ Subroutines / functions
        * :c:data:`psi_selectors`
        * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
+       * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
        * :c:data:`pt2_overlap`
        * :c:data:`qp_max_mem`
@@ -1555,6 +1560,7 @@ Subroutines / functions
        * :c:data:`psi_selectors`
        * :c:data:`psi_selectors_coef_lr`
        * :c:data:`psi_selectors_coef_transp`
+       * :c:data:`pt2_e0_denominator`
        * :c:data:`pt2_f`
        * :c:data:`pt2_j`
        * :c:data:`pt2_n_teeth`
